@@ -31,7 +31,8 @@ Done once, on the account of the person who runs the site. In [Google Cloud Cons
 
 ## The site (GitHub Pages)
 
-Push the repository to GitHub and choose **Settings > Pages > Deploy from a branch > main / (root)**.
+Push the repository to GitHub and choose **Settings > Pages > Source > GitHub Actions**.
+Every push to `main` then runs the tests, builds the site with `npm run build` and publishes it (`.github/workflows/publish.yml`).
 The repository holds only code. Do not add copies of trees or family photos to it.
 
 ## How it works
@@ -47,7 +48,7 @@ The repository holds only code. Do not add copies of trees or family photos to i
 
 ## Code
 
-The site is made of ES modules, with no build step. It starts in `js/main.js`.
+The site is made of ES modules and starts in `js/main.js`. Locally it runs without a build. For publishing, `build.mjs` joins the modules into one file, because fetching them one by one is slow on a phone.
 
 | Directory | Role |
 |---|---|
