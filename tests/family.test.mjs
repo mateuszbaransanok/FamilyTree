@@ -4,6 +4,7 @@ import { ourTree } from './helpers/families.js';
 import { kinFamily } from './helpers/kin-family.js';
 import { buildIndex, defaultRoot } from '../js/family/family-index.js';
 import { parseDate, showDate } from '../js/family/dates.js';
+import { guessSex } from '../js/family/guess-sex.js';
 import { relations } from '../js/family/kin.js';
 import { childWord, parentWord, partnerWord } from '../js/family/kinds.js';
 
@@ -30,6 +31,22 @@ test('names of relatives', () => {
   assert.equal(partnerWord('F', ix.kind('henryk', 'lucyna')), 'ex-wife');
   assert.equal(partnerWord('F', ix.kind('robert', 'barbara')), 'partner');
   assert.equal(defaultRoot(ix), 'jan');
+});
+
+test('the sex is suggested from the family, the first name and the surname', () => {
+  const sexOf = (first_name, last_name = '', people = []) => guessSex({ first_name, last_name }, people);
+  for (const name of ['Anna', 'Maria Zofia', 'Noemi', 'karmen']) assert.equal(sexOf(name), 'F', name);
+  for (const name of ['Jan', 'Jerzy', 'Kuba', 'Mikołaj', 'Bruno', 'Barnaba'])
+    assert.equal(sexOf(name), 'M', name);
+  assert.deepEqual([sexOf(''), sexOf('Jo'), sexOf('Simone')], ['', '', '']);
+  assert.deepEqual([sexOf('Simone', 'Kowalska'), sexOf('Simone', 'Zawadzki')], ['F', 'M']);
+  const family = [
+    { first_name: 'Maja', sex: 'F' },
+    { first_name: 'Gwen', sex: 'F' },
+    { first_name: 'Ola', sex: 'M' },
+    { first_name: 'Ola', sex: 'F' },
+  ];
+  assert.deepEqual([sexOf('Gwen', '', family), sexOf('Ola', '', family)], ['F', 'F']);
 });
 
 test('dates', () => {

@@ -1,5 +1,6 @@
 // Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
 import { gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
+import { guessSex } from '../family/guess-sex.js';
 import { fullName } from '../family/names.js';
 import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
@@ -17,6 +18,7 @@ const GRAVE_PHOTO_SIZE = 800;
 export function personForm(el, { ix }, state, { namePlaceholder, onChange = () => {}, onSelect = () => {} }) {
   const { base, values, newPhotos, initial } = state;
   const inputs = $('form', el).elements;
+  let canGuessSex = !values.sex;
 
   // ---- Refreshing parts ----
   const drawFace = () =>
@@ -39,6 +41,13 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
   };
 
   // ---- Changes ----
+  const suggestSex = () => {
+    const sex = guessSex(values, [...ix.byId.values()]);
+    if (!canGuessSex || sex === values.sex) return;
+    values.sex = sex;
+    [...inputs.sex].find((input) => input.value === sex).checked = true;
+    onChange('sex');
+  };
   const setGravePin = (at) => {
     Object.assign(values, gravePinPatch(at));
     drawGravePin();
@@ -69,6 +78,7 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     const { name, type } = target;
     if (type === 'file' || !(name in values)) return;
     values[name] = type === 'checkbox' ? target.checked : target.value;
+    if (name === 'sex') canGuessSex = false;
     if (name === 'deceased') drawDeath();
     if (name === 'first_name' || name === 'last_name') {
       $('[data-name]', el).textContent = fullName(values) || namePlaceholder;
@@ -79,6 +89,7 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
   el.onchange = ({ target }) => {
     if (target.type === 'file') busy(null, () => setPhoto(target.name, target));
     if ('sameGrave' in target.dataset && target.value) copyGrave(target.value);
+    if (target.name === 'first_name' || target.name === 'last_name') suggestSex();
     onSelect(target);
   };
 
