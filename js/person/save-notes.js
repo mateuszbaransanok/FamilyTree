@@ -112,7 +112,7 @@ export function saveNote(app, p, patch, { saveTo, removeFrom }, account) {
     !separated.length &&
     hidden.length > 0 &&
     warningLine(
-      tr`The screen will still show: ${hidden.join(', ')}, because that is what a file not included in this change says.`,
+      tr`The tree will still show: ${hidden.join(', ')}, because a file not included in this change says so.`,
     )
   }`;
 }

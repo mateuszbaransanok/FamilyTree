@@ -96,7 +96,7 @@ export class Work {
     const email = this.emailOf(id);
     if (!this.isRecognizable(id))
       throw new Error(
-        tr`${fullName(p)}: this person has no e-mail address and no full first name, surname and year of birth, so the site cannot recognise them in two files. Fill in this data first.`,
+        tr`${fullName(p)}: fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files.`,
       );
     const identity = Object.fromEntries([...IDENTITY, 'sex'].map((k) => [k, p[k]]));
     const local = this.create(i, full ? p : identity, p.id);

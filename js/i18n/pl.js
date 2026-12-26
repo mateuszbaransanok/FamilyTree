@@ -49,7 +49,7 @@ export const PL = {
   'Choose the shared tree': 'Wskaż udostępnione drzewo',
   files: 'pliki',
   'Choose {0}': 'Wskaż {0}',
-  'Open files from Drive': 'Wczytaj pliki z Dysku',
+  'Open files from Drive': 'Otwórz pliki z Dysku',
   'Create a new file': 'Utwórz nowy plik',
   'The tree is still empty. Start with yourself, then add your parents, partner and children.':
     'Drzewo jest jeszcze puste. Zacznij od siebie, a potem dodawaj rodziców, partnera i dzieci.',
@@ -60,17 +60,14 @@ export const PL = {
   'Try again': 'Spróbuj ponownie',
   Help: 'Pomoc',
   'Person card': 'Karta osoby',
-  'Click an avatar. On a phone, close the card with the X or by pulling it down.':
-    'Kliknij awatar. Na telefonie kartę zamkniesz krzyżykiem albo przeciągnięciem w dół.',
+  'Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with the X or by pulling it down.':
+    'Kliknij awatar. Karta pokazuje dane osoby i jej najbliższych. Na telefonie zamkniesz ją krzyżykiem albo przeciągnięciem w dół.',
   Editing: 'Edycja',
   'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.':
     'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i ponawiają zmiany. Do zapisu nic nie trafia do plików.',
   'Your avatar at the top': 'Twój awatar na górze',
   'Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in the tree in several places, each click moves on to the next one.':
     'Przesuwa drzewo do Ciebie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz. Gdy jesteś w drzewie w kilku miejscach, każde kliknięcie przenosi do następnego.',
-  'Language and dark mode': 'Język i tryb ciemny',
-  'The flag at the top changes the site language and the moon turns on a dark background. On a phone they are in the menu with three lines, together with your avatar. This browser remembers your choice. The data in your sheets does not change.':
-    'Flaga na górze zmienia język strony, a księżyc włącza ciemne tło. Na telefonie są w menu z trzema kreskami, razem z Twoim awatarem. Przeglądarka zapamięta wybór. Danych w arkuszach to nie zmienia.',
   'Person’s photo': 'Zdjęcie osoby',
   'While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the face. Only the crop is saved, so keep the original.':
     'W edycji kliknij kółko ze zdjęciem i wybierz plik. Potem przesuń i przybliż zdjęcie, żeby wyciąć twarz. Zapisuje się sam wycinek, więc oryginał zachowaj u siebie.',
@@ -85,17 +82,20 @@ export const PL = {
   'They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a whole generation. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
     'Zwijają i rozwijają dzieci pary. „Zwiń” i „Rozwiń” na dole robią to dla całego pokolenia. Przy włączonym „Pojedynczo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
-  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others, one by one or all at once. When data differs, the file higher on the list wins. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
-    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych, pojedynczo albo wszystkie naraz. Gdy dane się różnią, widać te z pliku wyżej. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
+  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
+    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
-  'The site joins them when both files have the same e-mail address, or the same first name, birth surname (or the usual one if it is missing), date and place of birth. The year of birth alone is enough, and an empty place is fine. To separate two people, change this data in one file only. To join them despite an error in the data, choose “Link to another entry of this person” while editing, find them in the window, then click the correct data under the fields and save. Two copies of a person in one file are joined the same way: one stays, with the relatives of both. While editing, you tick the files to save to, and the bin removes the person from a file.':
-    'Strona łączy ją, gdy w obu plikach jest ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), data i miejsce urodzenia. Wystarczy sam rok urodzenia, a puste miejsce nie przeszkadza. Aby dwie osoby rozdzielić, zmień te dane tylko w jednym pliku. Aby je połączyć mimo błędu w danych, wybierz w edycji „Powiąż z drugim wpisem tej osoby”, znajdź ją w okienku, a potem pod polami kliknij prawidłowe dane i zapisz. Tak samo połączysz dwie kopie osoby w jednym pliku: zostanie jedna, z relacjami obu. Pliki do zapisu zaznaczasz w edycji karty, a kosz usuwa osobę z danego pliku.',
+  'The site joins entries that have the same e-mail address, or the same first name, birth surname (the usual one if it is missing), year or date of birth, and place of birth. A year matches a full date and an empty place matches any, unless two different people would fit.':
+    'Strona sama łączy wpisy, które mają ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), rok lub datę urodzenia oraz miejsce urodzenia. Sam rok pasuje do pełnej daty, a puste miejsce do każdego, chyba że pasowałyby dwie różne osoby.',
   'Triangle with an exclamation mark': 'Trójkąt z wykrzyknikiem',
-  'The files have conflicting data, even if only in a note or a photo. While editing, click the correct value under the field and save.':
-    'Pliki podają sprzeczne dane, choćby w notatce albo zdjęciu. W edycji kliknij prawidłową wartość pod polem i zapisz.',
+  'Joining and separating by hand': 'Ręczne łączenie i rozdzielanie',
+  'To join two entries of one person, choose “Link to another entry of this person” while editing, find the other one, choose the correct data and save. Two entries in one file are joined the same way: one stays, with the relatives of both. To separate two people, tick only one file while editing and correct in it the data the site joined them by.':
+    'Aby połączyć dwa wpisy jednej osoby, wybierz w edycji „Powiąż z drugim wpisem tej osoby”, znajdź drugi wpis, wybierz prawidłowe dane i zapisz. Tak samo połączysz dwa wpisy w jednym pliku: zostanie jeden, z relacjami obu. Aby rozdzielić dwie osoby, zaznacz w edycji tylko jeden plik i popraw w nim dane, po których strona je połączyła.',
+  'In the tree it marks people whose data differs between files, even if only in a note, a photo or how exact a date is. While editing, choose the correct value under the field and save. In “Files” it marks a sheet with entries to fix and opens their list.':
+    'W drzewie oznacza osoby, których dane różnią się między plikami, choćby notatką, zdjęciem albo dokładnością daty. W edycji wybierz prawidłową wartość pod polem i zapisz. W oknie „Pliki” oznacza arkusz z wpisami do poprawy i otwiera ich listę.',
   Sheet: 'Arkusz',
-  'You can also edit the data directly in Google Sheets. “5, parent, 1” means that person 5 is a parent of person 1. Then refresh this page. That is also where you undo a mistake (File > Version history), make a copy or download an Excel file.':
-    'Dane można też poprawiać wprost w Arkuszu Google. „5, parent, 1” znaczy, że osoba nr 5 jest rodzicem osoby nr 1. Potem odśwież stronę. Tam też cofniesz pomyłkę (Plik > Historia wersji), zrobisz kopię i pobierzesz plik Excela.',
+  'You can also edit the data directly in Google Sheets. Then refresh this page. In the relationships tab, “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In the sheet you can also restore an earlier version (File > Version history), make a copy or download an Excel file.':
+    'Dane można też poprawiać wprost w Arkuszu Google. Potem odśwież stronę. W zakładce relationships „5, parent, 1” znaczy, że osoba o id 5 jest rodzicem osoby o id 1. W arkuszu przywrócisz też wcześniejszą wersję (ikona zegara w prawym górnym rogu, czyli historia zmian), zrobisz kopię i pobierzesz plik Excela.',
   'Dark mode': 'Tryb ciemny',
   'Light mode': 'Tryb jasny',
   Language: 'Język',
@@ -146,8 +146,8 @@ export const PL = {
     'W pliku „{0}” zostają inne dane, więc osoby się nie połączą. Zaznacz ten plik albo wpisz takie dane, jakie w nim są.',
   'One of the files has someone else with the same data, so the site cannot tell who is meant. Link those two entries first.':
     'W jednym z plików jest jeszcze ktoś o tych samych danych, więc strona nie wie, o kogo chodzi. Najpierw powiąż te dwa wpisy.',
-  'Enter the first name, birth surname and at least the year of birth. The site cannot recognise this person without them.':
-    'Wpisz imię, nazwisko rodowe i choćby rok urodzenia. Bez nich strona nie rozpozna tej osoby.',
+  'Enter the first name, surname and at least the year of birth. Without them the site cannot recognise this person.':
+    'Wpisz imię, nazwisko i choćby rok urodzenia. Bez nich strona nie rozpozna tej osoby.',
   'Unknown type of parent.': 'Nieznany rodzaj rodzica.',
   'This person already has two biological parents.': 'Ta osoba ma już dwoje biologicznych rodziców.',
   'A person cannot be their own ancestor.': 'Ta osoba nie może być własnym przodkiem.',
@@ -161,8 +161,8 @@ export const PL = {
     'Możesz tylko oglądać plik „{0}”, więc nie da się tego zapisać.',
   'This person is no longer in the tree. Someone may have removed them.':
     'Tej osoby nie ma już w drzewie. Ktoś mógł ją usunąć.',
-  '{0}: this person has no e-mail address and no full first name, surname and year of birth, so the site cannot recognise them in two files. Fill in this data first.':
-    '{0}: ta osoba nie ma adresu e-mail ani pełnego imienia, nazwiska i roku urodzenia, więc strona nie rozpozna jej w dwóch plikach. Najpierw uzupełnij te dane.',
+  '{0}: fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files.':
+    '{0}: uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail. Bez nich strona nie rozpozna tej osoby w dwóch plikach.',
   'This person is no longer in the file “{0}”.': 'W pliku „{0}” nie ma już tej osoby.',
 
   // Family words
@@ -249,8 +249,8 @@ export const PL = {
   deceased: 'nie żyje',
 
   // Files and sharing
-  'first fill in the first name, surname and at least the year of birth, or the e-mail address; the site cannot join the two entries without them':
-    'najpierw uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail, bo bez nich strona nie połączy obu wpisów',
+  'fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files':
+    'uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail. Bez nich strona nie rozpozna tej osoby w dwóch plikach',
   'Copy people to: {0}': 'Skopiuj osoby do: {0}',
   'People stay unchanged in their current files. Their data is copied, along with relations to others who will also be in this file.':
     'W dotychczasowych plikach osoby zostaną bez zmian. Skopiują się ich dane i relacje z tymi, którzy też będą w tym pliku.',
@@ -276,7 +276,7 @@ export const PL = {
   'view only': 'tylko do oglądania',
   'no shared people': 'brak wspólnych osób',
   'Open the Google Sheet': 'Otwórz arkusz Google',
-  Join: 'Dołącz',
+  'Choose on Drive': 'Wskaż na Dysku',
   'The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.':
     'Pliki tworzą razem jedno drzewo. Gdy dane się różnią, widać te z pliku, który stoi wyżej. Kolejność zmienisz, przeciągając uchwyt.',
   'You can add more files and the site will show them together as one tree.':
@@ -286,8 +286,8 @@ export const PL = {
   'Removed from the list. The file itself stays on Drive.': 'Usunięto z listy. Sam plik zostaje na Dysku.',
   'These files are already on the list.': 'Te pliki są już na liście.',
   'This file is already on the list.': 'Ten plik jest już na liście.',
-  'Created. You can add people to it while editing a card.':
-    'Utworzono. Osoby dopiszesz do niego w edycji karty.',
+  'Created. Add people with the plus next to the file or while editing a card.':
+    'Utworzono. Osoby dodasz plusem przy pliku albo w edycji karty.',
   'You are invited to our family tree. Open it here: {0}':
     'Zapraszam do drzewa rodzinnego. Otwórz je tutaj: {0}',
   'New file': 'Nowy plik',
@@ -347,22 +347,23 @@ export const PL = {
     'Google wyśle na te adresy wiadomość z linkiem do drzewa.',
   'Copy link': 'Kopiuj link',
   Remove: 'Odbierz',
-  'Turn on link access?': 'Otworzyć dostęp przez link?',
+  'Turn on link access?': 'Włączyć dostęp przez link?',
   'can see and change': 'zobaczy i zmieni',
   'can see': 'zobaczy',
-  'Anyone who gets the link {0} the whole tree “{1}”, including data about living people. The link can be passed on.':
-    'Każdy, kto dostanie link, {0} całe drzewo „{1}”, także dane żyjących. Link można przesłać dalej.',
-  'Turn on access': 'Otwórz dostęp',
+  'Anyone who gets the link {0} everything in the file “{1}”, including data about living people. The link can be passed on.':
+    'Każdy, kto dostanie link, {0} wszystko w pliku „{1}”, także dane żyjących. Link można przesłać dalej.',
+  'Turn on access': 'Włącz dostęp',
   'Remove access?': 'Odebrać dostęp?',
   ' They can still open it through the link while link access is on.':
-    ' Nadal otworzy je przez link, dopóki taki dostęp jest włączony.',
-  '{0} will lose the invitation to this tree.{1}': '{0} straci zaproszenie do tego drzewa.{1}',
+    ' Nadal otworzy go przez link, dopóki taki dostęp jest włączony.',
+  '{0} will no longer be on the list of people with access to this file.{1}':
+    '{0} zniknie z listy osób z dostępem do tego pliku.{1}',
   'Remove access': 'Odbierz dostęp',
-  'Anyone with the link can now open the tree.': 'Drzewo otworzy każdy, kto ma link.',
-  'Only invited people can now open the tree.': 'Drzewo otworzą już tylko zaproszone osoby.',
-  'Trees in the link': 'Drzewa w linku',
-  'The link gives no access by itself. You set that in “Share” next to each file.':
-    'Sam link nie daje dostępu do drzew. Dostęp ustawisz w „Udostępnij” przy każdym pliku.',
+  'Anyone with the link can now open the file.': 'Plik otworzy teraz każdy, kto ma link.',
+  'Only invited people can now open the file.': 'Plik otworzą teraz tylko zaproszone osoby.',
+  'Files in the link': 'Pliki w linku',
+  'The link alone gives no access to the files. You set that in “Share” next to each file.':
+    'Sam link nie daje dostępu do plików. Dostęp ustawisz w „Udostępnij” przy każdym pliku.',
   'Link copied.': 'Link skopiowany.',
   '“{0}” does not look like an e-mail address.': '„{0}” nie wygląda na adres e-mail.',
   'Failed: {0}': 'Nie udało się: {0}',
@@ -391,7 +392,7 @@ export const PL = {
     'To nie jest arkusz drzewa: brakuje zakładki people. Są w nim: {0}{1}.',
   'This file is in the Google Drive bin.': 'Ten plik jest w koszu na Dysku Google.',
   'This file is not a Google Sheet. Open the Excel file in Google Sheets and choose File > Save as Google Sheets.':
-    'Ten plik nie jest arkuszem Google. Plik Excela otwórz w Arkuszach Google i wybierz Plik > Zapisz jako Arkusze Google.',
+    'Ten plik nie jest arkuszem Google. Plik Excela otwórz w Arkuszach Google i wybierz Plik > Zapisz jako plik Arkuszy Google.',
   'Could not connect to Google. Check your internet connection or turn off script blocking for this site.':
     'Nie udało się połączyć z Google. Sprawdź internet albo wyłącz blokadę skryptów dla tej strony.',
   Folders: 'Foldery',
@@ -419,13 +420,13 @@ export const PL = {
   'Finding places on the map. Remaining: {0}': 'Szukam miejsc na mapie. Zostało: {0}',
   'People currently visible in the tree, at the first known place: burial, residence, birth. Only the names of places are sent to OpenStreetMap.':
     'Osoby widoczne teraz w drzewie, w pierwszym znanym miejscu: pochówku, zamieszkania, urodzenia. Do OpenStreetMap trafiają tylko nazwy miejsc.',
-  'Some addresses could not be checked. Try again in a moment.':
-    'Nie udało się sprawdzić wszystkich adresów. Spróbuj ponownie za chwilę.',
+  'Some places could not be checked. Try again in a moment.':
+    'Nie udało się sprawdzić wszystkich miejsc. Spróbuj ponownie za chwilę.',
   'This browser does not provide your location.': 'Ta przeglądarka nie podaje lokalizacji.',
   'Marked to within about {0} m. You can move the pin.':
     'Zaznaczono z dokładnością ok. {0} m. Pinezkę możesz przesunąć.',
-  'Could not get your location. Allow it on your phone or click the place on the map.':
-    'Nie udało się pobrać lokalizacji. Zezwól na nią w telefonie albo kliknij miejsce na mapie.',
+  'Could not get your location. Allow it in the browser or click the place on the map.':
+    'Nie udało się pobrać lokalizacji. Zezwól na nią w przeglądarce albo kliknij miejsce na mapie.',
 
   Set: 'Ustaw',
   Coordinates: 'Współrzędne',
@@ -446,8 +447,8 @@ export const PL = {
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Open your card, choose “Edit” and enter this address in the basic details.':
     'Żadna karta nie ma jeszcze konta {0}. Otwórz swoją kartę, wybierz „Edytuj” i wpisz ten adres w podstawowych danych.',
-  'The button in the bottom right corner shows the people currently visible in the tree: the deceased where they are buried, the living where they live, and anyone without such a place where they were born. Places are found by name on their own, and only the names of places are sent to OpenStreetMap. For a grave you can also mark the exact spot: while editing, use the pin button next to the place of burial. While you type a place, suggestions appear: chosen lately, already in the family and from the map.':
-    'Przycisk w prawym dolnym rogu drzewa pokazuje osoby, które teraz w nim widać: zmarłych w miejscu pochówku, żyjących w miejscu zamieszkania, a gdy go brakuje, w miejscu urodzenia. Miejsca wyszukują się same po nazwie, a do OpenStreetMap trafiają tylko nazwy miejsc. Przy grobie możesz też wskazać dokładny punkt: w edycji służy do tego przycisk z pinezką obok miejsca pochówku. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy.',
+  'The button in the bottom right corner shows the people currently visible in the tree, each at the first known place: burial (only the deceased), residence or birth. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the pin button next to the place of burial.':
+    'Przycisk w prawym dolnym rogu pokazuje osoby widoczne teraz w drzewie, każdą w pierwszym znanym miejscu: pochówku (tylko zmarli), zamieszkania albo urodzenia. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem z pinezką obok miejsca pochówku.',
 
   // Person card and editing
   Standard: 'Zwykła',
@@ -473,8 +474,8 @@ export const PL = {
   'How does the site know it is the same person?': 'Skąd strona wie, że to ta sama osoba?',
   'It joins entries from different files when they have:': 'Łączy wpisy z różnych plików, gdy mają:',
   'the same e-mail address, or': 'ten sam adres e-mail albo',
-  'the same first name, birth surname, date and place of birth (the year alone is enough).':
-    'to samo imię, nazwisko rodowe, data i miejsce urodzenia (wystarczy sam rok).',
+  'the same first name, birth surname, year or date of birth, and place of birth (it may be empty).':
+    'to samo imię, nazwisko rodowe, rok lub data urodzenia oraz miejsce urodzenia (może być puste).',
   'To join': 'Aby połączyć',
   'entries that differ, for example by a typo, use the button above.':
     'wpisy, które się różnią, np. literówką, użyj przycisku powyżej.',
@@ -511,23 +512,24 @@ export const PL = {
   'In files': 'Jest w plikach',
   'From file': 'Z pliku',
   ' Fix it while editing.': ' Popraw je w edycji.',
+  ' Make it the same while editing.': ' Ujednolić je w edycji.',
   'The files have conflicting data.{0}': 'Pliki podają sprzeczne dane.{0}',
-  'Some files give less exact data, e.g. only a year. Make it the same.{0}':
-    'Część plików podaje mniej dokładne dane, np. sam rok. Trzeba je ujednolicić.{0}',
+  'Some files give less exact data, e.g. only a year.{0}':
+    'Część plików podaje mniej dokładne dane, np. sam rok.{0}',
   yes: 'tak',
   no: 'nie',
   'New photo of the person': 'Nowe zdjęcie osoby',
   'New photo of the grave': 'Nowe zdjęcie grobu',
-  'the chosen one': 'wybrane',
-  '{0}: {1} in the ticked files': '{0}: {1} w zaznaczonych plikach',
+  'the chosen one': 'to wybrane',
+  '{0}: settled as {1}': '{0}: ustalono {1}',
   'Person will be added to file: {0}': 'Osoba zostanie dopisana do pliku: {0}',
   'Person will be removed from file: {0}': 'Osoba zniknie z pliku: {0}',
   'Relation removed ({0}): {1}': 'Usunięta relacja ({0}): {1}',
   Relationship: 'Związek',
   'Type of parent': 'Rodzaj rodzica',
   'Parent of': 'Rodzic dla',
-  '{0}: “{1}” in the ticked files': '{0}: „{1}” w zaznaczonych plikach',
-  Connection: 'Połączenie',
+  '{0}: settled as “{1}”': '{0}: ustalono „{1}”',
+  'New relation': 'Nowa relacja',
   'New person': 'Nowa osoba',
   'Person removed': 'Osoba usunięta',
   'Link to entry: {0} ({1})': 'Powiązanie z wpisem: {0} ({1})',
@@ -561,7 +563,7 @@ export const PL = {
   'shown now': 'teraz na ekranie',
   'The data differs. Choose the correct value.': 'Dane się różnią. Wybierz właściwe.',
   'The data differs. The ticked value will be saved.': 'Dane się różnią. Zapisze się zaznaczone.',
-  'relationship to be removed': 'relacja do usunięcia',
+  'relation to be removed': 'relacja do usunięcia',
   'Restore: {2}': 'Przywróć: {2}',
   Restore: 'Przywróć',
   'Remove relation: {1}': 'Usuń relację: {1}',
@@ -619,7 +621,7 @@ export const PL = {
   Add: 'Dodaj',
   'Choose a person from the list.': 'Wybierz osobę z listy.',
   '{0} “{1}”': '{0} „{1}”',
-  'It will also replace other data:': 'Zastąpi też inne dane:',
+  'It will also replace other data:': 'Zastąpi też dotychczasowe dane:',
   'files|in files': 'plikach',
   'file|in a file': 'pliku',
   'They will be two separate people, because the current data stays in the {0} {1}.':
@@ -627,8 +629,8 @@ export const PL = {
   'the same e-mail address': 'tym samym adresie e-mail',
   'the same data': 'tych samych danych',
   'Will be joined with the person who has {0}:': 'Połączy się z osobą o {0}:',
-  'The screen will still show: {0}, because that is what a file not included in this change says.':
-    'Na ekranie nadal będzie: {0}, bo tak jest w pliku, którego ta zmiana nie obejmuje.',
+  'The tree will still show: {0}, because a file not included in this change says so.':
+    'W drzewie nadal będzie widać: {0}, bo tak jest w pliku, którego ta zmiana nie obejmuje.',
   'One entry (id {0}) will stay in file {1}, with the parents, partners and children of both. The other one (id {2}) will be removed.':
     'W pliku {1} zostanie jeden wpis (id {0}), z rodzicami, partnerami i dziećmi z obu. Drugi (id {2}) zniknie.',
   'The files will still differ: {0}. You can settle this now or later.':
@@ -636,18 +638,18 @@ export const PL = {
   'Will be saved to:': 'Zapisze się w:',
   'Confirm changes': 'Potwierdź zmiany',
   'You can restore the previous version in the sheet: File > Version history.':
-    'Poprzednią wersję przywrócisz w arkuszu: Plik > Historia wersji.',
+    'Poprzednią wersję przywrócisz w arkuszu Google: ikona zegara w prawym górnym rogu (historia zmian).',
   Save: 'Zapisz',
   changed: 'zmienione',
   'your version': 'Twoja wersja',
-  'Someone changed the same data': 'Ktoś zmienił to samo',
+  'Someone changed the same data': 'Ktoś zmienił te same dane',
   '{0}: someone else saved this data while you were editing. You can replace it with yours.':
     '{0}: podczas Twojej edycji inna osoba zapisała te dane. Możesz zastąpić je swoimi.',
   'Save my version': 'Zapisz moją wersję',
   'This change cannot be saved': 'Tej zmiany nie da się zapisać',
   'Skip it and save the rest': 'Pomiń ją i zapisz resztę',
   'Saving is not finished': 'Zapis nie jest skończony',
-  'Leave it': 'Zostaw tak',
+  'Skip the rest': 'Pomiń resztę',
   'Changes saved.': 'Zapisano zmiany.',
   'Enter a first name or a surname.': 'Wpisz imię lub nazwisko.',
   'This sheet was saved by a newer version of the site. Refresh the page and try again.':
@@ -660,10 +662,10 @@ export const PL = {
     'To nie jest arkusz drzewa: w pierwszym wierszu zakładki people brakuje {0} {1}.',
   'missing columns: {0}. They will come back the next time you save on the site.':
     'brakuje kolumn: {0}. Wrócą przy następnym zapisie na stronie.',
-  'number {0} is already used in row {1}, so the person will get a new one.':
-    'numer {0} jest już zajęty w wierszu {1}, więc osoba dostanie nowy.',
-  '“{0}” is not a number, so the person will get a new one.':
-    '„{0}” nie jest numerem, więc osoba dostanie nowy.',
+  'the id {0} is already used in row {1}, so the person will get a new one.':
+    'id {0} jest już zajęte w wierszu {1}, więc osoba dostanie nowe.',
+  'the id “{0}” is not a number, so the person will get a new one.':
+    'id „{0}” nie jest liczbą, więc osoba dostanie nowe.',
   'the date “{0}” in {1} is not clear. Enter e.g. 1943-05-12, 1943-05 or 1943. It stays as it is until you correct it.':
     'nie rozumiem daty „{0}” w {1}. Wpisz np. 1943-05-12, 1943-05 albo 1943. Zostanie taka, dopóki jej nie poprawisz.',
   'the sex “{0}” is not clear. Enter male or female.': 'nie rozumiem płci „{0}”. Wpisz male albo female.',
@@ -673,7 +675,7 @@ export const PL = {
   'the first name and surname are missing.': 'brakuje imienia i nazwiska.',
   'unknown relation “{0}”. Possible: {1}.': 'nie znam relacji „{0}”. Możliwe: {1}.',
   '(empty)': '(puste)',
-  'there is no person number {0}.': 'nie ma osoby nr {0}.',
+  'there is no person with the id {0}.': 'nie ma osoby o id {0}.',
   'the same person is on both sides.': 'to ta sama osoba po obu stronach.',
   'unknown type “{0}”. Possible: {1}.': 'nie znam rodzaju „{0}”. Możliwe: {1}.',
   'this is a third biological parent of the same person. Change the type, e.g. to step or adoptive.':
@@ -705,7 +707,7 @@ export const PL = {
   'Something went wrong. Try again.': 'Coś poszło nie tak. Spróbuj ponownie.',
   Female: 'Kobieta',
   Male: 'Mężczyzna',
-  'Not given': 'Nie podaję',
+  'Not given': 'Nie podano',
   'This photo cannot be opened. Save it as JPG or PNG.':
     'Nie umiem otworzyć tego zdjęcia. Zapisz je jako JPG lub PNG.',
 };

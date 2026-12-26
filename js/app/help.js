@@ -7,7 +7,10 @@ export const helpDialog = () =>
     html`<h2>Help</h2>
       <dl class="help">
         <dt>Person card</dt>
-        <dd>Click an avatar. On a phone, close the card with the X or by pulling it down.</dd>
+        <dd>
+          Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with
+          the X or by pulling it down.
+        </dd>
         <dt>Editing</dt>
         <dd>
           The “Edit” button in the top right corner of the tree turns on editing for every card. Change as
@@ -18,12 +21,6 @@ export const helpDialog = () =>
         <dd>
           Moves the tree to you, if the Google account you sign in with is entered on your card. When you are
           in the tree in several places, each click moves on to the next one.
-        </dd>
-        <dt>Language and dark mode</dt>
-        <dd>
-          The flag at the top changes the site language and the moon turns on a dark background. On a phone
-          they are in the menu with three lines, together with your avatar. This browser remembers your
-          choice. The data in your sheets does not change.
         </dd>
         <dt>Person’s photo</dt>
         <dd>
@@ -44,12 +41,11 @@ export const helpDialog = () =>
         </dd>
         <dt>Map</dt>
         <dd>
-          The button in the bottom right corner shows the people currently visible in the tree: the deceased
-          where they are buried, the living where they live, and anyone without such a place where they were
-          born. Places are found by name on their own, and only the names of places are sent to OpenStreetMap.
-          For a grave you can also mark the exact spot: while editing, use the pin button next to the place of
-          burial. While you type a place, suggestions appear: chosen lately, already in the family and from
-          the map.
+          The button in the bottom right corner shows the people currently visible in the tree, each at the
+          first known place: burial (only the deceased), residence or birth. Places are found by name, and
+          only the names of places are sent to the map search. While you type a place, suggestions appear:
+          chosen lately, already in the family and from the map. You can mark the exact spot of a grave while
+          editing, with the pin button next to the place of burial.
         </dd>
         <dt>Minus and plus</dt>
         <dd>
@@ -63,29 +59,35 @@ export const helpDialog = () =>
         <dd>
           A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove
           them from the list and set their order. The plus next to a file copies people into it from the
-          others, one by one or all at once. When data differs, the file higher on the list wins. In “Share”
-          you choose what anyone with the link can do, invite people and answer requests for access.
+          others. When data differs, the file higher on the list wins. While editing a card you tick the files
+          to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the
+          link can do, invite people and answer requests for access.
         </dd>
         <dt>The same person in two files</dt>
         <dd>
-          The site joins them when both files have the same e-mail address, or the same first name, birth
-          surname (or the usual one if it is missing), date and place of birth. The year of birth alone is
-          enough, and an empty place is fine. To separate two people, change this data in one file only. To
-          join them despite an error in the data, choose “Link to another entry of this person” while editing,
-          find them in the window, then click the correct data under the fields and save. Two copies of a
-          person in one file are joined the same way: one stays, with the relatives of both. While editing,
-          you tick the files to save to, and the bin removes the person from a file.
+          The site joins entries that have the same e-mail address, or the same first name, birth surname (the
+          usual one if it is missing), year or date of birth, and place of birth. A year matches a full date
+          and an empty place matches any, unless two different people would fit.
+        </dd>
+        <dt>Joining and separating by hand</dt>
+        <dd>
+          To join two entries of one person, choose “Link to another entry of this person” while editing, find
+          the other one, choose the correct data and save. Two entries in one file are joined the same way:
+          one stays, with the relatives of both. To separate two people, tick only one file while editing and
+          correct in it the data the site joined them by.
         </dd>
         <dt>Triangle with an exclamation mark</dt>
         <dd>
-          The files have conflicting data, even if only in a note or a photo. While editing, click the correct
-          value under the field and save.
+          In the tree it marks people whose data differs between files, even if only in a note, a photo or how
+          exact a date is. While editing, choose the correct value under the field and save. In “Files” it
+          marks a sheet with entries to fix and opens their list.
         </dd>
         <dt>Sheet</dt>
         <dd>
-          You can also edit the data directly in Google Sheets. “5, parent, 1” means that person 5 is a parent
-          of person 1. Then refresh this page. That is also where you undo a mistake (File > Version history),
-          make a copy or download an Excel file.
+          You can also edit the data directly in Google Sheets. Then refresh this page. In the relationships
+          tab, “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In
+          the sheet you can also restore an earlier version (File > Version history), make a copy or download
+          an Excel file.
         </dd>
       </dl>
       <nav class="page-links muted">

@@ -40,9 +40,10 @@ function assignNumbers(entries, lastKnown, note) {
     } else if (number !== null)
       note(
         entry.line,
-        tr`number ${entry.id} is already used in row ${byNumber.get(number).line}, so the person will get a new one.`,
+        tr`the id ${entry.id} is already used in row ${byNumber.get(number).line}, so the person will get a new one.`,
       );
-    else if (entry.id) note(entry.line, tr`“${entry.id}” is not a number, so the person will get a new one.`);
+    else if (entry.id)
+      note(entry.line, tr`the id “${entry.id}” is not a number, so the person will get a new one.`);
   }
   let last = Math.max(0, lastKnown, ...byNumber.keys());
   for (const entry of entries) entry.number ??= ++last;

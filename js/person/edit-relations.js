@@ -74,7 +74,7 @@ function kindConflict({ ix, data }, draft, relation, other) {
 // ---- Rows ----
 function removedRow(p, key) {
   return html`<li class="out">
-    ${chip(p, tr`relationship to be removed`)}
+    ${chip(p, tr`relation to be removed`)}
     <button
       type="button"
       class="pill round plain"

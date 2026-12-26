@@ -78,7 +78,7 @@ test('a relationship with a person from another file adds them as an ordinary ro
       files: [mine],
       ops: [{ op: 'add', relation: 'partner', existing: await who(s, 'Ewa'), kind: 'partner' }],
     }),
-    /Ewa Kos: this person has no e-mail address/,
+    /Ewa Kos: fill in the first name/,
   );
 });
 
@@ -88,7 +88,7 @@ test('a relationship with a number from another file goes to the notes and joins
   await s.open(all);
   const d = await s.load();
   assert.deepEqual([d.people.length, d.files[0].issues.length], [4, 1]);
-  assert.match(d.files[0].issues[0].text, /no person number cousin:2/);
+  assert.match(d.files[0].issues[0].text, /no person with the id cousin:2/);
 });
 
 test('the number of a removed person does not return, and a copied sheet works', async () => {

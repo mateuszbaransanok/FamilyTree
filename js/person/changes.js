@@ -78,7 +78,7 @@ function resolvedChanges(draft, person, patch, lines) {
     ),
     lines: fields
       .filter((field) => !listed.has(LABELS[field]))
-      .map((field) => ({ text: tr`${LABELS[field]}: ${chosen(field)} in the ticked files` })),
+      .map((field) => ({ text: tr`${LABELS[field]}: settled as ${chosen(field)}` })),
   };
 }
 
@@ -118,7 +118,7 @@ function changedKinds({ ix }, draft) {
         op: relation === 'partner' ? { op: 'kind', x, kind } : { op: 'parentKind', relation, x, kind },
         line:
           before === kind
-            ? { text: tr`${name}: “${names[kind].toLowerCase()}” in the ticked files` }
+            ? { text: tr`${name}: settled as “${names[kind].toLowerCase()}”` }
             : { label: `${titles[relation]}: ${name}`, from: names[before], to: names[kind] },
       };
     });
@@ -144,7 +144,7 @@ export function relativeLines({ ix }, anchor, relative) {
   const word = relationWord(person.sex, relation, relation === 'partner' ? kind : parentKind);
   return [
     existing
-      ? { label: tr`Connection`, to: `${fullName(person)} (${word})` }
+      ? { label: tr`New relation`, to: `${fullName(person)} (${word})` }
       : { label: tr`Relation`, to: tr`${word} (for: ${fullName(anchor)})` },
     ...(other ? [{ label: tr`Other parent`, to: nameOf(other) }] : []),
     ...(spouse ? [{ label: `${tr`Relationship`}: ${nameOf(spouse)}`, to: COUPLE_KINDS[kind] }] : []),

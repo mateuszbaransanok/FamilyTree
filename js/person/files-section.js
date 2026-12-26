@@ -81,7 +81,7 @@ const sameEntryHelp = html`<details>
   <p class="hint">It joins entries from different files when they have:</p>
   <ul class="plain hint">
     <li>the same e-mail address, or</li>
-    <li>the same first name, birth surname, date and place of birth (the year alone is enough).</li>
+    <li>the same first name, birth surname, year or date of birth, and place of birth (it may be empty).</li>
   </ul>
   <p class="hint">
     <b>To join</b> entries that differ, for example by a typo, use the button above. <b>To separate</b> two

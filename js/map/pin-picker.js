@@ -70,7 +70,7 @@ export function pinPicker(el, start, onChange) {
       },
       () => {
         button.disabled = false;
-        toast(tr`Could not get your location. Allow it on your phone or click the place on the map.`, true);
+        toast(tr`Could not get your location. Allow it in the browser or click the place on the map.`, true);
       },
       { enableHighAccuracy: true, timeout: 15000 },
     );

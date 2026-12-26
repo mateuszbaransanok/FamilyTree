@@ -111,7 +111,7 @@ export async function mapDialog(people, { onPerson, focusId }) {
         await seek(waitingTexts(), onFound);
     } catch (reason) {
       console.warn(reason);
-      error = tr`Some addresses could not be checked. Try again in a moment.`;
+      error = tr`Some places could not be checked. Try again in a moment.`;
     }
     isSeeking = false;
     if (el.isConnected) showInfo(error);

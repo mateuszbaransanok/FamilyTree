@@ -106,7 +106,7 @@ export function filesDialog(app) {
     new: () =>
       newFileDialog(async (name) => {
         await during(tr`Creating the file…`, async () => add([await store.create(name)]));
-        toast(tr`Created. You can add people to it while editing a card.`);
+        toast(tr`Created. Add people with the plus next to the file or while editing a card.`);
       }),
   });
   draw();

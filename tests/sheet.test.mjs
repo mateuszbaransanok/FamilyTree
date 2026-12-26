@@ -77,7 +77,7 @@ test('manual corrections in the sheet: new people, sorting and errors', () => {
   );
   assert.equal(new Set(t.people.map((p) => p.id)).size, 5);
   assert.ok(
-    issues.some((i) => /number 87/.test(i.text)) &&
+    issues.some((i) => /the id 87/.test(i.text)) &&
       issues.some((i) => /cousin/.test(i.text)) &&
       issues.some((i) => /the sex/.test(i.text)) &&
       issues.some((i) => /already used/.test(i.text)),

@@ -54,7 +54,7 @@ const confirmSkip = ({ step, message }) =>
 /** Some files are already saved, so the rest just needs finishing. */
 async function finishWriting(store, { rest, message }) {
   const again = await confirmDialog(tr`Saving is not finished`, message, tr`Try again`, {
-    back: tr`Leave it`,
+    back: tr`Skip the rest`,
     kind: 'primary',
   });
   if (!again) return;

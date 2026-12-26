@@ -9,8 +9,10 @@ import { treeLink } from './links.js';
 const content = (files, ticked) =>
   html`<h2>Copy link</h2>
     <form>
-      ${fileChecks(tr`Trees in the link`, files, ticked)}
-      <p class="hint">The link gives no access by itself. You set that in “Share” next to each file.</p>
+      ${fileChecks(tr`Files in the link`, files, ticked)}
+      <p class="hint">
+        The link alone gives no access to the files. You set that in “Share” next to each file.
+      </p>
       <div class="actions">
         <button type="button" class="btn" data-close>Cancel</button>
         <button class="btn primary">Copy</button>

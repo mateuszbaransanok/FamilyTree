@@ -19,7 +19,7 @@ function parseRow(row, idOf) {
 
 function problemOf(row, { relation, a, b, kind, missing }, parentChild) {
   if (!relation) return tr`unknown relation “${row[1] ?? ''}”. Possible: ${RELATIONS.join(', ')}.`;
-  if (!a || !b) return tr`there is no person number ${missing || tr`(empty)`}.`;
+  if (!a || !b) return tr`there is no person with the id ${missing || tr`(empty)`}.`;
   if (a === b) return tr`the same person is on both sides.`;
   if (!kind) return tr`unknown type “${row[3]}”. Possible: ${Object.keys(kindsOf(relation)).join(', ')}.`;
   const others = parentChild.filter((l) => l.child_id === b && l.parent_id !== a && l.kind === 'biological');

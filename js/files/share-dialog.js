@@ -59,7 +59,7 @@ const accessRow = ({ id, email, role }) =>
 const confirmLinkAccess = (file, role) =>
   confirmDialog(
     tr`Turn on link access?`,
-    tr`Anyone who gets the link ${role === 'writer' ? tr`can see and change` : tr`can see`} the whole tree “${file.name}”, including data about living people. The link can be passed on.`,
+    tr`Anyone who gets the link ${role === 'writer' ? tr`can see and change` : tr`can see`} everything in the file “${file.name}”, including data about living people. The link can be passed on.`,
     tr`Turn on access`,
     { kind: 'primary' },
   );
@@ -67,7 +67,7 @@ const confirmLinkAccess = (file, role) =>
 const confirmRevoke = (email, hasLinkAccess) =>
   confirmDialog(
     tr`Remove access?`,
-    tr`${email} will lose the invitation to this tree.${hasLinkAccess ? tr` They can still open it through the link while link access is on.` : ''}`,
+    tr`${email} will no longer be on the list of people with access to this file.${hasLinkAccess ? tr` They can still open it through the link while link access is on.` : ''}`,
     tr`Remove access`,
   );
 
@@ -112,8 +112,8 @@ export async function shareDialog({ store: { drive }, data }, file) {
       await setLinkAccess(drive, file.id, role);
       toast(
         role
-          ? tr`Anyone with the link can now open the tree.`
-          : tr`Only invited people can now open the tree.`,
+          ? tr`Anyone with the link can now open the file.`
+          : tr`Only invited people can now open the file.`,
       );
     });
     await busy(linkSelect, refresh);

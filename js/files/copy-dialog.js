@@ -15,7 +15,7 @@ export function copyDialog({ data, ix, store, access }, index, onDone) {
   const blockedOf = (p) =>
     !isKnown(p) &&
     !access.accounts[p.id] &&
-    tr`first fill in the first name, surname and at least the year of birth, or the e-mail address; the site cannot join the two entries without them`;
+    tr`fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files`;
   const el = dialog(
     html`<h2>Copy people to: ${file.name}</h2>
       <p class="muted">

@@ -100,6 +100,6 @@ export const lostRow = (file) =>
   html`<li>
     <div><b>${file.name}</b><small>${file.reason}</small></div>
     <span class="tools"
-      >${!file.invalid && html`<button class="btn small quiet" data-ask="${file.id}">Ask for access</button><button class="btn small" data-join="${file.id}">Join</button>`}${closeButton(file)}</span
+      >${!file.invalid && html`<button class="btn small quiet" data-ask="${file.id}">Ask for access</button><button class="btn small" data-join="${file.id}">Choose on Drive</button>`}${closeButton(file)}</span
     >
   </li>`;

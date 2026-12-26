@@ -130,10 +130,12 @@ function footer(app, p, canEdit) {
 
 /** `count` also includes conflicts in relationships, which are not in `conflicts`. */
 function conflictText(count, conflicts, canEdit) {
-  const advice = canEdit && tr` Fix it while editing.`;
   return count === conflicts.size && differOnlyInDetail(conflicts)
-    ? html`<span>Some files give less exact data, e.g. only a year. Make it the same.${advice}</span>`
-    : html`<span>The files have conflicting data.${advice}</span>`;
+    ? html`<span
+        >Some files give less exact data, e.g. only a
+        year.${canEdit && tr` Make it the same while editing.`}</span
+      >`
+    : html`<span>The files have conflicting data.${canEdit && tr` Fix it while editing.`}</span>`;
 }
 
 export function renderCard(el, app, id) {

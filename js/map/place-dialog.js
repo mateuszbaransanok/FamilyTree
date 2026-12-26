@@ -57,7 +57,7 @@ export async function placeDialog({ title, name: typed, at, onDone }) {
       if (el.isConnected) showTown();
     } catch (error) {
       console.warn(error);
-      showInfo(html`<p class="err">Some addresses could not be checked. Try again in a moment.</p>`);
+      showInfo(html`<p class="err">Some places could not be checked. Try again in a moment.</p>`);
     }
   };
 
