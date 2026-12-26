@@ -40,6 +40,7 @@ export const PL = {
   'Sign in with Google': 'Zaloguj przez Google',
   'This site can only see tree files, not the rest of your Drive.':
     'Strona zobaczy tylko pliki drzew, a nie resztę Twojego Dysku.',
+  'Privacy policy': 'Polityka prywatności',
   'files ({0}), all at the same time,': 'pliki ({0}). Zaznacz wszystkie naraz',
   file: 'plik',
   'Someone sent you a link to a tree. Google asks everyone to choose the {0} once. If something is missing, ask for it to be shared with this account.':

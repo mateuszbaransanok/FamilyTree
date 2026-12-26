@@ -41,7 +41,8 @@ export function loginGate(app) {
         ${knownEmail ? tr`Continue as ${knownEmail}` : tr`Sign in with Google`}
       </button>
       ${knownEmail && html`<button class="btn quiet" data-other>Use another account</button>`}
-      <p class="muted">This site can only see tree files, not the rest of your Drive.</p>`,
+      <p class="muted">This site can only see tree files, not the rest of your Drive.</p>
+      <a class="muted" href="privacy.html">Privacy policy</a>`,
     {
       google: (_, button) =>
         busy(button, async () => {

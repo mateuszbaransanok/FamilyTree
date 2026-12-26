@@ -81,6 +81,7 @@ export const helpDialog = () =>
           make a copy or download an Excel file.
         </dd>
       </dl>
+      <a class="muted" href="privacy.html" target="_blank">Privacy policy</a>
       <div class="actions"><button class="btn primary" data-close>Got it</button></div>`,
     { className: 'wide' },
   );
