@@ -1,0 +1,305 @@
+form,
+.fields {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+label,
+legend {
+  font-weight: 500;
+  font-size: var(--text-m);
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset > .seg {
+  flex: 1;
+}
+
+legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+/* ---- Fields ---- */
+label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), select),
+textarea,
+.state {
+  display: block;
+  width: 100%;
+  min-height: var(--control);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--field);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  font-weight: 400;
+  font-size: 16px; /* with less, an iPhone zooms the whole page */
+}
+
+:is(label > input, label > select, textarea, .state):hover {
+  border-color: var(--trunk);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+:is(label > select, .state) {
+  appearance: none;
+  padding-right: 34px;
+  background-image: var(--arrow);
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+}
+
+/* ---- The photo and the name ---- */
+.person-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.person-head > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person-head .av {
+  width: 88px;
+  height: 88px;
+  font-size: 28px;
+}
+
+.person-head p {
+  color: var(--mute);
+  font-size: var(--text-m);
+}
+
+.face {
+  border-radius: 50%;
+  flex: none;
+}
+
+.face > i {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--b);
+  color: var(--on-b);
+  box-shadow: 0 0 0 3px var(--card);
+}
+
+.face:hover > i {
+  background: var(--btn);
+  color: var(--on-btn);
+}
+
+.face .i {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.hint a {
+  color: var(--b);
+}
+
+/* ---- A place with its buttons ---- */
+.place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-1);
+}
+
+.place label {
+  flex: 1;
+  min-width: 0;
+}
+
+.place small {
+  flex-basis: 100%;
+}
+
+.place small:empty {
+  display: none;
+}
+
+.search-line {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+/* ---- Ticking ---- */
+input:is([type='radio'], [type='checkbox']) {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--btn);
+  flex: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control);
+  font-size: var(--text-l);
+}
+
+.check > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.check small {
+  display: block;
+  font-weight: 400;
+}
+
+.switch {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--control) + 4px);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--soft);
+  font-size: var(--text-l);
+  cursor: pointer;
+}
+
+/* The same knob in the form and on the tree toolbar. */
+.switch input,
+[role='switch'] > i {
+  position: relative;
+  appearance: none;
+  width: 36px;
+  height: 22px;
+  margin: 0;
+  border-radius: 99px;
+  background: var(--trunk);
+  transition: background 0.2s;
+  cursor: pointer;
+  flex: none;
+}
+
+.switch input::after,
+[role='switch'] > i::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: transform 0.2s;
+}
+
+.switch input:checked,
+[aria-checked='true'] > i {
+  background: var(--b);
+}
+
+.switch input:checked::after,
+[aria-checked='true'] > i::after {
+  transform: translateX(14px);
+}
+
+/* ---- Choosing a file ---- */
+.file {
+  position: relative;
+  justify-self: start;
+  cursor: pointer;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file:focus-within {
+  outline: 3px solid var(--b);
+  outline-offset: 2px;
+}
+
+/* As wide as the fields around it. */
+.photo-field {
+  justify-self: stretch;
+}
+
+.photo-field .btn {
+  width: 100%;
+  margin-top: var(--space-1);
+  border-color: var(--field);
+  border-radius: var(--radius);
+}
+
+.photo-field img {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--space-1);
+  object-fit: cover;
+}
+
+/* ---- A frame with a list to tick ---- */
+.box,
+.pool {
+  display: block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.box legend {
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+.pool {
+  max-height: min(320px, 38dvh);
+  padding-top: 0;
+  overflow: auto;
+}
+
+.pool .every {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--space-3)) var(--space-1);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.pool .check:has(:disabled) span {
+  opacity: 0.75;
+}

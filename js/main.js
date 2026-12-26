@@ -1,0 +1,23 @@
+import { App } from './app/app.js';
+import { connectPreferences } from './app/preferences.js';
+import { changeCount } from './person/commit.js';
+import { $ } from './ui/dom.js';
+
+const root = $('#app');
+const app = new App(root);
+connectPreferences(root, () => app.leaveEdit());
+
+addEventListener('keydown', (event) => {
+  const isElsewhere = $('dialog[open]') || event.target.closest('input,textarea,select');
+  if (!app.tree || event.defaultPrevented || isElsewhere) return;
+  if (event.key === '/') {
+    event.preventDefault();
+    $('.find input').focus();
+  }
+  if (event.key === 'Escape' && !app.panel.hidden) app.leaving(() => app.closePanel({ force: true }));
+});
+addEventListener('beforeunload', (event) => {
+  if (app.isEditing && changeCount(app)) event.preventDefault();
+});
+
+await app.run();

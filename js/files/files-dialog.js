@@ -1,0 +1,108 @@
+import { tr } from '../i18n/i18n.js';
+import { dialog } from '../ui/dialog.js';
+import { $, $$, html, onButtons, put } from '../ui/dom.js';
+import { busy, toast } from '../ui/feedback.js';
+import { during } from '../ui/progress.js';
+import { sortable } from '../ui/sortable.js';
+import { copyDialog } from './copy-dialog.js';
+import { fileRow, lostRow } from './file-row.js';
+import { issuesDialog } from './issues-dialog.js';
+import { newFileDialog } from './new-file-dialog.js';
+import { pickFiles } from './pick-files.js';
+import { shareDialog } from './share-dialog.js';
+
+const content = (data) =>
+  html`<h2>Files</h2>
+    <p class="muted">
+      ${
+        data.files.length > 1
+          ? tr`The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.`
+          : tr`You can add more files and the site will show them together as one tree.`
+      }
+    </p>
+    <ul class="list files">
+      ${data.files.map((file, i) => fileRow(data, file, i))} ${data.lost.map(lostRow)}
+    </ul>
+    <div class="actions">
+      <button class="btn" data-new>Create new</button>
+      <button class="btn primary" data-pick>Add from Drive</button>
+    </div>`;
+
+/** The file may have been shared in the meantime. Being offline is not the same as having no access. */
+async function isReadable(drive, id) {
+  try {
+    await drive.peek(id);
+    return true;
+  } catch (error) {
+    if (error.offline) throw error;
+    return false;
+  }
+}
+
+/** The only place to manage files: adding, creating, ordering, access, the sheet itself and removing from the list. */
+export function filesDialog(app) {
+  const { store } = app;
+  const el = dialog(html`<div data-body></div>`, { className: 'wide' });
+  const body = $('[data-body]', el);
+  const fileById = (id) => app.data.files.find((file) => file.id === id);
+
+  const draw = () => {
+    put(body, content(app.data));
+    sortable($('.files', body), (movedId) => busy(null, () => saveOrder(movedId)));
+  };
+  const refresh = async () => {
+    app.remember();
+    await app.reload();
+    if (app.tree) draw();
+    else el.close();
+  };
+  const saveOrder = async (movedId) => {
+    store.reorder($$('[data-file]', body).map((row) => row.dataset.file));
+    await refresh();
+    if (movedId) $(`[data-file="${movedId}"] [data-grip]`, body)?.focus();
+  };
+  const add = async (ids) => {
+    store.add(ids);
+    await refresh();
+  };
+
+  const adding = (ids) => during(tr`Adding to the tree…`, () => add(ids));
+
+  onButtons(body, {
+    issues: (id) => issuesDialog(fileById(id)),
+    copy: (id) => copyDialog(app, app.data.files.indexOf(fileById(id)), refresh),
+    share: (id) => shareDialog(app, fileById(id)),
+    off: (id, button) =>
+      busy(button, async () => {
+        if (app.data.files.every((file) => file.id === id)) {
+          el.close();
+          app.forget();
+          return;
+        }
+        store.close(id);
+        await refresh();
+        toast(tr`Removed from the list. The file itself stays on Drive.`);
+      }),
+    join: (id, button) =>
+      busy(button, async () => {
+        if ((await isReadable(store.drive, id)) || (await pickFiles(app, [id]))) await adding([id]);
+      }),
+    pick: (_, button) =>
+      busy(button, async () => {
+        const ids = await pickFiles(app);
+        if (!ids) return;
+        const added = ids.filter((id) => !store.ids.includes(id));
+        if (added.length) await adding(added);
+        else
+          toast(
+            ids.length > 1 ? tr`These files are already on the list.` : tr`This file is already on the list.`,
+          );
+      }),
+    new: () =>
+      newFileDialog(async (name) => {
+        await during(tr`Creating the file…`, async () => add([await store.create(name)]));
+        toast(tr`Created. You can add people to it while editing a card.`);
+      }),
+  });
+  draw();
+}

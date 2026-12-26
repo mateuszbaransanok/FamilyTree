@@ -1,0 +1,228 @@
+.map,
+.pick {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.pick {
+  height: min(340px, 42dvh);
+}
+
+.map > .empty,
+.pick > .empty {
+  padding: 40px;
+  text-align: center;
+}
+
+.leaflet-container {
+  font: inherit;
+}
+
+/* ---- Buttons on the map ---- */
+.leaflet-bar .fit {
+  display: grid;
+  place-items: center;
+}
+
+.leaflet-control-layers {
+  color: var(--ink);
+  font-size: var(--text-m);
+}
+
+.leaflet-control-layers-expanded {
+  padding: var(--space-2) var(--space-3);
+}
+
+.leaflet-control-layers-base label {
+  display: block;
+  padding: var(--space-1) 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.leaflet-control-layers-base label > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- The standard map over photos: its dark texts turn white and its light background disappears ---- */
+.leaflet-layer.over-photo {
+  filter: invert(1) hue-rotate(180deg) contrast(1.6) brightness(0.95);
+  mix-blend-mode: screen;
+}
+
+/* ---- Pin ---- */
+.pin path {
+  fill: #1d6b5f;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.pin circle {
+  fill: #fff;
+}
+
+.pin.town {
+  opacity: 0.55;
+}
+
+/* ---- Map dialog ---- */
+.map-dialog {
+  width: calc(100vw - 48px);
+  max-width: none;
+  height: calc(100dvh - 48px);
+  max-height: none;
+}
+
+.map-box {
+  position: relative;
+  display: grid;
+  flex: 1 0 280px;
+}
+
+/* Next to it, on the right, is the button with the kinds of map. */
+.map-box > .find {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  width: min(360px, 100% - 84px);
+  margin: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.map-box > .find input {
+  background: var(--card);
+}
+
+.map-box .dropdown {
+  max-height: 40dvh;
+}
+
+.map-info {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.map-info:empty {
+  display: none;
+}
+
+.map-info ul {
+  max-height: 24dvh;
+  overflow: auto;
+}
+
+@media (max-width: 679px) {
+  .map-dialog {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+  }
+}
+
+/* ---- Pins with faces ---- */
+.face-pin > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 2px 3px #14403b55);
+}
+
+.face-pin > div::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  z-index: -1;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top: 10px solid var(--b);
+  border-bottom: 0;
+}
+
+.face-pin :is(.av, b) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--b);
+  border-radius: 50%;
+}
+
+.face-pin :is(span + span, b) {
+  margin-left: -10px;
+}
+
+.face-pin b {
+  background: var(--b);
+  color: var(--on-b);
+  font: 700 14px var(--head);
+}
+
+.face-pin .dead .av {
+  border-color: var(--trunk);
+  filter: grayscale(1);
+}
+
+/* ---- Popup ---- */
+.popup {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-m);
+}
+
+.popup > div + div {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.popup :is(button, small, a) {
+  display: block;
+}
+
+.popup a {
+  margin-top: 2px;
+  font-size: var(--text-s);
+}
+
+.popup .link {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Dark mode ---- */
+[data-theme='dark'] .leaflet-layer.drawn {
+  filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.95) contrast(0.85);
+}
+
+[data-theme='dark']
+  :is(
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip,
+    .leaflet-bar a,
+    .leaflet-control-attribution,
+    .leaflet-control-layers
+  ) {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .leaflet-control-layers-toggle {
+  filter: invert(1);
+}
+
+[data-theme='dark'] .leaflet-container a {
+  color: var(--b);
+}

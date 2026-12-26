@@ -1,0 +1,134 @@
+// Drawing the background tree. All in one colour, light and shade come from different opacity.
+
+const MIN_HALF_WIDTH = 0.35;
+/** A side branch starts wider than it is, but never as wide as the one it grows from. */
+const COLLAR = 1.8;
+const WOOD = 0.72;
+const SHADE = 0.3;
+const SHADE_FROM = 5;
+const GROOVE_SPACE = 9;
+const BARK_FROM = 20;
+
+const shifted = (dot) => ({ x: dot.x + dot.dx, y: dot.y + dot.dy });
+
+/** Every point of a branch with its half width and the direction across it. */
+function spine({ points }, dots, scale, chain) {
+  const line = chain.map((i) => shifted(dots[i]));
+  return line.map((at, k) => {
+    const [from, to] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]];
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const { w } = points[chain[k]];
+    const width = k ? w : Math.min(w, points[chain[1]].w * COLLAR);
+    return {
+      ...at,
+      half: Math.max(MIN_HALF_WIDTH, (width * scale) / 2),
+      nx: (from.y - to.y) / length,
+      ny: (to.x - from.x) / length,
+    };
+  });
+}
+
+/** The line that runs along the branch, `side` half widths away from its middle. */
+const beside = (line, side) =>
+  line.map(({ x, y, nx, ny, half }) => ({ x: x + nx * half * side, y: y + ny * half * side }));
+
+/** A curve through the middles between the points, so that there are no corners. */
+function curve(context, line) {
+  for (let k = 1; k < line.length - 1; k++) {
+    const [a, b] = [line[k], line[k + 1]];
+    context.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+  }
+  context.lineTo(line.at(-1).x, line.at(-1).y);
+}
+
+/** The strip of a branch between two sides: -1 is its left edge, 1 the right one. */
+function strip(context, line, left, right) {
+  const [out, back] = [beside(line, left), beside(line, right).reverse()];
+  context.moveTo(out[0].x, out[0].y);
+  curve(context, out);
+  context.lineTo(back[0].x, back[0].y);
+  curve(context, back);
+  context.closePath();
+}
+
+/** Broken, slightly wavy grooves. The thicker the wood, the more of them. */
+function drawBark(context, { points, chains }, lines, scale) {
+  context.globalCompositeOperation = 'destination-out';
+  context.globalAlpha = 0.34;
+  context.lineWidth = Math.max(0.7, 1.5 * scale);
+  context.beginPath();
+  chains.forEach((chain, n) => {
+    const end = chain.findIndex((i, k) => k > 0 && points[i].w < BARK_FROM);
+    const line = end < 0 ? lines[n] : lines[n].slice(0, end);
+    if (line.length < 3) return;
+    const count = Math.floor(points[chain[1]].w / GROOVE_SPACE);
+    for (let g = 1; g < count; g++) {
+      const side = (g / count) * 2 - 1;
+      for (let k = g % 2; k < line.length - 1; k++) {
+        if ((k * 5 + g * 3) % 7 === 0) continue;
+        const [a, b] = [line[k], line[k + 1]];
+        const [from, to] = [side + 0.07 * Math.sin(k * 2.1 + g), side + 0.07 * Math.sin(k * 2.1 + 2.1 + g)];
+        const bend = side + 0.12 * Math.sin(k * 3.7 + g * 1.9);
+        const half = (a.half + b.half) / 2;
+        context.moveTo(a.x + a.nx * a.half * from, a.y + a.ny * a.half * from);
+        context.quadraticCurveTo(
+          (a.x + b.x) / 2 + a.nx * half * bend,
+          (a.y + b.y) / 2 + a.ny * half * bend,
+          b.x + b.nx * b.half * to,
+          b.y + b.ny * b.half * to,
+        );
+      }
+    }
+  });
+  context.stroke();
+  context.globalCompositeOperation = 'source-over';
+}
+
+/** Branches and roots: the whole shape first, then the side away from the light and the bark. */
+function drawWood(context, tree, dots, scale) {
+  const lines = tree.chains.map((chain) => spine(tree, dots, scale, chain));
+  context.globalAlpha = WOOD;
+  context.beginPath();
+  lines.forEach((line) => strip(context, line, -1, 1));
+  context.fill();
+
+  context.globalAlpha = SHADE;
+  context.beginPath();
+  for (const line of lines) {
+    if (line[1].half * 2 < SHADE_FROM) continue;
+    // The light comes from the top left.
+    const isLitOnLeft = line[1].nx + line[1].ny < 0;
+    strip(context, line, isLitOnLeft ? 0.25 : -1, isLitOnLeft ? 1 : -0.25);
+  }
+  context.fill();
+  drawBark(context, tree, lines, scale);
+}
+
+/** Leaves of one tone are one shape, which is much quicker than filling each of them. */
+function drawLeaves(context, leaves, dots, scale, opacity) {
+  context.globalAlpha = opacity;
+  context.beginPath();
+  for (const { at, angle, size, dx, dy } of leaves) {
+    const dot = dots[at];
+    const x = dot.x + dot.dx + dx * scale;
+    const y = dot.y + dot.dy + dy * scale;
+    const turn = angle + dot.dx * 0.06;
+    const along = Math.cos(turn) * size * scale;
+    const down = Math.sin(turn) * size * scale;
+    context.moveTo(x, y);
+    context.quadraticCurveTo(x + along * 0.4 - down * 0.5, y + down * 0.4 + along * 0.5, x + along, y + down);
+    context.quadraticCurveTo(x + along * 0.4 + down * 0.5, y + down * 0.4 - along * 0.5, x, y);
+  }
+  context.fill();
+}
+
+/** Some leaves are behind the branches and some in front of them. */
+export function drawTree(context, tree, dots, scale) {
+  const [far, middle, near] = tree.leaves;
+  context.lineCap = context.lineJoin = 'round';
+  drawLeaves(context, far, dots, scale, 0.3);
+  drawWood(context, tree, dots, scale);
+  drawLeaves(context, middle, dots, scale, 0.42);
+  drawLeaves(context, near, dots, scale, 0.62);
+  context.globalAlpha = 1;
+}

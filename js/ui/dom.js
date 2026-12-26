@@ -1,0 +1,48 @@
+import { template } from '../i18n/i18n.js';
+
+export class Raw {
+  constructor(markup) {
+    this.markup = markup;
+  }
+
+  toString() {
+    return this.markup;
+  }
+}
+
+const escapeText = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function toMarkup(value) {
+  if (value == null || typeof value === 'boolean') return '';
+  if (value instanceof Raw) return value.markup;
+  return Array.isArray(value) ? value.map(toMarkup).join('') : escapeText(value);
+}
+
+/** An HTML template: escapes the inserted values and translates the texts. */
+export function html(strings, ...values) {
+  const { parts, order } = template(strings);
+  const valueAt = (i) => values[order ? order[i] : i];
+  return new Raw(parts.map((part, i) => (i ? toMarkup(valueAt(i - 1)) : '') + part).join(''));
+}
+
+export function put(el, content) {
+  el.innerHTML = toMarkup(content);
+  return el;
+}
+
+export const $ = (selector, el = document) => el.querySelector(selector);
+export const $$ = (selector, el = document) => [...el.querySelectorAll(selector)];
+
+/** A click on a button with a data-name attribute calls `handlers.name(value, button)`. */
+export function onButtons(el, handlers) {
+  el.onclick = (event) => {
+    const button = event.target.closest('button');
+    const name = button && Object.keys(handlers).find((key) => key in button.dataset);
+    if (name) handlers[name](button.dataset[name], button);
+  };
+}
+
+/** On a phone, just placing the cursor would open the keyboard. */
+export const focusWithMouse = (input) => {
+  if (matchMedia('(hover: hover)').matches) input.focus();
+};

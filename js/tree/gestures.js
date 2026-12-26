@@ -1,0 +1,61 @@
+const DRAG_FROM = 5;
+const KEY_MOVES = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] };
+const KEY_ZOOMS = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
+
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`. */
+export function followGestures(el, view) {
+  const pointers = new Map();
+  const state = { wasDragged: false };
+  let start = null;
+  const pointOf = (event) => {
+    const { left, top } = el.getBoundingClientRect();
+    return { x: event.clientX - left, y: event.clientY - top };
+  };
+
+  el.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    start = pointOf(event);
+    pointers.set(event.pointerId, start);
+    if (pointers.size === 1) state.wasDragged = false;
+  });
+  // On the whole window, because a drag may leave the tree.
+  addEventListener('pointermove', (event) => {
+    const before = pointers.get(event.pointerId);
+    if (!before) return;
+    const now = pointOf(event);
+    if (pointers.size === 1 && !state.wasDragged && distance(now, start) < DRAG_FROM) return;
+    state.wasDragged = true;
+    const isPinch = pointers.size === 2;
+    if (isPinch) {
+      const [, other] = [...pointers].find(([id]) => id !== event.pointerId);
+      const factor = distance(now, other) / (distance(before, other) || 1);
+      view.zoom(factor, { x: (now.x + other.x) / 2, y: (now.y + other.y) / 2 }, false);
+    }
+    const share = isPinch ? 0.5 : 1;
+    view.move((now.x - before.x) * share, (now.y - before.y) * share);
+    pointers.set(event.pointerId, now);
+  });
+  const release = (event) => pointers.delete(event.pointerId);
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+
+  el.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      const delta = Math.max(-60, Math.min(60, event.deltaY));
+      view.zoom(Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.004)), pointOf(event), false);
+    },
+    { passive: false },
+  );
+  el.addEventListener('keydown', (event) => {
+    if (KEY_MOVES[event.key]) {
+      event.preventDefault();
+      view.move(...KEY_MOVES[event.key], true);
+    }
+    if (KEY_ZOOMS[event.key]) view.zoom(KEY_ZOOMS[event.key]);
+  });
+  return state;
+}

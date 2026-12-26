@@ -1,0 +1,153 @@
+# The tree in sheets on Google Drive: decisions
+
+Status: built and checked by tests with a fake Google.
+
+## The rule in short
+
+- The tree lives in Google Sheets on the family's Drives. The site has no database of its own.
+- Who views and who edits is decided by sharing the file in Google.
+- Whoever can open a file sees everything in it. Someone who should see less does not get that file.
+- After signing in you select files on Drive, one or several. The site shows them as one tree and lets you keep them in step.
+
+## The file
+
+- Tabs and headers are in English, lowercase with `_`.
+- `people`: `id`, `email` (the person's Google account), `first_name`, `last_name`, `maiden_name`, `sex`, `birth_date`, `birth_place`, `death_date`, `residence`, `burial_place`, `grave_gps` (the optional exact spot of the grave, e.g. `51.1079, 17.0385`), `note`. Only people, no relationships.
+  A new sheet has all the columns from the start, even empty ones. Missing ones are reported and added on the first save from the site.
+- Tabs have only the columns they need. A save cuts off empty ones on the right, but never a column with a header or data in it.
+- Columns in the sheet are not frozen, but the first row with headers is.
+- `relationships`: `person_id`, `relation`, `related_person_id`, `type`. It reads from the left: `5 parent 1` = person 5 is a parent of person 1.
+  - `relation`: `parent` or `couple`. A child is the same relationship seen from the other side, so it has no name of its own.
+  - `type` for `parent`: `biological` (default), `adoptive`, `foster`, `step`.
+  - `type` for `couple`: `partner` (default), `marriage`, `divorced`, `separated`.
+- There are at most two biological parents and any number of others. In the tree a child stands below the biological ones, and is a stepchild next to a stepparent.
+- A sheet knows nothing about other sheets: it holds neither their names, nor addresses, nor numbers of people from other files.
+- A person's ID is their number and the sheet. There is no second, hidden ID. The site does not reuse the number of a removed person.
+- Photos: a portrait is a cropped 256×256 square, a photo of a grave is up to 800 px. The site does not keep originals.
+- Only the values from the drop-down lists are understood, with no synonyms.
+- Hidden: `photos` and `app_data` (the layout version and the last used number).
+- `sex`: `male` or `female`. Dates: a full day, e.g. `1943-05-12`. A death without a known date: `?` in `death_date`.
+- The magnifying glass next to a place finds towns with that name (`js/map/town-search.js`) and writes the chosen one in full, e.g. `Nowa Wieś, powiat rzeszowski, podkarpackie`. It asks only after a click, because the [rules of the OpenStreetMap search](https://operations.osmfoundation.org/policies/nominatim/) forbid searching while typing and allow at most one request per second for the whole site.
+- Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that.
+- The name of the sheet is the name of the tree. It is changed on Drive. Moving the file breaks nothing, but a shared folder also gives access to the tree.
+- When saving, the site reads a fresh file and adds only my change to it. If someone has changed the same field, it asks.
+- A weak point: if two people save at exactly the same moment (while the file is being sent), the last one wins. The earlier version can then be recovered from the version history on Drive, as long as Google keeps it.
+- A backup is made in the sheet: File > Make a copy. Mistakes are undone there too (File > Version history), and an Excel file is downloaded there. The site has no history or export of its own, as they would repeat what Google provides.
+
+## The version of the layout
+
+- `format` in `app_data` is the layout version (`VERSION` in `js/sheet/tabs.js`). There are no migrations: columns are found by their headers, in any order.
+- The site will not open a sheet from a newer version, nor write anything to it. This protects the sheet from a page that has not been refreshed. The other open files work.
+- Raise the version only when a site that has not been refreshed would misread a new sheet.
+
+## Manual changes in the sheet
+
+- A new person: `first_name` and `last_name` in a free row, and relationships by the numbers from `id`.
+- Do not change existing `id` values, because photos and relationships point to them. Sorting rows changes nothing.
+- An entry the site does not understand is not erased. It is shown in the "Files" dialog under that file, with the row number, and the rest of the tree works.
+- Your own columns (e.g. `job`, `since`) and tabs stay, but are not visible on the site. Formulas turn into plain text on save.
+- Do not change headers, because the site recognises columns by them. The sheet warns about it.
+- Changes from the sheet appear on the site after a refresh.
+- Hidden tabs are not secret: whoever has access to the sheet can unhide them.
+
+## Combining files
+
+1. "Open files from Drive" and select them all together. It is most convenient to keep them in one folder. The folder itself cannot be chosen, because Google would not give the site access to the files inside.
+   The site checks each chosen file first. A sheet without the `people` tab, or without the `first_name` and `last_name` columns, does not join the list, and a dialog says what it lacks.
+2. The site joins people with the same data by itself. The "Files" dialog does not show conflicts.
+3. The files are drawn as one tree. The set and the sign-in are remembered in this browser (`localStorage`), until sign-out. Google's access lasts an hour and one click renews it. The set is also in the page address.
+
+The top bar has only search, "Files", "Help", dark mode, language (a flag), "Sign out" and the avatar, which selects the signed-in person in the tree. Someone without a linked account is told how to link it. When the account is linked, it shows that person's photo or initials. Every feature has one place:
+
+- **Files**: adding from Drive, creating, removing from the list, order (dragging or arrow keys), sharing, the sheet and entries to fix (the amber triangle). After the last file is removed, the first screen returns.
+- **Editing a card**: data, saving in chosen files, adding to a file, removing from a file (the bin), linking with another entry and conflicting data.
+
+### How the site recognises the same person
+
+What is written about the person decides, compared each time the files are opened. One of the two is enough:
+
+**A. The same e-mail address** (the `email` column). The rest of the data may then differ, and the differences show as conflicts. The address matters more than the data. Two different addresses do not separate a person joined by the data.
+
+**B. The same data:**
+
+1. first name,
+2. birth surname, or the current one when it is empty,
+3. full date of birth,
+4. place of birth.
+
+- The first name must be the same as a whole: "Jan" and "Jan Piotr" are different names. Letter case, Polish diacritics and the ending (Kowalska and Kowalski) do not matter.
+- Dates of birth and death are a full day or empty. A year alone or an approximate date already in a sheet is not erased: it is shown as it is, listed in the "Files" dialog as an entry to complete, and joins nobody.
+- The name of a place alone matches the same name with a county or region: `Sanok` and `Sanok, powiat sanocki, podkarpackie`. The more exact one is shown and the difference is a conflict to correct. Two different counties are two people.
+- An empty place of birth contradicts nothing. When other files have two different places, a person without a place is joined with neither.
+- Without a full date of birth and an e-mail address a person is joined with nobody.
+- Entering, while editing, an address that a person from another file already has joins the two. The confirmation shows it. Within one file an address may belong to one person only.
+- When one file has two people with the same data, the site does not guess and does not join them. They can be joined by hand.
+- **Two copies in one file:** "Link to another entry of this person" in edit mode merges two rows into one. The row from the open card stays, the relationships of both move to it, empty fields are filled in, notes are combined, and for differing data you choose one value. The other row disappears from the sheet (undo: File > Version history). If that gave more than two biological parents, the parents have to be linked first. An ancestor cannot be linked with a descendant, nor the two people of a couple.
+- **Joining despite an error in the data:** the same button. In the search dialog each entry has the file name and the number from the `id` column. After choosing, ordinary editing returns: differences show below the fields, like other conflicts, and the entries join in the tree after leaving the card, and in the sheets only after "Save". The data the site recognises a person by is preselected from the open card and can be changed. No link is left behind. Data from a view-only file has to be accepted as it is.
+- **Separating:** tick one file while editing and change this data in it. The confirmation warns that there will be two people, or that the person will be joined with another.
+
+### What happens to the family of joined people
+
+- Children and partners add up: shared ones appear once, the others are added.
+- There can be two biological parents. If the files have the same parents but with different data, the other pair is skipped until the data is made equal.
+- The kind of relationship comes from the file that stands higher. A different kind in a later file shows on the card as a conflict.
+
+### Rules
+
+- Files stay separate. Removing a file from the list changes nothing in the sheets.
+- The order of files matters and the browser remembers it. A new set starts with the file with my account, followed by those I can edit. It does not change the sheets, so everyone can have their own order.
+- A relationship with a person from another sheet adds to mine an ordinary row with their first name, surnames, sex, date and place of birth and e-mail address. It is not possible without a full date of birth or an address, because the site would not recognise that person.
+- The card shows which files a person comes from.
+- A shared person: data comes from the file that stands higher, and empty fields are filled in from the next ones. Differences show on the card.
+- The window for adding someone has the same fields as the card, also the photo and the pin of the grave (`js/person/person-fields.js`, `js/person/person-form.js`), and above them what follows from the relationship: its type, the other parent, shared children.
+- A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree, in the chosen file.
+- A new relative goes to the file of the person they are added to. A relative without a full date of birth or an address goes to only one of the ticked files.
+- A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.
+- Only the chosen files open.
+- Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Join" button.
+- Everyone has to pick each file once, because the site gets access only to files chosen by the user.
+
+### The same person in several files
+
+- **Editing** is turned on once for the whole tree, with the button in the top right corner. Changes to many people gather in the browser and show in the tree right away, with a pencil on edited people and a plus on new ones. Each change can be undone and redone until the save. "Save" lists the changes person by person (long lists start collapsed, and several changes of one field are one line), reads fresh files, repeats the changes on them and sends each changed file once (`js/data/edits.js`). If someone has changed the same thing in the meantime, the site asks, and a change that can no longer be repeated can be skipped. Copying people and ordering files in the "Files" dialog work outside edit mode.
+- **Choosing files:** the top of the card lists the files that have the person and, separately, those they can be added to. Each says what will happen in it. At first all those that have the person and may be edited are ticked. Changes to data, relationships and new relatives go to the ticked ones. Ticking a file without the person adds them there. The confirmation says what will be replaced and what will not be visible despite the change.
+- **A view-only file:** a person who is only in such files cannot be edited. They can be connected with someone from my file, or copied to it in the "Files" dialog.
+- **A conflict** has an amber mark in the tree and next to the field on the card, together with the file name. It is corrected only in edit mode: you click the right value below the field, and saving writes it to the ticked files. A difference with a view-only file stays marked until its owner corrects it.
+- **Not a conflict:** an empty field, letter case, and a birth surname in place of the married one when we know the birth surname. Any other difference gives a mark, including a photo, a note and the kind of relationship.
+- **Moving to another file:** tick the new file and click the bin next to the old one. One save does both.
+- **Copying many people:** the plus next to a file in the "Files" dialog. You can tick everyone, a branch, or those found by search. Data, photos, the e-mail address and relationships with those who are also in that file are copied. It is not possible without a full date of birth or an address.
+- **Removing:** the bin next to the file name. It takes effect after saving and can be undone until then. As long as a person stays in some file, they are visible.
+- **What is missing:** an empty field cannot hide a value from another file. Saving to several files is not a single operation: when it breaks off, the site says where it succeeded.
+
+## Signing in and starting
+
+- Signing in with Google is required, for viewing too.
+- After loading, the whole tree is visible and expanded (at most 400 cards). Families with no ties stand side by side. The first one is the family of the person whose `email` matches the signed-in account, and their card opens. When nobody matches, the family with the most descendants comes first. The address is entered on the person's card, while editing.
+- One address can belong to one person only. Everyone with access to the sheet can see it.
+
+- While the site waits for Google, it says so: a screen of its own when opening or creating a file, a small dialog when saving, and a spinner on the button elsewhere (`js/ui/progress.js`). Files already on screen are not read again when the list changes. Every save reads fresh ones.
+- An empty tree has one button, "Add yourself". Someone who can only view it gets "Other files" instead.
+
+## Access by link
+
+"Share" in the "Files" dialog lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person still signs in with Google and picks the files once. A link can be passed on, so it is better not to use it for data about the living.
+
+## Recommended split
+
+Split by who should see and edit, not by size. Best at a person who has died.
+
+- **Shared ancestors**: shared widely.
+- **My family**: a separate file with the living, shared with the closest relatives. It is opened together with the file of ancestors.
+
+## To check in a trial
+
+- Creating a sheet and its appearance in Google, a manual correction in a row.
+- The first save of a sheet with missing columns.
+- Creating a file, sharing it with a second account and saving from both.
+- Picking a shared file, also on a phone.
+- Selecting several files at once in the Google window, also inside a folder.
+- Speed with several hundred people with photos.
+
+## Out of scope for now
+
+- Permanently merging two files into one.

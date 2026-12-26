@@ -1,0 +1,238 @@
+// One tree made of the open files. `drive` knows where the files come from.
+import { tr } from '../i18n/i18n.js';
+import { unique } from '../lib/collections.js';
+import { appError } from '../lib/errors.js';
+import { applyStep, replay } from './edits.js';
+import { copyOf, differences, mergeTrees } from './merge.js';
+import { cleanTree, emptyTree } from './tree-format.js';
+import { setAccount } from './work-account.js';
+import { copyPeople } from './work-copy.js';
+import { Work } from './work.js';
+
+const quoted = (files) => files.map((f) => tr`“${f.name}”`).join(', ');
+
+export class Store {
+  constructor(drive) {
+    this.drive = drive;
+    this.names = new Map();
+    this.ready = [];
+    this.forgetEdits();
+  }
+
+  get email() {
+    return this.drive.email;
+  }
+
+  init() {
+    return this.drive.init();
+  }
+
+  // ---- Open files ----
+  /** `keepOrder`: this is a remembered set, so it keeps its order. */
+  async open(ids, { keepOrder = false } = {}) {
+    this.ids = unique([ids].flat());
+    this.mainFile = null;
+    this.names = new Map();
+    await this.readAll({ sort: !keepOrder, ready: this.ready });
+  }
+
+  add(ids) {
+    this.ids = unique([...this.ids, ...ids]);
+    this.useShown();
+  }
+
+  close(id) {
+    this.ids = this.ids.filter((x) => x !== id);
+    if (this.mainFile === id) this.mainFile = null;
+    this.useShown();
+  }
+
+  reorder(ids) {
+    this.ids = unique([...ids, ...this.ids]);
+    this.useShown();
+  }
+
+  /** Changing the list needs no second read of the files already on screen. Saves always read fresh ones. */
+  useShown() {
+    this.ready = [...this.ready, ...(this.shown || [])];
+    this.files = null;
+  }
+
+  /** Checks newly chosen files before they join the list. */
+  async check(ids) {
+    const { files, failed } = await this.readFiles(ids);
+    this.ready = files;
+    return { good: files.map((f) => f.id), bad: failed };
+  }
+
+  create(name) {
+    return this.drive.create(emptyTree(name));
+  }
+
+  // ---- Reading ----
+  async readFile(id) {
+    const about = await this.drive.peek(id);
+    this.names.set(id, about.name);
+    const { data, canEdit, canShare, issues } = await this.drive.read(id, about);
+    const tree = cleanTree(data);
+    return { id, name: tree.name, canEdit, canShare, issues, tree };
+  }
+
+  /** Having no access to one file does not block the others. */
+  async readFiles(ids, ready = []) {
+    const results = await Promise.all(
+      ids.map(
+        (id) =>
+          ready.find((file) => file.id === id) ||
+          this.readFile(id).catch((error) => {
+            if (error.offline) throw error;
+            return { id, error };
+          }),
+      ),
+    );
+    const failed = results
+      .filter((r) => r.error)
+      .map(({ id, error }) => ({
+        id,
+        error,
+        name: this.names.get(id) || tr`Chosen file`,
+        reason: error.message,
+        invalid: !!error.invalid,
+      }));
+    return { files: results.filter((r) => !r.error), failed };
+  }
+
+  /** `ready`: files read a moment ago, not to be read again. */
+  async readAll({ sort = false, ready = [] } = {}) {
+    this.ready = [];
+    const { files, failed } = await this.readFiles(this.ids, ready);
+    // Without the file we write to, the change would end up somewhere else.
+    const blocking = failed.find((f) => f.id === this.mainFile) || (!files.length && failed[0]);
+    if (blocking) throw blocking.error;
+    if (sort) {
+      const hasMe = (f) => f.tree.accounts.some((a) => a.email === this.email);
+      files.sort((a, b) => b.canEdit - a.canEdit || (a.canEdit && hasMe(b) - hasMe(a)));
+      this.ids = unique([...files.map((f) => f.id), ...this.ids]);
+    }
+    this.mainFile = files.find((f) => f.canEdit)?.id || null;
+    this.lost = failed;
+    this.files = files;
+    return files;
+  }
+
+  async load() {
+    const files = this.files || (this.steps.length ? this.shown : await this.readAll({ ready: this.ready }));
+    this.shown = files;
+    this.files = null; // the next load reads fresh files
+    const merged = mergeTrees(files);
+    const canEditPerson = (p) => p.sources.some((i) => files[i].canEdit);
+    return {
+      ...merged,
+      name: files[0].name,
+      files: files.map(({ tree, ...file }) => ({ ...file, count: tree.people.length })),
+      lost: this.lost,
+      differences: differences(files, merged),
+      copy: (id, i) => copyOf(files, merged, i, id),
+      emailIn: (id, i) =>
+        files[i].tree.accounts.find((a) => a.person === merged.local[i].get(id))?.email || '',
+      access: {
+        email: this.email,
+        canEdit: files.some((f) => f.canEdit),
+        me: merged.accounts.get(this.email) ?? null,
+        editable: new Set(merged.people.filter(canEditPerson).map((p) => p.id)),
+        accounts: Object.fromEntries([...merged.accounts].reverse().map(([email, id]) => [id, email])),
+      },
+    };
+  }
+
+  // ---- Changes ----
+  /** Always on fresh files, so other people's changes stay. Returns what `fn` returns. */
+  async change(fn) {
+    const work = new Work(await this.readAll());
+    const result = fn(work);
+    await this.writeAll(work.result());
+    this.files = work.files;
+    return result;
+  }
+
+  async writeAll(files) {
+    for (const [n, file] of files.entries()) {
+      try {
+        await this.drive.write(file.id, file.tree);
+      } catch (error) {
+        this.files = null;
+        if (n === 0) throw error;
+        throw appError(
+          tr`Saved only to: ${quoted(files.slice(0, n))}. Failed for: ${quoted(files.slice(n))}. ${error.message}`,
+          { rest: files.slice(n) },
+        );
+      }
+    }
+  }
+
+  addFirst(person) {
+    return this.change((work) => {
+      const id = work.create(0, person);
+      if (!person.deceased) setAccount(work, [0], id, this.email);
+    });
+  }
+
+  copyPeople(ids, file) {
+    return this.change((work) => copyPeople(work, ids, file));
+  }
+
+  // ---- Edit mode: changes wait in the browser for one shared save ----
+  /** `info` describes the change on the confirmation list. Returns the person's ID after the change. */
+  edit(id, card, info) {
+    const { files, saved, created } = applyStep(this.shown, { id, card });
+    this.steps.push({ id, card, info, created, saved, before: this.shown, after: files });
+    this.undone = [];
+    this.files = this.shown = files;
+    return saved;
+  }
+
+  /** Returns the change taken back. */
+  undoEdit() {
+    const step = this.steps.pop();
+    this.undone.push(step);
+    this.files = this.shown = step.before;
+    return step;
+  }
+
+  redoEdit() {
+    const step = this.undone.pop();
+    this.steps.push(step);
+    this.files = this.shown = step.after;
+    return step;
+  }
+
+  discardEdits() {
+    this.files = this.steps[0]?.before ?? this.shown;
+    this.forgetEdits();
+  }
+
+  forgetEdits() {
+    this.steps = [];
+    this.undone = [];
+  }
+
+  /**
+   * Every changed file is written once. `forced`: changes that should replace someone else's, `skipped`: left out.
+   * Returns new IDs of people: old → new.
+   */
+  async saveEdits({ forced, skipped = new Set() } = {}) {
+    const fresh = await this.readAll();
+    this.files = null; // after an error the screen keeps showing the changes from the browser
+    const steps = this.steps.filter((step) => !skipped.has(step));
+    const { files, changed, renamed } = replay(fresh, steps, forced);
+    try {
+      await this.writeAll(changed);
+    } catch (error) {
+      if (error.rest) this.forgetEdits(); // part of it is already on Drive, so the whole must not be repeated
+      throw error;
+    }
+    this.files = files;
+    this.forgetEdits();
+    return renamed;
+  }
+}

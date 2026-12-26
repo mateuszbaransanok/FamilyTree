@@ -1,0 +1,121 @@
+import { config } from '../config.js';
+import { filesDialog } from '../files/files-dialog.js';
+import { tr } from '../i18n/i18n.js';
+import { connectSearch, searchField } from '../person/search.js';
+import { TreeView } from '../tree/tree-view.js';
+import { $, html, onButtons, put } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { connectEditBar } from './edit-bar.js';
+import { helpDialog } from './help.js';
+import { preferenceButtons } from './preferences.js';
+
+const menuButton = (name, iconName, label) =>
+  html`<button data-${name} title="${label}" aria-label="${label}">${icon(iconName)}</button>`;
+
+const topbar = () =>
+  html`<header class="top">
+    <button class="brand" data-whole title="Show the whole tree">
+      <span class="logo">${icon('tree')}</span>
+      <h1>${config.siteName}</h1>
+    </button>
+    ${searchField(icon('search'), tr`Find a person`, '/')}
+    <nav class="menu" aria-label="Menu">
+      ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
+      ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
+      <button class="me" data-me></button>
+    </nav>
+  </header>`;
+
+const toolbar = () =>
+  html`<div class="floating toolbar" role="toolbar" aria-label="Tree view">
+    <div class="zoom">
+      <button class="icon" data-zoom-out aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
+      <output aria-label="Zoom level">100%</output>
+      <button class="icon" data-zoom-in aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
+    </div>
+    <button class="icon" data-fit aria-label="Fit to screen" title="Fit to screen">${icon('fit')}</button>
+    <hr />
+    <button data-fold title="Hide the last visible generation">${icon('fold')}Collapse</button>
+    <button data-unfold title="Show the next generation">${icon('unfold')}Expand</button>
+    <hr />
+    <button
+      data-single
+      role="switch"
+      aria-checked="false"
+      title="Opening one branch collapses all others at the same level"
+    >
+      <i></i>One at a time
+    </button>
+  </div>`;
+
+function createTree(app) {
+  return new TreeView($('.tree'), {
+    onPerson: (id) => {
+      if (id !== app.draft?.id) app.leaving(() => app.open(id));
+    },
+    onRoot: (id) => app.leaving(() => app.climb(id)),
+    isCovered: () => !app.isWide || app.panel.hidden,
+    onFolds: ({ canFold, canUnfold }) => {
+      $('[data-fold]').disabled = !canFold;
+      $('[data-unfold]').disabled = !canUnfold;
+    },
+    onZoom: (scale) => {
+      $('.toolbar output').textContent = `${Math.round(scale * 100)}%`;
+    },
+    marksOf: (id) => ({ hasConflict: app.conflictCounts.has(id), change: app.changeMarks.get(id) }),
+  });
+}
+
+/** Draws the top bar, the tree and the place for the person card. */
+export function renderShell(app) {
+  put(
+    app.root,
+    html`${topbar()}
+      <main>
+        <div
+          class="tree"
+          tabindex="0"
+          aria-label="Family tree. Arrow keys move it, plus and minus zoom."
+        ></div>
+        <div class="overlay">
+          ${toolbar()}
+          <button class="floating floating-button" data-map title="Map of the people visible in the tree">
+            ${icon('pin')}Map
+          </button>
+        </div>
+        <div class="edit-bar" hidden></div>
+        <aside class="panel" hidden aria-label="Person card"></aside>
+      </main>`,
+  );
+  app.panel = $('.panel');
+  app.editBar = $('.edit-bar');
+  connectEditBar(app.editBar, app);
+  const main = $('main');
+  for (const type of ['input', 'change', 'click']) main.addEventListener(type, () => app.showChanges());
+  const tree = createTree(app);
+  onButtons($('.toolbar'), {
+    zoomOut: () => tree.zoom(0.8),
+    zoomIn: () => tree.zoom(1.25),
+    fit: () => tree.fit(),
+    fold: () => tree.foldLast(),
+    unfold: () => tree.unfoldNext(),
+    single: (_, button) => {
+      tree.setSingle(!tree.single);
+      button.setAttribute('aria-checked', tree.single);
+    },
+  });
+  onButtons($('.top'), {
+    whole: () => app.leaving(() => app.showWhole()),
+    files: () => app.outsideEdit(() => filesDialog(app)),
+    help: helpDialog,
+    out: () => app.outsideEdit(() => app.askToSignOut()),
+    me: () => app.leaving(() => app.showMe()),
+  });
+  $('[data-map]').onclick = () => app.leaving(() => app.showMap());
+  connectSearch($('.find'), {
+    people: () => [...app.ix.byId.values()],
+    onPick: (id) => app.leaving(() => app.goTo(id)),
+  });
+  app.placeBackdrop($('.tree'));
+  return tree;
+}

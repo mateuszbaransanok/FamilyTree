@@ -1,0 +1,11 @@
+{
+  "name": "familytree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 serve.py",
+    "test": "node --import ./tests/helpers/english.js --test tests/*.test.mjs",
+    "lint": "npx --yes eslint@9 js tests && npx --yes prettier@3 --check .",
+    "format": "npx --yes prettier@3 --write ."
+  }
+}

@@ -1,0 +1,38 @@
+import { PARENT_KINDS, childWord, parentWord, partnerWord } from '../family/kinds.js';
+import { tr } from '../i18n/i18n.js';
+
+export const RELATIONS = {
+  parent: { title: tr`Parents`, whom: tr`parent|to add`, word: tr`parent` },
+  partner: { title: tr`Partners`, whom: tr`partner|to add`, word: tr`partner` },
+  child: { title: tr`Children`, whom: tr`child`, word: tr`child` },
+};
+
+export const relatives = (ix, id, relation) =>
+  ({ parent: ix.parents, partner: ix.partners, child: ix.children })[relation](id);
+
+export const closeRelatives = (ix, id) =>
+  [ix.partners, ix.parents, ix.children, ix.siblings].flatMap((list) => list(id));
+
+export function kindOf(ix, id, relation, other) {
+  if (relation === 'partner') return ix.kind(id, other);
+  return relation === 'parent' ? ix.parentKind(other, id) : ix.parentKind(id, other);
+}
+
+export function relationWord(sex, relation, kind) {
+  if (relation === 'partner') return partnerWord(sex, kind);
+  return relation === 'parent' ? parentWord(sex, kind) : childWord(sex, 1, kind);
+}
+
+/** Kinds from the point of view of a parent of this sex: father, adoptive father, stepfather. */
+export const parentWords = (sex) =>
+  Object.fromEntries(Object.keys(PARENT_KINDS).map((kind) => [kind, parentWord(sex, kind)]));
+
+/** A different kind of the same relationship in a later file. */
+export function kindDiffsOf(data, id, relation, other) {
+  const [a, b] = relation === 'parent' ? [other, id] : [id, other];
+  return data.kindDiffs.filter((diff) =>
+    relation === 'partner'
+      ? diff.relation === 'partner' && [diff.a, diff.b].includes(a) && [diff.a, diff.b].includes(b)
+      : diff.relation === 'parent' && diff.a === a && diff.b === b,
+  );
+}

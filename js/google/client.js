@@ -1,0 +1,136 @@
+// The drive.file scope: the site sees only files it created or that someone picked in it.
+import { tr } from '../i18n/i18n.js';
+import { appError } from '../lib/errors.js';
+import { readJson, writeJson } from '../lib/storage.js';
+import { loadScript } from './load-script.js';
+
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const ABOUT_ME = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)';
+const SESSION_KEY = 'familytree-session';
+
+const jsonRequest = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+function refusalError(status, { message, errors, details = [] }) {
+  const reasons = [errors?.[0]?.reason, ...details.map((d) => d.reason)].filter(Boolean).join(' ');
+  if (
+    /SERVICE_DISABLED|accessNotConfigured|API_KEY_SERVICE_BLOCKED/.test(reasons) ||
+    /denied on the service/i.test(message)
+  )
+    return new Error(
+      tr`The Google Sheets API or Google Drive API is not enabled in the Google project, or the site key does not allow it.`,
+    );
+  if (status === 404)
+    return appError(tr`You do not have access to this file, or it has to be chosen first.`, {
+      missing: true,
+    });
+  if (status === 429 || status >= 500 || /rateLimit/i.test(reasons))
+    return appError(tr`Google is not responding right now. Try again in a minute.`, { offline: true });
+  if (/storageQuota/i.test(reasons)) return new Error(tr`The owner’s Google Drive is full.`);
+  if (status === 403)
+    return new Error(tr`Google does not allow this change. Check that you can edit the file.`);
+  if (/not supported for this document/i.test(message))
+    return appError(tr`This file is not a Google Sheet with a tree.`, { missing: true, invalid: true });
+  return new Error(tr`Google rejected the request (${status}): ${message || tr`no reason given`}`);
+}
+
+export class GoogleClient {
+  /** `askToSignIn` shows a request to sign in again, because Google opens its window only after a click. */
+  constructor(config, askToSignIn) {
+    this.config = config;
+    this.askToSignIn = askToSignIn;
+  }
+
+  /** The sign-in outlives the tab, but Google gives a site without a server access for only an hour. Later one click renews it for `knownEmail`. */
+  async init() {
+    await loadScript('https://accounts.google.com/gsi/client');
+    this.session = readJson(localStorage, SESSION_KEY);
+    this.knownEmail = this.session?.email;
+    if (this.hasSession()) this.email = this.knownEmail;
+    addEventListener('storage', ({ key, newValue }) => {
+      if (key === SESSION_KEY && !newValue) location.reload(); // signed out in another tab
+    });
+  }
+
+  // ---- Signing in ----
+  hasSession() {
+    return this.session?.until > Date.now();
+  }
+
+  requestToken() {
+    const { oauth2 } = google.accounts;
+    const account = this.email || this.knownEmail || '';
+    return new Promise((resolve, reject) => {
+      const onToken = (response) => {
+        if (response.error) reject(new Error(tr`Google did not confirm the sign-in. Try again.`));
+        else if (!oauth2.hasGrantedAllScopes(response, SCOPE))
+          reject(
+            new Error(
+              tr`Tick the permission for Drive files. Without it the site has nowhere to save the tree.`,
+            ),
+          );
+        else resolve(response);
+      };
+      oauth2
+        .initTokenClient({
+          client_id: this.config.googleClientId,
+          scope: SCOPE,
+          login_hint: account,
+          prompt: account ? '' : 'select_account',
+          callback: onToken,
+          error_callback: () => reject(new Error(tr`The sign-in window was closed or blocked.`)),
+        })
+        .requestAccessToken();
+    });
+  }
+
+  async signIn() {
+    const previous = this.email;
+    const { access_token: token, expires_in: seconds } = await this.requestToken();
+    this.session = { token, until: Date.now() + (seconds - 60) * 1000 };
+    const { user } = await this.call(ABOUT_ME);
+    this.email = this.session.email = user.emailAddress.toLowerCase();
+    writeJson(localStorage, SESSION_KEY, this.session);
+    if (previous && previous !== this.email) location.reload();
+  }
+
+  signOut() {
+    localStorage.removeItem(SESSION_KEY);
+    location.href = location.pathname;
+  }
+
+  /** Several requests at once share one window. */
+  async ensureSession() {
+    if (this.hasSession()) return;
+    this.pendingSignIn ??= this.askToSignIn(() => this.signIn()).finally(() => {
+      this.pendingSignIn = null;
+    });
+    await this.pendingSignIn;
+  }
+
+  // ---- Requests ----
+  async call(url, options = {}, isRetry = false) {
+    await this.ensureSession();
+    const { token } = this.session;
+    const headers = { ...options.headers, Authorization: `Bearer ${token}` };
+    const response = await fetch(url, { ...options, headers }).catch(() => {
+      throw appError(tr`No connection to Google Drive. Check your internet connection and try again.`, {
+        offline: true,
+      });
+    });
+    if (response.status === 401 && !isRetry) {
+      if (this.session?.token === token) this.session = null;
+      return this.call(url, options, true);
+    }
+    if (response.ok) return response.status === 204 ? null : response.json();
+    const { error = {} } = await response.json().catch(() => ({}));
+    throw refusalError(response.status, error);
+  }
+
+  send(method, url, body) {
+    return this.call(url, jsonRequest(method, body));
+  }
+}

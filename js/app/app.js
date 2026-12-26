@@ -1,0 +1,379 @@
+import { config } from '../config.js';
+import { Store } from '../data/store.js';
+import { buildIndex, defaultRoot } from '../family/family-index.js';
+import { DriveFiles } from '../google/drive-files.js';
+import { tr } from '../i18n/i18n.js';
+import { mapDialog } from '../map/map-dialog.js';
+import { changeCount, changeMarks, commitDraft } from '../person/commit.js';
+import { conflictCounts } from '../person/conflicts.js';
+import { isDirty } from '../person/draft.js';
+import { renderPanel } from '../person/panel.js';
+import { confirmSave, writeChanges } from '../person/save.js';
+import { backdrop } from '../tree/backdrop.js';
+import { avatar } from '../ui/avatar.js';
+import { confirmDialog } from '../ui/dialog.js';
+import { $, html, put } from '../ui/dom.js';
+import { showError, toast } from '../ui/feedback.js';
+import { during } from '../ui/progress.js';
+import { drawEditBar } from './edit-bar.js';
+import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
+import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
+import { renderShell } from './shell.js';
+
+/** The sign-in expires after an hour. Google only opens its window after a click, hence the question. */
+async function askToSignIn(signIn) {
+  const confirmed = await confirmDialog(
+    tr`Sign in again`,
+    tr`Your Google sign-in has expired. Your unsaved changes are still here.`,
+    tr`Sign in`,
+    { kind: 'primary' },
+  );
+  if (!confirmed) throw new Error(tr`You need to sign in again.`);
+  await signIn();
+}
+
+export class App {
+  /** From this width the person card stays on the right. On a phone it slides up from the bottom. */
+  wideScreen = matchMedia('(min-width:680px)');
+
+  constructor(root) {
+    this.root = root;
+    this.store = new Store(new DriveFiles(config, askToSignIn));
+    this.placeBackdrop = backdrop();
+    this.reset();
+    this.wideScreen.onchange = () => this.onWidthChange();
+  }
+
+  get isWide() {
+    return this.wideScreen.matches;
+  }
+
+  /** Whose card opens at the start: mine, or the family founder when no card has my account. */
+  get home() {
+    return this.access.me || defaultRoot(this.ix);
+  }
+
+  get isCardPinned() {
+    return this.isWide && !this.isCardClosed;
+  }
+
+  // ---- Start and files ----
+  reset() {
+    this.tree = this.draft = this.selected = null;
+    this.isCardClosed = this.isEditing = false;
+    this.store.forgetEdits();
+  }
+
+  async run() {
+    try {
+      await this.store.init();
+      await this.start();
+    } catch (error) {
+      console.error(error);
+      errorGate(this, error);
+    }
+  }
+
+  async start() {
+    if (!this.store.email) {
+      loginGate(this);
+      return;
+    }
+    const { ids, fromLink, keepOrder } = filesToOpen();
+    if (!ids.length) {
+      filesGate(this);
+      return;
+    }
+    try {
+      await this.openTree(ids, { keepOrder });
+    } catch (error) {
+      if (!error.missing) throw error;
+      filesGate(this, error.trashed || error.invalid ? [] : fromLink);
+      if (error.invalid) toast(error.message, true);
+    }
+  }
+
+  async openTree(ids, options) {
+    const message = [ids].flat().length > 1 ? tr`Opening the files…` : tr`Opening the file…`;
+    await during(
+      message,
+      async () => {
+        await this.store.open(ids, options);
+        this.remember();
+        this.reset();
+        await this.reload();
+      },
+      { isWhole: true },
+    );
+    const { files, lost } = this.data;
+    if (files.some((file) => file.issues.length))
+      toast(tr`The sheet has entries to fix. See the list under the triangle in “Files”.`);
+    else if (lost.length)
+      toast(tr`Files not opened: ${lost.map((file) => file.name).join(', ')}. See the reason in “Files”.`);
+  }
+
+  remember() {
+    rememberFiles(this.store.ids);
+  }
+
+  /** Closes all files and returns to the first screen. */
+  forget() {
+    forgetFiles();
+    this.reset();
+    filesGate(this);
+  }
+
+  signOut() {
+    forgetEverything();
+    this.store.drive.signOut();
+  }
+
+  async askToSignOut() {
+    const confirmed = await confirmDialog(
+      tr`Sign out?`,
+      tr`Signed in as ${this.store.email}. The site will forget your open files and their order, so you will choose them again next time. The sheets stay on Drive.`,
+      tr`Sign out`,
+    );
+    if (confirmed) this.signOut();
+  }
+
+  // ---- Refreshing ----
+  async reload() {
+    const data = await this.store.load();
+    this.data = data;
+    this.access = data.access;
+    this.ix = buildIndex(data);
+    this.conflictCounts = conflictCounts(data);
+    if (!data.people.length) {
+      this.tree = this.draft = this.selected = null;
+      emptyTreeGate(this);
+      return;
+    }
+    this.tree ??= renderShell(this);
+    this.showAccount();
+    this.refreshTree();
+    this.refreshPanel();
+    this.showChanges();
+  }
+
+  showAccount() {
+    const { me, email } = this.access;
+    const button = $('.me', this.root);
+    const face = me
+      ? avatar(this.ix.byId.get(me))
+      : html`<span class="mono">${email[0].toUpperCase()}</span>`;
+    const action = me ? tr`Show me in the tree` : tr`Your account is not linked to anyone in the tree`;
+    put(button, face);
+    button.title = tr`${action}\nSigned in as ${email}`;
+    button.setAttribute('aria-label', button.title);
+  }
+
+  /** A person may have got a new ID when their data moved to another file, or may be gone. */
+  current(id) {
+    const now = id && this.data.canon(id);
+    return this.ix.byId.has(now) ? now : null;
+  }
+
+  refreshTree() {
+    const { tree, ix } = this;
+    this.selected = tree.selected = this.current(this.selected);
+    tree.focus = this.current(tree.focus);
+    if (!ix.byId.has(this.draft?.id)) this.draft = null;
+    this.changeMarks = changeMarks(this);
+    const isFirst = !tree.layout;
+    tree.setData(ix, this.home);
+    if (isFirst) this.showWhole();
+    else {
+      tree.render();
+      tree.refit();
+    }
+  }
+
+  refreshPanel() {
+    if (this.selected) this.renderPanel();
+    else if (this.isCardPinned) this.select(this.home);
+    else this.closePanel();
+  }
+
+  onWidthChange() {
+    if (!this.tree) return;
+    this.tree.setInset(0);
+    if (this.draft || this.isCardPinned) this.select(this.selected || this.home);
+    else this.closePanel();
+  }
+
+  // ---- Person card ----
+  renderPanel() {
+    if (this.selected && !this.panel.hidden) renderPanel(this.panel, this, this.selected);
+  }
+
+  select(id) {
+    if (this.draft?.id !== id) this.draft = null;
+    this.selected = id;
+    this.panel.hidden = this.isCardClosed = false;
+    this.renderPanel();
+    this.panel.scrollTop = 0;
+    this.tree.setInset(this.isWide ? 0 : this.panel.offsetHeight);
+    this.tree.select(id);
+  }
+
+  /** A click on an avatar. A card that is only just appearing must not cover that person. */
+  open(clicked) {
+    const id = this.current(clicked);
+    if (!id) return;
+    const wasHidden = this.panel.hidden;
+    this.select(id);
+    if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
+  }
+
+  /** On a phone the card hides itself to reveal the tree. On a computer only the X button closes it (`force`). */
+  closePanel({ force = false } = {}) {
+    if (!this.panel || (this.isWide && !force)) return;
+    this.isCardClosed = force;
+    this.panel.hidden = true;
+    this.draft = this.selected = null;
+    this.tree.setInset(0);
+    this.tree.select(null);
+  }
+
+  // ---- Edit mode ----
+  startEdit() {
+    this.isEditing = true;
+    this.renderPanel();
+    this.showChanges();
+  }
+
+  showChanges() {
+    drawEditBar(this.editBar, this);
+    const marks = changeMarks(this);
+    if (String([...marks]) === String([...this.changeMarks])) return;
+    this.changeMarks = marks;
+    this.tree.drawCards();
+  }
+
+  /** Adds the open card to the changes waiting to be saved. Returns false when something in it needs correcting. */
+  async commit() {
+    try {
+      if (commitDraft(this)) await this.reload();
+      return true;
+    } catch (error) {
+      const { elements } = $('form', this.panel);
+      const input = error.field === 'files' ? $('[data-files] input', this.panel) : elements[error.field];
+      showError(this.panel, error.message, input);
+      return false;
+    }
+  }
+
+  async leaving(fn) {
+    if (await this.commit()) await fn();
+  }
+
+  /** Changes in the open card count as the last one. When they cannot be added to the list, they are just dropped. */
+  async undoEdit() {
+    const canUndo = !isDirty(this) || this.commitQuietly();
+    const step = canUndo && this.store.undoEdit();
+    await this.showStep(step && (step.id ?? step.info.person.id));
+  }
+
+  async redoEdit() {
+    await this.showStep(this.store.redoEdit().saved);
+  }
+
+  commitQuietly() {
+    try {
+      return commitDraft(this);
+    } catch {
+      return false;
+    }
+  }
+
+  /** After undo and redo an open card shows the person it was about. */
+  async showStep(id) {
+    this.draft = null;
+    if (id && !this.panel.hidden) this.selected = id;
+    await this.reload();
+  }
+
+  /** Ends editing without saving. Returns false when the user wants to go back to the unsaved changes. */
+  async leaveEdit() {
+    if (!this.isEditing) return true;
+    const count = changeCount(this);
+    const confirmed =
+      !count ||
+      (await confirmDialog(
+        tr`Discard changes?`,
+        tr`Unsaved changes will be lost. Changes: ${count}.`,
+        tr`Discard changes`,
+        { back: tr`Keep editing` },
+      ));
+    if (!confirmed) return false;
+    this.store.discardEdits();
+    await this.endEdit();
+    return true;
+  }
+
+  /** Files, language and account are changed outside edit mode. */
+  async outsideEdit(fn) {
+    if (await this.leaveEdit()) await fn();
+  }
+
+  /** One save for everyone who was changed. */
+  async save() {
+    if (!(await this.commit())) return;
+    if (this.store.steps.length) {
+      if (!(await confirmSave(this.store))) return;
+      const renamed = await writeChanges(this.store);
+      if (!renamed) return;
+      this.selected = renamed.get(this.selected) ?? this.selected;
+      this.tree.focus = renamed.get(this.tree.focus) ?? this.tree.focus;
+    }
+    await this.endEdit();
+  }
+
+  async endEdit() {
+    this.draft = null;
+    this.isEditing = false;
+    await this.reload();
+  }
+
+  // ---- Moving around the tree ----
+  goTo(person) {
+    const id = this.current(person);
+    if (!id) return;
+    this.select(id);
+    if (this.tree.reveal(id)) return;
+    this.tree.setFocus(null); // someone outside a single-person tree is found by going back to the whole one
+    if (!this.tree.reveal(id)) this.tree.setFocus(id);
+  }
+
+  /** Changes the root and shows that person's card. On a phone the card stays closed. */
+  climb(person, focus = person) {
+    const id = this.current(person);
+    if (!id) return;
+    if (this.isCardPinned) this.select(id);
+    else this.closePanel();
+    this.tree.setFocus(focus && id);
+  }
+
+  showWhole() {
+    this.climb(this.home, null);
+  }
+
+  showMe() {
+    const { me, email } = this.access;
+    if (me) this.goTo(me);
+    else
+      toast(
+        tr`No card has the account ${email} yet. Open your card, choose “Edit” and enter this address in the basic details.`,
+      );
+  }
+
+  /** A map of the people visible in the tree. `id`: whom to start with. */
+  showMap(id) {
+    const ids = new Set([...this.tree.visibleIds(), id].filter(Boolean));
+    mapDialog(
+      [...ids].map((x) => this.ix.byId.get(x)),
+      { focusId: id, onPerson: (x) => this.leaving(() => this.goTo(x)) },
+    );
+  }
+}

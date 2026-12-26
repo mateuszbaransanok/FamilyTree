@@ -1,0 +1,159 @@
+import { coupleLink, pairKey, parentKey, parentLink } from '../family/links.js';
+import { unique } from '../lib/collections.js';
+import {
+  FIELD_NAMES,
+  PHOTO_FIELDS,
+  TEXT_FIELDS,
+  copyField,
+  equal,
+  isBehind,
+  isMoreExact,
+  gravePinOf,
+  valueOf,
+} from './fields.js';
+import { matchPeople } from './match.js';
+import { numberOf } from './tree-format.js';
+
+const MERGED_KEYS = [...TEXT_FIELDS, 'sex', ...PHOTO_FIELDS];
+
+/** A person gets the ID from the topmost file they are in. */
+function canonicalIds(files, same) {
+  const groupOf = new Map();
+  for (const ids of same) {
+    const group = unique(ids.flatMap((id) => groupOf.get(id) || [id]));
+    group.forEach((id) => groupOf.set(id, group));
+  }
+  const first = new Map();
+  for (const { tree } of files)
+    for (const { id } of tree.people)
+      for (const other of groupOf.get(id) || [id]) if (!first.has(other)) first.set(other, id);
+  return (id) => first.get(id) ?? id;
+}
+
+function fillGaps(person, copy) {
+  for (const key of MERGED_KEYS)
+    if (!person[key] || isMoreExact(key, copy[key], person[key])) person[key] = copy[key];
+  person.deceased ||= copy.deceased;
+  if (!gravePinOf(person)) copyField(person, copy, 'grave_pin');
+}
+
+function mergePeople(files, canon) {
+  const byId = new Map();
+  const local = files.map(() => new Map());
+  files.forEach(({ tree }, file) => {
+    for (const copy of tree.people) {
+      const id = canon(copy.id);
+      const person = byId.get(id);
+      local[file].set(id, copy.id);
+      if (person) {
+        person.sources.push(file);
+        fillGaps(person, copy);
+      } else byId.set(id, { ...copy, id, home: file, sources: [file] });
+    }
+  });
+  return { byId, local };
+}
+
+function mergeRelations(files, canon) {
+  const holders = new Map();
+  const kinds = new Map();
+  const parentsOf = new Map();
+  const parentChild = [];
+  const partnerships = [];
+  const skipped = [];
+  const kindDiffs = [];
+
+  const isAncestorOrSelf = (target, id, seen = new Set()) => {
+    if (id === target) return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return (parentsOf.get(id) || []).some((l) => isAncestorOrSelf(target, l.parent_id, seen));
+  };
+  const cannotBeParent = (parent, child, kind) => {
+    const biological = (parentsOf.get(child) || []).filter((l) => l.kind === 'biological');
+    return (kind === 'biological' && biological.length >= 2) || isAncestorOrSelf(child, parent);
+  };
+  /** Returns true for the first occurrence of a relationship. */
+  const claim = (key, file, link) => {
+    const owners = holders.get(key);
+    if (!owners) {
+      holders.set(key, [file]);
+      kinds.set(key, link.kind);
+      return true;
+    }
+    if (!owners.includes(file)) {
+      owners.push(file);
+      if (kinds.get(key) !== link.kind) kindDiffs.push({ ...link, file });
+    }
+    return false;
+  };
+
+  const addParent = (link, file) => {
+    const parent = canon(link.parent_id);
+    const child = canon(link.child_id);
+    const { kind } = link;
+    const key = parentKey(parent, child);
+    if (!holders.has(key) && cannotBeParent(parent, child, kind)) skipped.push({ parent, child, file });
+    else if (claim(key, file, { relation: 'parent', a: parent, b: child, kind })) {
+      const merged = parentLink(parent, child, kind);
+      parentsOf.set(child, [...(parentsOf.get(child) || []), merged]);
+      parentChild.push(merged);
+    }
+  };
+  const addCouple = (link, file) => {
+    const a = canon(link.a_id);
+    const b = canon(link.b_id);
+    const { kind } = link;
+    if (a !== b && claim(pairKey(a, b), file, { relation: 'partner', a, b, kind }))
+      partnerships.push(coupleLink(a, b, kind));
+  };
+  files.forEach(({ tree }, file) => {
+    tree.parentChild.forEach((link) => addParent(link, file));
+    tree.partnerships.forEach((link) => addCouple(link, file));
+  });
+  return { parentChild, partnerships, holders, skipped, kindDiffs };
+}
+
+function mergeAccounts(files, canon) {
+  const accounts = new Map();
+  for (const { tree } of files)
+    for (const { email, person } of tree.accounts)
+      if (!accounts.has(email)) accounts.set(email, canon(person));
+  return accounts;
+}
+
+/** Merges files into one tree. When they differ, the file higher on the list wins. `same`: groups of IDs of the same people. */
+export function mergeTrees(files, same = matchPeople(files)) {
+  const canon = canonicalIds(files, same);
+  const { byId, local } = mergePeople(files, canon);
+  return {
+    people: [...byId.values()],
+    byId,
+    local,
+    canon,
+    accounts: mergeAccounts(files, canon),
+    ...mergeRelations(files, canon),
+  };
+}
+
+/** The person as written in one file, without filling gaps from the others. */
+export const copyOf = (files, merged, file, id) =>
+  files[file].tree.people.find((p) => p.id === merged.local[file].get(id));
+
+/** What the files hold differently from the screen (`theirs`) or lack (`theirs` empty). */
+export function differences(files, merged) {
+  const compare = (p, file, copy, field) => {
+    const mine = valueOf(p, field);
+    const raw = valueOf(copy, field);
+    const theirs = isBehind(p, field, raw) ? '' : raw;
+    const isSilent = !theirs && file === p.home;
+    if (!mine || isSilent || equal(field, mine, raw)) return [];
+    return [{ id: p.id, file, nr: numberOf(copy.id), field, mine, theirs }];
+  };
+  return merged.people.flatMap((p) =>
+    p.sources.flatMap((file) => {
+      const copy = copyOf(files, merged, file, p.id);
+      return FIELD_NAMES.flatMap((field) => compare(p, file, copy, field));
+    }),
+  );
+}

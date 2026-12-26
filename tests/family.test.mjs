@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ourTree } from './helpers/families.js';
+import { kinFamily } from './helpers/kin-family.js';
+import { buildIndex, defaultRoot } from '../js/family/family-index.js';
+import { parseDate, showDate } from '../js/family/dates.js';
+import { relations } from '../js/family/kin.js';
+import { childWord, parentWord, partnerWord } from '../js/family/kinds.js';
+
+const ix = buildIndex(ourTree());
+
+test('names of relatives', () => {
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((d) => childWord('F', d)),
+    ['', 'daughter', 'granddaughter', 'great-granddaughter', 'great-great-granddaughter'],
+  );
+  assert.deepEqual(
+    ['M', 'F', ''].map((s) => parentWord(s)),
+    ['father', 'mother', 'parent'],
+  );
+  assert.deepEqual(
+    [
+      parentWord('F', 'step'),
+      parentWord('M', 'adoptive'),
+      childWord('M', 1, 'step'),
+      childWord('M', 2, 'step'),
+    ],
+    ['stepmother', 'adoptive father', 'stepson', 'grandson'],
+  );
+  assert.equal(partnerWord('F', ix.kind('henryk', 'lucyna')), 'ex-wife');
+  assert.equal(partnerWord('F', ix.kind('robert', 'barbara')), 'partner');
+  assert.equal(defaultRoot(ix), 'jan');
+});
+
+test('dates', () => {
+  for (const [typed, saved] of [
+    ['12.5.1943', '1943-05-12'],
+    ['1943-5-2', '1943-05-02'],
+    ['', ''],
+  ])
+    assert.equal(parseDate(typed), saved);
+  for (const bad of ['1943', '05.1943', 'ca. 1890', '31.02.1950', '1.13.1943', 'long ago'])
+    assert.equal(parseDate(bad), null);
+  assert.equal(showDate('1943-05-12'), '12.05.1943');
+  assert.equal(showDate('1890'), '1890', 'an incomplete date from the sheet is shown as it is');
+});
+
+test('captions say who everyone is to the selected person', () => {
+  const family = kinFamily();
+  assert.deepEqual(Object.fromEntries(relations(family, 'me')), {
+    grandfather: 'grandfather',
+    grandmother: 'grandmother',
+    father: 'father',
+    mother: 'mother',
+    uncle: 'uncle',
+    aunt: 'aunt',
+    cousin: 'cousin',
+    brother: 'brother',
+    brothersWife: 'sister-in-law',
+    brothersFatherInLaw: 'sister-in-law’s father',
+    niece: 'niece',
+    wife: 'wife',
+    fatherInLaw: 'father-in-law',
+    wifesSister: 'sister-in-law',
+    exWife: 'ex-wife',
+    daughter: 'daughter',
+    sonInLaw: 'son-in-law',
+    grandson: 'grandson',
+    grandsonsWife: 'grandson’s wife',
+    cousinsPartner: 'cousin’s partner',
+    halfSister: 'half-sister',
+    fathersPartner: 'father’s partner',
+    greatGrandson: 'great-grandson',
+    wifesGrandfather: 'wife’s grandfather',
+  });
+  assert.equal(relations(family, 'exWife').get('brother'), 'ex-husband’s brother');
+  assert.equal(relations(family, null).size, 0);
+  for (const id of ix.byId.keys())
+    for (const word of relations(ix, id).values()) assert.ok(!/undefined|null/.test(word), word);
+});

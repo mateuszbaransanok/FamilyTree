@@ -1,0 +1,75 @@
+import { followGestures } from './gestures.js';
+
+const MIN_SCALE = 0.12;
+const MAX_SCALE = 2;
+const READABLE_SCALE = 0.75;
+const FAR_SCALE = 0.45;
+const MARGIN = 48;
+const TOOLBAR = 40;
+const EDIT_BAR = 24;
+
+/** Panning and scale. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
+export class Viewport {
+  constructor(el, world, onZoom) {
+    Object.assign(this, { el, world, onZoom, x: 0, y: 0, scale: 1, insetBottom: 0, fitted: false });
+    this.gestures = followGestures(el, this);
+  }
+
+  get wasDragged() {
+    return this.gestures.wasDragged;
+  }
+
+  size() {
+    return { w: this.el.clientWidth, h: this.el.clientHeight - this.insetBottom };
+  }
+
+  apply(isSmooth) {
+    this.world.classList.toggle('smooth', isSmooth);
+    this.world.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.scale})`;
+    this.el.classList.toggle('far', this.scale < FAR_SCALE);
+    this.onZoom(this.scale);
+  }
+
+  move(dx, dy, isSmooth = false) {
+    this.fitted = false;
+    this.x += dx;
+    this.y += dy;
+    this.apply(isSmooth);
+  }
+
+  /** The screen point (cx, cy) stays in place. */
+  zoom(factor, { x: cx, y: cy } = { x: this.size().w / 2, y: this.size().h / 2 }, isSmooth = true) {
+    const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, this.scale * factor));
+    const ratio = scale / this.scale;
+    this.fitted = false;
+    this.scale = scale;
+    this.x = cx - (cx - this.x) * ratio;
+    this.y = cy - (cy - this.y) * ratio;
+    this.apply(isSmooth);
+  }
+
+  center(node) {
+    const { w, h } = this.size();
+    this.fitted = false;
+    this.scale = Math.max(this.scale, READABLE_SCALE);
+    this.x = w / 2 - node.x * this.scale;
+    this.y = h / 2 - (node.y + node.h / 2) * this.scale;
+    this.apply(true);
+  }
+
+  /** When the whole does not fit at the smallest scale, the `anchor` card goes in the middle. */
+  fit({ x0, x1, y0, y1 }, anchor, minScale) {
+    const { w, h } = this.size();
+    const full = Math.min((w - MARGIN * 2) / (x1 - x0), (h - MARGIN * 2 - TOOLBAR - EDIT_BAR) / (y1 - y0), 1);
+    const scale = Math.max(full, minScale);
+    const isTooWide = full < scale && (x1 - x0) * scale > w;
+    const isTooHigh = (y1 - y0) * scale > h - MARGIN * 2 - EDIT_BAR;
+    this.fitted = true;
+    this.scale = scale;
+    this.x = w / 2 - (isTooWide ? anchor.x : (x0 + x1) / 2) * scale;
+    this.y = isTooHigh
+      ? MARGIN + EDIT_BAR - y0 * scale
+      : (h - TOOLBAR + EDIT_BAR) / 2 - ((y0 + y1) / 2) * scale;
+    this.apply(true);
+  }
+}

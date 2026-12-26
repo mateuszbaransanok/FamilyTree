@@ -1,0 +1,111 @@
+// Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
+import { gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
+import { fullName } from '../family/names.js';
+import { placeDialog } from '../map/place-dialog.js';
+import { townDialog } from '../map/town-dialog.js';
+import { avatar } from '../ui/avatar.js';
+import { cropDialog } from '../ui/crop-dialog.js';
+import { $, put } from '../ui/dom.js';
+import { busy } from '../ui/feedback.js';
+import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
+import { LABELS, fieldOf } from './labels.js';
+import { gravePhotoContent } from './person-fields.js';
+
+const GRAVE_PHOTO_SIZE = 800;
+
+/** `namePlaceholder`: the heading while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
+export function personForm(el, { ix }, state, { namePlaceholder, onChange = () => {}, onSelect = () => {} }) {
+  const { base, values, newPhotos, initial } = state;
+  const inputs = $('form', el).elements;
+
+  // ---- Refreshing parts ----
+  const drawFace = () =>
+    put(
+      $('[data-face]', el),
+      avatar(values.first_name ? values : base, photoUrl(newPhotos.photo || values.photo)),
+    );
+  const drawGravePhoto = () =>
+    put(
+      $('[data-grave-photo]', el),
+      gravePhotoContent(photoUrl(newPhotos.grave_photo || values.grave_photo)),
+    );
+  const drawDeath = () => {
+    $('[data-dead]', el).hidden = !values.deceased;
+    const account = $('[data-account]', el);
+    if (account) account.hidden = values.deceased && !values.account;
+  };
+  const drawGravePin = () => {
+    $('[data-grave-at]', el).textContent = valueOf(values, 'grave_pin');
+  };
+
+  // ---- Changes ----
+  const setGravePin = (at) => {
+    Object.assign(values, gravePinPatch(at));
+    drawGravePin();
+    onChange('grave_pin');
+  };
+  const copyGrave = (other) => {
+    const { cemetery } = ix.byId.get(other);
+    if (!values.cemetery) inputs.cemetery.value = values.cemetery = cemetery || '';
+    setGravePin(gravePinOf(ix.byId.get(other)));
+  };
+  const setPhoto = async (field, input) => {
+    let [file] = input.files;
+    if (!file) return;
+    if (field === 'photo') {
+      input.value = ''; // so that the same photo can be chosen and cropped again
+      file = await cropDialog(file);
+      if (!file) return;
+    } else file = await shrink(file, GRAVE_PHOTO_SIZE);
+    newPhotos[field] = await toDataUrl(file);
+    values[field] = initial[field];
+    if (field === 'photo') drawFace();
+    else drawGravePhoto();
+    onChange(field);
+  };
+
+  // ---- Events ----
+  el.oninput = ({ target }) => {
+    const { name, type } = target;
+    if (type === 'file' || !(name in values)) return;
+    values[name] = type === 'checkbox' ? target.checked : target.value;
+    if (name === 'deceased') drawDeath();
+    if (name === 'first_name' || name === 'last_name') {
+      $('[data-name]', el).textContent = fullName(values) || namePlaceholder;
+      if (!newPhotos.photo && !values.photo) drawFace();
+    }
+    onChange(fieldOf(name));
+  };
+  el.onchange = ({ target }) => {
+    if (target.type === 'file') busy(null, () => setPhoto(target.name, target));
+    if ('sameGrave' in target.dataset && target.value) copyGrave(target.value);
+    onSelect(target);
+  };
+
+  drawFace();
+  drawGravePhoto();
+  drawDeath();
+  drawGravePin();
+  return {
+    drawFace,
+    drawGravePhoto,
+    drawDeath,
+    setGravePin,
+    findTown: (field) =>
+      townDialog({
+        title: LABELS[field],
+        typed: values[field],
+        onPick: (text) => {
+          inputs[field].value = values[field] = text;
+          onChange(field);
+        },
+      }),
+    openGraveMap: () =>
+      placeDialog({
+        title: LABELS.cemetery,
+        name: values.cemetery,
+        at: gravePinOf(values),
+        onDone: setGravePin,
+      }),
+  };
+}

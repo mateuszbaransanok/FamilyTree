@@ -1,0 +1,156 @@
+import { gravePinOf, showPin } from '../data/fields.js';
+import { showDate } from '../family/dates.js';
+import { fullName, isDead, lifespan } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
+import { directionsUrl } from '../map/links.js';
+import { avatar } from '../ui/avatar.js';
+import { html, onButtons, put } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { photoUrl } from '../ui/images.js';
+import { conflictsOf, fileNames, otherValues, warningLine } from './conflicts.js';
+import { closeButton, personLine } from './entry.js';
+import { kindName } from './labels.js';
+import { RELATIONS, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
+
+const photoLink = (photo, content) =>
+  html`<a href="${photoUrl(photo)}" target="_blank" rel="noopener">${content}</a>`;
+
+const header = (p, others) =>
+  html`<header class="person-head">
+    ${p.photo ? photoLink(p.photo, avatar(p)) : avatar(p)}
+    <div>
+      <h2>${fullName(p)}</h2>
+      ${p.maiden_name && html`<p>born ${p.maiden_name}</p>`}
+      ${others('first_name', 'last_name', 'maiden_name', 'sex', 'photo')}
+    </div>
+  </header>`;
+
+// ---- Basic information ----
+const fact = (label, values, extra = '') => {
+  const known = values.filter(Boolean);
+  return html`<div>
+    <dt>${label}</dt>
+    <dd>
+      ${known.length ? html`<span>${known.join(', ')}</span>` : html`<span class="none">not given</span>`}${extra}
+    </dd>
+  </div>`;
+};
+
+const graveButtons = (at) =>
+  html`<div class="actions left">
+    <button class="btn" data-map>${icon('pin')} On the map</button>
+    <a class="btn" href="${directionsUrl(at)}" target="_blank" rel="noopener">Directions</a>
+  </div>`;
+
+const gravePhoto = (photo, others) =>
+  photo &&
+  html`${photoLink(
+    photo,
+    html`<img src="${photoUrl(photo)}" alt="Photo of the grave" loading="lazy" />`,
+  )}${others('grave_photo')}`;
+
+function facts(p, account, others) {
+  const dead = isDead(p);
+  const gravePin = gravePinOf(p);
+  const buried = html`${others('cemetery', 'grave_pin')}
+  ${gravePhoto(p.grave_photo, others)}${gravePin && graveButtons(gravePin)}`;
+  return html`<section>
+    <h3>Basic details</h3>
+    <dl class="facts">
+      ${
+        (!dead || account) &&
+        html`<div>
+          <dt>Linked Google account</dt>
+          <dd>${account ? html`<span>${account}</span>` : html`<span class="none">none</span>`}</dd>
+        </div>`
+      }
+      ${fact(tr`Date and place of birth`, [showDate(p.birth_date), p.birth_place], others('birth_date', 'birth_place'))}
+      ${dead && fact(tr`Date of death`, [showDate(p.death_date)], others('death'))}
+      ${(!dead || p.address) && fact(tr`Place of residence`, [p.address], others('address'))}
+      ${dead && fact(tr`Place of burial`, [p.cemetery || showPin(gravePin)], buried)}
+      ${
+        p.bio &&
+        html`<div>
+          <dt>Note</dt>
+          <dd><span class="bio">${p.bio}</span>${others('bio')}</dd>
+        </div>`
+      }
+    </dl>
+  </section>`;
+}
+
+// ---- Family ----
+function relativeRow({ ix, data }, id, relation, other) {
+  const p = ix.byId.get(other);
+  const word = relationWord(p.sex, relation, kindOf(ix, id, relation, other));
+  const note = [word, lifespan(p)].filter(Boolean).join(' · ');
+  return html`<li>
+    <button class="chip" data-go="${other}">${personLine(p, note)}</button>
+    ${kindDiffsOf(data, id, relation, other).map((diff) =>
+      warningLine(html`${kindName(relation, diff.kind)}<small>${data.files[diff.file].name}</small>`),
+    )}
+  </li>`;
+}
+
+const skippedParent = ({ ix, data }, { parent, file }) =>
+  html`${warningLine(
+      html`${fullName(ix.byId.get(parent))}<small
+          >${data.files[file].name} lists this person as a parent, which does not fit the rest. If it is
+          someone from the list, link them while editing.</small
+        >`,
+    )}<button class="btn small" data-go="${parent}">Open</button>`;
+
+function relationSection(app, id, relation) {
+  const ids = relatives(app.ix, id, relation);
+  const skipped = relation === 'parent' ? app.data.skipped.filter((s) => s.child === id) : [];
+  return html`<section>
+    <h3>${RELATIONS[relation].title}</h3>
+    ${
+      ids.length
+        ? html`<ul class="rel">
+            ${ids.map((other) => relativeRow(app, id, relation, other))}
+          </ul>`
+        : html`<p class="muted">No one entered yet.</p>`
+    }
+    ${skipped.map((s) => skippedParent(app, s))}
+  </section>`;
+}
+
+// ---- Footer ----
+function footer(app, p, canEdit) {
+  const { data } = app;
+  const lines = [
+    data.files.length > 1 &&
+      `${p.sources.length > 1 ? tr`In files` : tr`From file`}: ${fileNames(data, p.sources)}`,
+    !canEdit &&
+      tr`You can only view this person. Their data can be corrected by someone who may edit the file.`,
+  ].filter(Boolean);
+  return lines.length > 0 && html`<footer>${lines.map((line) => html`<p>${line}</p>`)}</footer>`;
+}
+
+export function renderCard(el, app, id) {
+  const { ix, access, data } = app;
+  const p = ix.byId.get(id);
+  const canEdit = access.editable.has(id);
+  const account = access.accounts[id];
+  const conflicts = conflictsOf(data, id);
+  const others = (...fields) => otherValues(data, conflicts, fields);
+  put(
+    el,
+    html`${closeButton} ${header(p, others)}
+    ${
+      app.conflictCounts.has(id) &&
+      html`<div class="warn">
+        ${icon('warn')}<span>The files have conflicting data.${canEdit && tr` Fix it while editing.`}</span>
+      </div>`
+    }
+    ${facts(p, account, others)}
+    ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,
+  );
+  el.onchange = el.oninput = null;
+  onButtons(el, {
+    close: () => app.closePanel({ force: true }),
+    go: (other) => app.goTo(other),
+    map: () => app.showMap(id),
+  });
+}

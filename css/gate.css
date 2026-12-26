@@ -1,0 +1,56 @@
+/* Screens before the tree: sign-in, choosing files, "Who are you". */
+.gate {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  width: min(420px, 100%);
+  margin: auto;
+  padding: 72px var(--space-4) var(--space-5);
+  overflow: visible;
+  text-align: center;
+  flex: none;
+}
+
+#app:has(> .gate) {
+  overflow: auto;
+}
+
+.gate > .menu {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-4);
+}
+
+.gate h1 {
+  font-size: 36px;
+  letter-spacing: -0.03em;
+}
+
+.gate form {
+  width: 100%;
+  text-align: left;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 300px);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  text-align: left;
+}
+
+.account > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.account b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

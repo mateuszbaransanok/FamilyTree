@@ -1,0 +1,86 @@
+import { MAX_CARDS } from '../tree/plan.js';
+import { dialog } from '../ui/dialog.js';
+import { html } from '../ui/dom.js';
+
+export const helpDialog = () =>
+  dialog(
+    html`<h2>Help</h2>
+      <dl class="help">
+        <dt>Person card</dt>
+        <dd>Click an avatar.</dd>
+        <dt>Editing</dt>
+        <dd>
+          The “Edit” button in the top right corner of the tree turns on editing for every card. Change as
+          many people as you like, then choose “Save”. A green pencil marks changed people and a green plus
+          marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.
+        </dd>
+        <dt>Your avatar at the top</dt>
+        <dd>Selects you in the tree, if the Google account you sign in with is entered on your card.</dd>
+        <dt>Language and dark mode</dt>
+        <dd>
+          The flag at the top changes the site language and the moon turns on a dark background. This browser
+          remembers both. The data in your sheets does not change.
+        </dd>
+        <dt>Person’s photo</dt>
+        <dd>
+          While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the
+          face. Only the crop is saved, so keep the original.
+        </dd>
+        <dt>Labels under people</dt>
+        <dd>
+          They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone
+          else and they all change. When no one is selected, there are no labels.
+        </dd>
+        <dt>The whole tree and one person’s tree</dt>
+        <dd>
+          Everyone is shown at first. Families with no link yet stand side by side. Double-click an avatar to
+          show only that person and their descendants; the greyed-out parents lead one generation up. The logo
+          at the top brings back the whole tree.
+        </dd>
+        <dt>Map</dt>
+        <dd>
+          The button in the bottom right corner shows the people currently visible in the tree: the deceased
+          where they are buried, the living where they live, and anyone without such a place where they were
+          born. Places are found by name on their own, and only the names of places are sent to OpenStreetMap.
+          For a grave you can also mark the exact spot: while editing, use the pin button next to the place of
+          burial. The magnifying glass next to a place helps when many towns have the same name.
+        </dd>
+        <dt>Minus and plus</dt>
+        <dd>
+          They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a
+          whole generation. With “One at a time” on, opening one couple’s children collapses all other couples
+          at the same level, also in the families next to it. At most ${MAX_CARDS} cards are shown at once. A
+          family member has a solid circle and their partners a dashed one. When a marriage joins two
+          families, the children appear in one of them and the couple has a plus in the other.
+        </dd>
+        <dt>Files</dt>
+        <dd>
+          A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove
+          them from the list and set their order. The plus next to a file copies people into it from the
+          others, one by one or all at once. When data differs, the file higher on the list wins.
+        </dd>
+        <dt>The same person in two files</dt>
+        <dd>
+          The site joins them when both files have the same e-mail address, or the same first name, birth
+          surname (or the usual one if it is missing), date and place of birth. The date must be the full day,
+          and an empty place is fine. To separate two people, change this data in one file only. To join them
+          despite an error in the data, choose “Link to another entry of this person” while editing, find them
+          in the window, then click the correct data under the fields and save. Two copies of a person in one
+          file are joined the same way: one stays, with the relatives of both. While editing, you tick the
+          files to save to, and the bin removes the person from a file.
+        </dd>
+        <dt>Triangle with an exclamation mark</dt>
+        <dd>
+          The files have conflicting data, even if only in a note or a photo. While editing, click the correct
+          value under the field and save.
+        </dd>
+        <dt>Sheet</dt>
+        <dd>
+          You can also edit the data directly in Google Sheets. “5, parent, 1” means that person 5 is a parent
+          of person 1. Then refresh this page. That is also where you undo a mistake (File > Version history),
+          make a copy or download an Excel file.
+        </dd>
+      </dl>
+      <div class="actions"><button class="btn primary" data-close>Got it</button></div>`,
+    { className: 'wide' },
+  );

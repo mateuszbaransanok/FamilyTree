@@ -1,0 +1,68 @@
+import { equal, isBehind, valueOf } from '../data/fields.js';
+import { numberOf } from '../data/tree-format.js';
+import { groupBy, unique } from '../lib/collections.js';
+import { html } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { showSample } from './labels.js';
+
+// ---- Where an entry comes from ----
+export const fileNames = (data, files) => files.map((i) => data.files[i].name).join(', ');
+/** The file and the number from the `id` column, to tell apart two entries with the same data. */
+const spotOf = (data, file, copy) => `${data.files[file].name}, id ${numberOf(copy.id) ?? '?'}`;
+export const copiesOf = (data, p) => p.sources.map((file) => ({ file, copy: data.copy(p.id, file) }));
+export const spotsOf = (data, p) =>
+  copiesOf(data, p)
+    .map(({ file, copy }) => spotOf(data, file, copy))
+    .join(' · ');
+
+// ---- Conflicting data ----
+/** Different values of a field: [{ value, files, spots }]. The first one is what `p` shows. */
+export function valueGroups(data, p, copies, field) {
+  const mine = valueOf(p, field);
+  const groups = [{ value: mine, files: [], spots: [] }];
+  for (const { file, copy } of copies) {
+    const value = valueOf(copy, field);
+    if (isBehind(p, field, value) && !equal(field, mine, value)) continue;
+    let group = groups.find((g) => equal(field, g.value, value));
+    if (!group) {
+      group = { value, files: [], spots: [] };
+      groups.push(group);
+    }
+    group.files.push(file);
+    group.spots.push(spotOf(data, file, copy));
+  }
+  return groups;
+}
+
+const conflictFields = (differences) => unique(differences.filter((d) => d.theirs).map((d) => d.field));
+
+/** Field → different values from the files. */
+export function conflictsOf(data, id) {
+  const p = data.byId.get(id);
+  const fields = conflictFields(data.differences.filter((d) => d.id === id));
+  return new Map(fields.map((field) => [field, valueGroups(data, p, copiesOf(data, p), field)]));
+}
+
+/** Who gets a mark in the tree: person → number of conflicting facts. */
+export function conflictCounts(data) {
+  const marked = [
+    ...[...groupBy(data.differences, (d) => d.id)].flatMap(([id, list]) =>
+      conflictFields(list).map(() => id),
+    ),
+    ...data.kindDiffs.flatMap((diff) => [diff.a, diff.b]),
+    ...unique(data.skipped.map((s) => s.child)),
+  ];
+  return new Map([...groupBy(marked, (id) => id)].map(([id, list]) => [id, list.length]));
+}
+
+// ---- Appearance ----
+export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span>${content}</span></p>`;
+
+export const otherValues = (data, conflicts, fields) =>
+  fields.flatMap((field) =>
+    (conflicts.get(field) || [])
+      .slice(1)
+      .map((group) =>
+        warningLine(html`${showSample(field, group.value)}<small>${fileNames(data, group.files)}</small>`),
+      ),
+  );

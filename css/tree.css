@@ -1,0 +1,462 @@
+main {
+  --side: clamp(300px, 38vw, 372px);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+main:has(.panel[hidden]) {
+  --side: 0px;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+  color: var(--b);
+  pointer-events: none;
+}
+
+.tree {
+  position: absolute;
+  inset: 0 var(--side) 0 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tree:active {
+  cursor: grabbing;
+}
+
+.tree:focus-visible {
+  outline-offset: -3px;
+}
+
+.world {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.world.smooth,
+.world.smooth .card {
+  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.links {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+
+.links path {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.links .ghost {
+  stroke-dasharray: 5 6;
+  opacity: 0.7;
+}
+
+/* ---- Card. js/tree/layout.js also knows the sizes of cards and tiles ---- */
+.card {
+  position: absolute;
+  display: flex;
+  height: 200px;
+  padding: 0 12px;
+  border-radius: var(--radius-l);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  animation: appear 0.3s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.card.ghost {
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 128px;
+  padding: 20px 4px 0;
+  line-height: 1.2;
+  text-align: center;
+  flex: none;
+}
+
+.tile > :not(.who) {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tile > b {
+  margin-top: 12px;
+  font: 700 16px/1.2 var(--head);
+}
+
+.tile > .surname {
+  min-height: 18px;
+  font: 500 14px/1.25 var(--head);
+}
+
+.tile > small {
+  min-height: 15px;
+  font-size: 12px;
+}
+
+.tile > .caption {
+  display: -webkit-box;
+  min-height: 18px;
+  margin-top: 3px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ghost .tile > :not(.who) {
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.far .tile > small:not(.caption) {
+  display: none;
+}
+
+.far .tile > .caption {
+  font-size: 15px;
+}
+
+/* ---- Avatar: solid ring = family line, dashed = partner, filled = selected, grey = parent above the root ---- */
+.who {
+  --ring: var(--b);
+  --halo: transparent;
+  position: relative;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: 0 0 0 11px var(--halo);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+  flex: none;
+}
+
+/* An underlay separates the ring from the glow. */
+.who::before,
+.who::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+
+.who::before {
+  background: var(--card);
+}
+
+.who::after {
+  border: 2.5px solid var(--ring);
+  pointer-events: none;
+}
+
+.mate .who::after {
+  border-style: dashed;
+}
+
+.who .av {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-size: 22px;
+  transition: background 0.15s;
+}
+
+.ghost .who {
+  --ring: var(--ghost-line);
+}
+
+.ghost .av {
+  background: var(--ghost);
+  color: var(--on-ghost);
+  filter: grayscale(1);
+}
+
+.ghost img.av {
+  opacity: 0.5;
+}
+
+.who.sel {
+  --ring: var(--b);
+  --halo: color-mix(in srgb, var(--b) 20%, transparent);
+}
+
+.who.sel .av {
+  background: var(--b);
+  color: var(--on-b);
+  filter: none;
+}
+
+@media (hover: hover) {
+  .who:hover {
+    --ring: var(--b);
+    --halo: color-mix(in srgb, var(--b) 28%, transparent);
+    transform: scale(1.05);
+  }
+
+  .who:hover .av {
+    filter: none;
+  }
+
+  .who:not(.sel):hover .av {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+/* The highlighted name is visible even when the whole tree is zoomed out. */
+.conflict-mark {
+  position: absolute;
+  right: -7px;
+  top: -5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--warn-bg);
+  color: var(--warn);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.conflict-mark .i {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.5;
+}
+
+.change-mark {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--b);
+  color: var(--on-b);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.change-mark .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+
+/* ---- Minus and plus below a couple ---- */
+.fold {
+  position: absolute;
+  bottom: -15px;
+  z-index: 1;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  transform: translateX(-50%);
+  border: 2px solid var(--trunk);
+  border-radius: 99px;
+  background: var(--card);
+  font: 700 13px/1 var(--head);
+}
+
+.fold[aria-expanded='false'] {
+  border-color: var(--b);
+  background: var(--b);
+  color: var(--on-b);
+}
+
+/* A larger area for a finger. */
+.fold::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+/* ---- Bottom bar and map button. When space is short, the map button goes above the bar ---- */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: var(--side);
+  bottom: var(--safe-bottom);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.floating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--control) + 10px);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  font-size: var(--text-m);
+  pointer-events: auto;
+}
+
+.overlay .floating-button {
+  margin-left: auto;
+}
+
+.edit-bar {
+  --gap: var(--space-4);
+  position: absolute;
+  top: var(--gap);
+  right: calc(var(--side) + var(--gap));
+  z-index: 1;
+}
+
+.floating-button:hover {
+  background: var(--soft);
+}
+
+.floating-button .i {
+  color: var(--b);
+}
+
+.toolbar {
+  gap: 2px;
+  padding: 0 var(--space-1);
+}
+
+.toolbar .zoom {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar output {
+  min-width: 42px;
+  color: var(--mute);
+  font: 600 13px var(--head);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.toolbar hr {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  border: 0;
+  background: var(--line);
+}
+
+.toolbar button {
+  border-radius: calc(var(--radius-l) - 5px);
+}
+
+.toolbar button:not(.icon) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.toolbar button:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.toolbar button.primary:not(.icon) {
+  background: var(--b);
+  color: var(--on-b);
+}
+
+.toolbar button.primary:hover:not(:disabled) {
+  background: var(--b);
+  filter: brightness(1.08);
+}
+
+.toolbar .i {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+}
+
+@container (max-width: 660px) {
+  .toolbar .zoom {
+    display: none;
+  }
+}
+
+@container (max-width: 420px) {
+  .toolbar button:not(.icon) {
+    gap: 6px;
+    padding: 0 var(--space-2);
+    font-size: var(--text-s);
+  }
+
+  .toolbar hr {
+    display: none;
+  }
+}
+
+@container (max-width: 330px) {
+  .toolbar button:not(.icon) {
+    padding: 0 6px;
+  }
+
+  .toolbar button:not(.icon) .i {
+    display: none;
+  }
+}
+
+@media (max-width: 679px) {
+  .overlay {
+    padding: var(--space-2);
+  }
+
+  .edit-bar {
+    --gap: var(--space-2);
+  }
+}

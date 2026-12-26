@@ -1,0 +1,96 @@
+// Turns the card draft into a change waiting for the shared save. The tree shows it right away.
+import { fullName } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
+import { appError } from '../lib/errors.js';
+import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
+import { isDirty } from './draft.js';
+import { linkNote, saveNote, savedIn } from './save-notes.js';
+
+function removal(app, draft) {
+  const { base, removeFrom } = draft;
+  const lines = removalLines(app, draft);
+  if (app.data.people.length === 1)
+    throw appError(tr`This is the last person in the tree, so they cannot be removed.`);
+  return { card: { onlyRemove: true, out: [...removeFrom] }, info: { person: base, lines } };
+}
+
+function cardChange(app, draft) {
+  const { base, link } = draft;
+  const { card, lines } = collectChanges(app, draft);
+  if (!draft.saveTo.size) throw appError(tr`Tick at least one file to save to.`, { field: 'files' });
+  if (!lines.length) return null;
+  const note = link ? linkNote(app, draft) : saveNote(app, base, card.patch, draft, card.account);
+  return { card, info: { person: base, lines, note, files: savedIn(app.data, base, draft.saveTo) } };
+}
+
+/** Returns true when there was something to add. Throws an error with the name of the field (`field`) to correct. */
+export function commitDraft(app) {
+  const { draft, store } = app;
+  if (!isDirty(app)) return false;
+  // When only the removal is left, the rest of the card no longer matters.
+  const isRemoval = draft.removeFrom.size > 0 && !draft.saveTo.size;
+  const change = isRemoval ? removal(app, draft) : cardChange(app, draft);
+  if (!change) return false;
+  app.selected = store.edit(draft.id, change.card, change.info) ?? null;
+  app.draft = null;
+  return true;
+}
+
+/** The next changes to a new person join this one in the summary, so it needs their new ID. */
+function nameCreated(store, info) {
+  const { created } = store.steps.at(-1);
+  info.person.id = created.find((entry) => !entry.source).id;
+}
+
+export function commitRelative(app, id, relative, saveTo) {
+  const { store, data } = app;
+  const anchor = app.ix.byId.get(id);
+  const { existing, person } = relative;
+  const lines = relativeLines(app, anchor, relative);
+  const info = {
+    person: existing ? anchor : { ...person },
+    isNew: !existing,
+    lines: existing ? lines : [...newPersonLines(person), ...lines],
+    note: saveNote(app, anchor, {}, { saveTo, removeFrom: new Set() }),
+    files: savedIn(data, anchor, saveTo),
+    touched: existing ? [id, existing] : [],
+  };
+  app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files: [...saveTo] }, info);
+  if (!existing) nameCreated(store, info);
+}
+
+export function commitNewPerson({ store, data }, person, file) {
+  const info = {
+    person: { ...person },
+    isNew: true,
+    lines: newPersonLines(person),
+    files: data.files.length > 1 && data.files.find(({ id }) => id === file).name,
+  };
+  const id = store.edit(null, { create: person, file }, info);
+  nameCreated(store, info);
+  return id;
+}
+
+/** How many changes wait to be saved, including the open card. */
+export const changeCount = (app) => app.store.steps.length + (isDirty(app) ? 1 : 0);
+
+/** Who is marked in the tree: person → 'edited' or 'new'. */
+export function changeMarks(app) {
+  const { store, data, draft } = app;
+  const marks = new Map();
+  const mark = (ids, kind) =>
+    ids
+      .map((id) => data.canon(id))
+      .filter((id) => data.byId.has(id))
+      .forEach((id) => marks.set(id, kind));
+  for (const { info, saved } of store.steps) mark(info.touched ?? [saved], 'edited');
+  if (isDirty(app)) mark([draft.id], 'edited');
+  for (const { created } of store.steps)
+    mark(
+      created.filter((entry) => !entry.source).map((entry) => entry.id),
+      'new',
+    );
+  return marks;
+}
+
+export const changedName = (step) => fullName(step.info.person);
