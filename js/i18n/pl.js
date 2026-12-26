@@ -35,11 +35,12 @@ export const PL = {
   'Save all changes': 'Zapisz wszystkie zmiany',
   'Save{5}': 'Zapisz{5}',
   'Signed in as': 'Zalogowano jako',
-  'The tree is stored on the Google Drive of the person who created it. Sign in to open yours or start a new one.':
-    'Drzewo leży na Dysku Google osoby, która je założyła. Zaloguj się, żeby otworzyć swoje albo założyć nowe.',
+  'Build a family tree together: people, photos, relationships and graves on a map. The tree is stored on your Google Drive.':
+    'Twórzcie razem drzewo genealogiczne: osoby, zdjęcia, relacje i groby na mapie. Drzewo leży na Twoim Dysku Google.',
   'Sign in with Google': 'Zaloguj przez Google',
   'This site can only see tree files, not the rest of your Drive.':
     'Strona zobaczy tylko pliki drzew, a nie resztę Twojego Dysku.',
+  'About the app': 'O aplikacji',
   'Privacy policy': 'Polityka prywatności',
   'files ({0}), all at the same time,': 'pliki ({0}). Zaznacz wszystkie naraz',
   file: 'plik',

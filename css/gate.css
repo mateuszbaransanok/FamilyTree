@@ -36,6 +36,15 @@
   text-align: left;
 }
 
+.gate-links {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.gate-links a {
+  color: inherit;
+}
+
 .stack {
   display: grid;
   gap: var(--space-3);

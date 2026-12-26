@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="FamilyTree to darmowa aplikacja do tworzenia drzewa genealogicznego razem z rodziną."
+    />
+    <title>FamilyTree</title>
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg" />
+    <link rel="stylesheet" href="css/base.css?v=35" />
+    <link rel="stylesheet" href="css/document.css?v=35" />
+    <script>
+      try {
+        if (localStorage.getItem('familytree-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="./"><img src="img/logo.svg" alt="" />Otwórz aplikację</a>
+        <a href="#en" lang="en">English</a>
+      </nav>
+
+      <article id="pl">
+        <h1>FamilyTree</h1>
+        <p>
+          FamilyTree to darmowa aplikacja do tworzenia drzewa genealogicznego razem z rodziną. Działa w
+          przeglądarce, a drzewo zapisuje w arkuszu na Twoim Dysku Google.
+        </p>
+
+        <h2>Co można w niej robić</h2>
+        <ul>
+          <li>Dodawać osoby, ich zdjęcia, daty i miejsca oraz notatki.</li>
+          <li>Łączyć je w rodziny: rodzice, partnerzy i dzieci, także z kilku związków.</li>
+          <li>Oglądać całe drzewo i pokrewieństwo między osobami.</li>
+          <li>Zobaczyć rodzinę na mapie i zaznaczyć dokładne miejsce grobu.</li>
+          <li>Udostępnić drzewo krewnym i pokazać kilka drzew jako jedno.</li>
+        </ul>
+
+        <h2>Po co logowanie przez Google</h2>
+        <ul>
+          <li>
+            <b>Pliki na Dysku.</b> Aplikacja prosi o dostęp tylko do arkuszy, które w niej utworzysz albo
+            wskażesz. Czyta z nich drzewo i zapisuje w nich Twoje zmiany. Reszty Dysku nie widzi.
+          </li>
+          <li>
+            <b>Adres e-mail.</b> Dzięki niemu aplikacja pokazuje, na kogo się logujesz, i znajduje Cię w
+            drzewie.
+          </li>
+        </ul>
+        <p>
+          Aplikacja nie ma własnego serwera, więc osoba, która ją prowadzi, nie widzi Twoich danych. Szczegóły
+          opisuje <a href="privacy.html">polityka prywatności</a>.
+        </p>
+      </article>
+
+      <article id="en" lang="en">
+        <h1>FamilyTree</h1>
+        <p>
+          FamilyTree is a free app for building a family tree together with your relatives. It runs in the
+          browser and saves the tree in a sheet on your Google Drive.
+        </p>
+
+        <h2>What you can do with it</h2>
+        <ul>
+          <li>Add people with their photos, dates, places and notes.</li>
+          <li>Link them into families: parents, partners and children, also from several relationships.</li>
+          <li>See the whole tree and how people are related.</li>
+          <li>See the family on a map and mark the exact spot of a grave.</li>
+          <li>Share the tree with relatives and show several trees as one.</li>
+        </ul>
+
+        <h2>Why it asks you to sign in with Google</h2>
+        <ul>
+          <li>
+            <b>Files on Drive.</b> The app asks for access only to the sheets you create or choose in it. It
+            reads the tree from them and saves your changes to them. It cannot see the rest of your Drive.
+          </li>
+          <li>
+            <b>E-mail address.</b> With it the app shows which account you are signed in with and finds you in
+            the tree.
+          </li>
+        </ul>
+        <p>
+          The app has no server of its own, so the person who runs it cannot see your data. The details are in
+          the <a href="privacy.html#en">privacy policy</a>.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

@@ -34,15 +34,17 @@ export function loginGate(app) {
     app,
     config.siteName,
     html`<p>
-        The tree is stored on the Google Drive of the person who created it. Sign in to open yours or start a
-        new one.
+        Build a family tree together: people, photos, relationships and graves on a map. The tree is stored on
+        your Google Drive.
       </p>
       <button class="btn primary" data-google>
         ${knownEmail ? tr`Continue as ${knownEmail}` : tr`Sign in with Google`}
       </button>
       ${knownEmail && html`<button class="btn quiet" data-other>Use another account</button>`}
       <p class="muted">This site can only see tree files, not the rest of your Drive.</p>
-      <a class="muted" href="privacy.html">Privacy policy</a>`,
+      <nav class="gate-links muted">
+        <a href="about.html">About the app</a><a href="privacy.html">Privacy policy</a>
+      </nav>`,
     {
       google: (_, button) =>
         busy(button, async () => {

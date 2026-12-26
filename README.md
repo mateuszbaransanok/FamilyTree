@@ -25,7 +25,7 @@ Done once, on the account of the person who runs the site. In [Google Cloud Cons
    `https://LOGIN.github.io/*` and `https://docs.google.com/*` (the file picker runs on the last one).
 6. Put both in `js/config.js` as `googleClientId` and `googleApiKey`. They are public by design.
    The **Client secret** is not needed. Do not paste it anywhere.
-7. In **Branding** enter the address of the site and of its privacy policy, e.g. `https://LOGIN.github.io/FamilyTree/privacy.html`.
+7. In **Branding** enter `https://LOGIN.github.io/FamilyTree/about.html` as the home page and `https://LOGIN.github.io/FamilyTree/privacy.html` as the privacy policy.
    When the site starts to store or send anything new, update `privacy.html` in both languages.
 8. Once the trial succeeds, click **Publish app** in **Audience**.
 
