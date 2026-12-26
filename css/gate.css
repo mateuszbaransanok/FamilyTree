@@ -21,6 +21,11 @@
   right: var(--space-4);
 }
 
+.gate > .logo {
+  width: 88px;
+  height: 88px;
+}
+
 .gate h1 {
   font-size: 36px;
   letter-spacing: -0.03em;

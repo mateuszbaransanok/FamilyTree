@@ -49,6 +49,7 @@ The site is made of ES modules, with no build step. It starts in `js/main.js`.
 
 | Directory | Role |
 |---|---|
+| `img/` | the logo: `logo.svg` for the site, `logo.png` for phones and the Google sign-in screen |
 | `js/app/` | main screen: signing in, top bar, edit mode, help |
 | `js/tree/` | tree layout, collapsing, panning and the background tree |
 | `js/person/` | people: the card, search, editing, relationships, linking and conflicting data |

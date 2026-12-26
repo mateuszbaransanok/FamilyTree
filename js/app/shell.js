@@ -15,7 +15,7 @@ const menuButton = (name, iconName, label) =>
 const topbar = () =>
   html`<header class="top">
     <button class="brand" data-whole title="Show the whole tree">
-      <span class="logo">${icon('tree')}</span>
+      <img class="logo" src="img/logo.svg" alt="" />
       <h1>${config.siteName}</h1>
     </button>
     ${searchField(icon('search'), tr`Find a person`, '/')}

@@ -21,13 +21,8 @@
 }
 
 .logo {
-  display: grid;
-  place-items: center;
   width: var(--control);
   height: var(--control);
-  border-radius: var(--radius);
-  background: var(--top);
-  color: var(--on-top);
   flex: none;
 }
 

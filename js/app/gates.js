@@ -6,7 +6,7 @@ import { tr } from '../i18n/i18n.js';
 import { relativeDialog } from '../person/relative-dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
-import { berries, during } from '../ui/progress.js';
+import { during } from '../ui/progress.js';
 import { preferenceButtons } from './preferences.js';
 
 function showGate(app, title, body, handlers = {}) {
@@ -14,7 +14,7 @@ function showGate(app, title, body, handlers = {}) {
     app.root,
     html`<main class="gate">
       <nav class="menu">${preferenceButtons()}</nav>
-      ${berries()}
+      <img class="logo" src="img/logo.svg" alt="" />
       <h1>${title}</h1>
       ${body}
     </main>`,
