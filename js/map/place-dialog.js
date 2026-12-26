@@ -7,6 +7,7 @@ import { $, html, onButtons, put } from '../ui/dom.js';
 import { showError } from '../ui/feedback.js';
 import { textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
+import { loadLeaflet } from './leaflet.js';
 import { pinPicker } from './pin-picker.js';
 import { recall, seek } from './places.js';
 
@@ -27,7 +28,8 @@ const content = (title, name, at) =>
     </form>`;
 
 /** `name`: what is typed in the field, `at`: the pin so far. `onDone` gets the new pin or null. */
-export function placeDialog({ title, name: typed, at, onDone }) {
+export async function placeDialog({ title, name: typed, at, onDone }) {
+  await loadLeaflet();
   const name = clean(typed);
   const el = dialog(content(title, name, at), { className: 'wide' });
   const input = $('form', el).elements.at;

@@ -1,6 +1,7 @@
 import { config } from '../config.js';
 import { filesDialog } from '../files/files-dialog.js';
 import { tr } from '../i18n/i18n.js';
+import { loadLeaflet } from '../map/leaflet.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { TreeView } from '../tree/tree-view.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
@@ -135,5 +136,6 @@ export function renderShell(app) {
     onPick: (id) => app.leaving(() => app.goTo(id)),
   });
   app.placeBackdrop($('.tree'));
+  loadLeaflet(); // in advance, so that the map opens at once
   return tree;
 }

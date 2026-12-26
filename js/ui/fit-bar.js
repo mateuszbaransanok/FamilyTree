@@ -19,5 +19,5 @@ export function fitBar(bar, modes, onChange = () => {}) {
   };
   new ResizeObserver(fit).observe(bar);
   fit();
-  document.fonts.ready.then(fit); // the right font has other widths
+  document.fonts.addEventListener('loadingdone', () => bar.isConnected && fit()); // the right font has other widths
 }

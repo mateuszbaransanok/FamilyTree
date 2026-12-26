@@ -6,6 +6,7 @@ import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { createMap, showPoland } from './base-map.js';
 import { faceMarker } from './face-markers.js';
+import { loadLeaflet } from './leaflet.js';
 import { addFitButton, showFoundTown } from './map-controls.js';
 import { clusters, placeOf, recall, seek } from './places.js';
 import { listTowns } from './town-list.js';
@@ -36,7 +37,8 @@ function mapInfo(spots, { isSeeking, error }) {
 
 // ---- Dialog ----
 /** `people`: those visible in the tree, `focusId`: whom to show right away. */
-export function mapDialog(people, { onPerson, focusId }) {
+export async function mapDialog(people, { onPerson, focusId }) {
+  await loadLeaflet();
   const el = dialog(
     html`<h2>Map</h2>
       <p class="muted">
