@@ -6,13 +6,24 @@ import { readJson, writeJson } from '../lib/storage.js';
 import { clean } from '../lib/text.js';
 
 const PLACES_KEY = 'familytree-places';
+const RECENT_KEY = 'familytree-recent-places';
+const MAX_RECENT = 5;
 const MIN_PIN_DISTANCE = 48;
 const SEARCH_PAUSE = 1100;
 
 /** Remembered in the browser: address → [latitude, longitude], or null when not found. */
 export const recall = () => readJson(localStorage, PLACES_KEY) || {};
 export const remember = (text, at) => writeJson(localStorage, PLACES_KEY, { ...recall(), [text]: at });
-export const forgetPlaces = () => localStorage.removeItem(PLACES_KEY);
+
+/** Places chosen lately from the suggestions, the newest first. */
+export const recentPlaces = () => readJson(localStorage, RECENT_KEY) || [];
+export const noteRecent = (text) =>
+  writeJson(localStorage, RECENT_KEY, unique([text, ...recentPlaces()]).slice(0, MAX_RECENT));
+
+export function forgetPlaces() {
+  localStorage.removeItem(PLACES_KEY);
+  localStorage.removeItem(RECENT_KEY);
+}
 
 /** The grave of someone deceased, then where they lived, then where they were born: the first place that is on the map. `wait`: its name has not been looked up yet. */
 export function placeOf(p, known = {}) {

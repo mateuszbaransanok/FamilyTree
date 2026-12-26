@@ -58,27 +58,22 @@ export function renderEdit(el, app) {
   };
 
   // ---- Fields ----
-  const { drawFace, drawGravePhoto, drawDeath, setGravePin, findTown, openGraveMap } = personForm(
-    el,
-    app,
-    draft,
-    {
-      namePlaceholder: fullName(base),
-      onChange: (field) => {
-        hideError();
-        unresolve(field);
-        app.showChanges();
-      },
-      onSelect: ({ value, checked, dataset: { saveTo, kind } }) => {
-        if (kind) setKind(kind, value);
-        if (!saveTo) return;
-        if (checked) draft.saveTo.add(saveTo);
-        else draft.saveTo.delete(saveTo);
-        drawFiles();
-        $(`[data-save-to="${saveTo}"]`, el).focus();
-      },
+  const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = personForm(el, app, draft, {
+    namePlaceholder: fullName(base),
+    onChange: (field) => {
+      hideError();
+      unresolve(field);
+      app.showChanges();
     },
-  );
+    onSelect: ({ value, checked, dataset: { saveTo, kind } }) => {
+      if (kind) setKind(kind, value);
+      if (!saveTo) return;
+      if (checked) draft.saveTo.add(saveTo);
+      else draft.saveTo.delete(saveTo);
+      drawFiles();
+      $(`[data-save-to="${saveTo}"]`, el).focus();
+    },
+  });
   const takeValue = (field, button) => {
     const { value } = conflicts.get(field)[button.dataset.index];
     const input = inputOf(field);
@@ -178,7 +173,6 @@ export function renderEdit(el, app) {
     },
     add: addRelative,
     toggleRelation,
-    findTown,
     gravePin: openGraveMap,
     link: () => linkDialog(app, ix.byId.get(id), (twin) => replaceDraft(linkedDraft(app, draft, twin))),
     unlink: () => replaceDraft(unlinkedDraft(draft)),

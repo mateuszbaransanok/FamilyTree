@@ -11,7 +11,7 @@ const regionOf = (address) => clean(address.state).replace(/^województwo /, '')
 const nameOf = (hit) => hit.name || hit.display_name.split(',')[0];
 
 /** The same name twice in one county needs the municipality too. */
-function describe(hit, isRepeated) {
+export function townText(hit, isRepeated = false) {
   const { address } = hit;
   return [
     nameOf(hit),
@@ -45,9 +45,9 @@ export async function findTowns(typed, wait) {
   );
   const parts = clean(typed).split(',').map(clean);
   const sorted = hits.sort(byRelevance(query.split(',')[0]));
-  const repeated = groupBy(sorted, (hit) => describe(hit));
+  const repeated = groupBy(sorted, (hit) => townText(hit));
   const towns = sorted.map((hit) => {
-    const town = describe(hit, repeated.get(describe(hit)).length > 1);
+    const town = townText(hit, repeated.get(townText(hit)).length > 1);
     const hasPrefix = parts.length > 1 && fold(parts[0]) !== fold(nameOf(hit));
     return { town, text: hasPrefix ? `${parts[0]}, ${town}` : town, at: [+hit.lat, +hit.lon] };
   });

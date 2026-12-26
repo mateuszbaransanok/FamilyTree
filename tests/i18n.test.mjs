@@ -14,6 +14,7 @@ const ACCEPTED = {
   'app/shell.js': ['.toolbar output'],
   'files/people-pool.js': ['Enter'],
   'main.js': ['Escape', '.find input'],
+  'map/place-field.js': ['Escape'],
   'map/pin-picker.js': ['pin town'],
   'tree/tree-view.js': ['card ghost'],
   'ui/progress.js': ['cover progress'],

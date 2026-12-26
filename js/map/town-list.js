@@ -3,11 +3,12 @@ import { html, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { findTowns } from './town-search.js';
 
-function townLine({ town }, i) {
-  const [name, ...rest] = town.split(', ');
+/** `action`: the data attribute of the button. */
+export function placeLine(text, action) {
+  const [name, ...rest] = text.split(', ');
   return html`<li>
-    <button type="button" class="chip" data-town="${i}">
-      ${icon('pin')}<span>${name}<small>${rest.join(', ')}</small></span>
+    <button type="button" class="chip" ${action}>
+      ${icon('pin')}<span>${name}${rest.length > 0 && html`<small>${rest.join(', ')}</small>`}</span>
     </button>
   </li>`;
 }
@@ -17,7 +18,8 @@ export async function listTowns(list, text) {
   put(list, html`<li class="muted">Looking for the place on the map…</li>`);
   try {
     const towns = await findTowns(text);
-    put(list, towns.length ? towns.map(townLine) : html`<li class="muted">${tr`not found: ${text}`}</li>`);
+    const lines = towns.map(({ town }, i) => placeLine(town, html`data-town="${i}"`));
+    put(list, lines.length ? lines : html`<li class="muted">${tr`not found: ${text}`}</li>`);
     return towns;
   } catch (error) {
     console.warn(error);

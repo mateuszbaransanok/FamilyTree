@@ -187,13 +187,12 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     if (couple) couple.hidden = !isBiological || areCouple;
     if (children) children.hidden = !isBiological;
   };
-  const { findTown, openGraveMap } = personForm(el, app, state, {
+  const { openGraveMap } = personForm(el, app, state, {
     namePlaceholder: tr`New person`,
     onChange: drawParent,
     onSelect: drawParent,
   });
   onButtons(el, {
-    findTown,
     gravePin: openGraveMap,
     mode: (next) => {
       mode = next;

@@ -1,11 +1,11 @@
 // Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
 import { gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
 import { fullName } from '../family/names.js';
+import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
-import { townDialog } from '../map/town-dialog.js';
 import { avatar } from '../ui/avatar.js';
 import { cropDialog } from '../ui/crop-dialog.js';
-import { $, put } from '../ui/dom.js';
+import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
 import { LABELS, fieldOf } from './labels.js';
@@ -82,6 +82,17 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     onSelect(target);
   };
 
+  for (const place of $$('.place', el)) {
+    const { name } = $('input', place);
+    connectPlaceField(place, {
+      people: () => ix.byId.values(),
+      onPick: (text) => {
+        values[name] = text;
+        onChange(name);
+      },
+    });
+  }
+
   drawFace();
   drawGravePhoto();
   drawDeath();
@@ -91,15 +102,6 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     drawGravePhoto,
     drawDeath,
     setGravePin,
-    findTown: (field) =>
-      townDialog({
-        title: LABELS[field],
-        typed: values[field],
-        onPick: (text) => {
-          inputs[field].value = values[field] = text;
-          onChange(field);
-        },
-      }),
     openGraveMap: () =>
       placeDialog({
         title: LABELS.cemetery,

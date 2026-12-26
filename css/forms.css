@@ -126,6 +126,7 @@ input:placeholder-shown {
 
 /* ---- A place with its buttons ---- */
 .place {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -141,14 +142,22 @@ input:placeholder-shown {
   flex-basis: 100%;
 }
 
-.place small:empty {
-  display: none;
+.place .dropdown {
+  z-index: 3;
+  left: 0;
+  max-height: 300px;
 }
 
-.search-line {
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: var(--space-2);
+.place .dropdown .chip {
+  white-space: normal;
+}
+
+.place .dropdown small {
+  color: var(--mute);
+}
+
+.place small:empty {
+  display: none;
 }
 
 /* ---- Ticking ---- */
@@ -191,9 +200,7 @@ input:is([type='radio'], [type='checkbox']) {
   cursor: pointer;
 }
 
-/* The same knob in the form and on the tree toolbar. */
-.switch input,
-[role='switch'] > i {
+.switch input {
   position: relative;
   appearance: none;
   width: 36px;
@@ -206,8 +213,7 @@ input:is([type='radio'], [type='checkbox']) {
   flex: none;
 }
 
-.switch input::after,
-[role='switch'] > i::after {
+.switch input::after {
   content: '';
   position: absolute;
   left: 3px;
@@ -219,13 +225,11 @@ input:is([type='radio'], [type='checkbox']) {
   transition: transform 0.2s;
 }
 
-.switch input:checked,
-[aria-checked='true'] > i {
+.switch input:checked {
   background: var(--b);
 }
 
-.switch input:checked::after,
-[aria-checked='true'] > i::after {
+.switch input:checked::after {
   transform: translateX(14px);
 }
 

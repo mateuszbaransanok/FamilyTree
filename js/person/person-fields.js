@@ -2,6 +2,7 @@
 // `state`: { base, values, newPhotos }, `choice(field)`: what to show below a field when files differ.
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { hintList } from '../map/place-field.js';
 import { html } from '../ui/dom.js';
 import { sexField, textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
@@ -45,18 +46,10 @@ const gravePhotoField = html`<label class="file photo-field"
 export const gravePhotoContent = (url) =>
   html`${url ? html`<img src="${url}" alt="" />` : icon('camera')}${url ? tr`Change photo` : tr`Add photo`}`;
 
-/** The name of a place with a search for the right town. `more`: other buttons and notes. */
-function placeField({ values }, choice, field, hint, more = '') {
-  const label = tr`Find the town`;
-  return html`<div class="place">
-      ${textField(field, LABELS[field], values[field], { hint })}
-      <button type="button" class="icon" data-find-town="${field}" aria-label="${label}" title="${label}">
-        ${icon('search')}
-      </button>
-      ${more}
-    </div>
+/** A place with suggestions while typing. `more`: other buttons and notes. */
+const placeField = ({ values }, choice, field, hint, more = '') =>
+  html`<div class="place">${textField(field, LABELS[field], values[field], { hint })}${hintList} ${more}</div>
     ${choice(field)}`;
-}
 
 /** Only a grave can also have an exact spot on the map. */
 function burialField(state, choice) {

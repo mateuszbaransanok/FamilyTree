@@ -19,8 +19,8 @@ export const helpDialog = () =>
         <dt>Language and dark mode</dt>
         <dd>
           The flag at the top changes the site language and the moon turns on a dark background. On a phone
-          both are in the menu with three lines. This browser remembers your choice. The data in your sheets
-          does not change.
+          they are in the menu with three lines, together with your avatar. This browser remembers your
+          choice. The data in your sheets does not change.
         </dd>
         <dt>Person’s photo</dt>
         <dd>
@@ -44,7 +44,8 @@ export const helpDialog = () =>
           where they are buried, the living where they live, and anyone without such a place where they were
           born. Places are found by name on their own, and only the names of places are sent to OpenStreetMap.
           For a grave you can also mark the exact spot: while editing, use the pin button next to the place of
-          burial. The magnifying glass next to a place helps when many towns have the same name.
+          burial. While you type a place, suggestions appear: chosen lately, already in the family and from
+          the map.
         </dd>
         <dt>Minus and plus</dt>
         <dd>
@@ -86,7 +87,6 @@ export const helpDialog = () =>
       <nav class="page-links muted">
         <a href="about.html" target="_blank">About the app</a>
         <a href="privacy.html" target="_blank">Privacy policy</a>
-      </nav>
-      <div class="actions"><button class="btn primary" data-close>Got it</button></div>`,
+      </nav> `,
     { className: 'wide' },
   );

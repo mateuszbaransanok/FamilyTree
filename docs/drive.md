@@ -27,7 +27,7 @@ Status: built and checked by tests with a fake Google.
 - Only the values from the drop-down lists are understood, with no synonyms.
 - Hidden: `photos` and `app_data` (the layout version and the last used number).
 - `sex`: `male` or `female`. Dates: a full day, e.g. `1943-05-12`. A death without a known date: `?` in `death_date`.
-- The magnifying glass next to a place finds towns with that name (`js/map/town-search.js`) and writes the chosen one in full, e.g. `Nowa Wieś, powiat rzeszowski, podkarpackie`. It asks only after a click, because the [rules of the OpenStreetMap search](https://operations.osmfoundation.org/policies/nominatim/) forbid searching while typing and allow at most one request per second for the whole site.
+- While a place is typed, suggestions appear below the field (`js/map/place-field.js`): chosen lately in this browser, already in the family, and towns in Poland from [Photon](https://photon.komoot.io), written in full, e.g. `Nowa Wieś, powiat rzeszowski, podkarpackie`. Only the town is sent there, without the street. The last row searches the whole map in Nominatim (`js/map/town-search.js`), also abroad, by Polish names. It asks only after a click, because the [rules of the OpenStreetMap search](https://operations.osmfoundation.org/policies/nominatim/) forbid searching while typing and allow at most one request per second for the whole site.
 - Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that.
 - The name of the sheet is the name of the tree. It is changed on Drive. Moving the file breaks nothing, but a shared folder also gives access to the tree.
 - When saving, the site reads a fresh file and adds only my change to it. If someone has changed the same field, it asks.
@@ -57,7 +57,7 @@ Status: built and checked by tests with a fake Google.
 2. The site joins people with the same data by itself. The "Files" dialog does not show conflicts.
 3. The files are drawn as one tree. The set and the sign-in are remembered in this browser (`localStorage`), until sign-out. Google's access lasts an hour and one click renews it. The set is also in the page address.
 
-The top bar has only search, "Files", "Help", dark mode, language (a flag), "Sign out" and the avatar, which selects the signed-in person in the tree. Someone without a linked account is told how to link it. When the account is linked, it shows that person's photo or initials. The buttons have names. When there is no room, only icons stay, and on a phone they go into one menu; the bar below the tree gives up its names the same way (`js/ui/fit-bar.js`). Every feature has one place:
+The top bar has only search, "Files", "Help", dark mode, language (a flag), "Sign out" and the avatar, which selects the signed-in person in the tree. Someone without a linked account is told how to link it. When the account is linked, it shows that person's photo or initials. The buttons have names. When there is no room, only icons stay, and on a phone they go into one menu, with the avatar at the end. "Map" and "Edit" also become icons then; the bar below the tree gives up its names the same way (`js/ui/fit-bar.js`). Every feature has one place:
 
 - **Files**: adding from Drive, creating, removing from the list, order (dragging or arrow keys), sharing, the sheet and entries to fix (the amber triangle). After the last file is removed, the first screen returns.
 - **Editing a card**: data, saving in chosen files, adding to a file, removing from a file (the bin), linking with another entry and conflicting data.
@@ -122,7 +122,7 @@ What is written about the person decides, compared each time the files are opene
 ## Signing in and starting
 
 - Signing in with Google is required, for viewing too. When Google's access has expired, the site opens on the sign-in screen and then goes on to the files from the link or the last ones. While working, it asks in a small dialog instead.
-- After loading, the whole tree is visible and expanded (at most 400 cards). Parents stand at the bottom and children above them, and the card lists relatives in the same order. Families with no ties stand side by side. The first one is the family of the person whose `email` matches the signed-in account, and their card opens. When nobody matches, the family with the most descendants comes first. The address is entered on the person's card, while editing.
+- After loading, the whole tree is visible and expanded (at most 400 cards). Parents stand at the bottom and children above them, and the card lists relatives in the same order. Families with no ties stand side by side on one line. The first one is the family of the person whose `email` matches the signed-in account, and their card opens. When nobody matches, the family with the most descendants comes first. The address is entered on the person's card, while editing.
 - One address can belong to one person only. Everyone with access to the sheet can see it.
 
 - While the site waits for Google, it says so: a screen of its own when opening or creating a file, a small dialog when saving, and a spinner on the button elsewhere (`js/ui/progress.js`). Files already on screen are not read again when the list changes. Every save reads fresh ones.

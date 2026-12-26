@@ -26,7 +26,7 @@ export const PL = {
   'Discard changes': 'Porzuć zmiany',
   'Keep editing': 'Wróć do edycji',
   'Turn on tree editing': 'Włącz edycję drzewa',
-  '{0}Edit': '{0}Edytuj',
+  Edit: 'Edytuj',
   Cancel: 'Anuluj',
   Done: 'Zakończ',
   'Tree editing': 'Edycja drzewa',
@@ -68,8 +68,8 @@ export const PL = {
   'Selects you in the tree, if the Google account you sign in with is entered on your card.':
     'Zaznacza Ciebie w drzewie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz.',
   'Language and dark mode': 'Język i tryb ciemny',
-  'The flag at the top changes the site language and the moon turns on a dark background. On a phone both are in the menu with three lines. This browser remembers your choice. The data in your sheets does not change.':
-    'Flaga na górze zmienia język strony, a księżyc włącza ciemne tło. Na telefonie są w menu z trzema kreskami. Przeglądarka zapamięta wybór. Danych w arkuszach to nie zmienia.',
+  'The flag at the top changes the site language and the moon turns on a dark background. On a phone they are in the menu with three lines, together with your avatar. This browser remembers your choice. The data in your sheets does not change.':
+    'Flaga na górze zmienia język strony, a księżyc włącza ciemne tło. Na telefonie są w menu z trzema kreskami, razem z Twoim awatarem. Przeglądarka zapamięta wybór. Danych w arkuszach to nie zmienia.',
   'Person’s photo': 'Zdjęcie osoby',
   'While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the face. Only the crop is saved, so keep the original.':
     'W edycji kliknij kółko ze zdjęciem i wybierz plik. Potem przesuń i przybliż zdjęcie, żeby wyciąć twarz. Zapisuje się sam wycinek, więc oryginał zachowaj u siebie.',
@@ -95,7 +95,6 @@ export const PL = {
   Sheet: 'Arkusz',
   'You can also edit the data directly in Google Sheets. “5, parent, 1” means that person 5 is a parent of person 1. Then refresh this page. That is also where you undo a mistake (File > Version history), make a copy or download an Excel file.':
     'Dane można też poprawiać wprost w Arkuszu Google. „5, parent, 1” znaczy, że osoba nr 5 jest rodzicem osoby nr 1. Potem odśwież stronę. Tam też cofniesz pomyłkę (Plik > Historia wersji), zrobisz kopię i pobierzesz plik Excela.',
-  'Got it': 'Jasne',
   'Dark mode': 'Tryb ciemny',
   'Light mode': 'Tryb jasny',
   Language: 'Język',
@@ -118,7 +117,6 @@ export const PL = {
   'Family tree. Arrow keys move it, plus and minus zoom.':
     'Drzewo genealogiczne. Strzałki przesuwają, plus i minus zmieniają skalę.',
   'Map of the people visible in the tree': 'Mapa osób widocznych w drzewie',
-  '{2}Map': '{2}Mapa',
 
   // Saving and merging files
   'Someone has changed the same data in the meantime.': 'Ktoś zmienił w międzyczasie te same dane.',
@@ -447,8 +445,8 @@ export const PL = {
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Open your card, choose “Edit” and enter this address in the basic details.':
     'Żadna karta nie ma jeszcze konta {0}. Otwórz swoją kartę, wybierz „Edytuj” i wpisz ten adres w podstawowych danych.',
-  'The button in the bottom right corner shows the people currently visible in the tree: the deceased where they are buried, the living where they live, and anyone without such a place where they were born. Places are found by name on their own, and only the names of places are sent to OpenStreetMap. For a grave you can also mark the exact spot: while editing, use the pin button next to the place of burial. The magnifying glass next to a place helps when many towns have the same name.':
-    'Przycisk w prawym dolnym rogu drzewa pokazuje osoby, które teraz w nim widać: zmarłych w miejscu pochówku, żyjących w miejscu zamieszkania, a gdy go brakuje, w miejscu urodzenia. Miejsca wyszukują się same po nazwie, a do OpenStreetMap trafiają tylko nazwy miejsc. Przy grobie możesz też wskazać dokładny punkt: w edycji służy do tego przycisk z pinezką obok miejsca pochówku. Lupa obok miejsca pomaga, gdy wiele miejscowości nazywa się tak samo.',
+  'The button in the bottom right corner shows the people currently visible in the tree: the deceased where they are buried, the living where they live, and anyone without such a place where they were born. Places are found by name on their own, and only the names of places are sent to OpenStreetMap. For a grave you can also mark the exact spot: while editing, use the pin button next to the place of burial. While you type a place, suggestions appear: chosen lately, already in the family and from the map.':
+    'Przycisk w prawym dolnym rogu drzewa pokazuje osoby, które teraz w nim widać: zmarłych w miejscu pochówku, żyjących w miejscu zamieszkania, a gdy go brakuje, w miejscu urodzenia. Miejsca wyszukują się same po nazwie, a do OpenStreetMap trafiają tylko nazwy miejsc. Przy grobie możesz też wskazać dokładny punkt: w edycji służy do tego przycisk z pinezką obok miejsca pochówku. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy.',
 
   // Person card and editing
   Standard: 'Zwykła',
@@ -459,15 +457,10 @@ export const PL = {
   'Find the town “{0}”': 'Znajdź miejscowość „{0}”',
   'Continue as {0}': 'Kontynuuj jako {0}',
   'Use another account': 'Użyj innego konta',
-  OpenStreetMap: 'OpenStreetMap',
-  Town: 'Miejscowość',
-  'e.g. Newtown': 'np. Nowa Wieś',
-  '{2} Search': '{2} Szukaj',
-  'Too many places? Add the county, e.g. “Newtown, Powys”. Data: ©':
-    'Za dużo miejsc? Dopisz powiat, np. „Nowa Wieś, rzeszowski”. Dane: ©',
+  '© OpenStreetMap': '© OpenStreetMap',
   'The search did not work. Try again in a moment.':
     'Wyszukiwanie się nie udało. Spróbuj ponownie za chwilę.',
-  'Find the town': 'Znajdź miejscowość',
+  'Search the whole map for “{0}”': 'Szukaj „{0}” na całej mapie',
   'When this person signs in, the tree opens on them. The address alone gives no access to the file. You give it in the “Files” window.':
     'Gdy ta osoba się zaloguje, drzewo zacznie się od niej. Sam adres nie daje dostępu do pliku. Nadasz go w oknie „Pliki”.',
   'Both entries are here (id {0} and {1}). One will stay.': 'Są tu oba wpisy (id {0} i {1}). Zostanie jeden.',
