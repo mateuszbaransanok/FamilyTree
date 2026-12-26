@@ -37,8 +37,9 @@ const browser = [
 ];
 
 export default [
+  { ignores: ['_site/'] },
   {
-    files: ['js/**/*.js', 'tests/**/*.{js,mjs}'],
+    files: ['*.{js,mjs}', 'js/**/*.js', 'tests/**/*.{js,mjs}'],
     languageOptions: { globals: Object.fromEntries(browser.map((name) => [name, 'readonly'])) },
     rules: {
       'no-undef': 'error',

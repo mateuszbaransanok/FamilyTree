@@ -2,6 +2,7 @@
 // Styles and the script get the version in their address, so everyone sees the new site right away.
 import { execFileSync } from 'node:child_process';
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
 
 const OUT = '_site';
 const PAGES = ['index.html', 'about.html', 'privacy.html'];
