@@ -23,7 +23,7 @@ test('linking aligns the data in the ticked files and leaves no reference behind
   let { s, a, b } = x;
   const same = { first_name: 'Ewa', maiden_name: 'Kos', birth_date: '1982-03-04', birth_place: '' };
   await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, same, [a]), /file “B” keeps different data/);
-  await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, { ...same, birth_date: '' }, [a, b]), /date of birth/);
+  await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, { ...same, birth_date: '' }, [a, b]), /year of birth/);
   assert.equal(await link(s, `n2-${a}`, `n1-${b}`, same, [a, b]), `n2-${a}`);
   await s.open(x.all, { keepOrder: true });
   const d = await s.load();
@@ -222,7 +222,7 @@ test('copying people to a file: together with relationships, and they stay in th
   const b = await make('B', T(['a|Jan|Lis|1950-01-01']));
   await s.open([a, b], { keepOrder: true });
   const was = JSON.stringify((await s.readFile(a)).tree);
-  await assert.rejects(s.copyPeople([`n4-${a}`], b), /date of birth/);
+  await assert.rejects(s.copyPeople([`n4-${a}`], b), /year of birth/);
   await s.copyPeople([`n2-${a}`, `n3-${a}`], b);
   await s.open([a, b], { keepOrder: true });
   const d = await s.load();

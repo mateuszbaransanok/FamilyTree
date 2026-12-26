@@ -23,7 +23,7 @@ function saveAccount(work, id, account, at, skip) {
   setAccount(work, at, id, email, skip);
 }
 
-/** Someone without a full date of birth is known to one file only, so the relationship with them goes there. */
+/** Someone without a year of birth is known to one file only, so the relationship with them goes there. */
 function saveNewRelative(work, id, op, at) {
   const main = at.find((i) => op.existing && work.isIn(i, op.existing)) ?? at[0];
   const added = addRelative(work, main, id, op);

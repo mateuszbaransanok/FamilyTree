@@ -26,7 +26,7 @@ Status: built and checked by tests with a fake Google.
 - Photos: a portrait is a cropped 256×256 square, a photo of a grave is up to 800 px. The site does not keep originals.
 - Only the values from the drop-down lists are understood, with no synonyms.
 - Hidden: `photos` and `app_data` (the layout version and the last used number).
-- `sex`: `male` or `female`. Dates: a full day, e.g. `1943-05-12`. A death without a known date: `?` in `death_date`.
+- `sex`: `male` or `female`. Dates: `1943-05-12`, or `1943-05` or `1943` when the rest is not known. A death without a known date: `?` in `death_date`.
 - While a place is typed, suggestions appear below the field (`js/map/place-field.js`): chosen lately in this browser, already in the family, and towns in Poland from [Photon](https://photon.komoot.io), written in full, e.g. `Nowa Wieś, powiat rzeszowski, podkarpackie`. Only the town is sent there, without the street. The last row searches the whole map in Nominatim (`js/map/town-search.js`), also abroad, by Polish names. It asks only after a click, because the [rules of the OpenStreetMap search](https://operations.osmfoundation.org/policies/nominatim/) forbid searching while typing and allow at most one request per second for the whole site.
 - Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that.
 - The name of the sheet is the name of the tree. It is changed on Drive. Moving the file breaks nothing, but a shared folder also gives access to the tree.
@@ -72,14 +72,16 @@ What is written about the person decides, compared each time the files are opene
 
 1. first name,
 2. birth surname, or the current one when it is empty,
-3. full date of birth,
+3. date of birth, at least the year,
 4. place of birth.
 
 - The first name must be the same as a whole: "Jan" and "Jan Piotr" are different names. Letter case, Polish diacritics and the ending (Kowalska and Kowalski) do not matter.
-- Dates of birth and death are a full day or empty. A year alone or an approximate date already in a sheet is not erased: it is shown as it is, listed in the "Files" dialog as an entry to complete, and joins nobody.
+- A date may be a year, a year with a month, or a full day. A less exact one matches every more exact one within it: `1943` and `1943-05-12`. The more exact one is shown, and the person gets a warning to make the files the same. Two different days or months are two people.
+- When a year alone matches two people with different days, it is joined with neither.
+- Any other text in a date (e.g. "ca. 1890") is not erased: it is shown as it is, listed in the "Files" dialog as an entry to correct, and joins nobody.
 - The name of a place alone matches the same name with a county or region: `Sanok` and `Sanok, powiat sanocki, podkarpackie`. The more exact one is shown and the difference is a conflict to correct. Two different counties are two people.
 - An empty place of birth contradicts nothing. When other files have two different places, a person without a place is joined with neither.
-- Without a full date of birth and an e-mail address a person is joined with nobody.
+- Without a year of birth and an e-mail address a person is joined with nobody.
 - Entering, while editing, an address that a person from another file already has joins the two. The confirmation shows it. Within one file an address may belong to one person only.
 - When one file has two people with the same data, the site does not guess and does not join them. They can be joined by hand.
 - **Two copies in one file:** "Link to another entry of this person" in edit mode merges two rows into one. The row from the open card stays, the relationships of both move to it, empty fields are filled in, notes are combined, and for differing data you choose one value. The other row disappears from the sheet (undo: File > Version history). If that gave more than two biological parents, the parents have to be linked first. An ancestor cannot be linked with a descendant, nor the two people of a couple.
@@ -96,12 +98,12 @@ What is written about the person decides, compared each time the files are opene
 
 - Files stay separate. Removing a file from the list changes nothing in the sheets.
 - The order of files matters and the browser remembers it. A new set starts with the file with my account, followed by those I can edit. It does not change the sheets, so everyone can have their own order.
-- A relationship with a person from another sheet adds to mine an ordinary row with their first name, surnames, sex, date and place of birth and e-mail address. It is not possible without a full date of birth or an address, because the site would not recognise that person.
+- A relationship with a person from another sheet adds to mine an ordinary row with their first name, surnames, sex, date and place of birth and e-mail address. It is not possible without a year of birth or an address, because the site would not recognise that person.
 - The card shows which files a person comes from.
 - A shared person: data comes from the file that stands higher, and empty fields are filled in from the next ones. Differences show on the card.
 - The window for adding someone has the same fields as the card, also the photo and the pin of the grave (`js/person/person-fields.js`, `js/person/person-form.js`), and above them what follows from the relationship: its type, the other parent, shared children. A second parent is by default a biological one, of the opposite sex and married to the first.
 - A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree, in the chosen file.
-- A new relative goes to the file of the person they are added to. A relative without a full date of birth or an address goes to only one of the ticked files.
+- A new relative goes to the file of the person they are added to. A relative without a year of birth or an address goes to only one of the ticked files.
 - A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.
 - Only the chosen files open.
 - Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Join" button.
@@ -115,7 +117,7 @@ What is written about the person decides, compared each time the files are opene
 - **A conflict** has an amber mark in the tree and next to the field on the card, together with the file name. It is corrected only in edit mode: you click the right value below the field, and saving writes it to the ticked files. A difference with a view-only file stays marked until its owner corrects it.
 - **Not a conflict:** an empty field, letter case, and a birth surname in place of the married one when we know the birth surname. Any other difference gives a mark, including a photo, a note and the kind of relationship.
 - **Moving to another file:** tick the new file and click the bin next to the old one. One save does both.
-- **Copying many people:** the plus next to a file in the "Files" dialog. You can tick everyone, a branch, or those found by search. Data, photos, the e-mail address and relationships with those who are also in that file are copied. It is not possible without a full date of birth or an address.
+- **Copying many people:** the plus next to a file in the "Files" dialog. You can tick everyone, a branch, or those found by search. Data, photos, the e-mail address and relationships with those who are also in that file are copied. It is not possible without a year of birth or an address.
 - **Removing:** the bin next to the file name. It takes effect after saving and can be undone until then. As long as a person stays in some file, they are visible.
 - **What is missing:** an empty field cannot hide a value from another file. Saving to several files is not a single operation: when it breaks off, the site says where it succeeded.
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conflictCounts } from '../js/person/conflicts.js';
+import { conflictCounts, conflictsOf, differOnlyInDetail } from '../js/person/conflicts.js';
 import { readPersonForm } from '../js/person/validate.js';
 import { chain, readOnly, cell, H } from './helpers/google.js';
 import { save } from './helpers/save.js';
@@ -50,21 +50,39 @@ test('a difference with a view-only file stays visible, because only its owner c
   );
 });
 
-test('an incomplete date stays in the sheet and is reported, but joins nobody and blocks no other change', async () => {
+test('an unclear date stays in the sheet and is reported, but joins nobody and blocks no other change', async () => {
   const x = await chain();
   const { s, mine, cousin, tab } = x;
-  tab(mine, 'people')[2][H('birth_date')] = '1950';
-  tab(cousin, 'people')[1][H('birth_date')] = '1950';
+  tab(mine, 'people')[2][H('birth_date')] = 'ca. 1950';
+  tab(cousin, 'people')[1][H('birth_date')] = 'ca. 1950';
   await s.open([mine, cousin]);
   const d = await s.load();
   assert.equal(d.people.filter((p) => p.first_name === 'Adam').length, 2);
-  assert.match(d.files[0].issues[0].text, /“1950” in birth_date needs a full day/);
+  assert.match(d.files[0].issues[0].text, /“ca. 1950” in birth_date is not clear/);
 
   const base = d.byId.get(`n2-${mine}`);
-  assert.equal(readPersonForm({ ...base, bio: 'x' }, base).birth_date, '1950');
-  assert.throws(() => readPersonForm({ ...base, birth_date: '1951' }, base), /enter the full day/);
+  assert.equal(readPersonForm({ ...base, bio: 'x' }, base).birth_date, 'ca. 1950');
+  assert.throws(() => readPersonForm({ ...base, birth_date: 'ca. 1951' }, base), /enter e\.g\./);
   await save(s, base.id, { patch: { bio: 'x' }, files: [mine] });
-  assert.deepEqual([cell(x, mine, 2, 'birth_date'), cell(x, mine, 2, 'note')], ['1950', 'x']);
+  assert.deepEqual([cell(x, mine, 2, 'birth_date'), cell(x, mine, 2, 'note')], ['ca. 1950', 'x']);
+});
+
+test('a year joins a full date, the full one is shown and the difference is reported until the files agree', async () => {
+  const x = await chain();
+  const { s, mine, cousin, tab } = x;
+  const adam = `n2-${mine}`;
+  tab(mine, 'people')[2][H('birth_date')] = '1950';
+  tab(cousin, 'people')[1][H('birth_date')] = '1950-03-04';
+  await s.open([mine, cousin]);
+  const d = await s.load();
+  assert.deepEqual([d.byId.get(adam).birth_date, d.byId.get(adam).sources], ['1950-03-04', [0, 1]]);
+  assert.deepEqual(diffs(d), [['Adam', 'birth_date', '1950-03-04', '1950']]);
+  assert.equal(conflictCounts(d).get(adam), 1);
+  assert.ok(differOnlyInDetail(conflictsOf(d, adam)));
+
+  await save(s, adam, { patch: { birth_date: '1950-03-04' }, files: [mine, cousin] });
+  assert.equal(cell(x, mine, 2, 'birth_date'), '1950-03-04');
+  assert.equal(conflictCounts(await s.load()).size, 0);
 });
 
 test('every conflict gives a mark in the tree, including a note and a photo', async () => {

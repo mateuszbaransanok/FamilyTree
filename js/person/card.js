@@ -7,7 +7,7 @@ import { avatar } from '../ui/avatar.js';
 import { html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
-import { conflictsOf, fileNames, otherValues, warningLine } from './conflicts.js';
+import { conflictsOf, differOnlyInDetail, fileNames, otherValues, warningLine } from './conflicts.js';
 import { closeButton, personLine } from './entry.js';
 import { kindName } from './labels.js';
 import { RELATIONS, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
@@ -128,6 +128,14 @@ function footer(app, p, canEdit) {
   return lines.length > 0 && html`<footer>${lines.map((line) => html`<p>${line}</p>`)}</footer>`;
 }
 
+/** `count` also includes conflicts in relationships, which are not in `conflicts`. */
+function conflictText(count, conflicts, canEdit) {
+  const advice = canEdit && tr` Fix it while editing.`;
+  return count === conflicts.size && differOnlyInDetail(conflicts)
+    ? html`<span>Some files give less exact data, e.g. only a year. Make it the same.${advice}</span>`
+    : html`<span>The files have conflicting data.${advice}</span>`;
+}
+
 export function renderCard(el, app, id) {
   const { ix, access, data } = app;
   const p = ix.byId.get(id);
@@ -141,7 +149,7 @@ export function renderCard(el, app, id) {
     ${
       app.conflictCounts.has(id) &&
       html`<div class="warn">
-        ${icon('warn')}<span>The files have conflicting data.${canEdit && tr` Fix it while editing.`}</span>
+        ${icon('warn')}${conflictText(app.conflictCounts.get(id), conflicts, canEdit)}
       </div>`
     }
     ${facts(p, account, others)}

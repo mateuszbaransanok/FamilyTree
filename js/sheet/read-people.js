@@ -60,7 +60,7 @@ function readDates(cell, person, note) {
     person[column] = date ?? raw;
     if (date === null)
       note(
-        tr`the date “${raw}” in ${column} needs a full day, e.g. 1943-05-12. It stays as it is until you correct it.`,
+        tr`the date “${raw}” in ${column} is not clear. Enter e.g. 1943-05-12, 1943-05 or 1943. It stays as it is until you correct it.`,
       );
   }
 }

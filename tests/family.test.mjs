@@ -36,13 +36,17 @@ test('dates', () => {
   for (const [typed, saved] of [
     ['12.5.1943', '1943-05-12'],
     ['1943-5-2', '1943-05-02'],
+    ['1943', '1943'],
+    ['5.1943', '1943-05'],
+    ['1943-5', '1943-05'],
     ['', ''],
   ])
     assert.equal(parseDate(typed), saved);
-  for (const bad of ['1943', '05.1943', 'ca. 1890', '31.02.1950', '1.13.1943', 'long ago'])
+  for (const bad of ['13.1943', '1943-00', '43', 'ca. 1890', '31.02.1950', '1.13.1943', 'long ago'])
     assert.equal(parseDate(bad), null);
   assert.equal(showDate('1943-05-12'), '12.05.1943');
-  assert.equal(showDate('1890'), '1890', 'an incomplete date from the sheet is shown as it is');
+  assert.equal(showDate('1943-05'), '05.1943');
+  assert.equal(showDate('1890'), '1890');
 });
 
 test('captions say who everyone is to the selected person', () => {

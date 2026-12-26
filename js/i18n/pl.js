@@ -87,8 +87,8 @@ export const PL = {
   'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others, one by one or all at once. When data differs, the file higher on the list wins. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
     'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych, pojedynczo albo wszystkie naraz. Gdy dane się różnią, widać te z pliku wyżej. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
-  'The site joins them when both files have the same e-mail address, or the same first name, birth surname (or the usual one if it is missing), date and place of birth. The date must be the full day, and an empty place is fine. To separate two people, change this data in one file only. To join them despite an error in the data, choose “Link to another entry of this person” while editing, find them in the window, then click the correct data under the fields and save. Two copies of a person in one file are joined the same way: one stays, with the relatives of both. While editing, you tick the files to save to, and the bin removes the person from a file.':
-    'Strona łączy ją, gdy w obu plikach jest ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), data i miejsce urodzenia. Data musi być pełnym dniem, a puste miejsce nie przeszkadza. Aby dwie osoby rozdzielić, zmień te dane tylko w jednym pliku. Aby je połączyć mimo błędu w danych, wybierz w edycji „Powiąż z drugim wpisem tej osoby”, znajdź ją w okienku, a potem pod polami kliknij prawidłowe dane i zapisz. Tak samo połączysz dwie kopie osoby w jednym pliku: zostanie jedna, z relacjami obu. Pliki do zapisu zaznaczasz w edycji karty, a kosz usuwa osobę z danego pliku.',
+  'The site joins them when both files have the same e-mail address, or the same first name, birth surname (or the usual one if it is missing), date and place of birth. The year of birth alone is enough, and an empty place is fine. To separate two people, change this data in one file only. To join them despite an error in the data, choose “Link to another entry of this person” while editing, find them in the window, then click the correct data under the fields and save. Two copies of a person in one file are joined the same way: one stays, with the relatives of both. While editing, you tick the files to save to, and the bin removes the person from a file.':
+    'Strona łączy ją, gdy w obu plikach jest ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), data i miejsce urodzenia. Wystarczy sam rok urodzenia, a puste miejsce nie przeszkadza. Aby dwie osoby rozdzielić, zmień te dane tylko w jednym pliku. Aby je połączyć mimo błędu w danych, wybierz w edycji „Powiąż z drugim wpisem tej osoby”, znajdź ją w okienku, a potem pod polami kliknij prawidłowe dane i zapisz. Tak samo połączysz dwie kopie osoby w jednym pliku: zostanie jedna, z relacjami obu. Pliki do zapisu zaznaczasz w edycji karty, a kosz usuwa osobę z danego pliku.',
   'Triangle with an exclamation mark': 'Trójkąt z wykrzyknikiem',
   'The files have conflicting data, even if only in a note or a photo. While editing, click the correct value under the field and save.':
     'Pliki podają sprzeczne dane, choćby w notatce albo zdjęciu. W edycji kliknij prawidłową wartość pod polem i zapisz.',
@@ -145,8 +145,8 @@ export const PL = {
     'W pliku „{0}” zostają inne dane, więc osoby się nie połączą. Zaznacz ten plik albo wpisz takie dane, jakie w nim są.',
   'One of the files has someone else with the same data, so the site cannot tell who is meant. Link those two entries first.':
     'W jednym z plików jest jeszcze ktoś o tych samych danych, więc strona nie wie, o kogo chodzi. Najpierw powiąż te dwa wpisy.',
-  'Enter the first name, birth surname and the full date of birth. The site cannot recognise this person without them.':
-    'Wpisz imię, nazwisko rodowe i pełną datę urodzenia. Bez nich strona nie rozpozna tej osoby.',
+  'Enter the first name, birth surname and at least the year of birth. The site cannot recognise this person without them.':
+    'Wpisz imię, nazwisko rodowe i choćby rok urodzenia. Bez nich strona nie rozpozna tej osoby.',
   'Unknown type of parent.': 'Nieznany rodzaj rodzica.',
   'This person already has two biological parents.': 'Ta osoba ma już dwoje biologicznych rodziców.',
   'A person cannot be their own ancestor.': 'Ta osoba nie może być własnym przodkiem.',
@@ -160,8 +160,8 @@ export const PL = {
     'Możesz tylko oglądać plik „{0}”, więc nie da się tego zapisać.',
   'This person is no longer in the tree. Someone may have removed them.':
     'Tej osoby nie ma już w drzewie. Ktoś mógł ją usunąć.',
-  '{0}: this person has no e-mail address and no full first name, surname and full date of birth, so the site cannot recognise them in two files. Fill in this data first.':
-    '{0}: ta osoba nie ma adresu e-mail ani pełnego imienia, nazwiska i pełnej daty urodzenia, więc strona nie rozpozna jej w dwóch plikach. Najpierw uzupełnij te dane.',
+  '{0}: this person has no e-mail address and no full first name, surname and year of birth, so the site cannot recognise them in two files. Fill in this data first.':
+    '{0}: ta osoba nie ma adresu e-mail ani pełnego imienia, nazwiska i roku urodzenia, więc strona nie rozpozna jej w dwóch plikach. Najpierw uzupełnij te dane.',
   'This person is no longer in the file “{0}”.': 'W pliku „{0}” nie ma już tej osoby.',
 
   // Family words
@@ -248,8 +248,8 @@ export const PL = {
   deceased: 'nie żyje',
 
   // Files and sharing
-  'first fill in the first name, surname and full date of birth, or the e-mail address; the site cannot join the two entries without them':
-    'najpierw uzupełnij imię, nazwisko i pełną datę urodzenia albo adres e-mail, bo bez nich strona nie połączy obu wpisów',
+  'first fill in the first name, surname and at least the year of birth, or the e-mail address; the site cannot join the two entries without them':
+    'najpierw uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail, bo bez nich strona nie połączy obu wpisów',
   'Copy people to: {0}': 'Skopiuj osoby do: {0}',
   'People stay unchanged in their current files. Their data is copied, along with relations to others who will also be in this file.':
     'W dotychczasowych plikach osoby zostaną bez zmian. Skopiują się ich dane i relacje z tymi, którzy też będą w tym pliku.',
@@ -472,8 +472,8 @@ export const PL = {
   'How does the site know it is the same person?': 'Skąd strona wie, że to ta sama osoba?',
   'It joins entries from different files when they have:': 'Łączy wpisy z różnych plików, gdy mają:',
   'the same e-mail address, or': 'ten sam adres e-mail albo',
-  'the same first name, birth surname, full date and place of birth.':
-    'to samo imię, nazwisko rodowe, pełna data i miejsce urodzenia.',
+  'the same first name, birth surname, date and place of birth (the year alone is enough).':
+    'to samo imię, nazwisko rodowe, data i miejsce urodzenia (wystarczy sam rok).',
   'To join': 'Aby połączyć',
   'entries that differ, for example by a typo, use the button above.':
     'wpisy, które się różnią, np. literówką, użyj przycisku powyżej.',
@@ -510,7 +510,9 @@ export const PL = {
   'In files': 'Jest w plikach',
   'From file': 'Z pliku',
   ' Fix it while editing.': ' Popraw je w edycji.',
-  'The files have conflicting data.{1}': 'Pliki podają sprzeczne dane.{1}',
+  'The files have conflicting data.{0}': 'Pliki podają sprzeczne dane.{0}',
+  'Some files give less exact data, e.g. only a year. Make it the same.{0}':
+    'Część plików podaje mniej dokładne dane, np. sam rok. Trzeba je ujednolicić.{0}',
   yes: 'tak',
   no: 'nie',
   'New photo of the person': 'Nowe zdjęcie osoby',
@@ -602,7 +604,7 @@ export const PL = {
   Children: 'Dzieci',
   'Already in the tree': 'Jest już w drzewie',
   'Choose a person': 'Wybierz osobę',
-  'day.month.year': 'dzień.miesiąc.rok',
+  'e.g. 12.05.1943 or 1943': 'np. 12.05.1943 albo 1943',
   'Other parent': 'Drugi rodzic',
   'I don’t know / someone else': 'Nie wiem / ktoś inny',
   'Who is {0} to the child?': 'Kim dla dziecka jest {0}?',
@@ -647,8 +649,8 @@ export const PL = {
   'Enter a first name or a surname.': 'Wpisz imię lub nazwisko.',
   'This sheet was saved by a newer version of the site. Refresh the page and try again.':
     'Ten arkusz zapisała nowsza wersja strony. Odśwież stronę i spróbuj ponownie.',
-  '{0}: enter the full day, e.g. 12.05.1943, or leave the field empty.':
-    '{0}: wpisz pełną datę, np. 12.05.1943, albo zostaw pole puste.',
+  '{0}: enter e.g. 12.05.1943, 05.1943 or 1943, or leave the field empty.':
+    '{0}: wpisz np. 12.05.1943, 05.1943 lub 1943 albo zostaw pole puste.',
   columns: 'kolumn',
   column: 'kolumny',
   'This is not a tree sheet: the first row of the people tab is missing the {0} {1}.':
@@ -659,8 +661,8 @@ export const PL = {
     'numer {0} jest już zajęty w wierszu {1}, więc osoba dostanie nowy.',
   '“{0}” is not a number, so the person will get a new one.':
     '„{0}” nie jest numerem, więc osoba dostanie nowy.',
-  'the date “{0}” in {1} needs a full day, e.g. 1943-05-12. It stays as it is until you correct it.':
-    'data „{0}” w {1} musi być pełnym dniem, np. 1943-05-12. Zostanie taka, dopóki jej nie poprawisz.',
+  'the date “{0}” in {1} is not clear. Enter e.g. 1943-05-12, 1943-05 or 1943. It stays as it is until you correct it.':
+    'nie rozumiem daty „{0}” w {1}. Wpisz np. 1943-05-12, 1943-05 albo 1943. Zostanie taka, dopóki jej nie poprawisz.',
   'the sex “{0}” is not clear. Enter male or female.': 'nie rozumiem płci „{0}”. Wpisz male albo female.',
   'the location “{0}” is not clear. Enter e.g. 51.1079, 17.0385.':
     'nie rozumiem położenia „{0}”. Wpisz np. 51.1079, 17.0385.',

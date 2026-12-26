@@ -24,8 +24,17 @@ test('without an e-mail address only the first name, birth surname, date and pla
   };
   const m = (a, b) => pairs(P(a), P(b));
   assert.deepEqual(m(['a|Jan|Nowak|1900-05-02'], ['A|jan|NOWAK|1900-05-02']), ['a=A']);
-  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900']), [], 'a year alone is not enough');
-  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900-05-02']), []);
+  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900']), ['a=A'], 'a year alone is enough');
+  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900-05-02']), ['a=A']);
+  assert.deepEqual(m(['a|Jan|Nowak|1900-05'], ['A|Jan|Nowak|1900-05-02']), ['a=A']);
+  assert.deepEqual(m(['a|Jan|Nowak|1900-06'], ['A|Jan|Nowak|1900-05-02']), [], 'a different month');
+  assert.deepEqual(m(['a|Jan|Nowak|1901'], ['A|Jan|Nowak|1900-05-02']), []);
+  assert.deepEqual(m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|1900']), [], 'an unclear date joins nobody');
+  assert.deepEqual(
+    pairs(P(['a|Jan|Nowak|1900']), P(['b|Jan|Nowak|1900-05-02']), P(['c|Jan|Nowak|1900-06-02'])),
+    [],
+    'the year alone matches two different days, so it joins neither',
+  );
   assert.deepEqual(m(['a|Jan|Nowak|1900-05-02'], ['A|Jan|Nowak|1900-05-03']), [], 'two different days');
   assert.deepEqual(m(['a|Jan|Nowak|1900-01-01'], ['A|Jan|Nowak|1901-01-01']), []);
   assert.deepEqual(m(['a|Jan|Nowak'], ['A|Jan|Nowak']), [], 'without a date of birth nobody is joined');

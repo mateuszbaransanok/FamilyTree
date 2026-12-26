@@ -1,13 +1,13 @@
-import { FIELD_NAMES, copyField, equal, lacks, valueOf } from '../data/fields.js';
+import { FIELD_NAMES, copyField, equal, isMoreExact, lacks, valueOf } from '../data/fields.js';
 import { surnameOf } from '../data/match.js';
 import { joinNotes } from '../data/tree-format.js';
 import { unique } from '../lib/collections.js';
 import { copiesOf, spotsOf, valueGroups } from './conflicts.js';
 
-/** Identifying data in a view-only file cannot be changed, so it has to be accepted as it is. */
+/** Identifying data in a view-only file cannot be changed, so it has to be accepted, unless ours only adds detail to it. */
 function acceptIdentity(card, fixed) {
   for (const field of ['first_name', 'birth_date', 'birth_place'])
-    if (fixed[field]) copyField(card, fixed, field);
+    if (fixed[field] && !isMoreExact(field, card[field], fixed[field])) copyField(card, fixed, field);
   if (surnameOf(card) !== surnameOf(fixed)) card.maiden_name = fixed.maiden_name || fixed.last_name;
 }
 

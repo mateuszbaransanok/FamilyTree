@@ -1,4 +1,4 @@
-import { equal, isBehind, valueOf } from '../data/fields.js';
+import { equal, isBehind, isMoreExact, valueOf } from '../data/fields.js';
 import { numberOf } from '../data/tree-format.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
@@ -42,6 +42,12 @@ export function conflictsOf(data, id) {
   const fields = conflictFields(data.differences.filter((d) => d.id === id));
   return new Map(fields.map((field) => [field, valueGroups(data, p, copiesOf(data, p), field)]));
 }
+
+/** Whether the values agree and only differ in detail, e.g. a year against a full day. */
+export const differOnlyInDetail = (conflicts) =>
+  [...conflicts].every(([field, [shown, ...others]]) =>
+    others.every((group) => isMoreExact(field, shown.value, group.value)),
+  );
 
 /** Who gets a mark in the tree: person → number of conflicting facts. */
 export function conflictCounts(data) {

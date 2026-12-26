@@ -66,12 +66,12 @@ export const helpDialog = () =>
         <dt>The same person in two files</dt>
         <dd>
           The site joins them when both files have the same e-mail address, or the same first name, birth
-          surname (or the usual one if it is missing), date and place of birth. The date must be the full day,
-          and an empty place is fine. To separate two people, change this data in one file only. To join them
-          despite an error in the data, choose “Link to another entry of this person” while editing, find them
-          in the window, then click the correct data under the fields and save. Two copies of a person in one
-          file are joined the same way: one stays, with the relatives of both. While editing, you tick the
-          files to save to, and the bin removes the person from a file.
+          surname (or the usual one if it is missing), date and place of birth. The year of birth alone is
+          enough, and an empty place is fine. To separate two people, change this data in one file only. To
+          join them despite an error in the data, choose “Link to another entry of this person” while editing,
+          find them in the window, then click the correct data under the fields and save. Two copies of a
+          person in one file are joined the same way: one stays, with the relatives of both. While editing,
+          you tick the files to save to, and the bin removes the person from a file.
         </dd>
         <dt>Triangle with an exclamation mark</dt>
         <dd>

@@ -111,7 +111,7 @@ export function linkPeople(work, firstId, secondId, data, fileIds) {
   checkSharedFiles(work, shared, chosen);
   if (sources.length > 1 && !isKnown(data))
     throw new Error(
-      tr`Enter the first name, birth surname and the full date of birth. The site cannot recognise this person without them.`,
+      tr`Enter the first name, birth surname and at least the year of birth. The site cannot recognise this person without them.`,
     );
 
   const rows = sources.map((i) => ({ i, id: (work.copy(i, a.id) || work.copy(i, b.id)).id }));

@@ -7,13 +7,13 @@ import { LABELS } from './labels.js';
 
 const formError = (message, field) => appError(message, { field });
 
-/** An incomplete date already in the sheet does not block other changes. */
+/** An unclear date already in the sheet does not block other changes. */
 function readDate(field, text, base) {
   const date = parseDate(text);
   if (date !== null) return date;
   if (text === base[field]) return text;
   throw formError(
-    tr`${LABELS[field]}: enter the full day, e.g. 12.05.1943, or leave the field empty.`,
+    tr`${LABELS[field]}: enter e.g. 12.05.1943, 05.1943 or 1943, or leave the field empty.`,
     field,
   );
 }
