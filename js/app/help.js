@@ -18,8 +18,9 @@ export const helpDialog = () =>
         <dd>Selects you in the tree, if the Google account you sign in with is entered on your card.</dd>
         <dt>Language and dark mode</dt>
         <dd>
-          The flag at the top changes the site language and the moon turns on a dark background. This browser
-          remembers both. The data in your sheets does not change.
+          The flag at the top changes the site language and the moon turns on a dark background. On a phone
+          both are in the menu with three lines. This browser remembers your choice. The data in your sheets
+          does not change.
         </dd>
         <dt>Person’s photo</dt>
         <dd>
@@ -33,9 +34,9 @@ export const helpDialog = () =>
         </dd>
         <dt>The whole tree and one person’s tree</dt>
         <dd>
-          Everyone is shown at first. Families with no link yet stand side by side. Double-click an avatar to
-          show only that person and their descendants; the greyed-out parents lead one generation back. The
-          logo at the top brings back the whole tree.
+          Everyone is shown at first: parents at the bottom and their children above them. Families with no
+          link yet stand side by side. Double-click an avatar to show only that person and their descendants;
+          the greyed-out parents lead one generation back. The logo at the top brings back the whole tree.
         </dd>
         <dt>Map</dt>
         <dd>

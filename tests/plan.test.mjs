@@ -72,7 +72,7 @@ test('many families are arranged in rows that suit the shape of the window', () 
   assert.equal(rows(L, 100).size, 0);
 });
 
-test('a tree that is too large starts with its lowest generations collapsed', () => {
+test('a tree that is too large starts with its youngest generations collapsed', () => {
   const ids = Array.from({ length: 63 }, (_, i) => `x${i}`);
   const i = graph(
     ids,

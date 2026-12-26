@@ -68,8 +68,8 @@ export const PL = {
   'Selects you in the tree, if the Google account you sign in with is entered on your card.':
     'Zaznacza Ciebie w drzewie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz.',
   'Language and dark mode': 'Język i tryb ciemny',
-  'The flag at the top changes the site language and the moon turns on a dark background. This browser remembers both. The data in your sheets does not change.':
-    'Flaga na górze zmienia język strony, a księżyc włącza ciemne tło. Przeglądarka zapamięta oba wybory. Danych w arkuszach to nie zmienia.',
+  'The flag at the top changes the site language and the moon turns on a dark background. On a phone both are in the menu with three lines. This browser remembers your choice. The data in your sheets does not change.':
+    'Flaga na górze zmienia język strony, a księżyc włącza ciemne tło. Na telefonie są w menu z trzema kreskami. Przeglądarka zapamięta wybór. Danych w arkuszach to nie zmienia.',
   'Person’s photo': 'Zdjęcie osoby',
   'While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the face. Only the crop is saved, so keep the original.':
     'W edycji kliknij kółko ze zdjęciem i wybierz plik. Potem przesuń i przybliż zdjęcie, żeby wyciąć twarz. Zapisuje się sam wycinek, więc oryginał zachowaj u siebie.',
@@ -77,8 +77,8 @@ export const PL = {
   'They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone else and they all change. When no one is selected, there are no labels.':
     'Mówią, kim ktoś jest dla zaznaczonej osoby, np. żona, teść albo bratanek. Kliknij kogoś innego, a zmienią się wszystkie. Gdy nikt nie jest zaznaczony, podpisów nie ma.',
   'The whole tree and one person’s tree': 'Całe drzewo i drzewo jednej osoby',
-  'Everyone is shown at first. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; the greyed-out parents lead one generation back. The logo at the top brings back the whole tree.':
-    'Na start widać wszystkich. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a wyszarzeni rodzice pod nią prowadzą o pokolenie wstecz. Logo na górze wraca do całości.',
+  'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; the greyed-out parents lead one generation back. The logo at the top brings back the whole tree.':
+    'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a wyszarzeni rodzice pod nią prowadzą o pokolenie wstecz. Logo na górze wraca do całości.',
   Map: 'Mapa',
   'Minus and plus': 'Minus i plus',
   'They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a whole generation. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':

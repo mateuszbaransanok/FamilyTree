@@ -200,7 +200,7 @@ test('collapsing and expanding one generation at a time', () => {
   assert.ok(!nextClosed(draw()).includes('d:maria|tadeusz'));
 });
 
-test('stepmother: the child stands below the biological parents, and next to her as a stepchild', () => {
+test('stepmother: the child stands above the biological parents, and next to her as a stepchild', () => {
   const at = (id) => {
     const L = layout(ix, id, () => true);
     assertNoOverlap(L);

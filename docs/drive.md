@@ -57,7 +57,7 @@ Status: built and checked by tests with a fake Google.
 2. The site joins people with the same data by itself. The "Files" dialog does not show conflicts.
 3. The files are drawn as one tree. The set and the sign-in are remembered in this browser (`localStorage`), until sign-out. Google's access lasts an hour and one click renews it. The set is also in the page address.
 
-The top bar has only search, "Files", "Help", dark mode, language (a flag), "Sign out" and the avatar, which selects the signed-in person in the tree. Someone without a linked account is told how to link it. When the account is linked, it shows that person's photo or initials. Every feature has one place:
+The top bar has only search, "Files", "Help", dark mode, language (a flag), "Sign out" and the avatar, which selects the signed-in person in the tree. Someone without a linked account is told how to link it. When the account is linked, it shows that person's photo or initials. The buttons have names. When there is no room, only icons stay, and on a phone they go into one menu; the bar below the tree gives up its names the same way (`js/ui/fit-bar.js`). Every feature has one place:
 
 - **Files**: adding from Drive, creating, removing from the list, order (dragging or arrow keys), sharing, the sheet and entries to fix (the amber triangle). After the last file is removed, the first screen returns.
 - **Editing a card**: data, saving in chosen files, adding to a file, removing from a file (the bin), linking with another entry and conflicting data.
@@ -121,8 +121,8 @@ What is written about the person decides, compared each time the files are opene
 
 ## Signing in and starting
 
-- Signing in with Google is required, for viewing too.
-- After loading, the whole tree is visible and expanded (at most 400 cards). Families with no ties stand side by side. The first one is the family of the person whose `email` matches the signed-in account, and their card opens. When nobody matches, the family with the most descendants comes first. The address is entered on the person's card, while editing.
+- Signing in with Google is required, for viewing too. When Google's access has expired, the site opens on the sign-in screen and then goes on to the files from the link or the last ones. While working, it asks in a small dialog instead.
+- After loading, the whole tree is visible and expanded (at most 400 cards). Parents stand at the bottom and children above them, and the card lists relatives in the same order. Families with no ties stand side by side. The first one is the family of the person whose `email` matches the signed-in account, and their card opens. When nobody matches, the family with the most descendants comes first. The address is entered on the person's card, while editing.
 - One address can belong to one person only. Everyone with access to the sheet can see it.
 
 - While the site waits for Google, it says so: a screen of its own when opening or creating a file, a small dialog when saving, and a spinner on the button elsewhere (`js/ui/progress.js`). Files already on screen are not read again when the list changes. Every save reads fresh ones.
