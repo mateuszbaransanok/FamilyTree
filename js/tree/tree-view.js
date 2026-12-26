@@ -14,6 +14,7 @@ const MIN_FIT = 0.2;
 const MIN_FIT_FOCUSED = 0.5;
 const EDGE = 16;
 const TOOLBAR = 84;
+const EDIT_BAR = 76;
 
 const hasPerson = (id) => (node) => node.rows.some((row) => row.id === id);
 
@@ -191,7 +192,7 @@ export class TreeView {
     let span = spanOf([node, ...node.kids]);
     // When not everything fits, the card itself matters more.
     if (span[1] - span[0] > w - EDGE * 2) span = spanOf([node]);
-    const hidden = node.kids.length ? EDGE - toY(node.kids[0].y) : 0;
+    const hidden = node.kids.length ? EDIT_BAR - toY(node.kids[0].y) : 0;
     const down = Math.max(0, Math.min(hidden, h - TOOLBAR - toY(node.y + H)));
     const dx = shiftInto(...span, w);
     if (dx || down) view.move(dx, down, true);
