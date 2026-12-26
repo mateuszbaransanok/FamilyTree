@@ -42,7 +42,7 @@ export function loginGate(app) {
       </button>
       ${knownEmail && html`<button class="btn quiet" data-other>Use another account</button>`}
       <p class="muted">This site can only see tree files, not the rest of your Drive.</p>
-      <nav class="gate-links muted">
+      <nav class="page-links muted">
         <a href="about.html">About the app</a><a href="privacy.html">Privacy policy</a>
       </nav>`,
     {
