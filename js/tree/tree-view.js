@@ -6,6 +6,7 @@ import { treeCard } from './card.js';
 import { lastOpen, nextClosed, otherBranches } from './folding.js';
 import { H, foldKey, layout } from './layout.js';
 import { MAX_CARDS, plan } from './plan.js';
+import { hasPerson, nextPlace } from './places.js';
 import { pressHandler } from './presses.js';
 import { Viewport } from './viewport.js';
 
@@ -15,8 +16,6 @@ const MIN_FIT_FOCUSED = 0.5;
 const EDGE = 16;
 const TOOLBAR = 84;
 const EDIT_BAR = 76;
-
-const hasPerson = (id) => (node) => node.rows.some((row) => row.id === id);
 
 /** The smallest shift that fits a segment in the window. */
 function shiftInto(from, to, size) {
@@ -260,8 +259,8 @@ export class TreeView {
     return [];
   }
 
-  /** Expands the path to a person. Returns false when they are not in the current view. */
-  reveal(id) {
+  /** Expands the path to a person. `isNext`: move on to another place they stand in. Returns false when they are not in the current view. */
+  reveal(id, { isNext = false } = {}) {
     if (!this.plan) return false;
     const find = () => this.layout.nodes.find(hasPerson(id));
     if (!find()) {
@@ -278,9 +277,11 @@ export class TreeView {
       }
       this.render();
     }
-    const node = find();
-    if (node) this.view.center(node);
-    return !!node;
+    const node = isNext ? nextPlace(this.layout.nodes, id, this.lastPlace) : find();
+    if (!node) return false;
+    this.lastPlace = node.key;
+    this.view.center(node);
+    return true;
   }
 
   minFit() {

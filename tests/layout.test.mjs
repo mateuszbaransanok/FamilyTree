@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { nextPlace } from '../js/tree/places.js';
 import assert from 'node:assert/strict';
 import { ourTree } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
@@ -221,4 +222,14 @@ test('stepmother: the child stands above the biological parents, and next to her
       .rows.map((r) => relations(ix, 'oskar').get(r.id)),
     ['father', 'mother', 'stepmother'],
   );
+});
+
+test('moving on to the next place of a person goes from left to right and starts again', () => {
+  const at = (key, x, ...ids) => ({ key, x, y: 0, rows: ids.map((id) => ({ id })) });
+  const nodes = [at('right', 9, 'spouse', 'me'), at('left', 1, 'me', 'spouse'), at('other', 5, 'aunt')];
+  const visited = [];
+  for (let last, i = 0; i < 3; i++) visited.push((last = nextPlace(nodes, 'me', last).key));
+  assert.deepEqual(visited, ['left', 'right', 'left']);
+  assert.equal(nextPlace(nodes, 'me', 'other').key, 'left');
+  assert.equal(nextPlace(nodes, 'nobody'), undefined);
 });

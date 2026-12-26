@@ -65,8 +65,8 @@ export const PL = {
   'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.':
     'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i ponawiają zmiany. Do zapisu nic nie trafia do plików.',
   'Your avatar at the top': 'Twój awatar na górze',
-  'Selects you in the tree, if the Google account you sign in with is entered on your card.':
-    'Zaznacza Ciebie w drzewie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz.',
+  'Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in the tree in several places, each click moves on to the next one.':
+    'Przesuwa drzewo do Ciebie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz. Gdy jesteś w drzewie w kilku miejscach, każde kliknięcie przenosi do następnego.',
   'Language and dark mode': 'Język i tryb ciemny',
   'The flag at the top changes the site language and the moon turns on a dark background. On a phone they are in the menu with three lines, together with your avatar. This browser remembers your choice. The data in your sheets does not change.':
     'Flaga na górze zmienia język strony, a księżyc włącza ciemne tło. Na telefonie są w menu z trzema kreskami, razem z Twoim awatarem. Przeglądarka zapamięta wybór. Danych w arkuszach to nie zmienia.',

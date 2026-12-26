@@ -15,7 +15,10 @@ export const helpDialog = () =>
           marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.
         </dd>
         <dt>Your avatar at the top</dt>
-        <dd>Selects you in the tree, if the Google account you sign in with is entered on your card.</dd>
+        <dd>
+          Moves the tree to you, if the Google account you sign in with is entered on your card. When you are
+          in the tree in several places, each click moves on to the next one.
+        </dd>
         <dt>Language and dark mode</dt>
         <dd>
           The flag at the top changes the site language and the moon turns on a dark background. On a phone

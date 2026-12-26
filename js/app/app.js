@@ -348,11 +348,11 @@ export class App {
   }
 
   // ---- Moving around the tree ----
-  goTo(person) {
+  goTo(person, options) {
     const id = this.current(person);
     if (!id) return;
     this.select(id);
-    if (this.tree.reveal(id)) return;
+    if (this.tree.reveal(id, options)) return;
     this.tree.setFocus(null); // someone outside a single-person tree is found by going back to the whole one
     if (!this.tree.reveal(id)) this.tree.setFocus(id);
   }
@@ -372,7 +372,7 @@ export class App {
 
   showMe() {
     const { me, email } = this.access;
-    if (me) this.goTo(me);
+    if (me) this.goTo(me, { isNext: true });
     else
       toast(
         tr`No card has the account ${email} yet. Open your card, choose “Edit” and enter this address in the basic details.`,
