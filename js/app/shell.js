@@ -4,13 +4,16 @@ import { tr } from '../i18n/i18n.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { TreeView } from '../tree/tree-view.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
+import { fitBar } from '../ui/fit-bar.js';
 import { icon } from '../ui/icons.js';
 import { connectEditBar } from './edit-bar.js';
 import { helpDialog } from './help.js';
 import { preferenceButtons } from './preferences.js';
 
 const menuButton = (name, iconName, label) =>
-  html`<button data-${name} title="${label}" aria-label="${label}">${icon(iconName)}</button>`;
+  html`<button data-${name} title="${label}" aria-label="${label}">
+    ${icon(iconName)}<span class="label">${label}</span>
+  </button>`;
 
 const topbar = () =>
   html`<header class="top">
@@ -20,8 +23,13 @@ const topbar = () =>
     </button>
     ${searchField(icon('search'), tr`Find a person`, '/')}
     <nav class="menu" aria-label="Menu">
-      ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
-      ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
+      <button class="burger" popovertarget="menu-items" title="Menu" aria-label="Menu">
+        ${icon('menu')}
+      </button>
+      <div class="menu-items" id="menu-items" popover>
+        ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
+        ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
+      </div>
       <button class="me" data-me></button>
     </nav>
   </header>`;
@@ -35,16 +43,21 @@ const toolbar = () =>
     </div>
     <button class="icon" data-fit aria-label="Fit to screen" title="Fit to screen">${icon('fit')}</button>
     <hr />
-    <button data-fold title="Hide the last visible generation">${icon('fold')}Collapse</button>
-    <button data-unfold title="Show the next generation">${icon('unfold')}Expand</button>
+    <button data-fold aria-label="Collapse" title="Hide the last visible generation">
+      ${icon('fold')}<span class="label">Collapse</span>
+    </button>
+    <button data-unfold aria-label="Expand" title="Show the next generation">
+      ${icon('unfold')}<span class="label">Expand</span>
+    </button>
     <hr />
     <button
       data-single
       role="switch"
       aria-checked="false"
+      aria-label="One at a time"
       title="Opening one branch collapses all others at the same level"
     >
-      <i></i>One at a time
+      <i></i>${icon('branch')}<span class="label">One at a time</span>
     </button>
   </div>`;
 
@@ -104,13 +117,18 @@ export function renderShell(app) {
       button.setAttribute('aria-checked', tree.single);
     },
   });
-  onButtons($('.top'), {
+  const topBar = $('.top');
+  const items = $('.menu-items');
+  onButtons(topBar, {
     whole: () => app.leaving(() => app.showWhole()),
     files: () => app.outsideEdit(() => filesDialog(app)),
     help: helpDialog,
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });
+  items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
+  fitBar(topBar, ['full', 'icons', 'menu'], () => items.hidePopover());
+  fitBar($('.overlay'), ['full', 'icons', 'compact']);
   $('[data-map]').onclick = () => app.leaving(() => app.showMap());
   connectSearch($('.find'), {
     people: () => [...app.ix.byId.values()],

@@ -312,17 +312,15 @@ main:has(.panel[hidden]) {
   inset: -9px;
 }
 
-/* ---- Bottom bar and map button. When space is short, the map button goes above the bar ---- */
+/* ---- Bottom bar and map button. js/ui/fit-bar.js sets data-fit ---- */
 .overlay {
   position: absolute;
   left: 0;
   right: var(--side);
   bottom: var(--safe-bottom);
   display: flex;
-  flex-wrap: wrap-reverse;
   gap: var(--space-2);
   padding: var(--space-4);
-  container-type: inline-size;
   pointer-events: none;
 }
 
@@ -353,6 +351,13 @@ main:has(.panel[hidden]) {
   z-index: 1;
 }
 
+/* "Map" and "Edit" stand one above the other, so they are equally wide. */
+.floating-button {
+  justify-content: center;
+  width: 128px;
+  flex: none;
+}
+
 .floating-button:hover {
   background: var(--soft);
 }
@@ -361,7 +366,13 @@ main:has(.panel[hidden]) {
   color: var(--b);
 }
 
+/* When even the icons do not fit, the map button goes above the bar. */
+.overlay[data-fit='compact'] {
+  flex-wrap: wrap-reverse;
+}
+
 .toolbar {
+  flex: none;
   gap: 2px;
   padding: 0 var(--space-1);
 }
@@ -423,32 +434,26 @@ main:has(.panel[hidden]) {
   color: var(--mute);
 }
 
-@container (max-width: 660px) {
-  .toolbar .zoom {
-    display: none;
-  }
+.overlay:not([data-fit='full']) .toolbar .label,
+.overlay:not([data-fit='full']) [role='switch'] > i,
+.overlay[data-fit='full'] [role='switch'] > .i,
+.overlay[data-fit='compact'] .zoom,
+.overlay[data-fit='compact'] hr {
+  display: none;
 }
 
-@container (max-width: 420px) {
-  .toolbar button:not(.icon) {
-    gap: 6px;
-    padding: 0 var(--space-2);
-    font-size: var(--text-s);
-  }
-
-  .toolbar hr {
-    display: none;
-  }
+.overlay:not([data-fit='full']) .toolbar button:not(.icon) {
+  justify-content: center;
+  width: var(--control);
+  padding: 0;
 }
 
-@container (max-width: 330px) {
-  .toolbar button:not(.icon) {
-    padding: 0 6px;
-  }
+.overlay:not([data-fit='full']) [aria-checked='true'] {
+  background: var(--b);
+}
 
-  .toolbar button:not(.icon) .i {
-    display: none;
-  }
+.overlay:not([data-fit='full']) [aria-checked='true'] .i {
+  color: var(--on-b);
 }
 
 @media (max-width: 679px) {

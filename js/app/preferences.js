@@ -1,12 +1,13 @@
 // Theme and language: the same buttons on the top bar and on the first screen.
-import { LANGS, lang, setLang } from '../i18n/i18n.js';
+import { LANGS, lang, setLang, tr } from '../i18n/i18n.js';
 import { $, html, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 
 const THEME_KEY = 'familytree-theme'; // index.html reads it too
 const page = document.documentElement;
 const isDark = () => page.dataset.theme === 'dark';
-const themeIcon = () => icon(isDark() ? 'sun' : 'moon');
+const themeAction = () => (isDark() ? tr`Light mode` : tr`Dark mode`);
+const themeFace = () => html`${icon(isDark() ? 'sun' : 'moon')}<span class="label">${themeAction()}</span>`;
 
 const FLAGS = {
   pl: html`<path fill="#fff" d="M0 0h24v12H0z" /><path fill="#dc143c" d="M0 12h24v12H0z" />`,
@@ -26,17 +27,13 @@ const languageOption = ([code, name]) =>
   </li>`;
 
 export const preferenceButtons = () =>
-  html`<button
-      data-theme-switch
-      role="switch"
-      aria-checked="${String(isDark())}"
-      title="Dark mode"
-      aria-label="Dark mode"
-    >
-      ${themeIcon()}
+  html`<button data-theme-switch title="${themeAction()}" aria-label="${themeAction()}">
+      ${themeFace()}
     </button>
     <details class="lang">
-      <summary title="Language" aria-label="Language">${flag(lang)}</summary>
+      <summary title="Language" aria-label="Language">
+        ${flag(lang)}<span class="label">${LANGS[lang]}</span>
+      </summary>
       <ul class="dropdown">
         ${Object.entries(LANGS).map(languageOption)}
       </ul>
@@ -46,8 +43,8 @@ function switchTheme(button) {
   if (isDark()) delete page.dataset.theme;
   else page.dataset.theme = 'dark';
   localStorage.setItem(THEME_KEY, isDark() ? 'dark' : 'light');
-  button.setAttribute('aria-checked', isDark());
-  put(button, themeIcon());
+  button.title = button.ariaLabel = themeAction();
+  put(button, themeFace());
 }
 
 function closeLanguages(target) {
