@@ -1,4 +1,5 @@
-// Card layout. The leftmost person in a rectangle is the child of the couple above, with all partners to the right.
+// Card layout. The tree grows upwards: parents at the bottom, children above them.
+// The leftmost person in a rectangle is the child of the couple below, with all partners to the right.
 import { groupBy } from '../lib/collections.js';
 
 export const TILE = 128;
@@ -31,19 +32,19 @@ export function boundsOf(nodes) {
 function elbow(x0, y0, x1, y1, rise) {
   const dx = x1 - x0;
   if (Math.abs(dx) < 1) return `M${x0} ${y0}V${y1}`;
-  const y = y1 - rise;
+  const y = y1 + rise;
   const r = Math.min(CORNER, Math.abs(dx) / 2);
   const s = Math.sign(dx);
-  return `M${x0} ${y0}V${y - r}Q${x0} ${y} ${x0 + s * r} ${y}H${x1 - s * r}Q${x1} ${y} ${x1} ${y + r}V${y1}`;
+  return `M${x0} ${y0}V${y + r}Q${x0} ${y} ${x0 + s * r} ${y}H${x1 - s * r}Q${x1} ${y} ${x1} ${y - r}V${y1}`;
 }
 
 const branchFromTrunk = (x, y0, y, side) => {
   const r = 10;
-  return `M${x} ${y0}V${y - r}Q${x} ${y} ${x + side * r} ${y}H${x + (side * TRUNK) / 2}`;
+  return `M${x} ${y0}V${y + r}Q${x} ${y} ${x + side * r} ${y}H${x + (side * TRUNK) / 2}`;
 };
 
 // ---- Sizes ----
-/** A person's couples with their children. The line starts between the couple, or with several partners below the child's other parent. */
+/** A person's couples with their children. The line starts between the couple, or with several partners above the child's other parent. */
 function foldsOf(ix, node, partners, children, isOpen) {
   const portOf = (index) => {
     if (index < 0) return node.own;
@@ -122,26 +123,25 @@ function measure(ix, id, depth, isOpen, uniqueKey, ancestors = new Set()) {
 
 // ---- Positions ----
 function place(node, left, top, tree, out) {
-  const bottom = top + H;
   Object.assign(node, { tree, x: left + node.c, y: top });
   out.nodes.push(node);
   node.kids.forEach((kid, i) => {
-    const kidTop = bottom + LEVEL_GAP;
+    const kidTop = top - LEVEL_GAP - H;
     if (node.stack) {
       const side = i % 2 ? 1 : -1;
       const trunk = node.x + node.trunk;
-      const y = kidTop + Math.floor(i / 2) * (H + STACK_GAP);
+      const y = kidTop - Math.floor(i / 2) * (H + STACK_GAP);
       Object.assign(kid, { tree, x: trunk + side * (TRUNK / 2 + kid.cw / 2), y });
       out.nodes.push(kid);
-      out.links.push({ d: branchFromTrunk(trunk, bottom, y + FACE, side) });
+      out.links.push({ d: branchFromTrunk(trunk, top, y + FACE, side) });
     } else {
       place(kid, left + node.off + node.at[i], kidTop, tree, out);
-      out.links.push({ d: elbow(node.x + kid.port, bottom, kid.x + kid.own, kid.y, kid.rise) });
+      out.links.push({ d: elbow(node.x + kid.port, top, kid.x + kid.own, kidTop + H, kid.rise) });
     }
   });
 }
 
-/** Greyed-out parents of the only root, used to climb higher. */
+/** Greyed-out parents of the only root, used to go further back. */
 function placeParents(root, parents, out) {
   const card = {
     key: `p:${root.id}`,
@@ -153,14 +153,14 @@ function placeParents(root, parents, out) {
     h: H,
     cw: cardWidth(parents.length),
     x: root.x + root.own,
-    y: -(H + LEVEL_GAP),
+    y: H + LEVEL_GAP,
     rows: parents.map((id) => ({ id })),
   };
   out.nodes.push(card);
-  out.links.push({ ghost: true, d: `M${card.x} ${card.y + H}V0` });
+  out.links.push({ ghost: true, d: `M${card.x} ${card.y}V${H}` });
 }
 
-/** `roots`: one root, or several with trees side by side. `cut`: numbers of the trees that start a new row. */
+/** `roots`: one root, or several with trees side by side. `cut`: numbers of the trees that start a new row, above the previous one. */
 export function layout(ix, roots, isOpen, cut = new Set()) {
   const ids = [roots].flat();
   const used = new Map();
@@ -177,7 +177,7 @@ export function layout(ix, roots, isOpen, cut = new Set()) {
   trees.forEach((tree, i) => {
     if (cut.has(i)) {
       left = edge;
-      top = boundsOf(out.nodes).y1 + TREE_GAP;
+      top = boundsOf(out.nodes).y0 - TREE_GAP - H;
     }
     place(tree, left, top, i, out);
     left += tree.w + TREE_GAP;

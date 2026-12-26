@@ -57,18 +57,18 @@ export class Viewport {
     this.apply(true);
   }
 
-  /** When the whole does not fit at the smallest scale, the `anchor` card goes in the middle. */
+  /** When the whole does not fit at the smallest scale, the `anchor` card goes in the middle, and the oldest generation stays visible at the bottom. */
   fit({ x0, x1, y0, y1 }, anchor, minScale) {
     const { w, h } = this.size();
     const full = Math.min((w - MARGIN * 2) / (x1 - x0), (h - MARGIN * 2 - TOOLBAR - EDIT_BAR) / (y1 - y0), 1);
     const scale = Math.max(full, minScale);
     const isTooWide = full < scale && (x1 - x0) * scale > w;
-    const isTooHigh = (y1 - y0) * scale > h - MARGIN * 2 - EDIT_BAR;
+    const isTooHigh = (y1 - y0) * scale > h - MARGIN * 2 - TOOLBAR - EDIT_BAR;
     this.fitted = true;
     this.scale = scale;
     this.x = w / 2 - (isTooWide ? anchor.x : (x0 + x1) / 2) * scale;
     this.y = isTooHigh
-      ? MARGIN + EDIT_BAR - y0 * scale
+      ? h - MARGIN - TOOLBAR - y1 * scale
       : (h - TOOLBAR + EDIT_BAR) / 2 - ((y0 + y1) / 2) * scale;
     this.apply(true);
   }

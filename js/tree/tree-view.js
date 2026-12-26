@@ -191,10 +191,10 @@ export class TreeView {
     let span = spanOf([node, ...node.kids]);
     // When not everything fits, the card itself matters more.
     if (span[1] - span[0] > w - EDGE * 2) span = spanOf([node]);
-    const below = node.kids.length ? toY(node.kids[0].y + H) - (h - TOOLBAR) : 0;
-    const up = Math.max(0, Math.min(below, toY(node.y) - EDGE));
+    const hidden = node.kids.length ? EDGE - toY(node.kids[0].y) : 0;
+    const down = Math.max(0, Math.min(hidden, h - TOOLBAR - toY(node.y + H)));
     const dx = shiftInto(...span, w);
-    if (dx || up) view.move(dx, -up, true);
+    if (dx || down) view.move(dx, down, true);
   }
 
   // ---- Collapsing whole generations ----

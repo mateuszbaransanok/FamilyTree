@@ -116,7 +116,7 @@ test('a partner of the father and later of his son stands next to both', () => {
   assert.deepEqual(where.map((n) => n.id).sort(), ['henryk', 'robert']);
 });
 
-test('the child of the couple above stands first, and the line leads straight to them', () => {
+test('the child of the couple below stands first, and the line leads straight to them', () => {
   const L = layout(ix, 'jan', () => true);
   for (const n of L.nodes) {
     assert.equal(n.rows[0].id, n.id);
@@ -125,19 +125,31 @@ test('the child of the couple above stands first, and the line leads straight to
   }
 });
 
-test('only the parents of the root stand above it', () => {
-  const above = (id) => {
+test('children stand above their parents, and lines join the edges of the cards', () => {
+  const { nodes, links } = layout(ix, 'jan', () => true);
+  for (const n of nodes) for (const kid of n.kids) assert.ok(kid.y + kid.h < n.y);
+  const edges = (pick) => new Set(nodes.map(pick));
+  const tops = edges((n) => n.y);
+  const bottoms = edges((n) => n.y + n.h);
+  for (const { d } of links) {
+    assert.ok(tops.has(+/^M\S+ (\S+?)V/.exec(d)[1]), d);
+    assert.ok(bottoms.has(+/V(\S+)$/.exec(d)[1]), d);
+  }
+});
+
+test('only the parents of the root stand below it', () => {
+  const below = (id) => {
     const L = layout(ix, id, () => true);
     assert.equal(L.nodes[0].id, id);
     assertNoOverlap(L);
-    return L.nodes.filter((n) => n.y < L.nodes[0].y).flatMap((n) => n.rows.map((r) => r.id));
+    return L.nodes.filter((n) => n.y > L.nodes[0].y).flatMap((n) => n.rows.map((r) => r.id));
   };
-  assert.deepEqual(above('jan'), []);
-  assert.deepEqual(above('jozef').sort(), ['maria', 'tadeusz']);
-  assert.equal(above('hania').length, 2);
+  assert.deepEqual(below('jan'), []);
+  assert.deepEqual(below('jozef').sort(), ['maria', 'tadeusz']);
+  assert.equal(below('hania').length, 2);
 });
 
-test('with several partners children come out below the right one', () => {
+test('with several partners children come out above the right one', () => {
   const n = layout(ix, 'jozef', () => true).nodes[0];
   assert.deepEqual(
     n.rows.map((r) => r.id),

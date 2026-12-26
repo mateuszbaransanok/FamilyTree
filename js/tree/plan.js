@@ -55,7 +55,7 @@ function oldestAncestor(ix, id) {
 
 /**
  * Whom to start with and what to collapse. `roots`: roots from the left, `shut`: collapsed couples.
- * Children are drawn once: when a marriage joins two families, the couple has a plus in the other one. The card limit hides the lowest generations.
+ * Children are drawn once: when a marriage joins two families, the couple has a plus in the other one. The card limit hides the youngest generations.
  */
 export function plan(ix, focus, home, max = MAX_CARDS) {
   const drawn = new Set();
@@ -125,8 +125,8 @@ function wrap(trees, maxWidth) {
 export function rows({ nodes }, aspect) {
   const withTree = nodes.filter((n) => n.tree !== undefined);
   const trees = [...groupBy(withTree, (n) => n.tree).values()].map((list) => {
-    const { x0, x1, y1 } = boundsOf(list);
-    return { width: x1 - x0 + TREE_GAP, height: y1 };
+    const { x0, x1, y0, y1 } = boundsOf(list);
+    return { width: x1 - x0 + TREE_GAP, height: y1 - y0 };
   });
   let best = new Set();
   let smallest = Infinity;

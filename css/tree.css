@@ -151,7 +151,7 @@ main:has(.panel[hidden]) {
   font-size: 15px;
 }
 
-/* ---- Avatar: solid ring = family line, dashed = partner, filled = selected, grey = parent above the root ---- */
+/* ---- Avatar: solid ring = family line, dashed = partner, filled = selected, grey = parent below the root ---- */
 .who {
   --ring: var(--b);
   --halo: transparent;
@@ -284,10 +284,10 @@ main:has(.panel[hidden]) {
   stroke-width: 2.5;
 }
 
-/* ---- Minus and plus below a couple ---- */
+/* ---- Minus and plus above a couple ---- */
 .fold {
   position: absolute;
-  bottom: -15px;
+  top: -18px;
   z-index: 1;
   min-width: 28px;
   height: 28px;

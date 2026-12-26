@@ -11,12 +11,12 @@ export function lastOpen({ nodes }) {
   );
 }
 
-/** Couples whose expanding reveals the next generation: the lowest ones that hide something. */
+/** Couples whose expanding reveals the next generation: the youngest ones that hide something. */
 export function nextClosed({ nodes }) {
   const closed = nodes.filter((n) => n.folds.some((f) => !f.open));
-  const lowest = Math.max(...closed.map((n) => n.depth));
+  const youngest = Math.max(...closed.map((n) => n.depth));
   return foldKeys(
-    closed.filter((n) => n.depth === lowest),
+    closed.filter((n) => n.depth === youngest),
     false,
   );
 }

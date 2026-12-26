@@ -77,8 +77,8 @@ export const PL = {
   'They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone else and they all change. When no one is selected, there are no labels.':
     'Mówią, kim ktoś jest dla zaznaczonej osoby, np. żona, teść albo bratanek. Kliknij kogoś innego, a zmienią się wszystkie. Gdy nikt nie jest zaznaczony, podpisów nie ma.',
   'The whole tree and one person’s tree': 'Całe drzewo i drzewo jednej osoby',
-  'Everyone is shown at first. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; the greyed-out parents lead one generation up. The logo at the top brings back the whole tree.':
-    'Na start widać wszystkich. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a wyszarzeni rodzice prowadzą o pokolenie wyżej. Logo na górze wraca do całości.',
+  'Everyone is shown at first. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; the greyed-out parents lead one generation back. The logo at the top brings back the whole tree.':
+    'Na start widać wszystkich. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a wyszarzeni rodzice pod nią prowadzą o pokolenie wstecz. Logo na górze wraca do całości.',
   Map: 'Mapa',
   'Minus and plus': 'Minus i plus',
   'They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a whole generation. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':

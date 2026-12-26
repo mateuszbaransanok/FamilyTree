@@ -34,8 +34,8 @@ export const helpDialog = () =>
         <dt>The whole tree and one person’s tree</dt>
         <dd>
           Everyone is shown at first. Families with no link yet stand side by side. Double-click an avatar to
-          show only that person and their descendants; the greyed-out parents lead one generation up. The logo
-          at the top brings back the whole tree.
+          show only that person and their descendants; the greyed-out parents lead one generation back. The
+          logo at the top brings back the whole tree.
         </dd>
         <dt>Map</dt>
         <dd>
