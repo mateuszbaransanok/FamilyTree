@@ -1,10 +1,11 @@
 import { PARENT_KINDS, childWord, parentWord, partnerWord } from '../family/kinds.js';
 import { tr } from '../i18n/i18n.js';
 
+/** In the order of sections on the card, the same as in the tree: children at the top, parents at the bottom. */
 export const RELATIONS = {
-  parent: { title: tr`Parents`, whom: tr`parent|to add`, word: tr`parent` },
-  partner: { title: tr`Partners`, whom: tr`partner|to add`, word: tr`partner` },
   child: { title: tr`Children`, whom: tr`child`, word: tr`child` },
+  partner: { title: tr`Partners`, whom: tr`partner|to add`, word: tr`partner` },
+  parent: { title: tr`Parents`, whom: tr`parent|to add`, word: tr`parent` },
 };
 
 export const relatives = (ix, id, relation) =>
