@@ -558,6 +558,8 @@ export const PL = {
   'Type of relationship': 'Rodzaj związku',
   'Type of relation': 'Rodzaj relacji',
   'shown now': 'teraz na ekranie',
+  'The data differs. Choose the correct value.': 'Dane się różnią. Wybierz właściwe.',
+  'The data differs. The ticked value will be saved.': 'Dane się różnią. Zapisze się zaznaczone.',
   'relationship to be removed': 'relacja do usunięcia',
   'Restore: {2}': 'Przywróć: {2}',
   Restore: 'Przywróć',

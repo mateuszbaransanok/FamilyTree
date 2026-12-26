@@ -2,6 +2,7 @@ import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { conflictChoice } from './conflict-choice.js';
 import { fileNames } from './conflicts.js';
 import { closeButton, entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
@@ -14,18 +15,17 @@ function groupNote({ data }, { link }, group) {
   return group.files.length ? fileNames(data, group.files) : tr`from several files`;
 }
 
-const conflictChoice = (app, draft, conflicts) => (field) =>
+/** The first value is the one the site shows. */
+const fieldChoice = (app, draft, conflicts) => (field) =>
   conflicts.has(field) &&
-  html`<div class="choose" role="group" aria-label="${LABELS[field]}: values from files">
-    ${conflicts
-      .get(field)
-      .map(
-        (group, i) =>
-          html`<button type="button" data-take="${field}" data-index="${i}" aria-pressed="false">
-            ${showSample(field, group.value)}<small>${groupNote(app, draft, group)}</small>
-          </button>`,
-      )}
-  </div>`;
+  conflictChoice(
+    LABELS[field],
+    conflicts.get(field).map((group, i) => ({
+      attributes: html`data-take="${field}" data-index="${i}"`,
+      content: showSample(field, group.value),
+      note: [groupNote(app, draft, group), i === 0 && tr`shown now`].filter(Boolean).join(' · '),
+    })),
+  );
 
 // ---- Parts of the form ----
 function linkSection(app, { link }) {
@@ -49,7 +49,7 @@ function linkSection(app, { link }) {
 }
 
 export function editForm(app, draft, conflicts) {
-  const choice = conflictChoice(app, draft, conflicts);
+  const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
     ${closeButton} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)} ${choice('photo')}
     ${linkSection(app, draft)}

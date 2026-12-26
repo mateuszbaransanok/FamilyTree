@@ -6,6 +6,7 @@ import { groupBy } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
 import { selectOptions } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
+import { conflictChoice } from './conflict-choice.js';
 import { fileNames } from './conflicts.js';
 import { isRemoved, relationId } from './draft.js';
 import { personLine } from './entry.js';
@@ -59,18 +60,15 @@ function kindConflict({ ix, data }, draft, relation, other) {
       ),
     ]),
   ];
-  return html`<div class="choose">
-    ${options.map(
-      ([kind, note]) =>
-        html`<button
-          type="button"
-          data-take-kind="${key} ${kind}"
-          aria-pressed="${String(draft.changedKinds.get(key) === kind)}"
-        >
-          ${kindName(relation, kind)}<small>${note}</small>
-        </button>`,
-    )}
-  </div>`;
+  return conflictChoice(
+    fullName(ix.byId.get(other)),
+    options.map(([kind, note]) => ({
+      attributes: html`data-take-kind="${key} ${kind}"`,
+      content: kindName(relation, kind),
+      note,
+      isChosen: draft.changedKinds.get(key) === kind,
+    })),
+  );
 }
 
 // ---- Rows ----
