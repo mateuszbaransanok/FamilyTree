@@ -60,7 +60,8 @@ export const PL = {
   'Try again': 'Spróbuj ponownie',
   Help: 'Pomoc',
   'Person card': 'Karta osoby',
-  'Click an avatar.': 'Kliknij awatar.',
+  'Click an avatar. On a phone, close the card with the X or by pulling it down.':
+    'Kliknij awatar. Na telefonie kartę zamkniesz krzyżykiem albo przeciągnięciem w dół.',
   Editing: 'Edycja',
   'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.':
     'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i ponawiają zmiany. Do zapisu nic nie trafia do plików.',

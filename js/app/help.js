@@ -7,7 +7,7 @@ export const helpDialog = () =>
     html`<h2>Help</h2>
       <dl class="help">
         <dt>Person card</dt>
-        <dd>Click an avatar.</dd>
+        <dd>Click an avatar. On a phone, close the card with the X or by pulling it down.</dd>
         <dt>Editing</dt>
         <dd>
           The “Edit” button in the top right corner of the tree turns on editing for every card. Change as

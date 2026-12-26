@@ -26,8 +26,8 @@ export function entryLine({ data, ix }, p) {
     >`;
 }
 
-/** The same corner of the card when viewing and editing. */
-export const closeButton = html`<div class="tools">
+/** The same top of the card when viewing and editing. On a phone it stays in place and the card can be pulled down by it. */
+export const closeButton = html`<div class="tools card-top">
   <button type="button" class="pill round plain" data-close aria-label="Close card" title="Close card">
     ${icon('close')}
   </button>

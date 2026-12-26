@@ -11,7 +11,7 @@ const EDIT_BAR = 24;
 /** Panning and scale. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
   constructor(el, world, onZoom) {
-    Object.assign(this, { el, world, onZoom, x: 0, y: 0, scale: 1, insetBottom: 0, fitted: false });
+    Object.assign(this, { el, world, onZoom, x: 0, y: 0, scale: 1, fitted: false });
     this.gestures = followGestures(el, this);
   }
 
@@ -20,7 +20,7 @@ export class Viewport {
   }
 
   size() {
-    return { w: this.el.clientWidth, h: this.el.clientHeight - this.insetBottom };
+    return { w: this.el.clientWidth, h: this.el.clientHeight };
   }
 
   apply(isSmooth) {

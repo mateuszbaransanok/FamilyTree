@@ -208,7 +208,6 @@ export class App {
 
   onWidthChange() {
     if (!this.tree) return;
-    this.tree.setInset(0);
     if (this.draft || this.isCardPinned) this.select(this.selected || this.home);
     else this.closePanel();
   }
@@ -224,7 +223,6 @@ export class App {
     this.panel.hidden = this.isCardClosed = false;
     this.renderPanel();
     this.panel.scrollTop = 0;
-    this.tree.setInset(this.isWide ? 0 : this.panel.offsetHeight);
     this.tree.select(id);
   }
 
@@ -243,7 +241,6 @@ export class App {
     this.isCardClosed = force;
     this.panel.hidden = true;
     this.draft = this.selected = null;
-    this.tree.setInset(0);
     this.tree.select(null);
   }
 
@@ -348,10 +345,14 @@ export class App {
   }
 
   // ---- Moving around the tree ----
+  /** `isNext`: to another place of the same person. On a phone the card would cover it, so it stays closed. */
   goTo(person, options) {
     const id = this.current(person);
     if (!id) return;
-    this.select(id);
+    if (options?.isNext && !this.isWide) {
+      this.closePanel();
+      this.tree.select(id);
+    } else this.select(id);
     if (this.tree.reveal(id, options)) return;
     this.tree.setFocus(null); // someone outside a single-person tree is found by going back to the whole one
     if (!this.tree.reveal(id)) this.tree.setFocus(id);

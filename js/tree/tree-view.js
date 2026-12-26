@@ -60,10 +60,6 @@ export class TreeView {
     this.arrange();
   }
 
-  setInset(bottom) {
-    this.view.insetBottom = bottom;
-  }
-
   select(id) {
     this.selected = id;
     this.captions = relations(this.ix, id);

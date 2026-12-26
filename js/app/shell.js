@@ -7,6 +7,7 @@ import { TreeView } from '../tree/tree-view.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { fitBar } from '../ui/fit-bar.js';
 import { icon } from '../ui/icons.js';
+import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
 import { helpDialog } from './help.js';
 import { preferenceButtons } from './preferences.js';
@@ -109,6 +110,11 @@ export function renderShell(app) {
   app.panel = $('.panel');
   app.editBar = $('.edit-bar');
   connectEditBar(app.editBar, app);
+  closeBySwipe(app.panel, {
+    handle: '.card-top',
+    isActive: () => !app.isWide,
+    onClose: () => app.leaving(() => app.closePanel({ force: true })),
+  });
   const main = $('main');
   for (const type of ['input', 'change', 'click']) main.addEventListener(type, () => app.showChanges());
   const tree = createTree(app);
