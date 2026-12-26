@@ -7,8 +7,13 @@ import { html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { icon } from '../ui/icons.js';
 
-const startButton = html`<button class="floating floating-button" data-start title="Turn on tree editing">
-  ${icon('edit')}Edit
+const startButton = html`<button
+  class="floating floating-button"
+  data-start
+  aria-label="Edit"
+  title="Turn on tree editing"
+>
+  ${icon('edit')}<span class="label">Edit</span>
 </button>`;
 
 const historyButton = (name, label, isActive) =>

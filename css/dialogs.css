@@ -83,8 +83,16 @@ dialog.progress {
 }
 
 @media (max-width: 679px) {
-  dialog {
+  dialog,
+  dialog.wide {
     --pad: 16px;
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+  }
+
+  dialog h2 {
+    font-size: 20px;
   }
 }
 
@@ -136,7 +144,8 @@ dialog.progress {
 
 @media (max-width: 480px) {
   .files li {
-    column-gap: var(--space-2);
+    gap: 0 var(--space-3);
+    padding: var(--space-3) 0 var(--space-1);
   }
 
   /* The name gets the full width and the icons go below it. */
@@ -145,7 +154,18 @@ dialog.progress {
   }
 
   .files .tools {
-    margin-left: auto;
+    flex: 1 0 100%;
+  }
+
+  /* The main button in a line of its own, the others share the next one. */
+  .files + .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .files + .actions .primary {
+    grid-column: 1 / -1;
+    order: -1;
   }
 }
 

@@ -30,8 +30,8 @@ const topbar = () =>
       <div class="menu-items" id="menu-items" popover>
         ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
         ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
+        <button class="me" data-me></button>
       </div>
-      <button class="me" data-me></button>
     </nav>
   </header>`;
 
@@ -58,7 +58,7 @@ const toolbar = () =>
       aria-label="One at a time"
       title="Opening one branch collapses all others at the same level"
     >
-      <i></i>${icon('branch')}<span class="label">One at a time</span>
+      ${icon('branch')}<span class="label">One at a time</span>
     </button>
   </div>`;
 
@@ -93,8 +93,13 @@ export function renderShell(app) {
         ></div>
         <div class="overlay">
           ${toolbar()}
-          <button class="floating floating-button" data-map title="Map of the people visible in the tree">
-            ${icon('pin')}Map
+          <button
+            class="floating floating-button"
+            data-map
+            aria-label="Map"
+            title="Map of the people visible in the tree"
+          >
+            ${icon('pin')}<span class="label">Map</span>
           </button>
         </div>
         <div class="edit-bar" hidden></div>

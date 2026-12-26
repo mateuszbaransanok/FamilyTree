@@ -434,9 +434,8 @@ main:has(.panel[hidden]) {
   color: var(--mute);
 }
 
-.overlay:not([data-fit='full']) .toolbar .label,
-.overlay:not([data-fit='full']) [role='switch'] > i,
-.overlay[data-fit='full'] [role='switch'] > .i,
+.overlay:not([data-fit='full']) .label,
+.overlay:not([data-fit='full']) ~ .edit-bar .label,
 .overlay[data-fit='compact'] .zoom,
 .overlay[data-fit='compact'] hr {
   display: none;
@@ -448,11 +447,22 @@ main:has(.panel[hidden]) {
   padding: 0;
 }
 
-.overlay:not([data-fit='full']) [aria-checked='true'] {
+.overlay:not([data-fit='full']) .floating-button,
+.overlay:not([data-fit='full']) ~ .edit-bar .floating-button {
+  width: calc(var(--control) + 10px);
+  padding: 0;
+}
+
+.toolbar [aria-checked='true']:not(.icon) {
+  background: var(--b);
+  color: var(--on-b);
+}
+
+.toolbar [aria-checked='true']:hover:not(:disabled) {
   background: var(--b);
 }
 
-.overlay:not([data-fit='full']) [aria-checked='true'] .i {
+.toolbar [aria-checked='true'] .i {
   color: var(--on-b);
 }
 

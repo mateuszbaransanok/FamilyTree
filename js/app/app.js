@@ -1,6 +1,7 @@
 import { config } from '../config.js';
 import { Store } from '../data/store.js';
 import { buildIndex, defaultRoot } from '../family/family-index.js';
+import { fullName } from '../family/names.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
@@ -172,7 +173,8 @@ export class App {
       ? avatar(this.ix.byId.get(me))
       : html`<span class="mono">${email[0].toUpperCase()}</span>`;
     const action = me ? tr`Show me in the tree` : tr`Your account is not linked to anyone in the tree`;
-    put(button, face);
+    const name = me ? fullName(this.ix.byId.get(me)) : email;
+    put(button, html`${face}<span class="label">${name}</span>`);
     button.title = tr`${action}\nSigned in as ${email}`;
     button.setAttribute('aria-label', button.title);
   }

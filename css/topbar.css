@@ -167,7 +167,11 @@
   display: inline;
 }
 
-.top[data-fit='full'] .menu-items :is(button, summary):not(.chip) {
+.top[data-fit='full'] .me .label {
+  display: none;
+}
+
+.top[data-fit='full'] .menu-items :is(button, summary):not(.chip, .me) {
   padding: 0 10px;
 }
 
@@ -207,6 +211,21 @@
   height: 44px;
   padding: 0 var(--space-3);
   font-size: var(--text-l);
+}
+
+.top[data-fit='menu'] .menu-items .me {
+  height: 56px;
+  margin: var(--space-1) 0 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* As wide as the icons above, so that the labels line up. */
+.top[data-fit='menu'] .me > :first-child {
+  width: 30px;
+  height: 30px;
+  margin: 0 -5px;
+  font-size: 13px;
 }
 
 .top[data-fit='menu'] summary .flag {
