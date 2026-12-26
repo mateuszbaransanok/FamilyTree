@@ -103,7 +103,7 @@ export class GoogleClient {
 
   signOut() {
     localStorage.removeItem(SESSION_KEY);
-    location.href = location.pathname;
+    location.reload();
   }
 
   /** Several requests at once share one window. */
