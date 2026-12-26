@@ -4,6 +4,7 @@ import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { sortable } from '../ui/sortable.js';
+import { askAccessDialog } from './ask-access-dialog.js';
 import { copyDialog } from './copy-dialog.js';
 import { fileRow, lostRow } from './file-row.js';
 import { issuesDialog } from './issues-dialog.js';
@@ -83,6 +84,7 @@ export function filesDialog(app) {
         await refresh();
         toast(tr`Removed from the list. The file itself stays on Drive.`);
       }),
+    ask: (id) => askAccessDialog([id], store.email),
     join: (id, button) =>
       busy(button, async () => {
         if ((await isReadable(store.drive, id)) || (await pickFiles(app, [id]))) await adding([id]);

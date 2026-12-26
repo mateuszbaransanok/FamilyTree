@@ -24,6 +24,28 @@ export const invite = (drive, file, email, role, message) =>
 
 export const revoke = (drive, file, id) => drive.call(permissionUrl(file, id), { method: 'DELETE' });
 
+// ---- Requests for access. Google lets people send them only on its own page, but the owner can answer here. ----
+const requestsUrl = (file, rest = '') => `${DRIVE_FILES}/${encodeURIComponent(file)}/accessproposals${rest}`;
+
+export async function listRequests(drive, file) {
+  const { accessProposals = [] } = await drive.call(requestsUrl(file, '?pageSize=100'));
+  return accessProposals.map(({ proposalId, requesterEmailAddress, requestMessage, rolesAndViews = [] }) => ({
+    id: proposalId,
+    email: requesterEmailAddress,
+    message: requestMessage || '',
+    role: rolesAndViews.some(({ role }) => role === 'writer') ? 'writer' : 'reader',
+  }));
+}
+
+/** `role`: 'reader', 'writer' or '' to decline. */
+export const answerRequest = (drive, file, id, role) =>
+  drive.send(
+    'POST',
+    requestsUrl(file, `/${encodeURIComponent(id)}:resolve`),
+    role ? { action: 'ACCEPT', role: [role], sendNotification: true } : { action: 'DENY' },
+  );
+
+// ---- Everyone with the link ----
 /** `role`: 'reader', 'writer' or '' (link access off). */
 export async function setLinkAccess(drive, file, role) {
   const current = (await listAccess(drive, file)).find((p) => p.anyone);

@@ -132,6 +132,10 @@ What is written about the person decides, compared each time the files are opene
 
 "Share" in the "Files" dialog lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person still signs in with Google and picks the files once. A link can be passed on, so it is better not to use it for data about the living.
 
+## Requests for access
+
+Someone without access can press "Ask for access" on the screen after opening a link, or next to a file that did not open. They choose viewing or editing, and the site copies a message and opens the sheet on Google's page, because the Drive API cannot create requests. The owner gets an e-mail from Google and can also answer in "Share" (`accessproposals` in the Drive API), choosing the role.
+
 ## Recommended split
 
 Split by who should see and edit, not by size. Best at a person who has died.

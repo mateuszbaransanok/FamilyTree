@@ -1,5 +1,6 @@
 // Screens before the tree: sign-in, choosing files and an empty tree.
 import { config } from '../config.js';
+import { askAccessDialog } from '../files/ask-access-dialog.js';
 import { newFileDialog } from '../files/new-file-dialog.js';
 import { pickFiles } from '../files/pick-files.js';
 import { tr } from '../i18n/i18n.js';
@@ -60,7 +61,7 @@ const linkedFilesPrompt = (count) =>
   html`<p>
     Someone sent you a link to a tree. Google asks everyone to choose the
     ${count > 1 ? tr`files (${count}), all at the same time,` : tr`file`} once. If something is missing, ask
-    for it to be shared with this account.
+    for access.
   </p>`;
 
 /** `fromLink`: files from a link that Google has not revealed yet. */
@@ -83,8 +84,9 @@ export function filesGate(app, fromLink = []) {
         ${
           isLinked &&
           html`<button class="btn primary" data-pick-linked>
-            Choose ${fromLink.length > 1 ? tr`files` : tr`file`}
-          </button>`
+              Choose ${fromLink.length > 1 ? tr`files` : tr`file`}
+            </button>
+            <button class="btn" data-ask>Ask for access</button>`
         }
         <button class="btn ${!isLinked && 'primary'}" data-pick>Open files from Drive</button>
         <button class="btn" data-new>Create a new file</button>
@@ -92,6 +94,7 @@ export function filesGate(app, fromLink = []) {
       </div>`,
     {
       pickLinked: (_, button) => pick(button, fromLink),
+      ask: () => askAccessDialog(fromLink, app.store.email),
       pick: (_, button) => pick(button, []),
       new: () => newFileDialog(create),
       out: () => app.signOut(),

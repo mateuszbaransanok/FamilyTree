@@ -149,6 +149,28 @@ dialog.progress {
   }
 }
 
+/* ---- Requests for access ---- */
+.requests li {
+  flex-wrap: wrap;
+}
+
+.requests li > div {
+  flex-basis: 100%;
+}
+
+.requests label {
+  flex: 1 0 210px;
+  margin: 0;
+}
+
+.requests .tools {
+  margin-left: auto;
+}
+
+.requests select {
+  margin: 0;
+}
+
 /* ---- List of changes ---- */
 .diff li {
   display: grid;

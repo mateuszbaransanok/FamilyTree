@@ -44,8 +44,8 @@ export const PL = {
   'Privacy policy': 'Polityka prywatności',
   'files ({0}), all at the same time,': 'pliki ({0}). Zaznacz wszystkie naraz',
   file: 'plik',
-  'Someone sent you a link to a tree. Google asks everyone to choose the {0} once. If something is missing, ask for it to be shared with this account.':
-    'Ktoś podał Ci link do drzewa. Google prosi, żeby każdy raz wskazał {0}. Jeśli czegoś nie widzisz, poproś o udostępnienie na to konto.',
+  'Someone sent you a link to a tree. Google asks everyone to choose the {0} once. If something is missing, ask for access.':
+    'Ktoś podał Ci link do drzewa. Google prosi, żeby każdy raz wskazał {0}. Jeśli czegoś nie widzisz, poproś o dostęp.',
   'Choose the shared tree': 'Wskaż udostępnione drzewo',
   files: 'pliki',
   'Choose {0}': 'Wskaż {0}',
@@ -84,8 +84,8 @@ export const PL = {
   'They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a whole generation. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
     'Zwijają i rozwijają dzieci pary. „Zwiń” i „Rozwiń” na dole robią to dla całego pokolenia. Przy włączonym „Pojedynczo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
-  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others, one by one or all at once. When data differs, the file higher on the list wins.':
-    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych, pojedynczo albo wszystkie naraz. Gdy dane się różnią, widać te z pliku wyżej.',
+  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others, one by one or all at once. When data differs, the file higher on the list wins. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
+    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych, pojedynczo albo wszystkie naraz. Gdy dane się różnią, widać te z pliku wyżej. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
   'The site joins them when both files have the same e-mail address, or the same first name, birth surname (or the usual one if it is missing), date and place of birth. The date must be the full day, and an empty place is fine. To separate two people, change this data in one file only. To join them despite an error in the data, choose “Link to another entry of this person” while editing, find them in the window, then click the correct data under the fields and save. Two copies of a person in one file are joined the same way: one stays, with the relatives of both. While editing, you tick the files to save to, and the bin removes the person from a file.':
     'Strona łączy ją, gdy w obu plikach jest ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), data i miejsce urodzenia. Data musi być pełnym dniem, a puste miejsce nie przeszkadza. Aby dwie osoby rozdzielić, zmień te dane tylko w jednym pliku. Aby je połączyć mimo błędu w danych, wybierz w edycji „Powiąż z drugim wpisem tej osoby”, znajdź ją w okienku, a potem pod polami kliknij prawidłowe dane i zapisz. Tak samo połączysz dwie kopie osoby w jednym pliku: zostanie jedna, z relacjami obu. Pliki do zapisu zaznaczasz w edycji karty, a kosz usuwa osobę z danego pliku.',
@@ -313,16 +313,33 @@ export const PL = {
   owner: 'właściciel',
   'can edit': 'edytuje',
   'can view': 'ogląda',
-  'Only invited people': 'Tylko zaproszone osoby',
-  'Anyone with the link can view': 'Każdy, kto ma link, może oglądać',
-  'Anyone with the link can edit': 'Każdy, kto ma link, może edytować',
+  'Nothing, only invited people': 'Nic, tylko zaproszone osoby',
   'View and edit': 'Oglądać i edytować',
   'View only': 'Tylko oglądać',
   'Together with files': 'Razem z plikami',
   'Share: {0}': 'Udostępnij: {0}',
   'Anyone with access sees everything in this file, including addresses and dates of living people.':
     'Kto ma dostęp, widzi w tym pliku wszystko, także adresy i daty żyjących.',
-  'Link access': 'Dostęp przez link',
+  'What anyone with the link can do': 'Co może każdy, kto ma link',
+  'People with access': 'Osoby z dostępem',
+  'Asking for access': 'Proszą o dostęp',
+  'Access for {3}': 'Dostęp dla {3}',
+  Decline: 'Odrzuć',
+  Accept: 'Zgódź się',
+  'Access given.': 'Dostęp przyznany.',
+  'Request declined.': 'Prośba odrzucona.',
+  'Ask for access': 'Poproś o dostęp',
+  'What would you like to do?': 'Co chcesz robić?',
+  'The file will open on Google’s page. Choose “Request access” there and paste the message, which will already be copied. The owner decides. If the sheet opens at once, you already have access.':
+    'Plik otworzy się na stronie Google. Wybierz tam „Poproś o dostęp” i wklej wiadomość, która będzie już skopiowana. Decyduje właściciel. Jeśli arkusz od razu się otworzy, masz już dostęp.',
+  'Ask from the account {1}. Once you get access, come back here.':
+    'Poproś z konta {1}. Gdy dostaniesz dostęp, wróć tutaj.',
+  'Go to file {0}': 'Przejdź do pliku {0}',
+  'Go to Google': 'Przejdź do Google',
+  'Please let me view and edit our family tree.':
+    'Proszę o dostęp do naszego drzewa: chcę oglądać i edytować.',
+  'Please let me view our family tree.': 'Proszę o dostęp do naszego drzewa: chcę tylko oglądać.',
+  'Message copied. Paste it on Google’s page.': 'Wiadomość skopiowana. Wklej ją na stronie Google.',
   Invite: 'Zaproś',
   'Google account addresses': 'Adresy kont Google',
   'one or more, separated by commas': 'jeden albo kilka, po przecinku',

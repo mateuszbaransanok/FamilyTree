@@ -58,7 +58,8 @@ export const helpDialog = () =>
         <dd>
           A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove
           them from the list and set their order. The plus next to a file copies people into it from the
-          others, one by one or all at once. When data differs, the file higher on the list wins.
+          others, one by one or all at once. When data differs, the file higher on the list wins. In “Share”
+          you choose what anyone with the link can do, invite people and answer requests for access.
         </dd>
         <dt>The same person in two files</dt>
         <dd>

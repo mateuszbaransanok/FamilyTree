@@ -131,7 +131,10 @@ export class GoogleClient {
       if (this.session?.token === token) this.session = null;
       return this.call(url, options, true);
     }
-    if (response.ok) return response.status === 204 ? null : response.json();
+    if (response.ok) {
+      const text = await response.text(); // empty after some changes
+      return text ? JSON.parse(text) : null;
+    }
     const { error = {} } = await response.json().catch(() => ({}));
     throw refusalError(response.status, error);
   }

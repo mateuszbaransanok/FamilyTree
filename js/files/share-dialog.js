@@ -6,18 +6,11 @@ import { confirmDialog, dialog } from '../ui/dialog.js';
 import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
+import { showRequests } from './access-requests.js';
 import { invitation, treeLink } from './links.js';
+import { ROLE_NAMES, ROLE_OPTIONS } from './roles.js';
 
-const ROLE_NAMES = { owner: tr`owner`, writer: tr`can edit`, reader: tr`can view` };
-const LINK_OPTIONS = [
-  ['', tr`Only invited people`],
-  ['reader', tr`Anyone with the link can view`],
-  ['writer', tr`Anyone with the link can edit`],
-];
-const ROLE_OPTIONS = [
-  ['writer', tr`View and edit`],
-  ['reader', tr`View only`],
-];
+const LINK_OPTIONS = [['', tr`Nothing, only invited people`], ...ROLE_OPTIONS];
 
 const otherFiles = (files) =>
   html`<fieldset class="box">
@@ -35,10 +28,12 @@ const content = (file, others) =>
     <p class="muted">
       Anyone with access sees everything in this file, including addresses and dates of living people.
     </p>
-    <ul class="list">
+    <div data-requests></div>
+    <label>What anyone with the link can do<select data-anyone></select></label>
+    <h3>People with access</h3>
+    <ul class="list" data-people>
       <li><span class="muted">Checking who has access…</span></li>
     </ul>
-    <label>Link access<select data-anyone></select></label>
     <form>
       <h3>Invite</h3>
       <label
@@ -113,7 +108,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
     const access = await listAccess(drive, file.id);
     linkRole = access.find((x) => x.anyone)?.role || '';
     put(linkSelect, selectOptions(LINK_OPTIONS, linkRole));
-    put($('.list', el), access.filter((x) => !x.anyone).map(accessRow));
+    put($('[data-people]', el), access.filter((x) => !x.anyone).map(accessRow));
   };
 
   linkSelect.onchange = async () => {
@@ -173,5 +168,8 @@ export async function shareDialog({ store: { drive }, data }, file) {
       toast(tr`Invited.`);
     });
   };
-  await busy(linkSelect, refresh);
+  await Promise.all([
+    busy(linkSelect, refresh),
+    showRequests($('[data-requests]', el), drive, file, refresh),
+  ]);
 }
