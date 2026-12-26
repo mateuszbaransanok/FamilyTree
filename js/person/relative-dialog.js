@@ -113,6 +113,8 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull }, 
   const parents = relation === 'child' ? otherParents(app, anchor) : [];
   const children = anchor ? sharedChildren(app, anchor, relation) : [];
   const relatives = anchor ? [anchor.id, ...closeRelatives(app.ix, anchor.id)] : [];
+  // The first partner is most likely the other parent. With another partner that has to be ticked.
+  const areTheirs = relation === 'parent' || (anchor && !app.ix.partners(anchor.id).length);
   const parentSex = relation === 'child' ? anchor.sex : state.values.sex;
   return html`<h2>${relation ? tr`Add ${RELATIONS[relation].whom}` : title}</h2>
     ${anchor && html`<p class="muted">For: ${fullName(anchor)}</p>`} ${people.length > 0 && modeSwitch}
@@ -128,7 +130,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull }, 
           ${relation !== 'partner' && parentKindField(anchor, relation, parentSex, isFull)}
           ${(relation === 'partner' || spouse) && partnerKindField(spouse)}
           ${parents.length > 0 && otherParentField(parents)}
-          ${children.length > 0 && childrenField(app.ix, children, relation === 'parent')}
+          ${children.length > 0 && childrenField(app.ix, children, areTheirs)}
         </section>`
       }
       ${files.length > 1 && fileField(files)}
