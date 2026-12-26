@@ -42,7 +42,7 @@ const content = html`<h2>Crop the photo</h2>
   </div>
   <div class="actions">
     <button type="button" class="btn" data-close>Cancel</button>
-    <button type="button" class="btn primary" data-use>Use</button>
+    <button type="button" class="btn primary" data-use>Choose</button>
   </div>`;
 
 /** Panning and zooming with one or two fingers. */

@@ -685,7 +685,7 @@ export const PL = {
   'Photo crop. Arrow keys move it, plus and minus zoom.':
     'Fragment zdjęcia. Strzałki przesuwają, plus i minus przybliżają.',
   Zoom: 'Przybliżenie',
-  Use: 'Użyj',
+  Choose: 'Wybierz',
   Close: 'Zamknij',
   'Something went wrong. Try again.': 'Coś poszło nie tak. Spróbuj ponownie.',
   Female: 'Kobieta',
