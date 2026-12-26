@@ -1,14 +1,27 @@
 import { tr } from '../i18n/i18n.js';
 import { $, $$ } from './dom.js';
 
-export function toast(message, isError = false) {
+const LEAVING_TIME = 300;
+
+/** Shows a message in the corner of the page, in place of a finished “please wait”. Returns a function that lets it fade away. */
+export function showMessage(message, className = '') {
+  const box = $('#toasts');
   const el = document.createElement('div');
-  el.className = `toast${isError ? ' bad' : ''}`;
+  el.className = `toast ${className}`;
   el.textContent = message;
-  // A dialog lies in a layer above the page, so the message has to go into it.
-  const openDialog = $$('dialog[open]').at(-1);
-  (openDialog || $('#toasts')).append(el);
-  setTimeout(() => el.remove(), isError ? 7000 : 3500);
+  $$('.working', box).forEach((earlier) => earlier.remove());
+  box.append(el);
+  // Opening the box again puts it above the dialogs opened in the meantime.
+  if (box.matches(':popover-open')) box.hidePopover();
+  box.showPopover();
+  return () => {
+    el.classList.add('leaving');
+    setTimeout(() => el.remove(), LEAVING_TIME);
+  };
+}
+
+export function toast(message, isError = false) {
+  setTimeout(showMessage(message, isError ? 'bad' : ''), isError ? 7000 : 3500);
 }
 
 /** Blocks the button and shows a spinner on it while saving and shows an error instead of losing it. */

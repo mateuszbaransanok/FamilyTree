@@ -56,24 +56,30 @@ dialog .close {
 }
 
 /* ---- Waiting for Google ---- */
-dialog.progress {
-  align-items: center;
-  gap: 28px;
-  width: min(280px, calc(100vw - 24px));
-  padding: 36px var(--pad) var(--pad);
-  font-weight: 600;
-  text-align: center;
-}
-
-dialog.progress.whole {
-  justify-content: center;
+dialog.cover {
   width: 100vw;
   max-width: none;
   height: 100dvh;
   max-height: none;
   border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: progress;
+  outline: none;
+}
+
+dialog.cover::backdrop {
+  background: none;
+}
+
+dialog.progress {
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
   background: var(--bg);
   font-size: 18px;
+  font-weight: 600;
+  text-align: center;
 }
 
 @media (max-width: 679px) {

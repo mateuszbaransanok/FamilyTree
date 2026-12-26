@@ -34,7 +34,6 @@ for (const [name, v] of Object.entries({ jasna: light, ciemna: dark }))
       ['mute', 'card'],
       ['mute', 'soft'],
       ['mute', 'bg'],
-      ['on-top', 'top'],
       ['on-note', 'note'],
       ['red-ink', 'card'],
       ['warn', 'card'],

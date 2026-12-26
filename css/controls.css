@@ -319,22 +319,39 @@ button.chip:hover {
 /* ---- Messages ---- */
 #toasts {
   position: fixed;
-  left: 50%;
-  bottom: calc(80px + var(--safe-bottom));
-  transform: translateX(-50%);
-  z-index: 2000;
+  inset: auto auto calc(92px + var(--safe-bottom)) var(--space-4);
   display: grid;
+  justify-items: start;
   gap: var(--space-2);
+  max-width: calc(100vw - 2 * var(--space-4));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  pointer-events: none;
 }
 
 .toast {
-  max-width: min(460px, 90vw);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(400px, 100%);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
   background: var(--ink);
   color: var(--card);
   font-weight: 500;
   box-shadow: var(--shadow);
+  animation: arrive 0.3s ease-out;
+  transition:
+    opacity 0.3s ease-in,
+    translate 0.3s ease-in;
+}
+
+.toast.leaving {
+  opacity: 0;
+  translate: 0 12px;
 }
 
 .toast.bad {
@@ -342,9 +359,22 @@ button.chip:hover {
   color: #fff;
 }
 
-dialog > .toast {
-  position: sticky;
-  bottom: 0;
+.toast.working::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentcolor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
 }
 
 /* ---- Waiting ---- */
@@ -380,23 +410,16 @@ button[aria-busy='true']::after {
   height: 26px;
   margin: 0 -3px;
   border-radius: 50%;
-  background: var(--top);
-}
-
-.berries i:nth-child(2) {
-  translate: 0 12px;
-}
-
-.berries.working i {
   background: var(--b);
   animation: bounce 1.2s ease-in-out infinite;
 }
 
-.berries.working i:nth-child(2) {
+.berries i:nth-child(2) {
+  translate: 0 12px;
   animation-delay: 0.15s;
 }
 
-.berries.working i:nth-child(3) {
+.berries i:nth-child(3) {
   animation-delay: 0.3s;
 }
 

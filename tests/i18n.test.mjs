@@ -16,6 +16,7 @@ const ACCEPTED = {
   'main.js': ['Escape', '.find input'],
   'map/pin-picker.js': ['pin town'],
   'tree/tree-view.js': ['card ghost'],
+  'ui/progress.js': ['cover progress'],
 };
 const dir = new URL('../js/', import.meta.url);
 const files = readdirSync(dir, { recursive: true }).filter(
