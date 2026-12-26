@@ -237,3 +237,12 @@ test('someone who only views is recognised by their address and changes nothing'
   assert.deepEqual([access.me, access.canEdit, access.editable.size], ['ola', false, 0]);
   await assert.rejects(remove(s, 'ola'), /only view/);
 });
+
+test('an expired sign-in stops the opening instead of looking like a file without access', async () => {
+  const s = await start();
+  const { drive } = s;
+  const read = drive.read.bind(drive);
+  const expired = Object.assign(new Error('Sign in again.'), { signedOut: true });
+  drive.read = (id, ...rest) => (id === 'jawor' ? Promise.reject(expired) : read(id, ...rest));
+  await assert.rejects(s.open(['ours', 'jawor']), expired);
+});

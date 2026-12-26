@@ -85,7 +85,7 @@ export class Store {
         (id) =>
           ready.find((file) => file.id === id) ||
           this.readFile(id).catch((error) => {
-            if (error.offline) throw error;
+            if (error.offline || error.signedOut) throw error;
             return { id, error };
           }),
       ),

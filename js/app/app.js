@@ -83,11 +83,11 @@ export class App {
       return;
     }
     const { ids, fromLink, keepOrder } = filesToOpen();
-    if (!ids.length) {
+    this.isStarting = ids.length > 0;
+    if (!this.isStarting) {
       filesGate(this);
       return;
     }
-    this.isStarting = true;
     try {
       await this.openTree(ids, { keepOrder });
     } catch (error) {

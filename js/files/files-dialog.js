@@ -28,13 +28,13 @@ const content = (data) =>
       <button class="btn primary" data-pick>Add from Drive</button>
     </div>`;
 
-/** The file may have been shared in the meantime. Being offline is not the same as having no access. */
+/** The file may have been shared in the meantime. Being offline or signed out is not the same as having no access. */
 async function isReadable(drive, id) {
   try {
     await drive.peek(id);
     return true;
   } catch (error) {
-    if (error.offline) throw error;
+    if (error.offline || error.signedOut) throw error;
     return false;
   }
 }
