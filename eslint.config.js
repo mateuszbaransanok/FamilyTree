@@ -10,6 +10,7 @@ const browser = [
   'fetch',
   'URL',
   'URLSearchParams',
+  'AbortSignal',
   'Blob',
   'Response',
   'FileReader',

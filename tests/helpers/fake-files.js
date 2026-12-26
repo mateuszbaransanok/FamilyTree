@@ -14,10 +14,8 @@ class MemoryDrive {
       throw Object.assign(new Error('You have no access to this file.'), { missing: true });
     return file;
   }
-  async peek(id) {
-    return { id, name: this.files[id]?.data.name };
-  }
-  async read(id) {
+  async read(id, onAbout = () => {}) {
+    onAbout({ name: this.files[id]?.data.name });
     const { data, perms } = this.file(id, ['reader', 'writer', 'owner']);
     const canEdit = perms[this.email] !== 'reader';
     return structuredClone({ data, issues: [], canEdit, canShare: canEdit });

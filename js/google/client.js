@@ -7,6 +7,8 @@ import { loadScript } from './load-script.js';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const ABOUT_ME = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)';
 const SESSION_KEY = 'familytree-session';
+const SIGN_IN_SCRIPT = 'https://accounts.google.com/gsi/client';
+const READ_TIMEOUT = 60_000;
 
 const jsonRequest = (method, body) => ({
   method,
@@ -45,8 +47,9 @@ export class GoogleClient {
   }
 
   /** The sign-in outlives the tab, but Google gives a site without a server access for only an hour. Later one click renews it for `knownEmail`. */
-  async init() {
-    await loadScript('https://accounts.google.com/gsi/client');
+  init() {
+    // Nothing waits for the script here. When it fails, the sign-in button tries again and shows the error.
+    loadScript(SIGN_IN_SCRIPT).catch(() => {});
     this.session = readJson(localStorage, SESSION_KEY);
     this.knownEmail = this.session?.email;
     if (this.hasSession()) this.email = this.knownEmail;
@@ -60,7 +63,8 @@ export class GoogleClient {
     return this.session?.until > Date.now();
   }
 
-  requestToken() {
+  async requestToken() {
+    await loadScript(SIGN_IN_SCRIPT);
     const { oauth2 } = google.accounts;
     const account = this.email || this.knownEmail || '';
     return new Promise((resolve, reject) => {
@@ -116,7 +120,9 @@ export class GoogleClient {
     await this.ensureSession();
     const { token } = this.session;
     const headers = { ...options.headers, Authorization: `Bearer ${token}` };
-    const response = await fetch(url, { ...options, headers }).catch(() => {
+    // Only reading may be given up on, because nobody would know if an interrupted save went through.
+    const signal = options.method ? undefined : AbortSignal.timeout(READ_TIMEOUT);
+    const response = await fetch(url, { ...options, headers, signal }).catch(() => {
       throw appError(tr`No connection to Google Drive. Check your internet connection and try again.`, {
         offline: true,
       });

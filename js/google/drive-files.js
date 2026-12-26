@@ -46,12 +46,15 @@ export class DriveFiles extends GoogleClient {
     return { id, name, canEdit: capabilities.canEdit, canShare: capabilities.canShare };
   }
 
-  async read(id, about) {
-    const { canEdit, canShare } = about || (await this.peek(id));
+  /** `onAbout` gets the name and permissions as soon as they are known. */
+  async read(id, onAbout = () => {}) {
     const url = spreadsheetUrl(id);
-    const { properties, sheets } = await this.call(
-      `${url}?fields=properties.title,sheets.properties(${TAB_FIELDS})`,
-    );
+    const structure = this.call(`${url}?fields=properties.title,sheets.properties(${TAB_FIELDS})`);
+    structure.catch(() => {}); // peek explains better what is wrong with the file, so its error goes first
+    const about = await this.peek(id);
+    onAbout(about);
+    const { canEdit, canShare } = about;
+    const { properties, sheets } = await structure;
     const tabs = findTabs(sheets.map((s) => s.properties));
     const ranges = Object.values(tabs).map((t) => `ranges=${encodeURIComponent(quotedTitle(t.title))}`);
     const { valueRanges } = await this.call(`${url}/values:batchGet?${ranges.join('&')}`);

@@ -3,6 +3,7 @@ import { Store } from '../data/store.js';
 import { buildIndex, defaultRoot } from '../family/family-index.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
+import { appError } from '../lib/errors.js';
 import { mapDialog } from '../map/map-dialog.js';
 import { changeCount, changeMarks, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
@@ -20,25 +21,13 @@ import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
 
-/** The sign-in expires after an hour. Google only opens its window after a click, hence the question. */
-async function askToSignIn(signIn) {
-  const confirmed = await confirmDialog(
-    tr`Sign in again`,
-    tr`Your Google sign-in has expired. Your unsaved changes are still here.`,
-    tr`Sign in`,
-    { kind: 'primary' },
-  );
-  if (!confirmed) throw new Error(tr`You need to sign in again.`);
-  await signIn();
-}
-
 export class App {
   /** From this width the person card stays on the right. On a phone it slides up from the bottom. */
   wideScreen = matchMedia('(min-width:680px)');
 
   constructor(root) {
     this.root = root;
-    this.store = new Store(new DriveFiles(config, askToSignIn));
+    this.store = new Store(new DriveFiles(config, (signIn) => this.askToSignIn(signIn)));
     this.placeBackdrop = backdrop();
     this.reset();
     this.wideScreen.onchange = () => this.onWidthChange();
@@ -55,6 +44,20 @@ export class App {
 
   get isCardPinned() {
     return this.isWide && !this.isCardClosed;
+  }
+
+  /** The sign-in expires after an hour. Google only opens its window after a click, hence the question. */
+  async askToSignIn(signIn) {
+    const refused = appError(tr`You need to sign in again.`, { signedOut: true });
+    if (this.isStarting) throw refused; // the sign-in screen comes next
+    const confirmed = await confirmDialog(
+      tr`Sign in again`,
+      tr`Your Google sign-in has expired. Your unsaved changes are still here.`,
+      tr`Sign in`,
+      { kind: 'primary' },
+    );
+    if (!confirmed) throw refused;
+    await signIn();
   }
 
   // ---- Start and files ----
@@ -84,13 +87,19 @@ export class App {
       filesGate(this);
       return;
     }
+    this.isStarting = true;
     try {
       await this.openTree(ids, { keepOrder });
     } catch (error) {
+      if (error.signedOut) {
+        loginGate(this); // still starting, because replies about the other files may come later
+        return;
+      }
       if (!error.missing) throw error;
       filesGate(this, error.trashed || error.invalid ? [] : fromLink);
       if (error.invalid) toast(error.message, true);
     }
+    this.isStarting = false;
   }
 
   async openTree(ids, options) {

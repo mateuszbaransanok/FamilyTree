@@ -71,9 +71,9 @@ export class Store {
 
   // ---- Reading ----
   async readFile(id) {
-    const about = await this.drive.peek(id);
-    this.names.set(id, about.name);
-    const { data, canEdit, canShare, issues } = await this.drive.read(id, about);
+    const { data, canEdit, canShare, issues } = await this.drive.read(id, ({ name }) =>
+      this.names.set(id, name),
+    );
     const tree = cleanTree(data);
     return { id, name: tree.name, canEdit, canShare, issues, tree };
   }
