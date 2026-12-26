@@ -203,7 +203,7 @@ dialog.progress {
   border-bottom: 0;
 }
 
-.diff li:is(.plus, .minus) {
+.diff li:not(:has(> small)) {
   display: block;
 }
 
