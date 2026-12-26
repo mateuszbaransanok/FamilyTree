@@ -28,7 +28,7 @@ function saveNewRelative(work, id, op, at) {
   const main = at.find((i) => op.existing && work.isIn(i, op.existing)) ?? at[0];
   const added = addRelative(work, main, id, op);
   if (op.person?.account) saveAccount(work, added, op.person.account, [main], []);
-  const relatives = [id, op.other, ...(op.children || [])].filter(Boolean);
+  const relatives = [id, op.other, op.spouse, ...(op.children || [])].filter(Boolean);
   for (const i of at) {
     if (i === main) continue;
     if (!op.existing && work.isRecognizable(added)) copyTo(work, [added], i);

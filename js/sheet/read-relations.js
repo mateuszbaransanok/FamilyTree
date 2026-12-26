@@ -5,7 +5,7 @@ import { lower } from '../lib/text.js';
 import { RELATIONS } from './columns.js';
 
 const NAMES = { parent: 'parent', couple: 'partner' };
-const DEFAULT_KIND = { partner: 'partner', parent: 'biological' };
+const DEFAULT_KIND = { partner: 'marriage', parent: 'biological' };
 
 /** A row reads from the left: "5, parent, 1" means that person 5 is a parent of person 1. */
 function parseRow(row, idOf) {

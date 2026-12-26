@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gravePinOf, gravePinPatch } from '../js/data/fields.js';
+import { pairKey } from '../js/family/links.js';
 import { newPersonLines } from '../js/person/changes.js';
 import { blankPerson } from '../js/person/draft.js';
 import { addedPhotos, readPersonForm } from '../js/person/validate.js';
@@ -223,4 +224,24 @@ test('someone new can have the same data as an edited person: the pin of the gra
     newPersonLines(person).filter((line) => /Coordinates|photo/i.test(line.label || line.text)).length,
     3,
   );
+});
+
+test('a second parent becomes a couple with the first one, in every ticked file', async () => {
+  const x = await chain();
+  const { s, mine, cousin } = x;
+  const child = { first_name: 'Iga', last_name: 'Lis', birth_date: '1999-01-01' };
+  const father = { first_name: 'Jan', last_name: 'Lis', birth_date: '1950-02-03', sex: 'M' };
+  const files = [mine, cousin];
+  await save(s, `n2-${mine}`, { ops: [{ op: 'add', relation: 'child', person: child }], files });
+  const { d: before, ix } = await load(s);
+  const { id } = before.people.find((p) => p.first_name === 'Iga');
+  const [first] = ix.parents(id);
+  await save(s, id, {
+    ops: [{ op: 'add', relation: 'parent', person: father, spouse: first, kind: 'marriage' }],
+    files,
+  });
+  const { d, ix: after } = await load(s);
+  const jan = d.people.find((p) => p.first_name === 'Jan').id;
+  assert.equal(after.kind(first, jan), 'marriage');
+  assert.equal(d.holders.get(pairKey(first, jan)).length, 2);
 });

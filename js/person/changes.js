@@ -2,7 +2,7 @@
 import { FIELDS, PHOTO_FIELDS, gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
 import { IDENTITY } from '../data/match.js';
 import { showDate } from '../family/dates.js';
-import { kindsOf } from '../family/kinds.js';
+import { COUPLE_KINDS, kindsOf } from '../family/kinds.js';
 import { fullName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { spotsOf } from './conflicts.js';
@@ -138,7 +138,7 @@ export function newPersonLines(person) {
 
 /** How a new or existing person joins the family of `anchor`. */
 export function relativeLines({ ix }, anchor, relative) {
-  const { relation, existing, other, children, kind, parentKind } = relative;
+  const { relation, existing, other, spouse, children, kind, parentKind } = relative;
   const person = existing ? ix.byId.get(existing) : relative.person;
   const nameOf = (id) => fullName(ix.byId.get(id));
   const word = relationWord(person.sex, relation, relation === 'partner' ? kind : parentKind);
@@ -147,6 +147,7 @@ export function relativeLines({ ix }, anchor, relative) {
       ? { label: tr`Connection`, to: `${fullName(person)} (${word})` }
       : { label: tr`Relation`, to: tr`${word} (for: ${fullName(anchor)})` },
     ...(other ? [{ label: tr`Other parent`, to: nameOf(other) }] : []),
+    ...(spouse ? [{ label: `${tr`Relationship`}: ${nameOf(spouse)}`, to: COUPLE_KINDS[kind] }] : []),
     ...(children.length ? [{ label: tr`Also a parent of`, to: children.map(nameOf).join(', ') }] : []),
   ];
 }

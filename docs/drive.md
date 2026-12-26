@@ -19,7 +19,7 @@ Status: built and checked by tests with a fake Google.
 - `relationships`: `person_id`, `relation`, `related_person_id`, `type`. It reads from the left: `5 parent 1` = person 5 is a parent of person 1.
   - `relation`: `parent` or `couple`. A child is the same relationship seen from the other side, so it has no name of its own.
   - `type` for `parent`: `biological` (default), `adoptive`, `foster`, `step`.
-  - `type` for `couple`: `partner` (default), `marriage`, `divorced`, `separated`.
+  - `type` for `couple`: `marriage` (default), `partner`, `divorced`, `separated`.
 - There are at most two biological parents and any number of others. In the tree a child stands below the biological ones, and is a stepchild next to a stepparent.
 - A sheet knows nothing about other sheets: it holds neither their names, nor addresses, nor numbers of people from other files.
 - A person's ID is their number and the sheet. There is no second, hidden ID. The site does not reuse the number of a removed person.
@@ -99,7 +99,7 @@ What is written about the person decides, compared each time the files are opene
 - A relationship with a person from another sheet adds to mine an ordinary row with their first name, surnames, sex, date and place of birth and e-mail address. It is not possible without a full date of birth or an address, because the site would not recognise that person.
 - The card shows which files a person comes from.
 - A shared person: data comes from the file that stands higher, and empty fields are filled in from the next ones. Differences show on the card.
-- The window for adding someone has the same fields as the card, also the photo and the pin of the grave (`js/person/person-fields.js`, `js/person/person-form.js`), and above them what follows from the relationship: its type, the other parent, shared children.
+- The window for adding someone has the same fields as the card, also the photo and the pin of the grave (`js/person/person-fields.js`, `js/person/person-form.js`), and above them what follows from the relationship: its type, the other parent, shared children. A second parent is by default a biological one, of the opposite sex and married to the first.
 - A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree, in the chosen file.
 - A new relative goes to the file of the person they are added to. A relative without a full date of birth or an address goes to only one of the ticked files.
 - A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.

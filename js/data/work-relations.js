@@ -87,9 +87,18 @@ export function removeRelation(work, relation, id, other, skip = []) {
   work.sync();
 }
 
-/** Adds a new or existing person as a relative of `id`. Returns their ID. */
+/** Adds a new or existing person as a relative of `id`. `spouse`: the other parent they are a couple with. Returns their ID. */
 export function addRelative(work, i, id, relative) {
-  const { relation, person, existing, other, kind, parentKind = 'biological', children = [] } = relative;
+  const {
+    relation,
+    person,
+    existing,
+    other,
+    spouse,
+    kind,
+    parentKind = 'biological',
+    children = [],
+  } = relative;
   const added = existing || work.create(i, person);
   if (relation === 'child') {
     addParent(work, i, id, added, parentKind);
@@ -98,6 +107,7 @@ export function addRelative(work, i, id, relative) {
   }
   if (relation === 'parent') addParent(work, i, added, id, parentKind);
   else setPartner(work, i, id, added, kind);
+  if (spouse) setPartner(work, i, spouse, added, kind);
   const kindForChildren = relation === 'parent' ? parentKind : 'biological';
   children.forEach((child) => addParent(work, i, added, child, kindForChildren));
   return added;

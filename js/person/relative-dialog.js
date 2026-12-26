@@ -1,8 +1,9 @@
-import { COUPLE_KINDS, PARENT_KINDS } from '../family/kinds.js';
+import { COUPLE_KINDS, bySex } from '../family/kinds.js';
+import { relationKey } from '../family/links.js';
 import { byName, fullName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
-import { $, $$, focusWithMouse, html, onButtons } from '../ui/dom.js';
+import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
 import { blankPerson } from './draft.js';
@@ -25,6 +26,12 @@ const otherParents = ({ ix }, anchor) =>
     .partners(anchor.id)
     .reverse()
     .map((id) => [id, fullName(ix.byId.get(id))]);
+
+/** The parent already in the tree, when a second one is being added. */
+function firstParent({ ix }, anchor, relation) {
+  const known = relation === 'parent' ? ix.biological(anchor.id) : [];
+  return known.length === 1 ? ix.byId.get(known[0]) : null;
+}
 
 /** Children with one parent who could also have the new person as a parent. */
 function sharedChildren({ ix }, anchor, relation) {
@@ -56,13 +63,18 @@ const otherParentField = (options) =>
     </select></label
   >`;
 
-function parentKindField(anchor, relation, isFull) {
-  const names = relation === 'child' ? parentWords(anchor.sex) : PARENT_KINDS;
-  const options = Object.entries(names).filter(([kind]) => !isFull || kind !== 'biological');
+/** `sex` of the parent, because the kinds read: father, stepfather and so on. */
+const parentKindOptions = (sex, isFull, selected = isFull ? 'step' : 'biological') =>
+  selectOptions(
+    Object.entries(parentWords(sex)).filter(([kind]) => !isFull || kind !== 'biological'),
+    selected,
+  );
+
+function parentKindField(anchor, relation, sex, isFull) {
   const label = relation === 'parent' ? tr`Type of parent` : tr`Who is ${fullName(anchor)} to the child?`;
   return html`<label
       >${label}<select name="parentKind">
-        ${selectOptions(options, isFull ? 'step' : 'biological')}
+        ${parentKindOptions(sex, isFull)}
       </select></label
     >
     ${isFull && html`<p class="hint">Two biological parents are already entered.</p>`}`;
@@ -81,11 +93,13 @@ const childrenField = (ix, children, isChecked) =>
     )}
   </fieldset>`;
 
-const partnerKindField = html`<label
-  >Type of relationship<select name="kind">
-    ${selectOptions(Object.entries(COUPLE_KINDS), 'marriage')}
-  </select></label
->`;
+/** `spouse`: the parent already in the tree, when a second one is being added. */
+const partnerKindField = (spouse) =>
+  html`<label data-couple
+    >${tr`Type of relationship`}${spouse && `: ${fullName(spouse)}`}<select name="kind">
+      ${selectOptions(Object.entries(COUPLE_KINDS), 'marriage')}
+    </select></label
+  >`;
 
 const fileField = (files) =>
   html`<label
@@ -94,12 +108,12 @@ const fileField = (files) =>
     </select></label
   >`;
 
-function content(app, { anchor, relation, title, files, isMe }, state) {
+function content(app, { anchor, relation, title, files, isMe, spouse, isFull }, state) {
   const people = existingPeople(app, anchor);
   const parents = relation === 'child' ? otherParents(app, anchor) : [];
   const children = anchor ? sharedChildren(app, anchor, relation) : [];
   const relatives = anchor ? [anchor.id, ...closeRelatives(app.ix, anchor.id)] : [];
-  const isFull = relation === 'parent' && app.ix.biological(anchor.id).length >= 2;
+  const parentSex = relation === 'child' ? anchor.sex : state.values.sex;
   return html`<h2>${relation ? tr`Add ${RELATIONS[relation].whom}` : title}</h2>
     ${anchor && html`<p class="muted">For: ${fullName(anchor)}</p>`} ${people.length > 0 && modeSwitch}
     <form novalidate>
@@ -111,7 +125,8 @@ function content(app, { anchor, relation, title, files, isMe }, state) {
         relation &&
         html`<section>
           <h3>Relation</h3>
-          ${relation === 'partner' ? partnerKindField : parentKindField(anchor, relation, isFull)}
+          ${relation !== 'partner' && parentKindField(anchor, relation, parentSex, isFull)}
+          ${(relation === 'partner' || spouse) && partnerKindField(spouse)}
           ${parents.length > 0 && otherParentField(parents)}
           ${children.length > 0 && childrenField(app.ix, children, relation === 'parent')}
         </section>`
@@ -126,13 +141,15 @@ function content(app, { anchor, relation, title, files, isMe }, state) {
     </form>`;
 }
 
-function readRelative(el, form, relation, mode, { values, newPhotos }) {
+function readRelative(el, form, { relation, spouse }, mode, { values, newPhotos }) {
   const inputs = form.elements;
+  const isCouple = !!$('[data-couple]:not([hidden])', el);
   const relative = {
     relation,
     other: inputs.other?.value || null,
     file: inputs.file?.value,
-    kind: inputs.kind?.value,
+    spouse: isCouple && spouse ? spouse.id : null,
+    kind: isCouple ? inputs.kind.value : undefined,
     parentKind: inputs.parentKind?.value,
     children: $$('[data-children]:not([hidden]) :checked', el).map((input) => input.value),
   };
@@ -143,13 +160,36 @@ function readRelative(el, form, relation, mode, { values, newPhotos }) {
 
 /** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `isMe`: the account is known. */
 export function relativeDialog(app, { anchor, relation, title, files = [], isMe = false, onDone }) {
-  const state = blankPerson({ last_name: relation === 'child' ? anchor.last_name : '' });
-  const el = dialog(content(app, { anchor, relation, title, files, isMe }, state), { className: 'wide' });
+  const spouse = firstParent(app, anchor, relation);
+  const isFull = relation === 'parent' && app.ix.biological(anchor.id).length >= 2;
+  const state = blankPerson({
+    last_name: relation === 'child' ? anchor.last_name : '',
+    sex: spouse ? bySex(spouse.sex, 'F', 'M', '') : '',
+  });
+  const el = dialog(content(app, { anchor, relation, title, files, isMe, spouse, isFull }, state), {
+    className: 'wide',
+  });
   const form = $('form', el);
   const inputs = form.elements;
   let mode = 'new';
 
-  const { findTown, openGraveMap } = personForm(el, app, state, { namePlaceholder: tr`New person` });
+  /** The words follow the sex. A step-parent need not be with the other parent, nor be a parent of the siblings. */
+  const drawParent = () => {
+    if (relation !== 'parent') return;
+    const existing = mode === 'old' ? inputs.existing.value : '';
+    const sex = mode === 'old' ? app.ix.byId.get(existing)?.sex : state.values.sex;
+    put(inputs.parentKind, parentKindOptions(sex, isFull, inputs.parentKind.value));
+    const isBiological = inputs.parentKind.value === 'biological';
+    const areCouple = spouse && existing && app.data.holders.has(relationKey('partner', spouse.id, existing));
+    const [couple, children] = [$('[data-couple]', el), $('[data-children]', el)];
+    if (couple) couple.hidden = !isBiological || areCouple;
+    if (children) children.hidden = !isBiological;
+  };
+  const { findTown, openGraveMap } = personForm(el, app, state, {
+    namePlaceholder: tr`New person`,
+    onChange: drawParent,
+    onSelect: drawParent,
+  });
   onButtons(el, {
     findTown,
     gravePin: openGraveMap,
@@ -159,17 +199,10 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
       $$('[data-part]', el).forEach((part) => {
         part.hidden = part.dataset.part !== mode;
       });
+      drawParent();
     },
   });
-  // Siblings are only suggested for a biological parent: one child's stepmother need not be another's.
-  const childrenBox = $('[data-children]', el);
-  if (relation === 'parent' && childrenBox) {
-    const update = () => {
-      childrenBox.hidden = inputs.parentKind.value !== 'biological';
-    };
-    inputs.parentKind.onchange = update;
-    update();
-  }
+  drawParent();
   form.onsubmit = (event) => {
     event.preventDefault();
     if (mode === 'old' && !inputs.existing.value) {
@@ -178,7 +211,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     }
     let relative;
     try {
-      relative = readRelative(el, form, relation, mode, state);
+      relative = readRelative(el, form, { relation, spouse }, mode, state);
     } catch (error) {
       showError(el, error.message, inputs[error.field]);
       return;
