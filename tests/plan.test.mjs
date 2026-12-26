@@ -4,7 +4,7 @@ import { ourTree } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { otherBranches } from '../js/tree/folding.js';
 import { layout } from '../js/tree/layout.js';
-import { plan, rows } from '../js/tree/plan.js';
+import { plan } from '../js/tree/plan.js';
 
 const data = ourTree();
 const ix = buildIndex(data);
@@ -59,17 +59,12 @@ test('unrelated families stand side by side: mine first, then from the largest',
   );
 });
 
-test('many families are arranged in rows that suit the shape of the window', () => {
-  const i = graph('abcdefghij', ['ab', 'cd', 'ce', 'cf']);
-  const { roots, L } = whole(i, 'b');
-  const size = (x) => [x.bounds.x1 - x.bounds.x0, x.bounds.y1 - x.bounds.y0];
-  for (const aspect of [0.4, 1, 1.6]) {
-    const M = layout(i, roots, () => true, rows(L, aspect));
-    const need = (x) => Math.max(size(x)[0] / aspect, size(x)[1]);
-    assertNoOverlap(M);
-    assert.ok(need(M) < need(L) && shown(M).size === 10);
-  }
-  assert.equal(rows(L, 100).size, 0);
+test('families with no ties stand on one line, with their oldest generations at the bottom', () => {
+  const { L, roots } = whole(graph('abcdefghij', ['ab', 'cd', 'ce', 'cf']), 'b');
+  const bottoms = L.nodes.filter((n) => n.depth === 0);
+  assert.equal(bottoms.length, roots.length);
+  assert.ok(roots.length > 2 && bottoms.every((n) => n.y === 0));
+  assertNoOverlap(L);
 });
 
 test('a tree that is too large starts with its youngest generations collapsed', () => {

@@ -5,7 +5,7 @@ import { toast } from '../ui/feedback.js';
 import { treeCard } from './card.js';
 import { lastOpen, nextClosed, otherBranches } from './folding.js';
 import { H, foldKey, layout } from './layout.js';
-import { MAX_CARDS, plan, rows } from './plan.js';
+import { MAX_CARDS, plan } from './plan.js';
 import { pressHandler } from './presses.js';
 import { Viewport } from './viewport.js';
 
@@ -83,12 +83,9 @@ export class TreeView {
     }
   }
 
-  /** Settles the roots and rows. Collapsing branches does not change them, so the trees do not jump. */
+  /** Settles the roots. Collapsing branches does not change them, so the trees do not jump. */
   arrange() {
     this.plan = plan(this.ix, this.focus, this.home);
-    const { w, h } = this.view.size();
-    const start = layout(this.ix, this.plan.roots, (key) => !this.plan.shut.has(key));
-    this.plan.cut = rows(start, w > 0 && h > 0 ? w / h : 1);
   }
 
   /** The tree of one person, or without them everyone at once. */
@@ -106,7 +103,7 @@ export class TreeView {
     if (!this.plan) return;
     const byKey = (key) => key && this.layout?.nodes.find((node) => node.key === key);
     const before = byKey(anchor);
-    this.layout = layout(this.ix, this.plan.roots, this.isOpen, this.plan.cut);
+    this.layout = layout(this.ix, this.plan.roots, this.isOpen);
     this.drawCards();
     put(
       this.links,

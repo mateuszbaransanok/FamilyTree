@@ -1,5 +1,5 @@
 import { groupBy } from '../lib/collections.js';
-import { TREE_GAP, boundsOf, foldKey } from './layout.js';
+import { foldKey } from './layout.js';
 
 /** As many cards as a browser, also on a phone, can draw and move smoothly. */
 export const MAX_CARDS = 400;
@@ -98,47 +98,4 @@ export function plan(ix, focus, home, max = MAX_CARDS) {
   });
   if (firstHidden >= 0) for (const [key, depth] of depthOf) if (depth >= firstHidden - 1) shut.add(key);
   return { roots, shut };
-}
-
-// ---- Rows ----
-function wrap(trees, maxWidth) {
-  const cut = new Set();
-  let rowWidth = 0;
-  let rowHeight = 0;
-  let width = 0;
-  let height = 0;
-  trees.forEach((tree, i) => {
-    if (i && rowWidth + tree.width > maxWidth) {
-      cut.add(i);
-      height += rowHeight + TREE_GAP;
-      rowWidth = 0;
-      rowHeight = 0;
-    }
-    rowWidth += tree.width;
-    rowHeight = Math.max(rowHeight, tree.height);
-    width = Math.max(width, rowWidth);
-  });
-  return { cut, width: width - TREE_GAP, height: height + rowHeight };
-}
-
-/** Which trees should start a new row, so that everything is as large as possible in a window of these proportions. */
-export function rows({ nodes }, aspect) {
-  const withTree = nodes.filter((n) => n.tree !== undefined);
-  const trees = [...groupBy(withTree, (n) => n.tree).values()].map((list) => {
-    const { x0, x1, y0, y1 } = boundsOf(list);
-    return { width: x1 - x0 + TREE_GAP, height: y1 - y0 };
-  });
-  let best = new Set();
-  let smallest = Infinity;
-  let maxWidth = 0;
-  for (const { width: treeWidth } of trees) {
-    maxWidth += treeWidth;
-    const { cut, width, height } = wrap(trees, maxWidth);
-    const size = Math.max(width / aspect, height);
-    if (size < smallest) {
-      smallest = size;
-      best = cut;
-    }
-  }
-  return best;
 }

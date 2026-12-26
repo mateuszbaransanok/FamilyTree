@@ -6,7 +6,7 @@ export const TILE = 128;
 export const PAD = 12;
 export const H = 200;
 export const FACE = 54; // height of the middle of the photo
-export const TREE_GAP = 96;
+const TREE_GAP = 96;
 const GAP = 28;
 const LEVEL_GAP = 84;
 const TRUNK = 48;
@@ -160,8 +160,8 @@ function placeParents(root, parents, out) {
   out.links.push({ ghost: true, d: `M${card.x} ${card.y}V${H}` });
 }
 
-/** `roots`: one root, or several with trees side by side. `cut`: numbers of the trees that start a new row, above the previous one. */
-export function layout(ix, roots, isOpen, cut = new Set()) {
+/** `roots`: one root, or several with trees side by side, all standing on the same line. */
+export function layout(ix, roots, isOpen) {
   const ids = [roots].flat();
   const used = new Map();
   const uniqueKey = (key) => {
@@ -171,15 +171,9 @@ export function layout(ix, roots, isOpen, cut = new Set()) {
   };
   const out = { nodes: [], links: [] };
   const trees = ids.map((id) => measure(ix, id, 0, isOpen, uniqueKey));
-  const edge = trees.length ? -trees[0].c : 0;
-  let left = edge;
-  let top = 0;
+  let left = trees.length ? -trees[0].c : 0;
   trees.forEach((tree, i) => {
-    if (cut.has(i)) {
-      left = edge;
-      top = boundsOf(out.nodes).y0 - TREE_GAP - H;
-    }
-    place(tree, left, top, i, out);
+    place(tree, left, 0, i, out);
     left += tree.w + TREE_GAP;
   });
   const parents = ids.length === 1 ? ix.parents(ids[0]) : [];
