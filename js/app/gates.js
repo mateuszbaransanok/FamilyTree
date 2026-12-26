@@ -58,44 +58,59 @@ export function loginGate(app) {
 }
 
 const linkedFilesPrompt = (count) =>
-  html`<p>
-    Someone sent you a link to a tree. Google asks everyone to choose the
-    ${count > 1 ? tr`files (${count}), all at the same time,` : tr`file`} once. If something is missing, ask
-    for access.
-  </p>`;
+  count > 1
+    ? tr`The link leads to a tree made of several files (${count}). Google will ask you to choose them once: tick them all. If any is missing there, ask for access.`
+    : tr`The link leads to a tree. Google will ask you to choose its file once. If it is not there, ask for access.`;
 
-/** `fromLink`: files from a link that Google has not revealed yet. */
+const pickAndOpen = (app, button, only = []) =>
+  busy(button, async () => {
+    const ids = await pickFiles(app, only, { isWhole: true });
+    if (ids) await app.openTree(ids);
+  });
+
+/** `ids`: files from a link that Google has not revealed yet. */
+function linkGate(app, ids) {
+  showGate(
+    app,
+    tr`Tree from the link`,
+    html`${account(app.store.email)}
+      <p>${linkedFilesPrompt(ids.length)}</p>
+      <div class="stack">
+        <button class="btn primary" data-pick>Open the tree</button>
+        <button class="btn" data-ask>Ask for access</button>
+        <button class="btn quiet" data-other>Open or create another tree</button>
+        <button class="btn quiet" data-out>Sign out</button>
+      </div>`,
+    {
+      pick: (_, button) => pickAndOpen(app, button, ids),
+      ask: () => askAccessDialog(ids, app.store.email),
+      other: () => filesGate(app),
+      out: () => app.signOut(),
+    },
+  );
+}
+
+/** Where to take the tree from. `fromLink`: see linkGate. */
 export function filesGate(app, fromLink = []) {
-  const isLinked = fromLink.length > 0;
-  const pick = (button, only) =>
-    busy(button, async () => {
-      const ids = await pickFiles(app, only, { isWhole: true });
-      if (ids) await app.openTree(ids);
-    });
+  if (fromLink.length) {
+    linkGate(app, fromLink);
+    return;
+  }
   const create = async (name) => {
     const id = await during(tr`Creating the file…`, () => app.store.create(name), { isWhole: true });
     await app.openTree([id]);
   };
   showGate(
     app,
-    isLinked ? tr`Choose the shared tree` : config.siteName,
-    html`${account(app.store.email)} ${isLinked && linkedFilesPrompt(fromLink.length)}
+    config.siteName,
+    html`${account(app.store.email)}
       <div class="stack">
-        ${
-          isLinked &&
-          html`<button class="btn primary" data-pick-linked>
-              Choose ${fromLink.length > 1 ? tr`files` : tr`file`}
-            </button>
-            <button class="btn" data-ask>Ask for access</button>`
-        }
-        <button class="btn ${!isLinked && 'primary'}" data-pick>Open files from Drive</button>
+        <button class="btn primary" data-pick>Open files from Drive</button>
         <button class="btn" data-new>Create a new file</button>
-        <button class="btn" data-out>Sign out</button>
+        <button class="btn quiet" data-out>Sign out</button>
       </div>`,
     {
-      pickLinked: (_, button) => pick(button, fromLink),
-      ask: () => askAccessDialog(fromLink, app.store.email),
-      pick: (_, button) => pick(button, []),
+      pick: (_, button) => pickAndOpen(app, button),
       new: () => newFileDialog(create),
       out: () => app.signOut(),
     },

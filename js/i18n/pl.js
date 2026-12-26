@@ -42,13 +42,13 @@ export const PL = {
     'Strona zobaczy tylko pliki drzew, a nie resztę Twojego Dysku.',
   'About the app': 'O aplikacji',
   'Privacy policy': 'Polityka prywatności',
-  'files ({0}), all at the same time,': 'pliki ({0}). Zaznacz wszystkie naraz',
-  file: 'plik',
-  'Someone sent you a link to a tree. Google asks everyone to choose the {0} once. If something is missing, ask for access.':
-    'Ktoś podał Ci link do drzewa. Google prosi, żeby każdy raz wskazał {0}. Jeśli czegoś nie widzisz, poproś o dostęp.',
-  'Choose the shared tree': 'Wskaż udostępnione drzewo',
-  files: 'pliki',
-  'Choose {0}': 'Wskaż {0}',
+  'The link leads to a tree made of several files ({0}). Google will ask you to choose them once: tick them all. If any is missing there, ask for access.':
+    'Link prowadzi do drzewa z kilku plików ({0}). Google poprosi, żeby raz je wskazać: zaznacz wszystkie. Jeśli któregoś tam nie ma, poproś o dostęp.',
+  'The link leads to a tree. Google will ask you to choose its file once. If it is not there, ask for access.':
+    'Link prowadzi do drzewa. Google poprosi, żeby raz wskazać jego plik. Jeśli go tam nie ma, poproś o dostęp.',
+  'Tree from the link': 'Drzewo z linku',
+  'Open the tree': 'Otwórz drzewo',
+  'Open or create another tree': 'Otwórz lub utwórz inne drzewo',
   'Open files from Drive': 'Otwórz pliki z Dysku',
   'Create a new file': 'Utwórz nowy plik',
   'The tree is still empty. Start with yourself, then add your parents, partner and children.':
