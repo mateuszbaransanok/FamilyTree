@@ -1,4 +1,5 @@
 const DRAG_FROM = 5;
+const DOUBLE_CLICK = { time: 400, distance: 30, zoom: 1.8 };
 const KEY_MOVES = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] };
 const KEY_ZOOMS = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
 
@@ -50,6 +51,19 @@ export function followGestures(el, view) {
     },
     { passive: false },
   );
+  // Counted here, because not every phone reports a double tap as `dblclick`.
+  let last = null;
+  el.addEventListener('click', (event) => {
+    const isOnButton = event.target.closest('button');
+    const click = { ...pointOf(event), time: event.timeStamp };
+    const isDouble =
+      last && click.time - last.time < DOUBLE_CLICK.time && distance(click, last) < DOUBLE_CLICK.distance;
+    if (isOnButton || state.wasDragged) last = null;
+    else if (isDouble) {
+      last = null;
+      view.zoom(DOUBLE_CLICK.zoom, click);
+    } else last = click;
+  });
   el.addEventListener('keydown', (event) => {
     if (KEY_MOVES[event.key]) {
       event.preventDefault();

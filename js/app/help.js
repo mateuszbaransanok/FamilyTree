@@ -37,6 +37,7 @@ export const helpDialog = () =>
           Everyone is shown at first: parents at the bottom and their children above them. Families with no
           link yet stand side by side. Double-click an avatar to show only that person and their descendants;
           the greyed-out parents lead one generation back. The logo at the top brings back the whole tree.
+          Double-click the background to zoom in there.
         </dd>
         <dt>Map</dt>
         <dd>
