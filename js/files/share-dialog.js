@@ -3,25 +3,16 @@ import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { isEmail } from '../lib/text.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, $$, html, onButtons, put } from '../ui/dom.js';
+import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
 import { showRequests } from './access-requests.js';
-import { invitation, treeLink } from './links.js';
+import { copyLinkDialog } from './copy-link-dialog.js';
+import { fileChecks, tickedIds } from './file-checks.js';
+import { invitation } from './links.js';
 import { ROLE_NAMES, ROLE_OPTIONS } from './roles.js';
 
 const LINK_OPTIONS = [['', tr`Nothing, only invited people`], ...ROLE_OPTIONS];
-
-const otherFiles = (files) =>
-  html`<fieldset class="box">
-    <legend>Together with files</legend>
-    ${files.map(
-      (f) =>
-        html`<label class="check"
-          ><input type="checkbox" name="more" value="${f.id}" /><span>${f.name}</span></label
-        >`,
-    )}
-  </fieldset>`;
 
 const content = (file, others) =>
   html`<h2>Share: ${file.name}</h2>
@@ -48,7 +39,7 @@ const content = (file, others) =>
           ${selectOptions(ROLE_OPTIONS)}
         </select></label
       >
-      ${others.length > 0 && otherFiles(others)}
+      ${others.length > 0 && fileChecks(tr`Together with files`, others)}
       <p class="hint">Google will e-mail these addresses a link to the tree.</p>
       <div class="actions">
         <button type="button" class="btn" data-link>Copy link</button>
@@ -101,7 +92,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
   const linkSelect = $('[data-anyone]', el);
   let linkRole = '';
   const chosenFiles = () => {
-    const ids = $$('[name=more]:checked', el).map((box) => box.value);
+    const ids = tickedIds(el);
     return [file, ...others.filter((f) => ids.includes(f.id))];
   };
   const refresh = async () => {
@@ -135,15 +126,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
         await refresh();
       });
     },
-    link: (_, button) =>
-      busy(button, async () => {
-        await navigator.clipboard.writeText(treeLink(chosenFiles().map((f) => f.id)));
-        toast(
-          linkRole
-            ? tr`Link copied. Anyone who gets it can open the tree.`
-            : tr`Link copied. It only works for invited people.`,
-        );
-      }),
+    link: () => copyLinkDialog(data.files, [file.id]),
   });
   $('form', el).onsubmit = (event) => {
     event.preventDefault();

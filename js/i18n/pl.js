@@ -361,10 +361,10 @@ export const PL = {
   'Remove access': 'Odbierz dostęp',
   'Anyone with the link can now open the tree.': 'Drzewo otworzy każdy, kto ma link.',
   'Only invited people can now open the tree.': 'Drzewo otworzą już tylko zaproszone osoby.',
-  'Link copied. Anyone who gets it can open the tree.':
-    'Link jest w schowku. Otworzy go każdy, kto go dostanie.',
-  'Link copied. It only works for invited people.':
-    'Link jest w schowku. Zadziała tylko u zaproszonych osób.',
+  'Trees in the link': 'Drzewa w linku',
+  'The link gives no access by itself. You set that in “Share” next to each file.':
+    'Sam link nie daje dostępu do drzew. Dostęp ustawisz w „Udostępnij” przy każdym pliku.',
+  'Link copied.': 'Link skopiowany.',
   '“{0}” does not look like an e-mail address.': '„{0}” nie wygląda na adres e-mail.',
   'Failed: {0}': 'Nie udało się: {0}',
   'Invited.': 'Zaproszono.',

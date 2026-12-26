@@ -6,6 +6,7 @@ import { during } from '../ui/progress.js';
 import { sortable } from '../ui/sortable.js';
 import { askAccessDialog } from './ask-access-dialog.js';
 import { copyDialog } from './copy-dialog.js';
+import { copyLinkDialog } from './copy-link-dialog.js';
 import { fileRow, lostRow } from './file-row.js';
 import { issuesDialog } from './issues-dialog.js';
 import { newFileDialog } from './new-file-dialog.js';
@@ -25,6 +26,7 @@ const content = (data) =>
       ${data.files.map((file, i) => fileRow(data, file, i))} ${data.lost.map(lostRow)}
     </ul>
     <div class="actions">
+      <button class="btn" data-link>Copy link</button>
       <button class="btn" data-new>Create new</button>
       <button class="btn primary" data-pick>Add from Drive</button>
     </div>`;
@@ -73,6 +75,7 @@ export function filesDialog(app) {
     issues: (id) => issuesDialog(fileById(id)),
     copy: (id) => copyDialog(app, app.data.files.indexOf(fileById(id)), refresh),
     share: (id) => shareDialog(app, fileById(id)),
+    link: () => copyLinkDialog(app.data.files, store.ids),
     off: (id, button) =>
       busy(button, async () => {
         if (app.data.files.every((file) => file.id === id)) {

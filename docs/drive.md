@@ -130,7 +130,7 @@ What is written about the person decides, compared each time the files are opene
 
 ## Access by link
 
-"Share" in the "Files" dialog lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person still signs in with Google and picks the files once. A link can be passed on, so it is better not to use it for data about the living.
+"Copy link" in the "Files" dialog makes a link to the ticked trees; it gives no access by itself. "Share" next to a file lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person still signs in with Google and picks the files once. A link can be passed on, so it is better not to use it for data about the living.
 
 ## Requests for access
 
