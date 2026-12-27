@@ -4,6 +4,7 @@ import { createMap, showPoland } from './base-map.js';
 
 const PIN_ZOOM = 16;
 export const TOWN_ZOOM = 12;
+const SEARCH_ZOOM = 14;
 const LOCATED_ZOOM = 19;
 const NO_MAP = { set() {}, clear() {}, locate() {}, showTown() {}, remove() {} };
 /** Six decimal places are about ten centimetres. */
@@ -47,9 +48,8 @@ export function pinPicker(el, start, onChange) {
   /** A pale pin where the name was found. It is only a preview, so it is not saved. */
   const showTown = (at) => {
     town?.remove();
-    if (marker) return;
-    town = L.marker(at, { icon: townIcon(), interactive: false }).addTo(map);
-    map.setView(at, TOWN_ZOOM);
+    if (!marker) town = L.marker(at, { icon: townIcon(), interactive: false }).addTo(map);
+    map.setView(at, SEARCH_ZOOM);
   };
   const clear = () => {
     marker?.remove();
@@ -76,6 +76,7 @@ export function pinPicker(el, start, onChange) {
     );
   };
 
+  map.zoomControl.setPosition('bottomright'); // the search is at the top
   if (start) {
     put(...start);
     map.setView(start, PIN_ZOOM);

@@ -10,7 +10,7 @@ import { cropDialog } from '../ui/crop-dialog.js';
 import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
-import { LABELS, fieldOf } from './labels.js';
+import { fieldOf } from './labels.js';
 import { gravePhotoMark } from './person-fields.js';
 
 const GRAVE_PHOTO_SIZE = 800;
@@ -119,9 +119,9 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     setGravePin,
     openGraveMap: () =>
       placeDialog({
-        title: LABELS.cemetery,
         name: values.cemetery,
         at: gravePinOf(values),
+        people: () => ix.byId.values(),
         onDone: setGravePin,
       }),
   };

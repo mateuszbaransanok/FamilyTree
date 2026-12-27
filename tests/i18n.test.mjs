@@ -16,6 +16,7 @@ const ACCEPTED = {
   'main.js': ['Escape', '.find input'],
   'map/place-field.js': ['Enter', 'Escape', 'Tab'],
   'map/pin-picker.js': ['pin town'],
+  'map/place-dialog.js': ['Enter'],
   'tree/tree-view.js': ['card ghost'],
   'ui/form-keys.js': ['Enter', 'Tab'],
   'ui/progress.js': ['cover progress'],

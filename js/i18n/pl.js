@@ -444,15 +444,16 @@ export const PL = {
 
   Set: 'Ustaw',
   Coordinates: 'Współrzędne',
-  'The coordinates are optional. Click the map to set the exact place.':
-    'Współrzędne są opcjonalne. Kliknij mapę, aby wskazać dokładne miejsce.',
   'e.g. 51.1079, 17.0385': 'np. 51.1079, 17.0385',
-  '{3} I’m here now': '{3} Jestem tu teraz',
+  'I’m here now': 'Jestem tu teraz',
   'The pale pin shows the place found by name. It is not saved.':
     'Blada pinezka pokazuje miejsce znalezione po nazwie. Nie zapisuje się.',
   'Looking for the place on the map…': 'Szukam miejsca na mapie…',
   'These coordinates are not clear. Enter e.g. 51.1079, 17.0385.':
     'Nie rozumiem tych współrzędnych. Wpisz np. 51.1079, 17.0385.',
+  'Find a town': 'Znajdź miejscowość',
+  'Find the town, zoom in and click the exact place of the grave.':
+    'Znajdź miejscowość, przybliż mapę i kliknij dokładne miejsce grobu.',
   'Mark the grave on the map': 'Wskaż grób na mapie',
   town: 'miejscowość',
   'Grave on the map': 'Grób na mapie',

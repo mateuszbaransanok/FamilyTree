@@ -101,6 +101,8 @@
 }
 
 .map-box .dropdown {
+  right: auto;
+  left: 0;
   max-height: 40dvh;
 }
 
