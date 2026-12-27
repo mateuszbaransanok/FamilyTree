@@ -128,7 +128,7 @@ export class GoogleClient {
     const email = user.emailAddress.toLowerCase();
     if (this.email && this.email !== email)
       throw appError(
-        tr`You chose the account ${email}, but you are working as ${this.email}. Sign in to that account, or sign out first to change it.`,
+        tr`You chose the account ${email}, but you are working as ${this.email}. Sign in as ${this.email}, or sign out first to change the account.`,
         { signedOut: true },
       );
     this.session = { token, until: Date.now() + (seconds - 60) * 1000, email };

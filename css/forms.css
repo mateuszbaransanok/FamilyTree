@@ -148,6 +148,11 @@ input:placeholder-shown {
   white-space: normal;
 }
 
+/* A message in place of the list, in line with the text in the field. */
+.place .dropdown li:is(.muted, .err) {
+  padding: var(--space-2);
+}
+
 .place .dropdown small {
   color: var(--mute);
 }

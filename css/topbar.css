@@ -100,7 +100,7 @@
   white-space: normal;
 }
 
-.find li.muted {
+.find li:is(.muted, .err) {
   padding: var(--space-3);
 }
 

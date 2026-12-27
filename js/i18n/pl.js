@@ -428,8 +428,8 @@ export const PL = {
   'unknown kind of photo “{0}”. Possible: {1}.': 'nieznany rodzaj zdjęcia „{0}”. Możliwe: {1}.',
   'this photo is damaged or in an unknown format. Add it again on the site.':
     'to zdjęcie jest uszkodzone albo w nieznanym formacie. Dodaj je ponownie na stronie.',
-  'You chose the account {0}, but you are working as {1}. Sign in to that account, or sign out first to change it.':
-    'Wybrano konto {0}, a pracujesz jako {1}. Zaloguj się na to drugie albo najpierw się wyloguj, żeby zmienić konto.',
+  'You chose the account {0}, but you are working as {1}. Sign in as {2}, or sign out first to change the account.':
+    'Wybrano konto {0}, a pracujesz jako {1}. Zaloguj się jako {2} albo najpierw się wyloguj, żeby zmienić konto.',
   'This is not a tree sheet: the people tab is missing. It contains: {0}{1}.':
     'To nie jest arkusz drzewa: brakuje zakładki people. Są w nim: {0}{1}.',
   'This file is in the Google Drive bin.': 'Ten plik jest w koszu na Dysku Google.',
