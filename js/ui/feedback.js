@@ -35,14 +35,18 @@ export function toast(message, kind = 'done') {
   );
 }
 
+export function showFailure(error) {
+  console.error(error);
+  toast(error?.message || tr`Something went wrong. Try again.`, 'bad');
+}
+
 /** Blocks the button and shows a spinner on it while saving and shows an error instead of losing it. */
 export async function busy(button, fn) {
   if (button) button.disabled = button.ariaBusy = true;
   try {
     return await fn();
   } catch (error) {
-    console.error(error);
-    toast(error.message || tr`Something went wrong. Try again.`, 'bad');
+    showFailure(error);
     return undefined;
   } finally {
     if (button) button.disabled = button.ariaBusy = false;
