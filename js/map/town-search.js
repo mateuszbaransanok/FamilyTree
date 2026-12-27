@@ -2,7 +2,7 @@
 // https://operations.osmfoundation.org/policies/nominatim/
 import { groupBy } from '../lib/collections.js';
 import { clean, fold } from '../lib/text.js';
-import { askFirst, askMap } from './places.js';
+import { askFirst, askMap, townQuery } from './places.js';
 
 const MAX_TOWNS = 40;
 const HOME_COUNTRY = 'pl';
@@ -36,10 +36,10 @@ const byRelevance = (town) => (a, b) => {
   );
 };
 
-/** `typed` may start with a street or a cemetery, which stays in front: "Leśna 3, Nowa Wieś". Returns [{ town, text, at }]. */
+/** `typed` may start with a street or a cemetery, which stays in front and is not sent: "Leśna 3, Nowa Wieś". Returns [{ town, text, at }]. */
 export async function findTowns(typed, wait) {
   const { query, hits } = await askFirst(
-    typed,
+    townQuery(typed) || typed,
     (q) => askMap({ q, featureType: 'settlement', addressdetails: '1', limit: String(MAX_TOWNS) }),
     wait,
   );

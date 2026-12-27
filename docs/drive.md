@@ -28,7 +28,7 @@ Status: built and checked by tests with a fake Google.
 - Hidden: `photos` and `app_data` (the layout version and the last used number).
 - `sex`: `male` or `female`. Dates: `1943-05-12`, or `1943-05` or `1943` when the rest is not known. A death without a known date: `?` in `death_date`.
 - While a place is typed, suggestions appear below the field (`js/map/place-field.js`): chosen lately in this browser, already in the family, and towns in Poland from [Photon](https://photon.komoot.io), written in full, e.g. `Nowa Wieś, powiat rzeszowski, podkarpackie`. Only the town is sent there, without the street. The last row searches the whole map in Nominatim (`js/map/town-search.js`), also abroad, by Polish names. It asks only after a click, because the [rules of the OpenStreetMap search](https://operations.osmfoundation.org/policies/nominatim/) forbid searching while typing and allow at most one request per second for the whole site.
-- Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that.
+- Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that. Of a place of residence only the town is sent, without the street and the house number.
 - The name of the sheet is the name of the tree. It is changed on Drive. Moving the file breaks nothing, but a shared folder also gives access to the tree.
 - When saving, the site reads a fresh file and adds only my change to it. If someone has changed the same field, it asks.
 - A weak point: if two people save at exactly the same moment (while the file is being sent), the last one wins. The earlier version can then be recovered from the version history on Drive, as long as Google keeps it.
@@ -132,7 +132,9 @@ What is written about the person decides, compared each time the files are opene
 
 ## Access by link
 
-"Copy link" in the "Files" dialog makes a link to the ticked trees; it gives no access by itself. "Share" next to a file lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person signs in with Google and sees the tree at once. The first click on "Edit" asks them to pick the files. A link can be passed on, so it is better not to use it for data about the living.
+"Copy link" in the "Files" dialog makes a link to the ticked trees; it gives no access by itself. "Share" next to a file lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person signs in with Google and sees the tree at once. The first click on "Edit" asks them to pick the files. A link can be passed on, so it is better not to use it for data about the living. It gives viewing only: editing by link is not offered, and where it was turned on earlier it can be turned off. Editors are invited by address.
+
+In files created on the site only the owner can share (`writersCanShare: false`). In older files this is changed in Google: Share > the gear icon.
 
 ## Requests for access
 

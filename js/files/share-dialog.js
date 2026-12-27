@@ -13,7 +13,11 @@ import { fileChecks, tickedIds } from './file-checks.js';
 import { invitation } from './links.js';
 import { ROLE_OPTIONS } from './roles.js';
 
-const LINK_OPTIONS = [['', tr`Nothing, only invited people`], ...ROLE_OPTIONS];
+/** Editing by link is no longer offered, because nobody would know who changes the tree. It shows only where it is already on. */
+const linkOptions = (current) => [
+  ['', tr`Nothing, only invited people`],
+  ...ROLE_OPTIONS.filter(([role]) => role === 'reader' || role === current),
+];
 
 const content = (file, others) =>
   html`<h2>Share: ${file.name}</h2>
@@ -45,10 +49,10 @@ const content = (file, others) =>
     </form>
     <section class="access" data-people></section>`;
 
-const confirmLinkAccess = (file, role) =>
+const confirmLinkAccess = (file) =>
   confirmDialog(
     tr`Turn on link access?`,
-    tr`Anyone who gets the link ${role === 'writer' ? tr`can see and change` : tr`can see`} everything in the file “${file.name}”, including data about living people. The link can be passed on.`,
+    tr`Anyone who gets the link can see everything in the file “${file.name}”, including data about living people. The link can be passed on.`,
     tr`Turn on access`,
     { kind: 'primary' },
   );
@@ -103,13 +107,13 @@ export async function shareDialog({ store: { drive }, data }, file) {
   const refresh = async () => {
     const access = await listAccess(drive, file.id);
     linkRole = access.find((x) => x.anyone)?.role || '';
-    put(linkSelect, selectOptions(LINK_OPTIONS, linkRole));
+    put(linkSelect, selectOptions(linkOptions(linkRole), linkRole));
     showPeople(access.filter((x) => !x.anyone));
   };
 
   linkSelect.onchange = async () => {
     const role = linkSelect.value;
-    if (role && !(await confirmLinkAccess(file, role))) {
+    if (role && !linkRole && !(await confirmLinkAccess(file))) {
       linkSelect.value = linkRole;
       return;
     }

@@ -4,6 +4,7 @@ import { changeCount } from './person/commit.js';
 import { $ } from './ui/dom.js';
 import { connectFormKeys } from './ui/form-keys.js';
 
+$('#fonts').media = 'all';
 const root = $('#app');
 const app = new App(root);
 connectPreferences(root, () => app.leaveEdit());

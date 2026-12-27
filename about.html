@@ -2,6 +2,10 @@
 <html lang="pl">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
@@ -11,12 +15,7 @@
     <link rel="icon" type="image/svg+xml" href="img/logo.svg" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/document.css" />
-    <script>
-      try {
-        if (localStorage.getItem('familytree-theme') === 'dark')
-          document.documentElement.dataset.theme = 'dark';
-      } catch {}
-    </script>
+    <script src="js/early.js"></script>
   </head>
   <body>
     <main>

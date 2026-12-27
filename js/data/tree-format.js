@@ -10,8 +10,15 @@ export const joinNotes = (a, b) => (!a || !b || equal('bio', a, b) ? a || b : `$
 
 const cutText = (value, max = MAX_TEXT) => (typeof value === 'string' ? value.slice(0, max) : '');
 const isId = (value) => typeof value === 'string' && /^[\w-]{1,80}$/.test(value);
-const isImage = (value) =>
-  typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value);
+/** Also checks that the text can be decoded, because one damaged photo must not stop the whole tree. */
+function isImage(value) {
+  const [, body, padding] =
+    (typeof value === 'string' &&
+      /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/]+)(={0,2})$/.exec(value)) ||
+    [];
+  if (!body) return false;
+  return padding ? (body.length + padding.length) % 4 === 0 : body.length % 4 !== 1;
+}
 
 /** A person's ID on screen is their number and sheet, e.g. n12-SHEET. The sheet holds just the number. */
 export const personId = (number, file) => `n${number}-${file}`;

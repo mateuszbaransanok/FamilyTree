@@ -2,17 +2,16 @@
 <html lang="pl">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Polityka prywatności – FamilyTree</title>
     <link rel="icon" type="image/svg+xml" href="img/logo.svg" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/document.css" />
-    <script>
-      try {
-        if (localStorage.getItem('familytree-theme') === 'dark')
-          document.documentElement.dataset.theme = 'dark';
-      } catch {}
-    </script>
+    <script src="js/early.js"></script>
   </head>
   <body>
     <main>
@@ -23,7 +22,7 @@
 
       <article id="pl">
         <h1>Polityka prywatności</h1>
-        <p class="muted">Obowiązuje od 26 grudnia 2026 r.</p>
+        <p class="muted">Obowiązuje od 27 grudnia 2026 r.</p>
         <p>
           FamilyTree to darmowa strona do prowadzenia drzewa genealogicznego. Nie ma własnego serwera ani bazy
           danych: Twoje drzewo leży w arkuszach na Dysku Google, a strona działa tylko w Twojej przeglądarce.
@@ -73,8 +72,8 @@
           <li><b>GitHub Pages i unpkg:</b> pliki, z których składa się strona.</li>
           <li>
             <b>OpenStreetMap (Nominatim) i Photon (komoot):</b> wyszukiwanie miejsc. Po otwarciu mapy, przy
-            szukaniu miejscowości i podczas wpisywania miejsca wysyłane są nazwy miejsc albo adresy, bez imion
-            i nazwisk.
+            szukaniu miejscowości i podczas wpisywania miejsca wysyłane są nazwy miejsc, bez imion i nazwisk.
+            Z miejsca zamieszkania wysyłana jest tylko miejscowość, bez ulicy i numeru domu.
           </li>
           <li>
             <b>OpenStreetMap, OpenTopoMap, Geoportal i EOX:</b> obrazy map. Usługi te widzą, który fragment
@@ -114,7 +113,7 @@
 
       <article id="en" lang="en">
         <h1>Privacy policy</h1>
-        <p class="muted">In force since 26 December 2026</p>
+        <p class="muted">In force since 27 December 2026</p>
         <p>
           FamilyTree is a free site for keeping a family tree. It has no server or database of its own: your
           tree is stored in sheets on Google Drive, and the site runs only in your browser. The person who
@@ -165,8 +164,8 @@
           <li><b>GitHub Pages and unpkg:</b> the files the site is made of.</li>
           <li>
             <b>OpenStreetMap (Nominatim) and Photon (komoot):</b> looking up places. When you open the map,
-            search for a town or type a place, the names of places or addresses are sent, without anyone’s
-            name.
+            search for a town or type a place, the names of places are sent, without anyone’s name. Of a place
+            of residence only the town is sent, without the street and the house number.
           </li>
           <li>
             <b>OpenStreetMap, OpenTopoMap, Geoportal and EOX:</b> map images. These services see which part of

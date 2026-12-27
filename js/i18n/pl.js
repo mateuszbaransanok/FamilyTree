@@ -149,7 +149,6 @@ export const PL = {
   '“{0}”': '„{0}”',
   'Chosen file': 'Wybrany plik',
   'Saved only to: {0}. Failed for: {1}. {2}': 'Zapisało się tylko w: {0}. Nie udało się w: {1}. {2}',
-  Tree: 'Drzewo',
   'The address {0} already belongs to {1} in the file “{2}”. If it is the same person, choose “Link to another entry of this person” while editing.':
     'Adres {0} ma już {1} w pliku „{2}”. Jeśli to ta sama osoba, wybierz w edycji „Powiąż z drugim wpisem tej osoby”.',
   'The address {0} already belongs to {1}, who is an ancestor, descendant or partner of this person.':
@@ -377,10 +376,8 @@ export const PL = {
     'Google wyśle na te adresy wiadomość z linkiem do drzewa.',
   'Copy link': 'Kopiuj link',
   'Turn on link access?': 'Włączyć dostęp przez link?',
-  'can see and change': 'zobaczy i zmieni',
-  'can see': 'zobaczy',
-  'Anyone who gets the link {0} everything in the file “{1}”, including data about living people. The link can be passed on.':
-    'Każdy, kto dostanie link, {0} wszystko w pliku „{1}”, także dane żyjących. Link można przesłać dalej.',
+  'Anyone who gets the link can see everything in the file “{0}”, including data about living people. The link can be passed on.':
+    'Każdy, kto dostanie link, zobaczy wszystko w pliku „{0}”, także dane żyjących. Link można przesłać dalej.',
   'Turn on access': 'Włącz dostęp',
   'Remove access?': 'Odebrać dostęp?',
   ' They can still open it through the link while link access is on.':

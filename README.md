@@ -9,7 +9,7 @@ the tree lives in Google Sheets on Drive. After signing in you choose one file o
 npm start
 ```
 
-Open http://localhost:5173 and sign in with Google.
+Open http://localhost:5173 and sign in with Google. Building and checking the style also need `npm ci --ignore-scripts` once.
 
 ## Connecting to Google Drive
 
@@ -27,7 +27,9 @@ Done once, on the account of the person who runs the site. In [Google Cloud Cons
    The **Client secret** is not needed. Do not paste it anywhere.
 7. In **Branding** enter `https://LOGIN.github.io/FamilyTree/about.html` as the home page and `https://LOGIN.github.io/FamilyTree/privacy.html` as the privacy policy.
    When the site starts to store or send anything new, update `privacy.html` in both languages.
-8. Once the trial succeeds, click **Publish app** in **Audience**.
+8. Once the site is public, take `http://localhost:5173` out of the client and the key of the site, and use a separate client and key for working locally.
+9. All sites of one GitHub account share the address `LOGIN.github.io` and the browser storage, so any of them could read the sign-in of this one. Do not publish others there, or give this site its own domain (**Settings > Pages > Custom domain**, then update steps 4, 5 and 7).
+10. Once the trial succeeds, click **Publish app** in **Audience**.
 
 ## The site (GitHub Pages)
 
@@ -39,10 +41,10 @@ The repository holds only code. Do not add copies of trees or family photos to i
 
 - **Sheet:** the `people` and `relationships` tabs can be read and corrected directly in Google. Photos and site data are in hidden tabs.
 - **Excel:** the site opens only Google Sheets. Convert an `.xlsx` file first: open it in Google Sheets and choose File > Save as Google Sheets.
-- **Sharing:** whoever has access to a file sees everything in it. A file open to anyone with the link opens straight away for viewing. An invited person, and anyone who wants to edit, picks the file once in the Google window.
+- **Sharing:** whoever has access to a file sees everything in it. A file open to anyone with the link opens straight away for viewing. In files created here only the owner can share. An invited person, and anyone who wants to edit, picks the file once in the Google window.
 - **Who is who:** signing in is required. The browser remembers it after the tab is closed, until sign-out. Google gives access for an hour, and then one click renews it. The site looks for the account's address in the `email` column and opens that person's card. The tree shows everyone right away, with that person's family first. If the address is missing, enter it on your card while editing.
 - **Several files:** select them together in the Google window, most conveniently from one folder. Files know nothing about each other: the site joins people with the same e-mail address, or with the same first name, birth surname (the current one if missing), date and place of birth. Files are added and ordered in the "Files" dialog. The rest happens in edit mode (the button in the top right corner of the tree, one save for all people): choosing the files to save in, linking two entries of one person, removing, and settling conflicting data. The order of files decides whose data is shown.
-- **Map:** the button in the corner of the tree shows the visible people: each at the first known place: burial (only the dead), residence, birth. A grave can also have exact coordinates. Other places are looked up by name in OpenStreetMap when the map opens. The map has three looks: standard, satellite with roads and names (Geoportal in Poland, Sentinel-2 elsewhere) and terrain (OpenTopoMap), a button that shows all pins, and a search for people and towns. While a place is typed, towns in Poland are suggested by Photon, from the same data. Only the names of places are sent, without people's names, and the browser remembers the results until sign-out.
+- **Map:** the button in the corner of the tree shows the visible people: each at the first known place: burial (only the dead), residence, birth. A grave can also have exact coordinates. Other places are looked up by name in OpenStreetMap when the map opens. The map has three looks: standard, satellite with roads and names (Geoportal in Poland, Sentinel-2 elsewhere) and terrain (OpenTopoMap), a button that shows all pins, and a search for people and towns. While a place is typed, towns in Poland are suggested by Photon, from the same data. Only the names of places are sent, without people's names and, for a residence, without the street and the house number, and the browser remembers the results until sign-out.
 - **Saving:** the site reads a fresh file first and only then adds the change to it. If someone has changed the same field, it asks.
 - **Backup, undo and Excel:** in the Google sheet, in the File menu.
 
@@ -64,6 +66,7 @@ The site is made of ES modules and starts in `js/main.js`. Locally it runs witho
 | `js/sheet/` | turning a tree into a sheet and back, column order |
 | `js/google/` | signing in, Drive, Sheets and the file picker |
 | `js/i18n/` | languages and the Polish dictionary |
+| `js/early.js` | the theme, set before the first paint |
 | `css/` | styles by part of the page. Spacing, sizes and colours are in `css/base.css` |
 
 ## Tests

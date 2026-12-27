@@ -11,7 +11,12 @@ export const fold = (value) =>
 
 export const shorten = (text, max = 90) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
-export const isEmail = (text) => /^\S+@\S+\.\S+$/.test(text);
+const MAX_EMAIL = 254;
+/** The length goes first: on a very long text from a sheet the pattern alone would freeze the page. */
+export const isEmail = (text) => text.length <= MAX_EMAIL && /^[^\s@]+@[^\s@?&=]+\.[^\s@?&=]+$/.test(text);
+
+/** Encoded, so that an address from a sheet cannot add recipients or a text to the message. */
+export const mailUrl = (email) => `mailto:${email.split('@').map(encodeURIComponent).join('@')}`;
 
 export function matcher(query) {
   const words = fold(query).split(' ').filter(Boolean);

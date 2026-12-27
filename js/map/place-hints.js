@@ -1,7 +1,7 @@
 // What to suggest while a place is being typed: recently chosen places, those already in the family and towns from Photon.
 // Photon (https://photon.komoot.io) searches the same OpenStreetMap data as Nominatim, but allows asking on every key.
 import { clean, fold, matcher } from '../lib/text.js';
-import { recentPlaces } from './places.js';
+import { STREET_OR_CEMETERY, recentPlaces } from './places.js';
 import { townText } from './town-search.js';
 
 const MAX_LOCAL = 5;
@@ -9,7 +9,6 @@ const MAX_ONLINE = 6;
 const MIN_LETTERS = 3;
 const AROUND_POLAND = '14,48.9,24.3,55';
 const PLACE_FIELDS = ['birth_place', 'address', 'cemetery'];
-const STREET_OR_CEMETERY = /\d|^(ul|al|os|pl)\b|^cm/;
 
 /** "Leśna 3, Sanok" → a street and a town. "Sanok, podkarpackie" is only a town. */
 export function splitPlace(text) {

@@ -75,7 +75,7 @@ export async function mapDialog(people, { onPerson, focusId, field }) {
   const waitingTexts = () =>
     spots()
       .filter((spot) => spot.wait)
-      .map((spot) => spot.text);
+      .map((spot) => spot.query);
   const showInfo = (error = '') => put($('.map-info', el), mapInfo(spots(), { isSeeking, error, focusId }));
   const draw = () => {
     layer.clearLayers();

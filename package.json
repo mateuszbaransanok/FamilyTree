@@ -3,10 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python3 serve.py",
+    "start": "node serve.mjs",
     "build": "node build.mjs",
     "test": "node --import ./tests/helpers/english.js --test tests/*.test.mjs",
-    "lint": "npx --yes eslint@9 . && npx --yes prettier@3 --check .",
-    "format": "npx --yes prettier@3 --write ."
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "prettier": "3.10.3"
   }
 }

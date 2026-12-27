@@ -3,7 +3,7 @@ import { gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
 import { unique } from '../lib/collections.js';
 import { readJson, writeJson } from '../lib/storage.js';
-import { clean } from '../lib/text.js';
+import { clean, fold } from '../lib/text.js';
 
 const PLACES_KEY = 'familytree-places';
 const RECENT_KEY = 'familytree-recent-places';
@@ -11,6 +11,21 @@ const MAX_RECENT = 5;
 const MIN_PIN_DISTANCE = 48;
 const SEARCH_PAUSE = 1100;
 
+// ---- What may be sent to the map services ----
+export const STREET_OR_CEMETERY = /\d|^(ul|al|os|pl)\b|^cm(entarz|\b)/;
+const HOUSE_NUMBER = /\s+\d+\s*[a-z]?(\s*\/\s*\d+\s*[a-z]?)?$/i;
+const POSTAL_CODE = /\b\d{2}-\d{3}\b/g;
+
+/** Only the town, without the street and the house number: "Leśna 3, 38-500 Sanok" → "Sanok", "Nowa Wieś 12" → "Nowa Wieś". Empty when there is no town. */
+export function townQuery(text) {
+  const parts = text.replace(POSTAL_CODE, '').split(',').map(clean).filter(Boolean);
+  const towns = parts.filter((part) => !STREET_OR_CEMETERY.test(fold(part)));
+  if (towns.length && !/^(powiat|gmina|wojewodztwo)\b/.test(fold(towns[0]))) return towns.join(', ');
+  const withoutNumbers = parts.map((part) => part.replace(HOUSE_NUMBER, ''));
+  return withoutNumbers.filter((part) => !STREET_OR_CEMETERY.test(fold(part))).join(', ');
+}
+
+// ---- Remembered places ----
 /** Remembered in the browser: address → [latitude, longitude], or null when not found. */
 export const recall = () => readJson(localStorage, PLACES_KEY) || {};
 export const remember = (text, at) => writeJson(localStorage, PLACES_KEY, { ...recall(), [text]: at });
@@ -25,18 +40,22 @@ export function forgetPlaces() {
   localStorage.removeItem(RECENT_KEY);
 }
 
-/** The grave of someone deceased, then where they lived, then where they were born: the first place that is on the map. `wait`: its name has not been looked up yet, `wanted`: the only field to look at. */
+/** The grave of someone deceased, then where they lived, then where they were born: the first place that is on the map. `query`: what to look up, for a residence only the town. `wait`: it has not been looked up yet, `wanted`: the only field to look at. */
 export function placeOf(p, known = {}, wanted = null) {
   const dead = isDead(p);
   const pin = dead && (!wanted || wanted === 'cemetery') && gravePinOf(p);
   if (pin) return { field: 'cemetery', text: clean(p.cemetery), at: pin, exact: true, dead };
   const places = [dead && 'cemetery', 'address', 'birth_place']
     .filter(Boolean)
-    .map((field) => ({ field, text: clean(p[field]), dead }))
+    .map((field) => {
+      const text = clean(p[field]);
+      return { field, text, query: field === 'address' ? townQuery(text) : text, dead };
+    })
     .filter(({ field, text }) => text && (!wanted || field === wanted));
-  const place = places.find(({ text }) => known[text] !== null) || places[0];
+  const place = places.find(({ query }) => query && known[query] !== null) || places[0];
   if (!place) return { dead, at: null };
-  return { ...place, at: known[place.text] || null, wait: !Object.hasOwn(known, place.text) };
+  const { query } = place;
+  return { ...place, at: known[query] || null, wait: !!query && !Object.hasOwn(known, query) };
 }
 
 /** Groups people who would overlap on screen. */

@@ -2,6 +2,7 @@ import { gravePinOf } from '../data/fields.js';
 import { showDate } from '../family/dates.js';
 import { fullName, isDead, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
 import { shortPlace } from '../map/place-hints.js';
 import { avatar } from '../ui/avatar.js';
@@ -40,7 +41,7 @@ const accountValue = (email) =>
     email,
     html`<a
       class="pill round plain"
-      href="mailto:${email}"
+      href="${mailUrl(email)}"
       aria-label="Write an e-mail: ${email}"
       title="Write an e-mail"
       >${icon('mail')}</a
