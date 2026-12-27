@@ -4,11 +4,12 @@ import { tr } from '../i18n/i18n.js';
 import { PHOTO_FIELDS, TEXT_FIELDS, equal, gravePinOf, gravePinPatch } from './fields.js';
 
 const LISTS = ['people', 'parentChild', 'partnerships', 'accounts'];
+/** Of a note written on the site. A sheet may hold a longer one, which is never cut. */
 export const MAX_TEXT = 4000;
 
 export const joinNotes = (a, b) => (!a || !b || equal('bio', a, b) ? a || b : `${a}\n\n${b}`);
 
-const cutText = (value, max = MAX_TEXT) => (typeof value === 'string' ? value.slice(0, max) : '');
+const textOf = (value) => (typeof value === 'string' ? value : '');
 const isId = (value) => typeof value === 'string' && /^[\w-]{1,80}$/.test(value);
 /** Also checks that the text can be decoded, because one damaged photo must not stop the whole tree. */
 function isImage(value) {
@@ -37,7 +38,7 @@ export const emptyTree = (name) => ({
 export function cleanPerson(p) {
   return {
     id: p.id,
-    ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, cutText(p[k])])),
+    ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, textOf(p[k])])),
     ...Object.fromEntries(PHOTO_FIELDS.map((k) => [k, isImage(p[k]) ? p[k] : ''])),
     sex: ['M', 'F'].includes(p.sex) ? p.sex : '',
     deceased: isDead(p),
@@ -53,7 +54,7 @@ export function cleanTree(raw) {
       .map((p) => [p.id, cleanPerson(p)]),
   );
   return {
-    name: cutText(raw.name, 80) || tr`Tree`,
+    name: textOf(raw.name).slice(0, 80) || tr`Tree`,
     last: Number.isInteger(raw.last) && raw.last > 0 ? raw.last : 0,
     people: [...people.values()],
     parentChild: list('parentChild')
@@ -67,7 +68,7 @@ export function cleanTree(raw) {
       .filter((l) => people.has(l.a_id) && people.has(l.b_id) && Object.hasOwn(COUPLE_KINDS, l.kind))
       .map((l) => ({ a_id: l.a_id, b_id: l.b_id, kind: l.kind })),
     accounts: list('accounts')
-      .filter((a) => people.has(a.person) && cutText(a.email))
-      .map((a) => ({ email: cutText(a.email, 200).toLowerCase(), person: a.person })),
+      .filter((a) => people.has(a.person) && textOf(a.email))
+      .map((a) => ({ email: a.email.toLowerCase(), person: a.person })),
   };
 }

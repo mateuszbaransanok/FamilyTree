@@ -13,7 +13,7 @@ function mergedPerson(kept, gone) {
     const other = valueOf(gone, field);
     if (field !== 'bio' && other && lacks(field, other, valueOf(kept, field))) copyField(next, gone, field);
   }
-  if (next.bio.length > MAX_TEXT)
+  if (next.bio.length > Math.max(MAX_TEXT, kept.bio.length, gone.bio.length))
     throw new Error(tr`The joined notes are too long. Shorten one of them first.`);
   return cleanPerson(next);
 }

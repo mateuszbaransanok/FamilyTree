@@ -228,3 +228,22 @@ test('the signed-in person is recognised by the email column', () => {
     'an entry that is not understood stays',
   );
 });
+
+test('a long note from the sheet is not cut when somebody else is changed', async () => {
+  const { s, tab } = await drive();
+  const id = await s.drive.create(T(['a|Jan|Lis|1950', 'b|Ola|Lis|1955']));
+  const note = 'x'.repeat(9000);
+  tab(id, 'people')[1][H('note')] = note;
+  await s.open(id);
+  await save(s, await who(s, 'Ola'), { patch: { address: 'Opole' } });
+  assert.equal(tab(id, 'people')[1][H('note')], note);
+});
+
+test('a damaged counter of numbers loses nobody', () => {
+  const row = (first_name) => HEAD.people.map((name) => ({ first_name, last_name: 'Lis' })[name] ?? '');
+  for (const last of [1e16, -5, 2.5, 'x', null]) {
+    const site = [HEAD.site, ['settings', '1', JSON.stringify({ last })]];
+    const { data } = fromGrids({ people: [HEAD.people, row('Jan'), row('Ola'), row('Ewa')], site }, 'f', 'X');
+    assert.equal(cleanTree(data).people.length, 3, `last: ${last}`);
+  }
+});

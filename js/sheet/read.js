@@ -50,7 +50,7 @@ export function fromGrids(grids, file, name) {
   const { people, accounts, last, keep } = readPeople(
     grids.people || [],
     file,
-    Number(info.last) || 0,
+    parseNumber(info.last) ?? 0, // a damaged one would give several people the same number
     noteIn(TABS.people),
   );
   const ids = new Map([...keep.numbers].map(([id, number]) => [number, id]));
