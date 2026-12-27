@@ -158,3 +158,16 @@ test('an unknown error shows the message from Google', async () => {
     new Response(JSON.stringify({ error: { message: 'Invalid requests[0]' } }), { status: 400 });
   await assert.rejects(s.create('x'), /400.*Invalid requests/);
 });
+
+test('a connection lost while a file is being read is not a damaged file', async () => {
+  const { s } = await drive();
+  const [a, b] = [await s.create('A'), await s.create('B')];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const response = await real(url, options);
+    if (String(url).includes(`${b}/values`))
+      response.text = () => Promise.reject(new TypeError('Failed to fetch'));
+    return response;
+  };
+  await assert.rejects(s.open([a, b]), (error) => error.offline && /No connection/.test(error.message));
+});

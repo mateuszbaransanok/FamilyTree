@@ -8,7 +8,7 @@ const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const ABOUT_ME = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)';
 const SESSION_KEY = 'familytree-session';
 const SIGN_IN_SCRIPT = 'https://accounts.google.com/gsi/client';
-const READ_TIMEOUT = 60_000;
+const READ_TIMEOUT = 180_000; // photos on a slow connection take long
 
 const jsonRequest = (method, body) => ({
   method,
@@ -40,24 +40,34 @@ function refusalError(status, { message, errors, details = [] }) {
   return new Error(tr`Google rejected the request (${status}): ${message || tr`no reason given`}`);
 }
 
+/** Reads the whole answer too, because the connection may also break half-way through it. */
 async function request(url, options) {
   // Only reading may be given up on, because nobody would know if an interrupted save went through.
   const signal = options.method ? undefined : AbortSignal.timeout(READ_TIMEOUT);
-  return fetch(url, { ...options, signal }).catch(() => {
+  try {
+    const response = await fetch(url, { ...options, signal });
+    return { ok: response.ok, status: response.status, text: await response.text() };
+  } catch {
     throw appError(tr`No connection to Google Drive. Check your internet connection and try again.`, {
       offline: true,
     });
-  });
+  }
 }
 
-async function resultOf(response) {
-  if (response.ok) {
-    const text = await response.text(); // empty after some changes
-    return text ? JSON.parse(text) : null;
+function errorIn(text) {
+  try {
+    return JSON.parse(text).error || {};
+  } catch {
+    return {};
   }
-  const { error = {} } = await response.json().catch(() => ({}));
-  throw refusalError(response.status, error);
 }
+
+function resultOf({ ok, status, text }) {
+  if (!ok) throw refusalError(status, errorIn(text));
+  return text ? JSON.parse(text) : null; // empty after some changes
+}
+
+const signedBy = (token) => ({ Authorization: `Bearer ${token}` });
 
 export class GoogleClient {
   /** `askToSignIn` shows a request to sign in again, because Google opens its window only after a click. */
@@ -139,7 +149,7 @@ export class GoogleClient {
   async call(url, options = {}, isRetry = false) {
     await this.ensureSession();
     const { token } = this.session;
-    const headers = { ...options.headers, Authorization: `Bearer ${token}` };
+    const headers = { ...options.headers, ...signedBy(token) };
     const response = await request(url, { ...options, headers });
     if (response.status === 401 && !isRetry) {
       if (this.session?.token === token) this.session = null;
