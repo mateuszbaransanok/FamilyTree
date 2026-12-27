@@ -83,8 +83,8 @@ export const PL = {
   'They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone else and they all change. When no one is selected, there are no labels.':
     'Mówią, kim ktoś jest dla zaznaczonej osoby, np. żona, teść albo bratanek. Kliknij kogoś innego, a zmienią się wszystkie. Gdy nikt nie jest zaznaczony, podpisów nie ma.',
   'The whole tree and one person’s tree': 'Całe drzewo i drzewo jednej osoby',
-  'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; the greyed-out parents lead one generation back. The logo at the top brings back the whole tree. Double-click the background to zoom in there.':
-    'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a wyszarzeni rodzice pod nią prowadzą o pokolenie wstecz. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
+  'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree. Double-click the background to zoom in there.':
+    'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
   'Minus and plus': 'Minus i plus',
   'They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a whole generation. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
@@ -697,6 +697,7 @@ export const PL = {
   'new person, not saved yet': 'nowa osoba, jeszcze niezapisana',
   'Click: person card. Double-click: tree starting from this person':
     'Kliknij: karta osoby. Kliknij dwa razy: drzewo od tej osoby',
+  'Click: tree starting from this person': 'Kliknij: drzewo od tej osoby',
   'Collapse children': 'Zwiń dzieci',
   'Expand children, hidden people: {0}': 'Rozwiń dzieci, ukryte osoby: {0}',
   ', relationship: {0}': ', związek: {0}',

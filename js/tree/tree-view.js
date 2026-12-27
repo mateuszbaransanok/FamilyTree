@@ -25,7 +25,7 @@ function shiftInto(from, to, size) {
 
 export class TreeView {
   constructor(el, { onPerson, onRoot, onZoom, onFolds, isCovered, marksOf }) {
-    Object.assign(this, { el, onFolds, marksOf });
+    Object.assign(this, { el, onFolds, onRoot, marksOf });
     this.open = new Map();
     this.single = false;
     this.cards = new Map();
@@ -149,8 +149,11 @@ export class TreeView {
     if (this.view.wasDragged && !isKeyboard) return;
     const fold = event.target.closest('[data-toggle]');
     const face = event.target.closest('[data-person]');
-    if (face) this.presses.press(face.dataset.person);
+    const isGhost = face?.closest('.ghost');
+    if (face && !isGhost) this.presses.press(face.dataset.person);
     else this.presses.cancel();
+    // Someone used to double clicks must not climb two generations at once.
+    if (isGhost && event.detail < 2) this.onRoot(face.dataset.person);
     if (fold) this.toggle(fold.dataset.toggle, fold.closest('.card').dataset.key);
   }
 

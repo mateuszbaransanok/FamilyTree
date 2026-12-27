@@ -11,13 +11,13 @@ const CHANGES = {
 
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 
-const tile = (p, { isPartner, hasConflict, change }) =>
+const tile = (p, { isPartner, isGhost, hasConflict, change }) =>
   html`<div class="tile${isPartner ? ' mate' : ''}">
     <button
       class="who"
       data-person="${p.id}"
       aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}"
-      title="Click: person card. Double-click: tree starting from this person"
+      title="${isGhost ? tr`Click: tree starting from this person` : tr`Click: person card. Double-click: tree starting from this person`}"
     >
       ${avatar(p)}${
         hasConflict &&
@@ -44,5 +44,5 @@ function foldButton(ix, node, { key, open, hidden, mate, port }) {
 
 /** Without what depends on the selected person: the tree adds that itself. */
 export const treeCard = (ix, node, marksOf) =>
-  html`${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, ...marksOf(id) }))}
+  html`${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, isGhost: node.ghost, ...marksOf(id) }))}
   ${node.folds.map((fold) => foldButton(ix, node, fold))}`;
