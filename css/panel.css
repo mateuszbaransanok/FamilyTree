@@ -66,10 +66,14 @@
   overflow-wrap: anywhere;
 }
 
+.with-button {
+  display: flex;
+  align-items: center;
+}
+
 /* The button does not make the line higher. */
-.facts dd .pill {
-  margin: -6px 0 -6px var(--space-1);
-  vertical-align: middle;
+.with-button .pill {
+  margin-block: -6px;
 }
 
 .facts :is(.none, .bio) {

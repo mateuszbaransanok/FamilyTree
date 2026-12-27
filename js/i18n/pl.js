@@ -513,6 +513,8 @@ export const PL = {
   'not given': 'nie podano',
   'On the map': 'Na mapie',
   'Show on the map': 'Pokaż na mapie',
+  'Write an e-mail': 'Napisz e-mail',
+  'Write an e-mail: {1}': 'Napisz e-mail: {1}',
   'Show on the map: {1}': 'Pokaż na mapie: {1}',
   'marked on the map': 'zaznaczone na mapie',
   Directions: 'Prowadź',

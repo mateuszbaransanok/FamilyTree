@@ -33,6 +33,20 @@ const fact = (label, value, extra = '') =>
     <dd>${value ? html`<span>${value}</span>` : html`<span class="none">not given</span>`}${extra}</dd>
   </div>`;
 
+const withButton = (value, button) => html`<span class="with-button"><span>${value}</span>${button}</span>`;
+
+const accountValue = (email) =>
+  withButton(
+    email,
+    html`<a
+      class="pill round plain"
+      href="mailto:${email}"
+      aria-label="Write an e-mail: ${email}"
+      title="Write an e-mail"
+      >${icon('mail')}</a
+    >`,
+  );
+
 /** Only the name of the town. The full one shows on hover and on the map. `before`: what stands in front of the place, or alone. */
 function placeFact(p, label, field, { before = '', extra, hasPin = true }) {
   if (!p[field]) return fact(label, before, extra);
@@ -46,7 +60,7 @@ function placeFact(p, label, field, { before = '', extra, hasPin = true }) {
   >
     ${icon('pin')}
   </button>`;
-  return fact(label, html`${value}${hasPin && button}`, extra);
+  return fact(label, hasPin ? withButton(value, button) : value, extra);
 }
 
 const graveButtons = (at) =>
@@ -76,7 +90,7 @@ function facts(p, account, others) {
         (!dead || account) &&
         html`<div>
           <dt>Linked Google account</dt>
-          <dd>${account ? html`<span>${account}</span>` : html`<span class="none">none</span>`}</dd>
+          <dd>${account ? accountValue(account) : html`<span class="none">none</span>`}</dd>
         </div>`
       }
       ${placeFact(p, tr`Date and place of birth`, 'birth_place', {
