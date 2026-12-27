@@ -73,7 +73,7 @@ main:has(.panel[hidden]) {
 .card {
   position: absolute;
   display: flex;
-  height: 200px;
+  height: 208px;
   padding: 0 12px;
   border-radius: var(--radius-l);
   background: var(--card);
@@ -104,16 +104,21 @@ main:has(.panel[hidden]) {
   flex: none;
 }
 
-.tile > :not(.who) {
+.tile > :where(:not(.who)) {
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
+/* Two first names that do not fit in one line go one below the other. */
 .tile > b {
+  display: -webkit-box;
   margin-top: 12px;
-  font: 700 16px/1.2 var(--head);
+  font: 700 16px/1.15 var(--head);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .tile > .surname {

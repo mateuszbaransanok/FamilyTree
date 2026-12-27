@@ -4,7 +4,7 @@ import { groupBy } from '../lib/collections.js';
 
 export const TILE = 128;
 export const PAD = 12;
-export const H = 200;
+export const H = 208;
 export const FACE = 54; // height of the middle of the photo
 const TREE_GAP = 96;
 const GAP = 28;
