@@ -150,9 +150,10 @@ export function differences(files, merged) {
     if (!mine || isSilent || equal(field, mine, raw)) return [];
     return [{ id: p.id, file, nr: numberOf(copy.id), field, mine, theirs }];
   };
+  const copies = files.map(({ tree }) => new Map(tree.people.map((p) => [p.id, p])));
   return merged.people.flatMap((p) =>
     p.sources.flatMap((file) => {
-      const copy = copyOf(files, merged, file, p.id);
+      const copy = copies[file].get(merged.local[file].get(p.id));
       return FIELD_NAMES.flatMap((field) => compare(p, file, copy, field));
     }),
   );

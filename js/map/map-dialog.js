@@ -12,11 +12,11 @@ import { loadLeaflet } from './leaflet.js';
 import { saveChoice, startingChoice } from './map-choice.js';
 import { addFitButton, showFoundTown } from './map-controls.js';
 import { PLACES } from './place-kinds.js';
+import { TOWN_ZOOM } from './pin-picker.js';
 import { clusters, placeOf, recall, seek } from './places.js';
 import { listTowns } from './town-list.js';
 
 const GRAVE_ZOOM = 16;
-const TOWN_ZOOM = 13;
 const PLACES_PER_PERSON = 3;
 
 // ---- Information below the map ----

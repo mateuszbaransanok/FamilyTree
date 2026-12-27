@@ -1,9 +1,9 @@
 // The groups that the statistics compare.
+import { surnameKey } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
-import { fold } from '../lib/text.js';
 import { scopeOf } from '../person/scope.js';
 import { generations } from '../tree/generations.js';
 import { birthYears } from '../tree/timeline-years.js';
@@ -47,9 +47,6 @@ function yearsOfBirth(ix, ids) {
   return from === to ? ` (${from})` : ` (${from}${NO_BREAK}–${NO_BREAK}${to})`;
 }
 
-/** The same family for a man and a woman: Zamojski and Zamojska. */
-const familyKey = (surname) => fold(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
-
 /** The surname a person was born with, or null when only the one after a marriage is known. */
 function birthSurname(ix, id) {
   const p = ix.byId.get(id);
@@ -61,11 +58,11 @@ function byFamilies(ix, ids) {
   const surnames = new Map([...ids].map((id) => [id, birthSurname(ix, id)]));
   const nameOfFamily = new Map();
   for (const [id, surname] of surnames)
-    if (surname && (ix.byId.get(id).sex === 'M' || !nameOfFamily.has(familyKey(surname))))
-      nameOfFamily.set(familyKey(surname), surname);
+    if (surname && (ix.byId.get(id).sex === 'M' || !nameOfFamily.has(surnameKey(surname))))
+      nameOfFamily.set(surnameKey(surname), surname);
   return toGroups(
     ids,
-    (id) => surnames.get(id) && familyKey(surnames.get(id)),
+    (id) => surnames.get(id) && surnameKey(surnames.get(id)),
     (key) => nameOfFamily.get(key),
   )
     .sort((a, b) => b.ids.size - a.ids.size)

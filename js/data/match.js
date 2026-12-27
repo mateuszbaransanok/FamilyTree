@@ -6,8 +6,9 @@ import { fold } from '../lib/text.js';
 
 export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'birth_place'];
 
-/** Kowalska and Kowalski are the same surname. */
-export const surnameOf = (p) => fold(p.birth_name || p.last_name).replace(/(s|c|dz)ka\b/g, '$1ki');
+/** The same for a man and a woman: Kowalski and Kowalska. */
+export const surnameKey = (surname) => fold(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
+export const surnameOf = (p) => surnameKey(p.birth_name || p.last_name);
 
 /** What has to be the same. The rest only must not contradict: see detailsAgree. */
 const identityKey = (p) => {
