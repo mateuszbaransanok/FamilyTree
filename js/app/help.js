@@ -39,11 +39,11 @@ export const helpText = () =>
     </dd>
     <dt>Map</dt>
     <dd>
-      “Map” at the top shows the people currently visible in the tree, each at the first known place: burial
-      (only the deceased), residence or birth. Places are found by name, and only the names of places are sent
-      to the map search. While you type a place, suggestions appear: chosen lately, already in the family and
-      from the map. You can mark the exact spot of a grave while editing, with the button below the place of
-      burial.
+      “Map” at the top shows everyone, or only the chosen people and their relatives, each at the last known
+      place, or at the place you choose: burial (only the deceased), residence or birth. The colour of the pin
+      tells which one it is. Places are found by name, and only the names of places are sent to the map
+      search. While you type a place, suggestions appear: chosen lately, already in the family and from the
+      map. You can mark the exact spot of a grave while editing, with the button below the place of burial.
     </dd>
     <dt>Statistics</dt>
     <dd>

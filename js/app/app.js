@@ -391,12 +391,14 @@ export class App {
     });
   }
 
-  /** A map of the people visible in the tree. `id`: whom to start with, `field`: at which of their places. */
+  /** `id`: whom to start with, `field`: at which of their places. */
   showMap(id, field) {
-    const ids = new Set([...this.tree.visibleIds(), id].filter(Boolean));
-    mapDialog(
-      [...ids].map((x) => this.ix.byId.get(x)),
-      { focusId: id, field, onPerson: (x) => this.leaving(() => this.goTo(x)) },
-    );
+    mapDialog(this.ix, {
+      files: this.store.ids,
+      selected: this.tree.group,
+      focusId: id,
+      field,
+      onPerson: (x) => this.leaving(() => this.goTo(x)),
+    });
   }
 }

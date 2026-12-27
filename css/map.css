@@ -114,6 +114,42 @@
 }
 
 /* ---- Pins with faces ---- */
+/* The colour of the ring tells which place it is. The face itself stays as it is everywhere else. */
+.grave {
+  --pin: var(--grave);
+}
+
+.residence {
+  --pin: var(--residence);
+}
+
+.birth {
+  --pin: var(--birth);
+}
+
+.map-key {
+  white-space: nowrap;
+}
+
+.map-key::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 3px solid var(--pin);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+@media (max-width: 679px) {
+  .seg .map-key::before {
+    display: block;
+    margin: 0 auto 2px;
+  }
+}
+
 .face-pin > div {
   position: relative;
   display: flex;
@@ -129,17 +165,22 @@
   z-index: -1;
   transform: translateX(-50%);
   border: 7px solid transparent;
-  border-top: 10px solid var(--b);
+  border-top: 10px solid var(--pin, var(--ink));
   border-bottom: 0;
 }
 
-.face-pin :is(.av, b) {
+.face-pin :is(span:has(> .av), b) {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 3px solid var(--b);
+  border: 3px solid var(--pin, var(--ink));
   border-radius: 50%;
+}
+
+.face-pin .av {
+  width: 38px;
+  height: 38px;
 }
 
 .face-pin :is(span + span, b) {
@@ -147,46 +188,65 @@
 }
 
 .face-pin b {
-  background: var(--b);
-  color: var(--on-b);
+  background: var(--pin, var(--ink));
+  color: var(--card);
   font: 700 14px var(--head);
 }
 
 .face-pin .dead .av {
-  border-color: var(--trunk);
   filter: grayscale(1);
 }
 
 /* ---- Popup ---- */
-.popup {
-  display: grid;
-  gap: var(--space-2);
-  font-size: var(--text-m);
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-l);
 }
 
-.popup > div + div {
-  padding-top: var(--space-2);
+.leaflet-popup-content {
+  margin: var(--space-2);
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+
+.popup {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.popup li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+}
+
+.popup li + li {
   border-top: 1px solid var(--line);
 }
 
-.popup :is(button, small, a) {
-  display: block;
+.popup .chip {
+  padding: var(--space-2);
+  touch-action: manipulation; /* a double tap must not zoom the page */
 }
 
-.popup a {
-  margin-top: 2px;
-  font-size: var(--text-s);
+.popup + .hint {
+  margin: 0;
+  padding: var(--space-2);
+  border-top: 1px solid var(--line);
 }
 
-.popup .link {
-  padding: var(--space-1) 0;
-  border: 0;
-  background: none;
+.popup .map-key {
+  white-space: normal;
+}
+
+.leaflet-container .popup a.pill {
+  color: var(--mute);
+}
+
+.leaflet-container .popup a.pill:hover {
   color: var(--ink);
-  font-weight: 600;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ---- Dark mode ---- */

@@ -52,6 +52,9 @@ for (const [name, v] of Object.entries({ jasna: light, ciemna: dark }))
       ['trunk', 'bg'],
       ['trunk', 'card'],
       ['b', 'card'],
+      ['grave', 'card'],
+      ['residence', 'card'],
+      ['birth', 'card'],
     ])
       need(3, v[a], v[b], `${a} on ${b}`);
     assert.deepEqual(bad, []);

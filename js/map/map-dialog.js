@@ -1,13 +1,17 @@
-import { fullName } from '../family/names.js';
+import { fullName, isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { connectNarrowing, narrowingFields, segments } from '../person/narrowing.js';
+import { peopleIn } from '../person/scope.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { dialog } from '../ui/dialog.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
+import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { createMap, showPoland } from './base-map.js';
 import { faceMarker } from './face-markers.js';
 import { loadLeaflet } from './leaflet.js';
+import { saveChoice, startingChoice } from './map-choice.js';
 import { addFitButton, showFoundTown } from './map-controls.js';
+import { PLACES } from './place-kinds.js';
 import { clusters, placeOf, recall, seek } from './places.js';
 import { listTowns } from './town-list.js';
 
@@ -43,15 +47,13 @@ function mapInfo(spots, { isSeeking, error, focusId }) {
 }
 
 // ---- Dialog ----
-/** `people`: those visible in the tree, `focusId`: whom to show right away, `field`: at which of their places. */
-export async function mapDialog(people, { onPerson, focusId, field }) {
+/** `files`: IDs of the files on the list, `selected`: people selected in the tree, `focusId`: whom to show right away, `field`: at which of their places. With nobody chosen the map shows everyone. */
+export async function mapDialog(ix, { files, selected = [], onPerson, focusId, field }) {
   await loadLeaflet();
+  const choice = startingChoice(ix, { files, selected, focusId });
   const el = dialog(
     html`<h2>Map</h2>
-      <p class="muted">
-        People currently visible in the tree, at the first known place: burial, residence, birth. Only the
-        names of places are sent to OpenStreetMap.
-      </p>
+      ${narrowingFields(html`<div class="option extra"></div>`)}
       <div class="map-box">
         <div class="map"></div>
         ${searchField(icon('search'), tr`Person or town`)}
@@ -66,10 +68,13 @@ export async function mapDialog(people, { onPerson, focusId, field }) {
   let toOpen = focusId;
   let wasMoved = false;
   let isSeeking = false;
+  let round = 0; // a new choice of people starts a new search for places
+  let people = [];
 
   const spots = () => {
     const known = recall();
-    return people.map((p) => ({ p, ...placeOf(p, known, p.id === focusId ? field : null) }));
+    const wanted = choice.place === 'last' ? null : choice.place;
+    return people.map((p) => ({ p, ...placeOf(p, known, wanted || (p.id === focusId ? field : null)) }));
   };
   const visible = () => spots().filter((spot) => spot.at);
   const waitingTexts = () =>
@@ -102,26 +107,30 @@ export async function mapDialog(people, { onPerson, focusId, field }) {
     draw();
   };
   const onFound = () => {
-    if (!el.isConnected) return false;
     if (wasMoved) draw();
     else fit();
     showInfo();
     return true;
   };
   const seekPlaces = async () => {
-    isSeeking = true;
+    round += 1;
+    const mine = round;
+    const isCurrent = () => el.isConnected && mine === round;
+    isSeeking = waitingTexts().length > 0;
     showInfo();
+    if (!isSeeking) return;
     let error = '';
     try {
       // When a place is not found, the next one of the same person takes its turn.
-      for (let turn = 0; turn < PLACES_PER_PERSON && el.isConnected; turn++)
-        await seek(waitingTexts(), onFound);
+      for (let turn = 0; turn < PLACES_PER_PERSON && isCurrent(); turn++)
+        await seek(waitingTexts(), () => isCurrent() && onFound());
     } catch (reason) {
       console.warn(reason);
       error = tr`Some places could not be checked. Try again in a moment.`;
     }
+    if (!isCurrent()) return;
     isSeeking = false;
-    if (el.isConnected) showInfo(error);
+    showInfo(error);
   };
 
   // ---- Moving the map ----
@@ -150,13 +159,13 @@ export async function mapDialog(people, { onPerson, focusId, field }) {
       { passive: true },
     );
   onButtons(el, {
-    person: (id) => {
+    person: onDoubleClick((id) => {
       el.close();
       onPerson(id);
-    },
+    }),
   });
   let towns = [];
-  connectSearch($('.find', el), {
+  connectSearch($('.map-box > .find', el), {
     people: () => visible().map(({ p }) => p),
     onPick: showPerson,
     more: (text) =>
@@ -179,8 +188,22 @@ export async function mapDialog(people, { onPerson, focusId, field }) {
   addFitButton(map, showAll);
   el.addEventListener('close', () => map.remove());
   map.on('zoomend', draw);
-  showInfo();
   map.invalidateSize();
-  fit();
-  if (waitingTexts().length) seekPlaces();
+  let isDrawn = false;
+  connectNarrowing($('.choice', el), ix, choice, {
+    options: {
+      place: () => put($('.extra', el), segments('place', tr`Place`, Object.entries(PLACES), choice.place)),
+    },
+    onChange: () => {
+      if (isDrawn) saveChoice(choice);
+      isDrawn = true;
+      people = [...peopleIn(ix, choice.chosen, choice.scope)]
+        .map((id) => ix.byId.get(id))
+        .filter((p) => choice.place !== 'cemetery' || isDead(p));
+      map.invalidateSize(); // the chosen people take some of its height
+      if (people.some(({ id }) => id === toOpen)) fit();
+      else showAll();
+      seekPlaces();
+    },
+  });
 }

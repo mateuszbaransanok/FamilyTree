@@ -1,6 +1,7 @@
 // Which files are open: kept in the browser and in the page address.
 import { idsFromLink, treePath } from '../files/links.js';
 import { readJson, writeJson } from '../lib/storage.js';
+import { forgetChoice } from '../map/map-choice.js';
 import { forgetPlaces } from '../map/places.js';
 
 const LAST_KEY = 'familytree-recent-files';
@@ -38,5 +39,6 @@ export function forgetEverything() {
   const { fromLink, isKnown } = filesToOpen();
   forgetFiles();
   forgetPlaces();
+  forgetChoice();
   if (!isKnown) history.replaceState(null, '', treePath(fromLink));
 }

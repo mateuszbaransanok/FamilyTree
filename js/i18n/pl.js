@@ -447,14 +447,21 @@ export const PL = {
   // Maps
   'The map could not be loaded. Check your internet connection and refresh the page.':
     'Nie udało się wczytać mapy. Sprawdź internet i odśwież stronę.',
-  'Open in Google Maps': 'Otwórz w Mapach Google',
   'Directions to the grave': 'Prowadź do grobu',
   'not found: {0}': 'nie znaleziono: {0}',
   'no place given': 'nie podano miejsca',
   'Not shown on the map: {1}': 'Nie widać na mapie: {1}',
   'Finding places on the map. Remaining: {0}': 'Szukam miejsc na mapie. Zostało: {0}',
-  'People currently visible in the tree, at the first known place: burial, residence, birth. Only the names of places are sent to OpenStreetMap.':
-    'Osoby widoczne teraz w drzewie, w pierwszym znanym miejscu: pochówku, zamieszkania, urodzenia. Do OpenStreetMap trafiają tylko nazwy miejsc.',
+  Place: 'Miejsce',
+  'Last known': 'Ostatnie',
+  'The burial place of the deceased, and if it is not known, the residence, and then the place of birth':
+    'Ostatnie znane miejsce: u zmarłych pochówek, a gdy go nie znamy, zamieszkanie, a potem urodzenie',
+  Burial: 'Pochówek',
+  'Only the deceased, at their graves': 'Tylko zmarli, w miejscu pochówku',
+  Residence: 'Zamieszkanie',
+  'Where they live or lived': 'Gdzie mieszkają lub mieszkali',
+  Birth: 'Urodzenie',
+  'Where they were born': 'Gdzie się urodzili',
   'Some places could not be checked. Try again in a moment.':
     'Nie udało się sprawdzić wszystkich miejsc. Spróbuj ponownie za chwilę.',
   'This browser does not provide your location.': 'Ta przeglądarka nie podaje lokalizacji.',
@@ -486,8 +493,8 @@ export const PL = {
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Open your card, choose “Edit” and enter this address in the basic details.':
     'Żadna karta nie ma jeszcze konta {0}. Otwórz swoją kartę, wybierz „Edytuj” i wpisz ten adres w podstawowych danych.',
-  '“Map” at the top shows the people currently visible in the tree, each at the first known place: burial (only the deceased), residence or birth. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the button below the place of burial.':
-    '„Mapa” na górze pokazuje osoby widoczne teraz w drzewie, każdą w pierwszym znanym miejscu: pochówku (tylko zmarli), zamieszkania albo urodzenia. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem pod miejscem pochówku.',
+  '“Map” at the top shows everyone, or only the chosen people and their relatives, each at the last known place, or at the place you choose: burial (only the deceased), residence or birth. The colour of the pin tells which one it is. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the button below the place of burial.':
+    '„Mapa” na górze pokazuje wszystkich albo tylko wybrane osoby i ich krewnych, każdą osobę w ostatnim znanym miejscu albo w tym, które wybierzesz: pochówku (tylko zmarli), zamieszkania lub urodzenia. Kolor pinezki mówi, które to miejsce. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem pod miejscem pochówku.',
 
   // Person card and editing
   Standard: 'Zwykła',
