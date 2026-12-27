@@ -34,7 +34,8 @@ Done once, on the account of the person who runs the site. In [Google Cloud Cons
 ## The site (GitHub Pages)
 
 Push the repository to GitHub and choose **Settings > Pages > Source > GitHub Actions**.
-Every push to `main` then runs the tests, builds the site with `npm run build` and publishes it (`.github/workflows/publish.yml`).
+Every push to `main` then checks the style, runs the tests, builds the site with `npm run build` and publishes it (`.github/workflows/publish.yml`).
+Pull requests go through the same checks without publishing (`check.yml`). Once a month Dependabot proposes new versions of the packages and actions.
 The repository holds only code. Do not add copies of trees or family photos to it.
 
 ## How it works
