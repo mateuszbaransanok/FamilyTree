@@ -50,11 +50,25 @@ export const helpDialog = () =>
         </dd>
         <dt>Minus and plus</dt>
         <dd>
-          They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a
-          whole generation. With “One at a time” on, opening one couple’s children collapses all other couples
-          at the same level, also in the families next to it. At most ${MAX_CARDS} cards are shown at once. A
-          family member has a solid circle and their partners a dashed one. When a marriage joins two
-          families, the children appear in one of them and the couple has a plus in the other.
+          They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest
+          generation and “Expand” gives everyone one more. With “One at a time” on, opening one couple’s
+          children collapses all other couples at the same level, also in the families next to it. At most
+          ${MAX_CARDS} cards are shown at once. A family member has a solid circle and their partners a dashed
+          one. When a marriage joins two families, the children appear in one of them and the couple has a
+          plus in the other.
+        </dd>
+        <dt>Timeline</dt>
+        <dd>
+          “View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of
+          birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors
+          and descendants, and “Expand” brings back one generation on both sides. “One at a time” leaves only
+          the ancestors and descendants of the selected people.
+        </dd>
+        <dt>Several people at once</dt>
+        <dd>
+          On the timeline on a computer, click avatars holding Ctrl, or Cmd on a Mac. With “One at a time” on,
+          you will see the families of all of them. Another such click removes a person. This does not work
+          while editing.
         </dd>
         <dt>Files</dt>
         <dd>

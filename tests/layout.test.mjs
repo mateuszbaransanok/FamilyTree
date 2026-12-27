@@ -195,10 +195,11 @@ test('collapsing and expanding one generation at a time', () => {
     seen.push(last());
   }
   assert.deepEqual(seen.slice(5), [3, 2, 1, 0, 0]);
-  // a branch collapsed by hand stays collapsed as long as there is something to expand below
+  // expanding reaches everyone, also a branch collapsed by hand lower than the others
   open.clear();
   open.set('d:maria|tadeusz', false);
-  assert.ok(!nextClosed(draw()).includes('d:maria|tadeusz'));
+  assert.ok(nextClosed(draw()).includes('d:maria|tadeusz'));
+  assert.ok(nextClosed(draw()).length > 1);
 });
 
 test('stepmother: the child stands above the biological parents, and next to her as a stepchild', () => {

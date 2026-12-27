@@ -32,6 +32,8 @@ const PATHS = {
   alert: 'M12 6v7.5M12 17.4v.1',
   menu: 'M4 6.5h16M4 12h16M4 17.5h16',
   branch: 'M12 20v-7M12 13L6 6M12 13l6-7M6 9.5V6h3.5M18 9.5V6h-3.5',
+  treeView: 'M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3',
+  timeline: 'M5 3v18M5 7h3M5 12h3M5 17h3M12 5h8v4h-8zM12 15h8v4h-8z',
   grip: 'M5 9h14M5 15h14',
   moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',

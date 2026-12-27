@@ -1,5 +1,6 @@
 import { followGestures } from './gestures.js';
 
+export const EDGE = 16;
 const MIN_SCALE = 0.12;
 const MAX_SCALE = 2;
 const READABLE_SCALE = 0.75;
@@ -8,10 +9,16 @@ const MARGIN = 48;
 const TOOLBAR = 40;
 const EDIT_BAR = 24;
 
+/** The smallest shift that fits a segment in the window. */
+export function shiftInto(from, to, size) {
+  if (to > size - EDGE) return size - EDGE - to;
+  return from < EDGE ? EDGE - from : 0;
+}
+
 /** Panning and scale. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
-  constructor(el, world, onZoom) {
-    Object.assign(this, { el, world, onZoom, x: 0, y: 0, scale: 1, fitted: false });
+  constructor(el, world, onChange) {
+    Object.assign(this, { el, world, onChange, x: 0, y: 0, scale: 1, fitted: false });
     this.gestures = followGestures(el, this);
   }
 
@@ -27,7 +34,7 @@ export class Viewport {
     this.world.classList.toggle('smooth', isSmooth);
     this.world.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.scale})`;
     this.el.classList.toggle('far', this.scale < FAR_SCALE);
-    this.onZoom(this.scale);
+    this.onChange(this);
   }
 
   move(dx, dy, isSmooth = false) {

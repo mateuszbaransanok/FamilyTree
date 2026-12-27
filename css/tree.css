@@ -317,6 +317,123 @@ main:has(.panel[hidden]) {
   inset: -9px;
 }
 
+/* ---- Timeline: everyone at once, by year of birth ---- */
+:is(.year-lines, .year-labels) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.year-lines i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid color-mix(in srgb, var(--trunk) 28%, transparent);
+}
+
+.year-labels span {
+  position: absolute;
+  left: var(--space-2);
+  transform: translateY(-50%);
+  padding: 2px var(--space-2);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--mute);
+  font: 700 13px/22px var(--head);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline .card {
+  height: 172px;
+  padding: 0 8px;
+}
+
+.timeline .tile > .caption {
+  display: none;
+}
+
+.timeline .links path {
+  stroke-width: 3;
+}
+
+/* Under each line, so that at a crossing one clearly passes over the other. */
+.timeline .links .halo {
+  stroke: var(--bg);
+  stroke-width: 11;
+  stroke-linecap: butt;
+}
+
+.timeline .links .mate {
+  stroke-dasharray: 1 7;
+  stroke-width: 4;
+}
+
+.timeline .links .step {
+  opacity: 0.5;
+}
+
+.timeline .links .knot {
+  stroke-width: 12;
+}
+
+.timeline .links .lit {
+  stroke: var(--b);
+  stroke-width: 5;
+  opacity: 1;
+}
+
+.timeline .links .knot.lit {
+  stroke-width: 16;
+}
+
+/* Zoomed out, thin lines would disappear. */
+.timeline.far .links path:not(.halo, .knot) {
+  stroke-width: 5;
+}
+
+.timeline.far .links .mate {
+  stroke-dasharray: 1 10;
+}
+
+.timeline.far .links .lit:not(.knot) {
+  stroke-width: 9;
+}
+
+/* ---- Choice of the view, js/app/view-menu.js places it above the bar ---- */
+.view-menu {
+  position: fixed;
+  inset: auto;
+  width: min(340px, calc(100vw - 16px));
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-l);
+  list-style: none;
+}
+
+.view-menu .chip {
+  width: 100%;
+  min-height: 56px;
+  font-weight: 600;
+}
+
+.view-menu .chip small {
+  color: var(--mute);
+}
+
+.view-menu .i {
+  color: var(--b);
+  flex: none;
+}
+
+.view-menu .i:last-child {
+  margin-left: auto;
+}
+
 /* ---- Bottom bar and map button. js/ui/fit-bar.js sets data-fit ---- */
 .overlay {
   position: absolute;

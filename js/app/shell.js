@@ -13,6 +13,7 @@ import { connectEditBar } from './edit-bar.js';
 import { helpDialog } from './help.js';
 import { preferenceButtons } from './preferences.js';
 import { followActions } from './undo.js';
+import { connectViewMenu, viewButton, viewMenu } from './view-menu.js';
 
 const menuButton = (name, iconName, label) =>
   html`<button data-${name} title="${label}" aria-label="${label}">
@@ -39,8 +40,24 @@ const topbar = () =>
     ${refreshMark()}
   </header>`;
 
+/** What the buttons of the bottom bar do depends on the view. */
+const HINTS = {
+  tree: {
+    fold: tr`Hide the last visible generation`,
+    unfold: tr`Show one more generation for everyone`,
+    single: tr`Opening one branch collapses all others at the same level`,
+  },
+  timeline: {
+    fold: tr`Hide the generation furthest from the selected people`,
+    unfold: tr`Show one more generation of ancestors and descendants`,
+    single: tr`Only the ancestors and descendants of the selected people`,
+  },
+};
+
 const toolbar = () =>
   html`<div class="floating toolbar" role="toolbar" aria-label="Tree view">
+    ${viewButton()}
+    <hr />
     <div class="zoom">
       <button class="icon" data-zoom-out aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
       <output aria-label="Zoom level">100%</output>
@@ -48,10 +65,10 @@ const toolbar = () =>
     </div>
     <button class="icon" data-fit aria-label="Fit to screen" title="Fit to screen">${icon('fit')}</button>
     <hr />
-    <button data-fold aria-label="Collapse" title="Hide the last visible generation">
+    <button data-fold aria-label="Collapse" title="${HINTS.tree.fold}">
       ${icon('fold')}<span class="label">Collapse</span>
     </button>
-    <button data-unfold aria-label="Expand" title="Show the next generation">
+    <button data-unfold aria-label="Expand" title="${HINTS.tree.unfold}">
       ${icon('unfold')}<span class="label">Expand</span>
     </button>
     <hr />
@@ -60,7 +77,7 @@ const toolbar = () =>
       role="switch"
       aria-checked="false"
       aria-label="One at a time"
-      title="Opening one branch collapses all others at the same level"
+      title="${HINTS.tree.single}"
     >
       ${icon('branch')}<span class="label">One at a time</span>
     </button>
@@ -72,6 +89,7 @@ function createTree(app) {
       if (id !== tree.selected || app.panel.hidden) app.leaving(() => app.open(id));
     },
     onRoot: (id) => app.leaving(() => app.climb(id)),
+    onGroup: (id) => app.selectMore(id),
     isCovered: () => !app.isWide || app.panel.hidden,
     onFolds: ({ canFold, canUnfold }) => {
       $('[data-fold]').disabled = !canFold;
@@ -107,6 +125,7 @@ export function renderShell(app) {
             ${icon('pin')}<span class="label">Map</span>
           </button>
         </div>
+        ${viewMenu()}
         <div class="edit-bar" hidden></div>
         <aside class="panel" hidden aria-label="Person card"></aside>
       </main>`,
@@ -132,6 +151,10 @@ export function renderShell(app) {
       tree.setSingle(!tree.single);
       button.setAttribute('aria-checked', tree.single);
     },
+  });
+  connectViewMenu(tree, (mode) => {
+    tree.setMode(mode);
+    for (const [name, hint] of Object.entries(HINTS[mode])) $(`.toolbar [data-${name}]`).title = hint;
   });
   const topBar = $('.top');
   const items = $('.menu-items');

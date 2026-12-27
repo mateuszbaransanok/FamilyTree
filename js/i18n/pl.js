@@ -87,8 +87,8 @@ export const PL = {
     'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
   'Minus and plus': 'Minus i plus',
-  'They collapse and expand a couple’s children. “Collapse” and “Expand” at the bottom do this for a whole generation. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
-    'Zwijają i rozwijają dzieci pary. „Zwiń” i „Rozwiń” na dole robią to dla całego pokolenia. Przy włączonym „Pojedynczo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
+  'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
+    'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Przy włączonym „Pojedynczo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
   'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
     'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
@@ -118,8 +118,25 @@ export const PL = {
   'Fit to screen': 'Dopasuj do ekranu',
   'Hide the last visible generation': 'Schowaj ostatnie widoczne pokolenie',
   Collapse: 'Zwiń',
-  'Show the next generation': 'Pokaż następne pokolenie',
+  View: 'Widok',
+  'Several people at once': 'Kilka osób naraz',
+  '“View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and descendants, and “Expand” brings back one generation on both sides. “One at a time” leaves only the ancestors and descendants of the selected people.':
+    '„Widok” na dole zmienia drzewo w oś czasu: każdy stoi raz, na wysokości roku urodzenia. „Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, i wśród przodków, i wśród potomków, a „Rozwiń” przywraca po jednym pokoleniu z obu stron. „Pojedynczo” zostawia tylko przodków i potomków zaznaczonych osób.',
+  'On the timeline on a computer, click avatars holding Ctrl, or Cmd on a Mac. With “One at a time” on, you will see the families of all of them. Another such click removes a person. This does not work while editing.':
+    'Na osi czasu na komputerze klikaj awatary, trzymając Ctrl, a na Macu Cmd. Przy włączonym „Pojedynczo” zobaczysz rodziny ich wszystkich. Ponowne takie kliknięcie odznacza osobę. W trybie edycji to nie działa.',
+  'Choose the type of the chart': 'Wybierz rodzaj grafu',
+  Tree: 'Drzewo',
+  'Couples and their children. Branches can be collapsed.': 'Pary i ich dzieci. Gałęzie można zwijać.',
+  Timeline: 'Oś czasu',
+  'Everyone at once, by year of birth. The oldest are at the bottom.':
+    'Wszyscy naraz, według roku urodzenia. Najstarsi są na dole.',
+  'Show one more generation for everyone': 'Pokaż wszystkim o jedno pokolenie więcej',
   Expand: 'Rozwiń',
+  'Only the ancestors and descendants of the selected people':
+    'Tylko przodkowie i potomkowie zaznaczonych osób',
+  'Hide the generation furthest from the selected people': 'Schowaj pokolenie najdalsze od zaznaczonych osób',
+  'Show one more generation of ancestors and descendants':
+    'Pokaż o jedno pokolenie więcej przodków i potomków',
   'Opening one branch collapses all others at the same level':
     'Otwarcie jednej gałęzi zwija wszystkie inne na tym samym poziomie',
   'One at a time': 'Pojedynczo',

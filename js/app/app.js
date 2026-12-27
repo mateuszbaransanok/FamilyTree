@@ -236,6 +236,15 @@ export class App {
     if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
   }
 
+  /** A click with Ctrl or Cmd selects several people, without a card. Not while editing, which is about one person. */
+  selectMore(id) {
+    if (this.isEditing) return false;
+    const group = this.tree.groupWith(id);
+    this.closePanel({ force: true });
+    this.tree.selectGroup(group);
+    return true;
+  }
+
   /** On a phone the card hides itself to reveal the tree. On a computer only the X button closes it (`force`). */
   closePanel({ force = false } = {}) {
     if (!this.panel || (this.isWide && !force)) return;
@@ -248,6 +257,7 @@ export class App {
   // ---- Edit mode ----
   startEdit() {
     this.isEditing = true;
+    if (this.tree.group.length) this.tree.select(null);
     startHistory(this);
     this.renderPanel();
     this.showChanges();
