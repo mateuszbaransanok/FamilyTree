@@ -374,7 +374,7 @@ main:has(.panel[hidden]) {
 }
 
 .timeline .links .mate {
-  stroke-dasharray: 1 7;
+  stroke-dasharray: 0 8;
   stroke-width: 4;
 }
 

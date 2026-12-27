@@ -1,6 +1,6 @@
 // The lines of the timeline: dashed between partners, solid from parents to children.
 import { groupBy } from '../lib/collections.js';
-import { FACE } from './layout.js';
+import { curve } from './timeline-curve.js';
 import { knotOf } from './timeline-places.js';
 import { roundedPath, router } from './timeline-routes.js';
 
@@ -10,43 +10,52 @@ const SNAP = 20; // a line this close to straight becomes straight
 const CORNER = 30; // corners of a card are left free
 const ENTRIES = [0, 22, -22, 44, -44]; // when several couples are the parents of one child
 
-/** From the side of one partner to the side of the other. */
+const middleOf = (node) => node.y + node.h / 2;
+
+/** From the side of one partner to the side of the other: a curve, or `points` when something stands in its way. */
 function coupleLine(routes, left, right, net) {
   const from = left.x + left.cw / 2;
   const to = right.x - right.cw / 2;
   const ends = { skip: [left.id, right.id] };
+  const soft = curve([from, middleOf(left)], [to, middleOf(right)]);
+  const [[, start], [half], , [, end]] = soft.points;
+  const along = [[0, start, from, half], [1, half, start, end], [0, end, half, to]]; // prettier-ignore
+  const price = along.reduce((sum, piece) => sum + routes.costOf(...piece, net, ends.skip), 0);
+  const isClear = routes.costOf(0, (start + end) / 2, from, to, net, ends.skip) < Infinity;
+  if (price < 8 && isClear) return soft;
+
   const top = Math.max(left.y, right.y) + CORNER;
   const bottom = Math.min(left.y + left.h, right.y + right.h) - CORNER;
-  const middle = Math.min(bottom, Math.max(top, (left.y + right.y) / 2 + FACE));
+  const middle = Math.min(bottom, Math.max(top, (middleOf(left) + middleOf(right)) / 2));
   const heights = Array.from({ length: 21 }, (_, i) => middle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5);
   const straight = heights
     .filter((y) => y >= top && y <= bottom)
     .map((y) => ({ y, cost: routes.costOf(0, y, from, to, net, ends.skip) + Math.abs(y - middle) * 0.01 }))
     .sort((a, b) => a.cost - b.cost)[0];
-  if (straight?.cost < 8) return [[from, straight.y], [to, straight.y]]; // prettier-ignore
+  if (straight?.cost < 8) return { points: [[from, straight.y], [to, straight.y]] }; // prettier-ignore
 
   // Two bends beside the lower partner, so that the children stand above the higher part.
   const shifts = [0, 12, -12, 24, -24];
   const options = shifts.flatMap((up) =>
     shifts.flatMap((down) =>
       [0, 10, 20].map((away) => {
-        const [start, end] = [left.y + FACE + up, right.y + FACE + down];
-        const x = start < end ? to - SIDE - away : from + SIDE + away;
-        const pieces = [[0, start, from, x], [1, x, start, end], [0, end, x, to]]; // prettier-ignore
+        const [first, last] = [middleOf(left) + up, middleOf(right) + down];
+        const x = first < last ? to - SIDE - away : from + SIDE + away;
+        const pieces = [[0, first, from, x], [1, x, first, last], [0, last, x, to]]; // prettier-ignore
         const cost = pieces.reduce((sum, piece) => sum + routes.costOf(...piece, net, ends.skip), 0);
-        const points = [[from, start], [x, start], [x, end], [to, end]]; // prettier-ignore
+        const points = [[from, first], [x, first], [x, last], [to, last]]; // prettier-ignore
         return { points, cost: cost + (Math.abs(up) + Math.abs(down) + away) * 0.01 };
       }),
     ),
   );
   const [bent] = options.sort((a, b) => a.cost - b.cost);
-  if (bent.cost < 8) return bent.points;
+  if (bent.cost < 8) return { points: bent.points };
 
   // Around other cards. Each end leaves its card where no other line does.
   const leave = (node, side, sign) =>
     shifts
       .flatMap((shift) =>
-        [0, 10, 20].map((away) => ({ x: side + sign * (SIDE + away), y: node.y + FACE + shift })),
+        [0, 10, 20].map((away) => ({ x: side + sign * (SIDE + away), y: middleOf(node) + shift })),
       )
       .map((point) => ({
         ...point,
@@ -55,14 +64,19 @@ function coupleLine(routes, left, right, net) {
           routes.costOf(1, point.x, point.y - STUB, point.y + STUB, net, ends.skip),
       }))
       .sort((a, b) => a.cost - b.cost)[0];
-  const [start, end] = [leave(left, from, 1), leave(right, to, -1)];
+  const [out, back] = [leave(left, from, 1), leave(right, to, -1)];
   const wanted = Math.min(left.y, right.y) - STUB;
-  const way = routes.connect(start, end, net, { wanted, ...ends });
-  return [[from, start.y], ...(way.points || []), [to, end.y]];
+  const way = routes.connect(out, back, net, { wanted, ...ends });
+  return { points: [[from, out.y], ...(way.points || []), [to, back.y]] };
 }
 
 /** Where the children's line leaves the couple's one. */
-function knotOn(points, wanted) {
+function knotOn({ points, yAt }, wanted) {
+  if (yAt) {
+    const [low, high] = [points[0][0], points.at(-1)[0]];
+    const x = Math.max(low + SIDE, Math.min(high - SIDE, wanted));
+    return { x, y: yAt(x) };
+  }
   const flat = points
     .slice(1)
     .map((b, i) => ({
@@ -108,10 +122,10 @@ export function drawLines(nodes, couples, families) {
   const lines = [];
   const ways = new Map();
   for (const { net, ids, all } of couples.map((c) => ({ ...c, all: nodesOf(c.ids) })).sort(byReach)) {
-    const points = coupleLine(routes, ...[...all].sort((a, b) => a.x - b.x), net);
-    routes.keep(points, net, ids);
-    ways.set(net, points);
-    lines.push({ net, points, people: ids, look: 'mate' });
+    const way = coupleLine(routes, ...[...all].sort((a, b) => a.x - b.x), net);
+    routes.keep(way.points, net, ids);
+    ways.set(net, way);
+    lines.push({ net, people: ids, look: 'mate', d: way.d, length: way.length, points: way.points });
   }
   const dots = [];
   const withNodes = families.map((family) => {
@@ -129,7 +143,7 @@ export function drawLines(nodes, couples, families) {
   }
 
   // A halo in the colour of the background goes under each net, so that at a crossing one line passes over the other.
-  const drawn = lines.map(({ points, ...line }) => ({ ...line, d: roundedPath(points) }));
+  const drawn = lines.map(({ points, ...line }) => ({ ...line, d: line.d || roundedPath(points) }));
   const nets = [...groupBy(drawn, (line) => line.net).values()].flatMap((net) => [
     ...net.map(({ d }) => ({ d, look: 'halo' })),
     ...net,

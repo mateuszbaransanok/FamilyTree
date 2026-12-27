@@ -180,7 +180,8 @@ export class TreeView {
     put(
       this.links,
       this.layout.links.map(
-        ({ d, ghost, look }) => html`<path d="${d}" class="${ghost ? 'ghost' : look}" />`,
+        ({ d, ghost, look, length }) =>
+          html`<path d="${d}" class="${ghost ? 'ghost' : look}" ${length && html`pathLength="${length}"`} />`,
       ),
     );
     this.paths = $$('path', this.links);
