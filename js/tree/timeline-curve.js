@@ -1,4 +1,4 @@
-// The line between two partners: a soft curve between the middles of their cards.
+// The shapes of the lines on the timeline: a soft curve between two partners, and rounded corners for all the rest.
 const DOT = 8; // from one dot to the next, as in css/tree.css
 const STEPS = 24;
 
@@ -12,16 +12,6 @@ export function curve(start, end) {
   const middle = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
   const xs = [start[0], middle[0], middle[0], end[0]];
   const ys = [start[1], start[1], end[1], end[1]];
-
-  const yAt = (x) => {
-    let [low, high] = [0, 1];
-    for (let i = 0; i < STEPS; i++) {
-      const t = (low + high) / 2;
-      if (at(xs, t) < x) low = t;
-      else high = t;
-    }
-    return at(ys, low);
-  };
 
   // Drawn from the middle to both sides, so that the dots are the same distance from both cards.
   const half = ([x, y]) => {
@@ -40,6 +30,28 @@ export function curve(start, end) {
     d: half(start) + half(end),
     /** For the `pathLength` attribute: whole dots, and half a space at each card. */
     length: 2 * DOT * (dots + 0.5),
-    yAt,
+    middle: { x: middle[0], y: middle[1] },
   };
+}
+
+/** An SVG path through the points, with rounded corners. */
+export function roundedPath(points, radius = 22) {
+  const isSame = (a, b) => Math.abs(a[0] - b[0]) < 0.5 && Math.abs(a[1] - b[1]) < 0.5;
+  const isStraight = (a, b, c) =>
+    [0, 1].some((axis) => Math.abs(a[axis] - b[axis]) < 0.5 && Math.abs(b[axis] - c[axis]) < 0.5);
+  const way = [];
+  for (const point of points) {
+    if (way.length && isSame(way.at(-1), point)) continue;
+    if (way.length > 1 && isStraight(way.at(-2), way.at(-1), point)) way.pop();
+    way.push(point);
+  }
+  const lengthOf = (i) => Math.hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1]);
+  // Two corners share the piece between them, the first and the last piece have only one.
+  const spareOf = (i) => (i === 0 || i === way.length - 2 ? lengthOf(i) : lengthOf(i) / 2);
+  const towards = (a, b, share) => `${a[0] + (b[0] - a[0]) * share} ${a[1] + (b[1] - a[1]) * share}`;
+  const corners = way.slice(1, -1).map((point, i) => {
+    const size = Math.min(radius, spareOf(i), spareOf(i + 1));
+    return `L${towards(point, way[i], size / lengthOf(i))}Q${point.join(' ')} ${towards(point, way[i + 2], size / lengthOf(i + 1))}`;
+  });
+  return `M${way[0].join(' ')}${corners.join('')}L${way.at(-1).join(' ')}`;
 }

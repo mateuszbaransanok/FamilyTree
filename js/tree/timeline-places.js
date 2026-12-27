@@ -3,16 +3,16 @@
 const BEND = 60; // how much longer a line may get to become straight
 const COUPLE_PULL = 0.4;
 const ROUNDS = 12;
+const SHARES = [1, 0.5, 0.25]; // when there is no room for the whole move, a part of it may do
 export const SNAP = 20; // a line this close to straight becomes straight
 
 const sum = (numbers) => numbers.reduce((total, x) => total + x, 0);
 /** The line to the children starts in the middle between the parents. */
 export const middleOf = (places) => (Math.min(...places) + Math.max(...places)) / 2;
 
-/** `order`: people from left to right. `spaceOf(a, b)`: the distance they need, or 0. Returns person → x. */
-export function placePeople({ order, couples, families, spaceOf }) {
-  const right = new Map(order.map((id) => [id, []]));
-  const left = new Map(order.map((id) => [id, []]));
+/** Who keeps a distance from whom: two maps, person → [[neighbour, distance]], to the left and to the right. */
+function neighbours(order, spaceOf) {
+  const [left, right] = [0, 1].map(() => new Map(order.map((id) => [id, []])));
   order.forEach((a, i) => {
     const kept = [];
     for (const b of order.slice(i + 1)) {
@@ -24,27 +24,33 @@ export function placePeople({ order, couples, families, spaceOf }) {
       left.get(b).push([a, space]);
     }
   });
+  return { left, right };
+}
 
+// ---- The length of lines, longer when they bend. `at`: person → x ----
+const familyPart = ({ ids, kids }) => ({
+  people: [...ids, ...kids.map(({ id }) => id)],
+  cost: (at) => {
+    const knot = middleOf(ids.map(at));
+    return sum(kids.map(({ id }) => Math.abs(at(id) - knot)).map((away) => away + (away > 0.5 ? BEND : 0)));
+  },
+});
+const couplePart = ({ ids: [a, b] }) => ({
+  people: [a, b],
+  cost: (at) => COUPLE_PULL * Math.abs(at(a) - at(b)),
+});
+
+/** `order`: people from left to right. `spaceOf(a, b)`: the distance they need, or 0. Returns person → x. */
+export function placePeople({ order, couples, families, spaceOf }) {
+  const { left, right } = neighbours(order, spaceOf);
   const x = new Map();
   for (const id of order) x.set(id, Math.max(0, ...left.get(id).map(([a, space]) => x.get(a) + space)));
+  const placeOf = (id) => x.get(id);
 
-  // ---- What each family costs ----
-  const parts = [
-    ...families.map(({ ids, kids }) => ({
-      people: [...ids, ...kids.map(({ id }) => id)],
-      cost: (at) => {
-        const places = kids.map(({ id }) => at(id));
-        const knot = middleOf(ids.map(at));
-        return sum(places.map((place) => Math.abs(place - knot) + (Math.abs(place - knot) > 0.5 ? BEND : 0)));
-      },
-    })),
-    ...couples.map(({ ids: [a, b] }) => ({
-      people: [a, b],
-      cost: (at) => COUPLE_PULL * Math.abs(at(a) - at(b)),
-    })),
-  ];
+  const [familyParts, coupleParts] = [families.map(familyPart), couples.map(couplePart)];
   const partsOf = new Map(order.map((id) => [id, []]));
-  parts.forEach((part) => part.people.forEach((id) => partsOf.get(id).push(part)));
+  for (const part of [...familyParts, ...coupleParts])
+    part.people.forEach((id) => partsOf.get(id).push(part));
 
   /** Moves people by `shift` and pushes the others out of the way, if that makes the lines better. */
   const tryMove = (ids, shift) => {
@@ -61,7 +67,7 @@ export function placePeople({ order, couples, families, spaceOf }) {
       }
     }
     const touched = new Set([...moved.keys()].flatMap((id) => partsOf.get(id)));
-    const gain = sum([...touched].map(({ cost }) => cost((id) => x.get(id)) - cost(at)));
+    const gain = sum([...touched].map(({ cost }) => cost(placeOf) - cost(at)));
     if (gain < 0.5) return false;
     moved.forEach((place, id) => x.set(id, place));
     return true;
@@ -86,32 +92,41 @@ export function placePeople({ order, couples, families, spaceOf }) {
     );
   };
 
-  for (let round = 0, isBetter = true; isBetter && round < ROUNDS; round++) {
-    isBetter = false;
-    families.forEach(({ ids, kids }, i) => {
-      const knotNow = () => middleOf(ids.map((id) => x.get(id)));
-      for (const { id } of kids) {
-        const knot = knotNow();
-        if (improve(parts[i], [id], ids, knot - x.get(id))) isBetter = true;
-      }
-      // One parent moves away until the middle is under the child.
-      if (ids.length < 2) return;
-      const [a, b] = [...ids].sort((p, q) => x.get(p) - x.get(q));
-      const all = kids.map(({ id }) => id);
-      const aside = knotNow() - middleOf(all.map((id) => x.get(id)));
-      for (const share of [1, 0.5, 0.25]) if (improve(parts[i], all, ids, aside * share)) isBetter = true;
-      for (const { id } of kids) {
-        const place = x.get(id);
-        if (improve(parts[i], [a], [id], Math.min(0, 2 * (place - knotNow())))) isBetter = true;
-        if (improve(parts[i], [b], [id], Math.max(0, 2 * (place - knotNow())))) isBetter = true;
-      }
-    });
-    couples.forEach(({ ids }, i) => {
-      const [a, b] = [...ids].sort((p, q) => x.get(p) - x.get(q));
-      const spare = x.get(b) - x.get(a) - spaceOf(a, b);
-      for (const share of [1, 0.5, 0.25])
-        if (improve(parts[families.length + i], [a], [b], spare * share)) isBetter = true;
-    });
+  /** Tries to straighten the lines of one family. Returns whether anything got better. */
+  const straighten = ({ ids, kids }, part) => {
+    let isBetter = false;
+    const move = (...how) => {
+      if (improve(part, ...how)) isBetter = true;
+    };
+    const knot = () => middleOf(ids.map(placeOf));
+    for (const { id } of kids) move([id], ids, knot() - x.get(id));
+    if (ids.length < 2) return isBetter;
+    const [a, b] = [...ids].sort((p, q) => x.get(p) - x.get(q));
+    const all = kids.map(({ id }) => id);
+    const aside = knot() - middleOf(all.map(placeOf));
+    for (const share of SHARES) move(all, ids, aside * share);
+    // One parent moves away until the middle is under the child.
+    for (const { id } of kids) {
+      const place = x.get(id);
+      move([a], [id], Math.min(0, 2 * (place - knot())));
+      move([b], [id], Math.max(0, 2 * (place - knot())));
+    }
+    return isBetter;
+  };
+
+  /** Brings two partners closer to each other. */
+  const bringCloser = ({ ids }, part) => {
+    const [a, b] = [...ids].sort((p, q) => x.get(p) - x.get(q));
+    const spare = x.get(b) - x.get(a) - spaceOf(a, b);
+    return SHARES.map((share) => improve(part, [a], [b], spare * share)).some(Boolean);
+  };
+
+  for (let round = 0; round < ROUNDS; round++) {
+    const better = [
+      ...families.map((family, i) => straighten(family, familyParts[i])),
+      ...couples.map((couple, i) => bringCloser(couple, coupleParts[i])),
+    ];
+    if (!better.some(Boolean)) break;
   }
   return x;
 }

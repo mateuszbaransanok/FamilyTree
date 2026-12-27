@@ -1,94 +1,64 @@
 // The lines of the timeline: dashed between partners, solid from parents to children.
 import { groupBy } from '../lib/collections.js';
-import { curve } from './timeline-curve.js';
+import { curve, roundedPath } from './timeline-curve.js';
 import { SNAP, middleOf } from './timeline-places.js';
-import { roundedPath, router } from './timeline-routes.js';
+import { cheapest, router } from './timeline-routes.js';
 
 const STUB = 24; // from a card to the nearest bend
 const SIDE = 14; // the same, beside a card
-const CORNER = 30; // corners of a card are left free
+const FREE = 8; // a line between partners that costs less has nothing in its way
 const ENTRIES = [0, 22, -22, 44, -44]; // when several couples are the parents of one child
 
 const halfUp = (node) => node.y + node.h / 2;
 
-/** From the side of one partner to the side of the other: a curve, or `points` when something stands in its way. */
-function coupleLine(routes, left, right, net) {
-  const from = left.x + left.cw / 2;
-  const to = right.x - right.cw / 2;
-  const ends = { skip: [left.id, right.id] };
-  const soft = curve([from, halfUp(left)], [to, halfUp(right)]);
-  const [[, start], [half], , [, end]] = soft.points;
-  const along = [[0, start, from, half], [1, half, start, end], [0, end, half, to]]; // prettier-ignore
-  const price = along.reduce((sum, piece) => sum + routes.costOf(...piece, net, ends.skip), 0);
-  const isClear = routes.costOf(0, (start + end) / 2, from, to, net, ends.skip) < Infinity;
-  if (price < 8 && isClear) return soft;
-
-  const top = Math.max(left.y, right.y) + CORNER;
-  const bottom = Math.min(left.y + left.h, right.y + right.h) - CORNER;
-  const middle = Math.min(bottom, Math.max(top, (halfUp(left) + halfUp(right)) / 2));
-  const heights = Array.from({ length: 21 }, (_, i) => middle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5);
-  const straight = heights
-    .filter((y) => y >= top && y <= bottom)
-    .map((y) => ({ y, cost: routes.costOf(0, y, from, to, net, ends.skip) + Math.abs(y - middle) * 0.01 }))
-    .sort((a, b) => a.cost - b.cost)[0];
-  if (straight?.cost < 8) return { points: [[from, straight.y], [to, straight.y]] }; // prettier-ignore
-
-  // Two bends beside the lower partner, so that the children stand above the higher part.
+/** Two bends beside the lower partner, so that the children stand above the higher part. */
+function besidePartner(routes, [from, start], [to, end], net, skip) {
   const shifts = [0, 12, -12, 24, -24];
   const options = shifts.flatMap((up) =>
     shifts.flatMap((down) =>
       [0, 10, 20].map((away) => {
-        const [first, last] = [halfUp(left) + up, halfUp(right) + down];
+        const [first, last] = [start + up, end + down];
         const x = first < last ? to - SIDE - away : from + SIDE + away;
-        const pieces = [[0, first, from, x], [1, x, first, last], [0, last, x, to]]; // prettier-ignore
-        const cost = pieces.reduce((sum, piece) => sum + routes.costOf(...piece, net, ends.skip), 0);
         const points = [[from, first], [x, first], [x, last], [to, last]]; // prettier-ignore
-        return { points, cost: cost + (Math.abs(up) + Math.abs(down) + away) * 0.01 };
+        const farness = (Math.abs(up) + Math.abs(down) + away) * 0.01;
+        return { points, cost: routes.costOfLine(points, net, skip) + farness };
       }),
     ),
   );
-  const [bent] = options.sort((a, b) => a.cost - b.cost);
-  if (bent.cost < 8) return { points: bent.points };
-
-  // Around other cards. Each end leaves its card where no other line does.
-  const leave = (node, side, sign) =>
-    shifts
-      .flatMap((shift) =>
-        [0, 10, 20].map((away) => ({ x: side + sign * (SIDE + away), y: halfUp(node) + shift })),
-      )
-      .map((point) => ({
-        ...point,
-        cost:
-          routes.costOf(0, point.y, side, point.x, net, ends.skip) +
-          routes.costOf(1, point.x, point.y - STUB, point.y + STUB, net, ends.skip),
-      }))
-      .sort((a, b) => a.cost - b.cost)[0];
-  const [out, back] = [leave(left, from, 1), leave(right, to, -1)];
-  const wanted = Math.min(left.y, right.y) - STUB;
-  const way = routes.connect(out, back, net, { wanted, ...ends });
-  return { points: [[from, out.y], ...(way.points || []), [to, back.y]] };
+  return cheapest(options);
 }
 
-/** Where the children's line leaves the couple's one. */
-function knotOn({ points, yAt }, wanted) {
-  if (yAt) {
-    const [low, high] = [points[0][0], points.at(-1)[0]];
-    const x = Math.max(low + SIDE, Math.min(high - SIDE, wanted));
-    return { x, y: yAt(x) };
-  }
+/** From the side of one partner to the side of the other: a curve, or only `points` when something stands in its way. */
+function coupleLine(routes, left, right, net) {
+  const [start, end] = [[left.x + left.cw / 2, halfUp(left)], [right.x - right.cw / 2, halfUp(right)]]; // prettier-ignore
+  const skip = [left.id, right.id];
+  const soft = curve(start, end);
+  const isClear = routes.costOf(0, soft.middle.y, start[0], end[0], net, skip) < Infinity;
+  if (isClear && routes.costOfLine(soft.points, net, skip) < FREE) return soft;
+
+  const bent = besidePartner(routes, start, end, net, skip);
+  if (bent.cost < FREE) return bent;
+
+  const [out, back] = [
+    { x: start[0] + SIDE, y: start[1] },
+    { x: end[0] - SIDE, y: end[1] },
+  ];
+  const wanted = Math.min(left.y, right.y) - STUB;
+  return { points: [start, ...routes.connect(out, back, net, { wanted, skip }), end] };
+}
+
+/** Where the children's line leaves the couple's one: in the middle, or as close to it as the horizontal pieces allow. */
+function knotOn({ points, middle }, wanted) {
+  if (middle) return middle;
   const flat = points
     .slice(1)
-    .map((b, i) => ({
-      y: b[1],
-      low: Math.min(points[i][0], b[0]),
-      high: Math.max(points[i][0], b[0]),
-      isFlat: points[i][1] === b[1],
-    })) // prettier-ignore
-    .filter(({ isFlat }) => isFlat);
+    .map((b, i) => ({ y: b[1], isFlat: points[i][1] === b[1], ends: [points[i][0], b[0]] }))
+    .filter(({ isFlat }) => isFlat)
+    .map(({ y, ends }) => ({ y, low: Math.min(...ends), high: Math.max(...ends) }));
   const distance = ({ low, high }) => Math.max(0, low + SIDE - wanted, wanted - high + SIDE);
-  const [best] = flat.sort((a, b) => distance(a) - distance(b) || a.y - b.y);
-  const room = Math.min(SIDE, (best.high - best.low) / 2);
-  return { x: Math.max(best.low + room, Math.min(best.high - room, wanted)), y: best.y };
+  const [{ y, low, high }] = flat.sort((a, b) => distance(a) - distance(b) || a.y - b.y);
+  const room = Math.min(SIDE, (high - low) / 2);
+  return { x: Math.max(low + room, Math.min(high - room, wanted)), y };
 }
 
 /** From one point to each of the children, the straight lines first. */
@@ -103,9 +73,9 @@ function childLines(routes, from, kids, net, skip) {
     .sort((a, b) => Math.abs(a.x - from.x) - Math.abs(b.x - from.x))
     .map(({ node, x }) => {
       const end = { x, y: node.y + node.h };
-      const way = routes.connect(from, end, net, { wanted, skip: [node.id, ...skip], stub: stubTo(end.y) });
-      const points = way.points || [[from.x, from.y], [from.x, wanted], [x, wanted], [x, end.y]]; // prettier-ignore
-      routes.keep(points, net, [node.id, ...skip]);
+      const cards = [node.id, ...skip];
+      const points = routes.connect(from, end, net, { wanted, skip: cards, stub: stubTo(end.y) });
+      routes.keep(points, net, cards);
       return { points, kid: node };
     });
 }

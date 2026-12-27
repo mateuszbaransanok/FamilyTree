@@ -7,7 +7,8 @@ const COST = { bend: 1, crossing: 2.6, along: 60, tight: 6, pixel: 0.0015, away:
 const HEIGHTS = 70;
 const DETOURS = 48;
 
-const cheapest = (list) => list.reduce((best, x) => (x.cost < best.cost ? x : best), { cost: Infinity });
+export const cheapest = (list, none = { cost: Infinity }) =>
+  list.reduce((best, x) => (x.cost < best.cost ? x : best), none);
 
 /** Finds things near a place quickly: they are kept in strips of equal width. */
 function strips(width = 200) {
@@ -27,33 +28,28 @@ function strips(width = 200) {
   };
 }
 
+/** A card with free space around it, as [[left, right], [top, bottom]]. */
+const spaceAround = ({ left, right, top, bottom }, beside, below) => [
+  [left - beside, right + beside],
+  [top - beside, bottom + below],
+];
+const xy = ({ x, y }) => [x, y];
+
 /** `cards`: [{ id, left, right, top, bottom }]. A `net` is all the lines of one couple, which may touch one another. */
 export function router(cards) {
-  const boxes = cards.map(({ id, left, right, top, bottom }) => ({
-    id,
-    sides: [
-      [left - CLEARANCE, right + CLEARANCE],
-      [top - CLEARANCE, bottom + BELOW],
-    ],
-    closer: [
-      [left - CLEARANCE, right + CLEARANCE],
-      [top - CLEARANCE, bottom + BELOW_LEAST],
-    ],
-    edges: [
-      [left, right],
-      [top, bottom],
-    ],
+  const boxes = cards.map((card) => ({
+    id: card.id,
+    edges: spaceAround(card, 0, 0),
+    usual: spaceAround(card, CLEARANCE, BELOW),
+    crowded: spaceAround(card, CLEARANCE, BELOW_LEAST),
   }));
   const boxesAcross = [strips(), strips()];
-  for (const box of boxes) [0, 1].forEach((axis) => boxesAcross[axis].add(box, ...box.sides[1 - axis]));
+  for (const box of boxes) [0, 1].forEach((axis) => boxesAcross[axis].add(box, ...box.usual[1 - axis]));
   const drawn = [strips(), strips()]; // horizontal and vertical pieces: { at, from, to, net }
 
-  /** Lines may touch the cards they join, but not go over them. */
-  let isCrowded = false;
-  const roomOf = ({ id, sides, closer, edges }, skip) => {
-    if (skip.includes(id)) return edges;
-    return isCrowded ? closer : sides;
-  };
+  let room = 'usual'; // or 'crowded'
+  /** Lines may touch the cards they join (`skip`), but not go over them. */
+  const roomOf = (box, skip) => (skip.includes(box.id) ? box.edges : box[room]);
 
   /** The cost of a piece along an axis (0: horizontal), at a place on the other one. `skip`: cards it starts or ends at. */
   const costOf = (axis, at, a, b, net, skip = []) => {
@@ -94,122 +90,116 @@ export function router(cards) {
     return [...new Set(list)].sort((p, q) => distance(p) - distance(q)).slice(0, count);
   };
 
-  const search = (start, end, net, { wanted, skip, stub = 0 }, effort) => {
-    if (Math.abs(start.x - end.x) < 0.5) {
-      const cost = costOf(1, start.x, start.y, end.y, net, skip);
-      if (cost < COST.along) return { cost, points: [[start.x, start.y], [start.x, end.y]] }; // prettier-ignore
-    }
-    const heights = Array.from(
-      { length: HEIGHTS * effort },
-      (_, i) => wanted + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * APART,
-    );
-    const leave = ({ x, y }) =>
-      heights
-        .map((height) => ({ height, cost: costOf(1, x, y, height, net, skip) }))
-        .filter(({ cost }) => cost < Infinity);
-    // The bend next to a card keeps its distance, unless there is no other way.
-    const tightness = (height) => Math.max(0, 1 - Math.abs(height - end.y) / (stub || 1));
-    const up = leave(start);
-    const down = leave(end).map(({ height, cost }) => {
-      const tight = stub && tightness(height);
-      return { height, cost: cost + (tight && COST.bend + tight * COST.tight) };
-    });
-    const arrival = new Map(down.map(({ height, cost }) => [height, cost]));
-    const simple = cheapest(
-      up
-        .filter(({ height }) => arrival.has(height))
-        .map(({ height, cost }) => ({
-          cost:
-            cost +
-            arrival.get(height) +
-            costOf(0, height, start.x, end.x, net, skip) +
-            Math.abs(height - wanted) * COST.away +
-            2 * COST.bend,
-          points: [[start.x, start.y], [start.x, height], [end.x, height], [end.x, end.y]], // prettier-ignore
-        })),
-    );
-    if (simple.cost < 4 * COST.bend) return simple;
-
-    const beside = boxes.flatMap(({ sides: [[left, right]] }) =>
+  /** Around the cards that stand in the way: up to one height, aside, and on at another height. */
+  const detour = ({ start, end, ways, price, skip }, direct, tries) => {
+    const beside = boxes.flatMap(({ usual: [[left, right]] }) =>
       [1, 10, 19, 28].flatMap((step) => [left - step, right + step]),
     );
-    const reachOf = (ways, x) =>
+    const heightsAt = (x, side) =>
       ways
-        .map((way) => ({ ...way, reach: clearAround(way.height, x, skip) }))
+        .filter((way) => way[side] < Infinity)
+        .map((way) => ({ height: way.height, cost: way[side], reach: clearAround(way.height, x, skip) }))
         .sort((p, q) => p.cost - q.cost);
-    const [ups, downs] = [reachOf(up, start.x), reachOf(down, end.x)];
-    let found = simple;
-    const best = (ways, x, to) => {
-      const good = [];
-      for (const { height, cost, reach } of ways) {
-        if (to < reach[0] || to > reach[1] || cost + 4 * COST.bend >= found.cost) continue;
-        good.push({ height, cost: cost + costOf(0, height, x, to, net, skip) });
-      }
-      return good.sort((p, q) => p.cost - q.cost).slice(0, 3);
-    };
-    for (const x of nearest(beside, start.x, end.x, DETOURS * effort)) {
+    const [ups, downs] = [heightsAt(start.x, 'up'), heightsAt(end.x, 'down')];
+    let found = direct;
+    /** The three best heights at which a line can go from `x` to `to`. */
+    const best = (heights, x, to) =>
+      heights
+        .filter(({ cost, reach }) => to >= reach[0] && to <= reach[1] && cost + 4 * COST.bend < found.cost)
+        .map(({ height, cost }) => ({ height, cost: cost + price(0, height, x, to) }))
+        .sort((p, q) => p.cost - q.cost)
+        .slice(0, 3);
+    for (const x of nearest(beside, start.x, end.x, tries)) {
       const arrivals = best(downs, end.x, x);
       if (!arrivals.length) continue;
       for (const a of best(ups, start.x, x))
         for (const b of arrivals) {
           const sofar = a.cost + b.cost + 4 * COST.bend;
           if (sofar >= found.cost) continue;
-          const cost = sofar + costOf(1, x, a.height, b.height, net, skip);
+          const cost = sofar + price(1, x, a.height, b.height);
           if (cost < found.cost)
-            found = { cost, points: [[start.x, start.y], [start.x, a.height], [x, a.height], [x, b.height], [end.x, b.height], [end.x, end.y]] }; // prettier-ignore
+            found = { cost, points: [xy(start), [start.x, a.height], [x, a.height], [x, b.height], [end.x, b.height], xy(end)] }; // prettier-ignore
         }
     }
     return found;
   };
 
+  /** Straight when possible, then with one horizontal part, then around the cards. */
+  const search = (start, end, net, { wanted, skip, stub = 0 }, effort) => {
+    const price = (axis, at, a, b) => costOf(axis, at, a, b, net, skip);
+    if (Math.abs(start.x - end.x) < 0.5) {
+      const cost = price(1, start.x, start.y, end.y);
+      if (cost < COST.along) return { cost, points: [xy(start), [start.x, end.y]] };
+    }
+    // The bend next to a card keeps its distance, unless there is no other way.
+    const tightCost = (height) => {
+      const tightness = stub && Math.max(0, 1 - Math.abs(height - end.y) / stub);
+      return tightness && COST.bend + tightness * COST.tight;
+    };
+    /** Heights for the horizontal part, with the cost of getting there from both ends. */
+    const ways = Array.from({ length: HEIGHTS * effort }, (_, i) => {
+      const height = wanted + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * APART;
+      return {
+        height,
+        up: price(1, start.x, start.y, height),
+        down: price(1, end.x, end.y, height) + tightCost(height),
+      };
+    });
+    const direct = cheapest(
+      ways
+        .filter(({ up, down }) => up + down < Infinity)
+        .map(({ height, up, down }) => ({
+          cost:
+            up +
+            down +
+            price(0, height, start.x, end.x) +
+            Math.abs(height - wanted) * COST.away +
+            2 * COST.bend,
+          points: [xy(start), [start.x, height], [end.x, height], xy(end)],
+        })),
+    );
+    if (direct.cost < 4 * COST.bend) return direct;
+    return detour({ start, end, ways, price, skip }, direct, DETOURS * effort);
+  };
+
   /**
-   * The best way between two points that a line leaves vertically, as { cost, points }.
+   * The points of the best way between two places that a line leaves vertically.
    * `wanted`: the height for the horizontal part, if possible. `stub`: how far from the end the line should bend.
    */
   const connect = (start, end, net, options) => {
-    let way = search(start, end, net, options, 1);
-    if (way.cost >= COST.along) way = cheapest([way, search(start, end, net, options, 4)]);
-    if (way.cost < COST.along) return way;
-    isCrowded = true;
-    way = cheapest([way, search(start, end, net, options, 4)]);
-    isCrowded = false;
-    return way;
+    const { wanted } = options;
+    let way = { cost: Infinity, points: [xy(start), [start.x, wanted], [end.x, wanted], xy(end)] };
+    // Each attempt takes longer or leaves less room than the one before.
+    const attempts = [[1, 'usual'], [4, 'usual'], [4, 'crowded']]; // prettier-ignore
+    for (const [effort, howMuch] of attempts) {
+      room = howMuch;
+      way = cheapest([way, search(start, end, net, options, effort)], way);
+      if (way.cost < COST.along) break;
+    }
+    room = 'usual';
+    return way.points;
   };
+
+  /** The straight pieces of a line, as the first arguments of costOf(). */
+  const piecesOf = (points) =>
+    points.slice(1).map((b, i) => {
+      const a = points[i];
+      const axis = Math.abs(a[1] - b[1]) < 0.5 ? 0 : 1;
+      return [axis, a[1 - axis], a[axis], b[axis]];
+    });
+  const costOfLine = (points, net, skip) =>
+    piecesOf(points).reduce((sum, piece) => sum + costOf(...piece, net, skip), 0);
 
   let clashes = 0;
   /** Remembers a drawn line, so that the next ones keep away from it. `skip`: cards it starts or ends at. */
   const keep = (points, net, skip) =>
-    points.slice(1).forEach((b, i) => {
-      const a = points[i];
-      const axis = Math.abs(a[1] - b[1]) < 0.5 ? 0 : 1;
-      const [from, to] = [a[axis], b[axis]].sort((p, q) => p - q);
+    piecesOf(points).forEach(([axis, at, a, b]) => {
+      const [from, to] = a < b ? [a, b] : [b, a];
       if (to - from < 0.5) return;
-      if (costOf(axis, a[1 - axis], from, to, net, skip) >= COST.along) clashes++;
-      drawn[axis].add({ at: a[1 - axis], from, to, net }, a[1 - axis]);
+      if (costOf(axis, at, from, to, net, skip) >= COST.along) clashes++;
+      drawn[axis].add({ at, from, to, net }, at);
     });
 
   /** `clashes()`: how many pieces run along others or over a card, as there was no better way. */
-  return { costOf, connect, keep, clashes: () => clashes };
-}
-
-/** An SVG path through the points, with rounded corners. */
-export function roundedPath(points, radius = 22) {
-  const isSame = (a, b) => Math.abs(a[0] - b[0]) < 0.5 && Math.abs(a[1] - b[1]) < 0.5;
-  const isStraight = (a, b, c) =>
-    [0, 1].some((axis) => Math.abs(a[axis] - b[axis]) < 0.5 && Math.abs(b[axis] - c[axis]) < 0.5);
-  const way = [];
-  for (const point of points) {
-    if (way.length && isSame(way.at(-1), point)) continue;
-    if (way.length > 1 && isStraight(way.at(-2), way.at(-1), point)) way.pop();
-    way.push(point);
-  }
-  const lengthOf = (i) => Math.hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1]);
-  // Two corners share the piece between them, the first and the last piece have only one.
-  const spareOf = (i) => (i === 0 || i === way.length - 2 ? lengthOf(i) : lengthOf(i) / 2);
-  const towards = (a, b, share) => `${a[0] + (b[0] - a[0]) * share} ${a[1] + (b[1] - a[1]) * share}`;
-  const corners = way.slice(1, -1).map((point, i) => {
-    const size = Math.min(radius, spareOf(i), spareOf(i + 1));
-    return `L${towards(point, way[i], size / lengthOf(i))}Q${point.join(' ')} ${towards(point, way[i + 2], size / lengthOf(i + 1))}`;
-  });
-  return `M${way[0].join(' ')}${corners.join('')}L${way.at(-1).join(' ')}`;
+  return { costOf, costOfLine, connect, keep, clashes: () => clashes };
 }
