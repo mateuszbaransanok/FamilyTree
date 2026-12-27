@@ -1,17 +1,24 @@
 // People with access to a file: a part of the sharing dialog. A long list starts short and gets a search.
+import { tr } from '../i18n/i18n.js';
 import { matcher } from '../lib/text.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
-import { ROLE_NAMES } from './roles.js';
+import { selectOptions } from '../ui/form.js';
+import { ACCESS_OPTIONS } from './roles.js';
 
 const LONG = 8;
 const SHOWN_FIRST = 5;
 
 const accessRow = ({ id, email, role }) =>
   html`<li>
-    <div><b>${email}</b><small>${ROLE_NAMES[role]}</small></div>
+    <div><b>${email}</b></div>
     ${
-      role !== 'owner' &&
-      html`<button class="btn quiet" data-revoke="${id}" data-email="${email}">Remove</button>`
+      role === 'owner'
+        ? html`<span class="muted">owner</span>`
+        : html`<label
+            ><select data-role="${id}" aria-label="${tr`Access for ${email}`}">
+              ${selectOptions(ACCESS_OPTIONS, role)}
+            </select></label
+          >`
     }
   </li>`;
 
@@ -19,8 +26,11 @@ const accessRow = ({ id, email, role }) =>
 const inOrder = (people) =>
   [...people].sort((a, b) => (b.role === 'owner') - (a.role === 'owner') || a.email.localeCompare(b.email));
 
-/** Fills `el`. Returns a function that shows a new list, keeping the search text. */
-export function accessList(el) {
+/**
+ * Fills `el`. Returns a function that shows a new list, keeping the search text.
+ * `onChange(person, role, select)`: someone chose another role, '' to remove access.
+ */
+export function accessList(el, onChange) {
   let people = [];
   let isWhole = false;
   put(
@@ -50,6 +60,11 @@ export function accessList(el) {
     );
   };
   find.oninput = draw;
+  $('ul', el).onchange = async ({ target }) => {
+    const person = people.find(({ id }) => id === target.dataset.role);
+    await onChange(person, target.value, target);
+    draw(); // when nothing changed after all, the previous role comes back
+  };
   onButtons(el, {
     all: () => {
       isWhole = true;

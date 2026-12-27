@@ -35,6 +35,8 @@ export const invite = (drive, file, email, role, message) =>
     { type: 'user', role, emailAddress: email },
   );
 
+export const changeRole = (drive, file, id, role) => drive.send('PATCH', permissionUrl(file, id), { role });
+
 export const revoke = (drive, file, id) => drive.call(permissionUrl(file, id), { method: 'DELETE' });
 
 // ---- Requests for access. Google lets people send them only on its own page, but the owner can answer here. ----
@@ -64,6 +66,6 @@ export async function setLinkAccess(drive, file, role) {
   const current = (await listAccess(drive, file)).find((p) => p.anyone);
   if (!role) {
     if (current) await revoke(drive, file, current.id);
-  } else if (current) await drive.send('PATCH', permissionUrl(file, current.id), { role });
+  } else if (current) await changeRole(drive, file, current.id, role);
   else await drive.send('POST', permissionsUrl(file), { type: 'anyone', role, allowFileDiscovery: false });
 }

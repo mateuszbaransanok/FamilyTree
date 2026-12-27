@@ -1,4 +1,4 @@
-import { invite, listAccess, revoke, setLinkAccess } from '../google/sharing.js';
+import { changeRole, invite, listAccess, revoke, setLinkAccess } from '../google/sharing.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { isEmail } from '../lib/text.js';
@@ -79,8 +79,22 @@ export async function shareDialog({ store: { drive }, data }, file) {
   const others = data.files.filter((f) => f.id !== file.id && f.canShare);
   const el = dialog(content(file, others), { className: 'wide' });
   const linkSelect = $('[data-anyone]', el);
-  const showPeople = accessList($('[data-people]', el));
   let linkRole = '';
+  const changeAccess = async ({ id, email }, role, select) => {
+    if (!role && !(await confirmRevoke(email, !!linkRole))) return;
+    await busy(select, async () => {
+      if (role) await changeRole(drive, file.id, id, role);
+      else await revoke(drive, file.id, id);
+      const canStillEdit = role === 'reader' && linkRole === 'writer';
+      toast(
+        canStillEdit
+          ? tr`Access changed, but everyone with the link can still edit this file.`
+          : tr`Access changed.`,
+      );
+      await refresh();
+    });
+  };
+  const showPeople = accessList($('[data-people]', el), changeAccess);
   const chosenFiles = () => {
     const ids = tickedIds(el);
     return [file, ...others.filter((f) => ids.includes(f.id))];
@@ -109,13 +123,6 @@ export async function shareDialog({ store: { drive }, data }, file) {
     await busy(linkSelect, refresh);
   };
   onButtons(el, {
-    revoke: async (id, button) => {
-      if (!(await confirmRevoke(button.dataset.email, !!linkRole))) return;
-      await busy(button, async () => {
-        await revoke(drive, file.id, id);
-        await refresh();
-      });
-    },
     link: () => copyLinkDialog(data.files, [file.id]),
   });
   $('form', el).onsubmit = (event) => {
