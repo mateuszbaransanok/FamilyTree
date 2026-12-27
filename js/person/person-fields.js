@@ -40,6 +40,9 @@ function sameGraveField({ ix }, relatives) {
 /** A thumbnail of the photo of the grave, if there is one. */
 export const gravePhotoMark = (url) => (url ? html`<img src="${url}" alt="" />` : icon('camera'));
 
+/** Shows whether the grave is already marked on the map. */
+export const gravePinMark = (isSet) => (isSet ? html`<b>${icon('pinSet')}</b>` : icon('pin'));
+
 /** A place with suggestions while typing. */
 const placeField = ({ values }, choice, field) =>
   html`<div class="place">
@@ -54,11 +57,10 @@ const graveButtons = (choice) =>
         <label class="btn file"
           ><i data-grave-photo></i>Photo of the grave<input type="file" name="grave_photo" accept="image/*"
         /></label>
-        <button type="button" class="btn" data-grave-pin title="Mark the grave on the map">
-          ${icon('pin')}<span>Grave on the map</span>
+        <button type="button" class="btn" data-grave-pin>
+          <i data-grave-mark></i><span>Grave on the map</span>
         </button>
       </div>
-      <small data-grave-at></small>
     </div>
     ${choice('grave_photo')} ${choice('grave_pin')}`;
 

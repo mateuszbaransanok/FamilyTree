@@ -259,25 +259,24 @@ input:is([type='radio'], [type='checkbox']) {
   line-height: 1.2;
 }
 
-.pair + small {
-  display: block;
-  margin-top: var(--space-1);
-}
-
-.pair + small:empty {
-  display: none;
-}
-
 .pair i {
   display: grid;
   flex: none;
 }
 
-.pair img {
+.pair :is(img, b) {
   width: 32px;
   height: 32px;
   border-radius: var(--space-1);
   object-fit: cover;
+}
+
+/* The grave is marked on the map. */
+.pair b {
+  display: grid;
+  place-items: center;
+  background: var(--b);
+  color: var(--on-b);
 }
 
 /* ---- A frame with a list to tick ---- */

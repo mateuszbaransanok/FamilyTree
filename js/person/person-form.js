@@ -1,8 +1,9 @@
 // Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
-import { gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
+import { gravePinOf, gravePinPatch } from '../data/fields.js';
 import { parseDate, showDate } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
 import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
 import { avatar } from '../ui/avatar.js';
@@ -11,7 +12,7 @@ import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
 import { fieldOf } from './labels.js';
-import { gravePhotoMark } from './person-fields.js';
+import { gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const GRAVE_PHOTO_SIZE = 800;
 
@@ -35,7 +36,11 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     if (account) account.hidden = values.deceased && !values.account;
   };
   const drawGravePin = () => {
-    $('[data-grave-at]', el).textContent = valueOf(values, 'grave_pin');
+    const isSet = !!gravePinOf(values);
+    put($('[data-grave-mark]', el), gravePinMark(isSet));
+    $('[data-grave-pin]', el).title = isSet
+      ? tr`The grave is marked on the map. Click to see or change it.`
+      : tr`Mark the grave on the map`;
   };
 
   // ---- Changes ----
