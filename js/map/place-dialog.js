@@ -41,7 +41,7 @@ const content = (at) =>
       </div>
       <div class="actions">
         <button type="button" class="btn" data-close>Cancel</button>
-        <button class="btn primary">Set</button>
+        <button class="btn primary">Done</button>
       </div>
     </form>`;
 

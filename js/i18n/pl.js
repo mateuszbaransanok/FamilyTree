@@ -28,7 +28,7 @@ export const PL = {
   'Turn on tree editing': 'Włącz edycję drzewa',
   Edit: 'Edytuj',
   Cancel: 'Anuluj',
-  Done: 'Zakończ',
+  Done: 'Gotowe',
   'Tree editing': 'Edycja drzewa',
   'Undo last change': 'Cofnij ostatnią zmianę',
   Redo: 'Ponów cofniętą zmianę',
@@ -263,7 +263,7 @@ export const PL = {
   'People stay unchanged in their current files. Their data is copied, along with relations to others who will also be in this file.':
     'W dotychczasowych plikach osoby zostaną bez zmian. Skopiują się ich dane i relacje z tymi, którzy też będą w tym pliku.',
   'Who to copy': 'Kogo skopiować',
-  Copy: 'Skopiuj',
+  Copy: 'Kopiuj',
   '({0} of {1})': '({0} z {1})',
   'Tick at least one person.': 'Zaznacz co najmniej jedną osobę.',
   'Copied to “{0}”: {1}.': 'Skopiowano do „{0}”: {1}.',
@@ -290,7 +290,6 @@ export const PL = {
   'You can add more files and the site will show them together as one tree.':
     'Możesz dodać kolejne pliki, a strona pokaże je razem jako jedno drzewo.',
   'Add from Drive': 'Dodaj z Dysku',
-  'Create new': 'Utwórz nowy',
   'Removed from the list. The file itself stays on Drive.': 'Usunięto z listy. Sam plik zostaje na Dysku.',
   'These files are already on the list.': 'Te pliki są już na liście.',
   'This file is already on the list.': 'Ten plik jest już na liście.',
@@ -314,9 +313,8 @@ export const PL = {
   'Open on Drive': 'Otwórz na Dysku',
   'The other chosen files are fine.': 'Pozostałe wskazane pliki są poprawne.',
   'Nothing was added.': 'Nic nie zostało dodane.',
-  '{2} A tree sheet has a people tab with first_name and last_name columns. The easiest way to make one is the “Create new” button on this site.':
-    '{2} Arkusz drzewa ma zakładkę people z kolumnami first_name i last_name. Najprościej założyć go na tej stronie, przyciskiem „Utwórz nowy”.',
-  OK: 'Rozumiem',
+  '{2} A tree sheet has a people tab with first_name and last_name columns. The easiest way to make one is the “Create a new file” button on this site.':
+    '{2} Arkusz drzewa ma zakładkę people z kolumnami first_name i last_name. Najprościej założyć go na tej stronie, przyciskiem „Utwórz nowy plik”.',
   owner: 'właściciel',
   'Nothing, only invited people': 'Nic, tylko zaproszone osoby',
   'View and edit': 'Oglądać i edytować',
@@ -442,7 +440,6 @@ export const PL = {
   'Could not get your location. Allow it in the browser or click the place on the map.':
     'Nie udało się pobrać lokalizacji. Zezwól na nią w przeglądarce albo kliknij miejsce na mapie.',
 
-  Set: 'Ustaw',
   Coordinates: 'Współrzędne',
   'e.g. 51.1079, 17.0385': 'np. 51.1079, 17.0385',
   'I’m here now': 'Jestem tu teraz',
@@ -717,7 +714,6 @@ export const PL = {
   'Photo crop. Arrow keys move it, plus and minus zoom.':
     'Fragment zdjęcia. Strzałki przesuwają, plus i minus przybliżają.',
   Zoom: 'Przybliżenie',
-  Choose: 'Wybierz',
   Close: 'Zamknij',
   'Something went wrong. Try again.': 'Coś poszło nie tak. Spróbuj ponownie.',
   Female: 'Kobieta',

@@ -17,10 +17,10 @@ const invalidFiles = (bad, hasGood) =>
     </ul>
     <p class="muted">
       ${hasGood ? tr`The other chosen files are fine.` : tr`Nothing was added.`} A tree sheet has a people tab
-      with first_name and last_name columns. The easiest way to make one is the “Create new” button on this
-      site.
+      with first_name and last_name columns. The easiest way to make one is the “Create a new file” button on
+      this site.
     </p>
-    <div class="actions"><button class="btn primary" data-close>OK</button></div>`;
+    <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
 
 /** The Google picker. Returns the IDs of files that are trees, or null. Says what is wrong with the others. */
 export async function pickFiles({ store }, only = [], { isWhole = false } = {}) {

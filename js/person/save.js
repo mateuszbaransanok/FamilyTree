@@ -11,8 +11,6 @@ import { LABELS } from './labels.js';
 import { changeList } from './save-notes.js';
 import { changesSummary } from './summary.js';
 
-const back = tr`Keep editing`;
-
 export const confirmSave = ({ steps }) =>
   confirmDialog(
     tr`Confirm changes`,
@@ -38,7 +36,7 @@ function confirmOverwrite({ clash, now, step }) {
       </p>
       ${changeList(lines)}`,
     tr`Save my version`,
-    { back, kind: 'primary' },
+    { kind: 'primary' },
   );
 }
 
@@ -48,7 +46,6 @@ const confirmSkip = ({ step, message }) =>
     html`<p><b>${changedName(step)}</b>: ${message}</p>
       ${changeList(step.info.lines)}`,
     tr`Skip it and save the rest`,
-    { back },
   );
 
 /** Some files are already saved, so the rest just needs finishing. */

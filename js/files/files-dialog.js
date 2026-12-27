@@ -28,7 +28,7 @@ const content = (data) =>
     </ul>
     <div class="actions">
       <button class="btn" data-link>Copy link</button>
-      <button class="btn" data-new>Create new</button>
+      <button class="btn" data-new>Create a new file</button>
       <button class="btn primary" data-pick>Add from Drive</button>
     </div>`;
 
