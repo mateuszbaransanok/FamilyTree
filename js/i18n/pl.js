@@ -42,12 +42,20 @@ export const PL = {
     'Strona zobaczy tylko pliki drzew, a nie resztę Twojego Dysku.',
   'About the app': 'O aplikacji',
   'Privacy policy': 'Polityka prywatności',
-  'The link leads to a tree made of several files ({0}). Google will ask you to choose them once: tick them all. If any is missing there, ask for access.':
-    'Link prowadzi do drzewa z kilku plików ({0}). Google poprosi, żeby raz je wskazać: zaznacz wszystkie. Jeśli któregoś tam nie ma, poproś o dostęp.',
-  'The link leads to a tree. Google will ask you to choose its file once. If it is not there, ask for access.':
-    'Link prowadzi do drzewa. Google poprosi, żeby raz wskazać jego plik. Jeśli go tam nie ma, poproś o dostęp.',
+  'This tree ({0} files) is not open to everyone with the link. If it was shared with you, choose all its files on Drive once. If not, ask for access.':
+    'To drzewo (pliki: {0}) nie jest otwarte dla każdego, kto ma link. Jeśli ktoś Ci je udostępnił, wskaż raz wszystkie jego pliki na Dysku. Jeśli nie, poproś o dostęp.',
+  'This tree is not open to everyone with the link. If it was shared with you, choose its file on Drive once. If not, ask for access.':
+    'To drzewo nie jest otwarte dla każdego, kto ma link. Jeśli ktoś Ci je udostępnił, wskaż raz jego plik na Dysku. Jeśli nie, poproś o dostęp.',
   'Tree from the link': 'Drzewo z linku',
-  'Open the tree': 'Otwórz drzewo',
+  'Turn on editing?': 'Włączyć edycję?',
+  'Turn on editing': 'Włącz edycję',
+  'Google will ask you to choose the files of this tree once: tick them all. Later you will edit them straight away.':
+    'Google poprosi, żeby raz wskazać pliki tego drzewa: zaznacz wszystkie. Później edycja włączy się od razu.',
+  'Google will ask you to choose the file of this tree once. Later you will edit it straight away.':
+    'Google poprosi, żeby raz wskazać plik tego drzewa. Później edycja włączy się od razu.',
+  'You can only view this tree. Ask its owner for permission to edit.':
+    'To drzewo możesz tylko oglądać. Poproś właściciela o prawo do edycji.',
+  'You can edit this file now.': 'Możesz już edytować ten plik.',
   'Open or create another tree': 'Otwórz lub utwórz inne drzewo',
   'Open files from Drive': 'Otwórz pliki z Dysku',
   'Create a new file': 'Utwórz nowy plik',

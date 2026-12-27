@@ -21,7 +21,7 @@ Done once, on the account of the person who runs the site. In [Google Cloud Cons
    In **Data access** add the scope `.../auth/drive.file`. For the trial period add the testers' addresses in **Audience**.
 4. In **Clients** create a client of the type **Web application**. In **Authorized JavaScript origins** enter `http://localhost:5173`
    and the site address, e.g. `https://LOGIN.github.io` (without a path). Copy the **Client ID**.
-5. In **Credentials** create an **API key**. Restrict it to **Google Drive API** and **Google Picker API**, and to the websites `http://localhost:5173/*`,
+5. In **Credentials** create an **API key**. Restrict it to **Google Drive API**, **Google Sheets API** and **Google Picker API**, and to the websites `http://localhost:5173/*`,
    `https://LOGIN.github.io/*` and `https://docs.google.com/*` (the file picker runs on the last one).
 6. Put both in `js/config.js` as `googleClientId` and `googleApiKey`. They are public by design.
    The **Client secret** is not needed. Do not paste it anywhere.
@@ -39,7 +39,7 @@ The repository holds only code. Do not add copies of trees or family photos to i
 
 - **Sheet:** the `people` and `relationships` tabs can be read and corrected directly in Google. Photos and site data are in hidden tabs.
 - **Excel:** the site opens only Google Sheets. Convert an `.xlsx` file first: open it in Google Sheets and choose File > Save as Google Sheets.
-- **Sharing:** whoever has access to a file sees everything in it. An invited person picks the file once in the Google window.
+- **Sharing:** whoever has access to a file sees everything in it. A file open to anyone with the link opens straight away for viewing. An invited person, and anyone who wants to edit, picks the file once in the Google window.
 - **Who is who:** signing in is required. The browser remembers it after the tab is closed, until sign-out. Google gives access for an hour, and then one click renews it. The site looks for the account's address in the `email` column and opens that person's card. The tree shows everyone right away, with that person's family first. If the address is missing, enter it on your card while editing.
 - **Several files:** select them together in the Google window, most conveniently from one folder. Files know nothing about each other: the site joins people with the same e-mail address, or with the same first name, birth surname (the current one if missing), date and place of birth. Files are added and ordered in the "Files" dialog. The rest happens in edit mode (the button in the top right corner of the tree, one save for all people): choosing the files to save in, linking two entries of one person, removing, and settling conflicting data. The order of files decides whose data is shown.
 - **Map:** the button in the corner of the tree shows the visible people: each at the first known place: burial (only the dead), residence, birth. A grave can also have exact coordinates. Other places are looked up by name in OpenStreetMap when the map opens. The map has three looks: standard, satellite with roads and names (Geoportal in Poland, Sentinel-2 elsewhere) and terrain (OpenTopoMap), a button that shows all pins, and a search for people and towns. While a place is typed, towns in Poland are suggested by Photon, from the same data. Only the names of places are sent, without people's names, and the browser remembers the results until sign-out.

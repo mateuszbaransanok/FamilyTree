@@ -106,8 +106,8 @@ What is written about the person decides, compared each time the files are opene
 - A new relative goes to the file of the person they are added to. A relative without a year of birth or an address goes to only one of the ticked files.
 - A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.
 - Only the chosen files open.
-- Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Join" button.
-- Everyone has to pick each file once, because the site gets access only to files chosen by the user.
+- Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Choose on Drive" button.
+- A file open to anyone with the link is read with the site key, so it opens without picking, for viewing only. To edit it, or to open a file shared by name, everyone picks it once, because the site gets access only to files chosen by the user.
 
 ### The same person in several files
 
@@ -132,11 +132,11 @@ What is written about the person decides, compared each time the files are opene
 
 ## Access by link
 
-"Copy link" in the "Files" dialog makes a link to the ticked trees; it gives no access by itself. "Share" next to a file lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person still signs in with Google and picks the files once. A link can be passed on, so it is better not to use it for data about the living.
+"Copy link" in the "Files" dialog makes a link to the ticked trees; it gives no access by itself. "Share" next to a file lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person signs in with Google and sees the tree at once. The first click on "Edit" asks them to pick the files. A link can be passed on, so it is better not to use it for data about the living.
 
 ## Requests for access
 
-Someone without access can press "Ask for access" on the screen after opening a link, or next to a file that did not open. They choose viewing or editing, and the site copies a message and opens the sheet on Google's page, because the Drive API cannot create requests. The owner gets an e-mail from Google and can also answer in "Share" (`accessproposals` in the Drive API), choosing the role.
+Someone without access can press "Ask for access" on the screen shown when a tree from a link does not open, or next to a file that did not open. They choose viewing or editing, and the site copies a message and opens the sheet on Google's page, because the Drive API cannot create requests. The owner gets an e-mail from Google and can also answer in "Share" (`accessproposals` in the Drive API), choosing the role.
 
 ## Recommended split
 

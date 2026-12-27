@@ -54,6 +54,11 @@ const shareButton = (file) =>
     ${icon('people')}
   </button>`;
 
+const unlockButton = (file) =>
+  html`<button class="pill round plain" data-unlock="${file.id}" ${tip(tr`Turn on editing`, file)}>
+    ${icon('edit')}
+  </button>`;
+
 function copyButton(data, file, index) {
   const canCopy = peopleOutside(data, index).length > 0;
   const label = canCopy
@@ -91,7 +96,7 @@ export function fileRow(data, file, index) {
     ${isMany && grip(file, index)}
     <div><b>${file.name}</b><small>${about.filter(Boolean).join(' · ')}</small></div>
     <span class="tools"
-      >${file.issues.length > 0 && issuesButton(file)}${isMany && file.canEdit && copyButton(data, file, index)}${file.canShare && shareButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${closeButton(file)}</span
+      >${file.issues.length > 0 && issuesButton(file)}${isMany && file.canEdit && copyButton(data, file, index)}${file.isPublic && unlockButton(file)}${file.canShare && shareButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${closeButton(file)}</span
     >
   </li>`;
 }

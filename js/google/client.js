@@ -28,6 +28,7 @@ function refusalError(status, { message, errors, details = [] }) {
   if (status === 404)
     return appError(tr`You do not have access to this file, or it has to be chosen first.`, {
       missing: true,
+      hidden: true,
     });
   if (status === 429 || status >= 500 || /rateLimit/i.test(reasons))
     return appError(tr`Google is not responding right now. Try again in a minute.`, { offline: true });
@@ -37,6 +38,25 @@ function refusalError(status, { message, errors, details = [] }) {
   if (/not supported for this document/i.test(message))
     return appError(tr`This file is not a Google Sheet with a tree.`, { missing: true, invalid: true });
   return new Error(tr`Google rejected the request (${status}): ${message || tr`no reason given`}`);
+}
+
+async function request(url, options) {
+  // Only reading may be given up on, because nobody would know if an interrupted save went through.
+  const signal = options.method ? undefined : AbortSignal.timeout(READ_TIMEOUT);
+  return fetch(url, { ...options, signal }).catch(() => {
+    throw appError(tr`No connection to Google Drive. Check your internet connection and try again.`, {
+      offline: true,
+    });
+  });
+}
+
+async function resultOf(response) {
+  if (response.ok) {
+    const text = await response.text(); // empty after some changes
+    return text ? JSON.parse(text) : null;
+  }
+  const { error = {} } = await response.json().catch(() => ({}));
+  throw refusalError(response.status, error);
 }
 
 export class GoogleClient {
@@ -120,23 +140,17 @@ export class GoogleClient {
     await this.ensureSession();
     const { token } = this.session;
     const headers = { ...options.headers, Authorization: `Bearer ${token}` };
-    // Only reading may be given up on, because nobody would know if an interrupted save went through.
-    const signal = options.method ? undefined : AbortSignal.timeout(READ_TIMEOUT);
-    const response = await fetch(url, { ...options, headers, signal }).catch(() => {
-      throw appError(tr`No connection to Google Drive. Check your internet connection and try again.`, {
-        offline: true,
-      });
-    });
+    const response = await request(url, { ...options, headers });
     if (response.status === 401 && !isRetry) {
       if (this.session?.token === token) this.session = null;
       return this.call(url, options, true);
     }
-    if (response.ok) {
-      const text = await response.text(); // empty after some changes
-      return text ? JSON.parse(text) : null;
-    }
-    const { error = {} } = await response.json().catch(() => ({}));
-    throw refusalError(response.status, error);
+    return resultOf(response);
+  }
+
+  /** The site key reads files open to anyone with the link, even when nobody has picked them here. It cannot change them. */
+  async readPublic(url) {
+    return resultOf(await request(`${url}&key=${encodeURIComponent(this.config.googleApiKey)}`, {}));
   }
 
   send(method, url, body) {

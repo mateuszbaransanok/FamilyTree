@@ -32,38 +32,53 @@ function findTabs(sheets) {
 export class DriveFiles extends GoogleClient {
   lastRead = new Map();
 
-  /** Name and permissions, without the content. */
+  /** Name and permissions, without the content. `isPublic`: read as anyone with the link, so without editing. */
   async peek(id) {
-    const { name, trashed, mimeType, capabilities } = await this.call(
-      `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=name,trashed,mimeType,capabilities(canEdit,canShare)`,
-    );
+    const url = `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=name,trashed,mimeType,capabilities(canEdit,canShare)`;
+    let isPublic = false;
+    const about = await this.call(url).catch(async (error) => {
+      if (!error.hidden) throw error;
+      isPublic = true;
+      return this.readPublic(url).catch((publicError) => {
+        throw publicError.offline ? publicError : error;
+      });
+    });
+    const { name, trashed, mimeType, capabilities } = about;
     if (trashed) throw appError(tr`This file is in the Google Drive bin.`, { missing: true, trashed: true });
     if (mimeType !== SHEET_MIME)
       throw appError(
         tr`This file is not a Google Sheet. Open the Excel file in Google Sheets and choose File > Save as Google Sheets.`,
         { missing: true, invalid: true },
       );
-    return { id, name, canEdit: capabilities.canEdit, canShare: capabilities.canShare };
+    return {
+      id,
+      name,
+      isPublic,
+      canEdit: !isPublic && capabilities.canEdit,
+      canShare: !isPublic && capabilities.canShare,
+    };
   }
 
   /** `onAbout` gets the name and permissions as soon as they are known. */
   async read(id, onAbout = () => {}) {
     const url = spreadsheetUrl(id);
-    const structure = this.call(`${url}?fields=properties.title,sheets.properties(${TAB_FIELDS})`);
+    const structureUrl = `${url}?fields=properties.title,sheets.properties(${TAB_FIELDS})`;
+    const structure = this.call(structureUrl);
     structure.catch(() => {}); // peek explains better what is wrong with the file, so its error goes first
     const about = await this.peek(id);
     onAbout(about);
-    const { canEdit, canShare } = about;
-    const { properties, sheets } = await structure;
+    const { canEdit, canShare, isPublic } = about;
+    const { properties, sheets } = await (isPublic ? this.readPublic(structureUrl) : structure);
     const tabs = findTabs(sheets.map((s) => s.properties));
     const ranges = Object.values(tabs).map((t) => `ranges=${encodeURIComponent(quotedTitle(t.title))}`);
-    const { valueRanges } = await this.call(`${url}/values:batchGet?${ranges.join('&')}`);
+    const valuesUrl = `${url}/values:batchGet?${ranges.join('&')}`;
+    const { valueRanges } = await (isPublic ? this.readPublic(valuesUrl) : this.call(valuesUrl));
     const grids = Object.fromEntries(
       Object.keys(tabs).map((key, i) => [key, trimGrid(valueRanges[i].values || [])]),
     );
     const { data, issues, keep } = fromGrids(grids, id, properties.title);
     this.lastRead.set(id, { grids, keep, tabs });
-    return { data, issues, canEdit, canShare };
+    return { data, issues, canEdit, canShare, isPublic };
   }
 
   /** In a single request: either everything is saved or nothing. */

@@ -12,6 +12,7 @@ import { issuesDialog } from './issues-dialog.js';
 import { newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
+import { unlockEditing } from './unlock-editing.js';
 
 const content = (data) =>
   html`<h2>Files</h2>
@@ -75,6 +76,11 @@ export function filesDialog(app) {
     issues: (id) => issuesDialog(fileById(id)),
     copy: (id) => copyDialog(app, app.data.files.indexOf(fileById(id)), refresh),
     share: (id) => shareDialog(app, fileById(id)),
+    unlock: (id, button) =>
+      busy(button, async () => {
+        if (await unlockEditing(app, [id])) toast(tr`You can edit this file now.`);
+        draw();
+      }),
     link: () => copyLinkDialog(app.data.files, store.ids),
     off: (id, button) =>
       busy(button, async () => {

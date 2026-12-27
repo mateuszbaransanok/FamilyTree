@@ -59,6 +59,25 @@ test('Google Drive: an expired sign-in asks once and retries, and an outage lose
   assert.equal((await s.load()).people[0].bio, 'x');
 });
 
+test('a file open to anyone with the link opens without picking, for viewing only until it is picked', async () => {
+  const { s, files } = await drive();
+  const id = await s.drive.create(cleanTree(ourTree()));
+  files.get(id).foreign = true;
+  await assert.rejects(s.open(id), (e) => e.missing && e.hidden);
+  files.get(id).isPublic = true;
+  await s.open(id);
+  const { people, access, files: open } = await s.load();
+  assert.ok(people.length > 0);
+  assert.deepEqual(
+    [access.canEdit, open[0].isPublic, open[0].canEdit, open[0].canShare],
+    [false, true, false, false],
+  );
+  files.get(id).foreign = false; // picked in the Google window
+  s.add((await s.check([id])).good);
+  const after = await s.load();
+  assert.deepEqual([after.access.canEdit, after.files.length, after.files[0].isPublic], [true, 1, false]);
+});
+
 test('the name of the sheet is the name of the tree', async () => {
   const { s, files } = await drive();
   const id = await s.create('Old name');
