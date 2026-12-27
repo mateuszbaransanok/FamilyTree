@@ -1,4 +1,4 @@
-import { gravePinOf, showPin } from '../data/fields.js';
+import { gravePinOf } from '../data/fields.js';
 import { showDate } from '../family/dates.js';
 import { fullName, isDead, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -37,9 +37,11 @@ const fact = (label, values, extra = '') => {
 };
 
 const graveButtons = (at) =>
-  html`<div class="actions left">
-    <button class="btn" data-map>${icon('pin')} On the map</button>
-    <a class="btn" href="${directionsUrl(at)}" target="_blank" rel="noopener">Directions</a>
+  html`<div class="pair">
+    <button class="btn" data-map>${icon('pin')}<span>On the map</span></button>
+    <a class="btn" href="${directionsUrl(at)}" target="_blank" rel="noopener"
+      >${icon('directions')}<span>Directions</span></a
+    >
   </div>`;
 
 const gravePhoto = (photo, others) =>
@@ -67,7 +69,7 @@ function facts(p, account, others) {
       ${fact(tr`Date and place of birth`, [showDate(p.birth_date), p.birth_place], others('birth_date', 'birth_place'))}
       ${dead && fact(tr`Date of death`, [showDate(p.death_date)], others('death'))}
       ${(!dead || p.address) && fact(tr`Place of residence`, [p.address], others('address'))}
-      ${dead && fact(tr`Place of burial`, [p.cemetery || showPin(gravePin)], buried)}
+      ${dead && fact(tr`Place of burial`, [p.cemetery || (gravePin && tr`marked on the map`)], buried)}
       ${
         p.bio &&
         html`<div>
