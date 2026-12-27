@@ -20,6 +20,7 @@ import { during } from '../ui/progress.js';
 import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { drawLiveTree, homeOf } from './live-tree.js';
+import { reopenWindow, restoreView } from './remembered-view.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
 import { recordChanges, startHistory } from './undo.js';
@@ -105,6 +106,7 @@ export class App {
       if (error.invalid) toast(error.message, 'bad');
     }
     this.isStarting = false;
+    reopenWindow(this);
   }
 
   async openTree(ids, options) {
@@ -141,6 +143,7 @@ export class App {
   }
 
   signOut() {
+    this.tree = null; // so that its view is not saved any more
     forgetEverything();
     this.store.drive.signOut();
   }
@@ -199,7 +202,7 @@ export class App {
     if (!ix.byId.has(this.draft?.id)) this.draft = null;
     const isFirst = !tree.layout;
     drawLiveTree(this, { isReloaded: true });
-    if (isFirst) this.showWhole();
+    if (isFirst && !restoreView(this)) this.showWhole();
   }
 
   refreshPanel() {

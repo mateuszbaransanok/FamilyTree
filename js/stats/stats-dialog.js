@@ -139,7 +139,7 @@ export function statsDialog(ix, { selected = [], onPerson }) {
     html`<h2>Family statistics</h2>
       ${narrowingFields(html`<div class="option extra"></div>`)}
       <div class="stats"></div>`,
-    { className: 'page' },
+    { className: 'page', name: 'stats' },
   );
   let cards = [];
 

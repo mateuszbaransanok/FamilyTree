@@ -33,6 +33,9 @@ export const viewButton = () =>
 
 export const viewMenu = () => html`<ul class="view-menu" id="view-menu" popover></ul>`;
 
+export const drawViewButton = (mode) =>
+  put($('[data-views]'), html`${icon(VIEWS[mode].icon)}<span class="label">View</span>`);
+
 /** `onPick` gets the key of the view. */
 export function connectViewMenu(tree, onPick) {
   const button = $('[data-views]');
@@ -47,7 +50,6 @@ export function connectViewMenu(tree, onPick) {
   onButtons(menu, {
     view: (mode) => {
       menu.hidePopover();
-      put(button, html`${icon(VIEWS[mode].icon)}<span class="label">View</span>`);
       onPick(mode);
     },
   });

@@ -4,11 +4,10 @@ import { takeSelected } from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
 
 const CHOICE_KEY = 'familytree-map-filters';
-let lastSelected = '';
 
-/** `tree`: which files it is about, because the same ID can be someone else in another tree. */
-export const saveChoice = ({ tree, chosen, scope, place }) =>
-  writeJson(localStorage, CHOICE_KEY, { tree, chosen, scope, place });
+/** `tree`: which files it is about, because the same ID can be someone else in another tree. `selected`: the people selected in the tree who were already taken into account. */
+export const saveChoice = ({ tree, chosen, scope, place, selected }) =>
+  writeJson(localStorage, CHOICE_KEY, { tree, chosen, scope, place, selected });
 
 export const forgetChoice = () => localStorage.removeItem(CHOICE_KEY);
 
@@ -16,11 +15,12 @@ export const forgetChoice = () => localStorage.removeItem(CHOICE_KEY);
 export function startingChoice(ix, { files, selected, focusId }) {
   const tree = [...files].sort().join();
   const saved = readJson(localStorage, CHOICE_KEY);
-  const choice = { scope: 'descendants', place: 'last', ...saved, tree, selected: lastSelected };
-  choice.chosen = saved?.tree === tree ? saved.chosen : [];
+  const choice = { scope: 'descendants', place: 'last', ...saved, tree };
+  const isSameTree = saved?.tree === tree;
+  choice.chosen = isSameTree ? saved.chosen : [];
+  choice.selected = (isSameTree && saved.selected) || '';
   takeSelected(choice, ix, focusId ? [] : selected);
   if (!focusId) {
-    lastSelected = choice.selected;
     saveChoice(choice);
     return choice;
   }

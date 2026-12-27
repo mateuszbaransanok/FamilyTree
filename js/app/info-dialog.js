@@ -44,7 +44,7 @@ export function infoDialog(tab = 'help') {
   const text = $('.text', el);
   let shown;
   const show = async (name) => {
-    shown = name;
+    shown = el.dataset.window = name;
     put($('h2', el), TABS[name]);
     put($('.seg', el), Object.entries(TABS).map(tabButton(name)));
     put(text, name === 'help' ? helpText() : '');

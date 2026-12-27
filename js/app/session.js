@@ -3,6 +3,7 @@ import { idsFromLink, treePath } from '../files/links.js';
 import { readJson, writeJson } from '../lib/storage.js';
 import { forgetChoice } from '../map/map-choice.js';
 import { forgetPlaces } from '../map/places.js';
+import { forgetView } from './remembered-view.js';
 
 const LAST_KEY = 'familytree-recent-files';
 
@@ -40,5 +41,6 @@ export function forgetEverything() {
   forgetFiles();
   forgetPlaces();
   forgetChoice();
+  forgetView();
   if (!isKnown) history.replaceState(null, '', treePath(fromLink));
 }

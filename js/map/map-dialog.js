@@ -59,7 +59,7 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
         ${searchField(icon('search'), tr`Person or town`)}
       </div>
       <div class="map-info"></div>`,
-    { className: 'page map-dialog' },
+    { className: 'page map-dialog', name: 'map' },
   );
   const box = $('.map', el);
   const map = createMap(box);

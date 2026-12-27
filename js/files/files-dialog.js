@@ -45,7 +45,7 @@ async function isReadable(drive, id) {
 /** The only place to manage files: adding, creating, ordering, access, the sheet itself and removing from the list. */
 export function filesDialog(app) {
   const { store } = app;
-  const el = dialog(html`<h2>Files</h2>`, { className: 'wide' });
+  const el = dialog(html`<h2>Files</h2>`, { className: 'wide', name: 'files' });
   const body = $('.dialog-body', el);
   const fileById = (id) => app.data.files.find((file) => file.id === id);
 

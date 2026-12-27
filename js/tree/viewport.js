@@ -55,6 +55,13 @@ export class Viewport {
     this.apply(isSmooth);
   }
 
+  /** A point of the tree in the middle of the screen. */
+  place(x, y, scale) {
+    const { w, h } = this.size();
+    Object.assign(this, { fitted: false, scale, x: w / 2 - x * scale, y: h / 2 - y * scale });
+    this.apply(false);
+  }
+
   center(node) {
     const { w, h } = this.size();
     this.fitted = false;

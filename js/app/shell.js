@@ -13,7 +13,7 @@ import { connectEditBar } from './edit-bar.js';
 import { infoDialog } from './info-dialog.js';
 import { preferenceButtons } from './preferences.js';
 import { followActions } from './undo.js';
-import { connectViewMenu, viewButton, viewMenu } from './view-menu.js';
+import { connectViewMenu, drawViewButton, viewButton, viewMenu } from './view-menu.js';
 
 const menuButton = (name, iconName, label, hint = label) =>
   html`<button data-${name} title="${hint}" aria-label="${label}">
@@ -133,29 +133,38 @@ export function renderShell(app) {
   const main = $('main');
   followActions(main, app);
   const tree = createTree(app);
+  app.drawViewControls = () => {
+    drawViewButton(tree.mode);
+    for (const [name, hint] of Object.entries(HINTS[tree.mode])) $(`.toolbar [data-${name}]`).title = hint;
+    $('.toolbar [data-single]').setAttribute('aria-checked', tree.single);
+  };
   onButtons($('.toolbar'), {
     zoomOut: () => tree.zoom(0.8),
     zoomIn: () => tree.zoom(1.25),
     fit: () => tree.fit(),
     fold: () => tree.foldLast(),
     unfold: () => tree.unfoldNext(),
-    single: (_, button) => {
+    single: () => {
       tree.setSingle(!tree.single);
-      button.setAttribute('aria-checked', tree.single);
+      app.drawViewControls();
     },
   });
   connectViewMenu(tree, (mode) => {
     tree.setMode(mode);
-    for (const [name, hint] of Object.entries(HINTS[mode])) $(`.toolbar [data-${name}]`).title = hint;
+    app.drawViewControls();
   });
-  const topBar = $('.top');
-  const items = $('.menu-items');
-  onButtons(topBar, {
-    whole: () => app.leaving(() => app.showWhole()),
+  const windows = {
     files: () => app.outsideEdit(() => filesDialog(app)),
     map: () => app.leaving(() => app.showMap()),
     stats: () => app.leaving(() => app.showStats()),
     help: () => infoDialog(),
+  };
+  app.showWindow = (name) => (windows[name] ? windows[name]() : infoDialog(name));
+  const topBar = $('.top');
+  const items = $('.menu-items');
+  onButtons(topBar, {
+    whole: () => app.leaving(() => app.showWhole()),
+    ...windows,
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });

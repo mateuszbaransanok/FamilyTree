@@ -36,7 +36,7 @@ test('opening the map from a card shows that person and does not change what is 
 
 test('people selected in the tree replace the chosen ones once', () => {
   assert.deepEqual(open({ selected: ['3'] })[0], ['3']);
-  saveChoice({ tree: 'a,b', chosen: ['1'], scope: 'relatives', place: 'last' });
+  saveChoice({ tree: 'a,b', chosen: ['1'], scope: 'relatives', place: 'last', selected: '3' });
   assert.deepEqual(open({ selected: ['3'] })[0], ['1']);
   forgetChoice();
   assert.deepEqual(open(), [[], 'descendants', 'last']);
