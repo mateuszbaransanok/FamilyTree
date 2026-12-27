@@ -61,7 +61,7 @@
 /* ---- Search ---- */
 .find {
   position: relative;
-  flex: 0 1 340px;
+  flex: 0 1 260px;
   min-width: 200px;
   margin-left: auto;
 }
@@ -77,7 +77,7 @@
 .find input {
   width: 100%;
   height: var(--control);
-  padding: 0 38px 0 40px;
+  padding: 0 var(--space-3) 0 40px;
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: var(--soft);
@@ -96,25 +96,6 @@
   background: var(--card);
 }
 
-.find kbd {
-  position: absolute;
-  right: 10px;
-  top: calc((var(--control) - 22px) / 2);
-  min-width: 22px;
-  height: 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  background: var(--card);
-  color: var(--mute);
-  font: 600 12px/20px var(--head);
-  text-align: center;
-  pointer-events: none;
-}
-
-.find input:is(:focus, :not(:placeholder-shown)) + kbd {
-  display: none;
-}
-
 .find .dropdown .chip {
   white-space: normal;
 }
@@ -123,9 +104,8 @@
   padding: var(--space-3);
 }
 
-/* ---- Buttons on the right, also on the first screen. js/ui/fit-bar.js sets data-fit ---- */
-.menu,
-.menu-items {
+/* ---- Buttons, also on the first screen. js/ui/fit-bar.js sets data-fit ---- */
+.menu {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -157,87 +137,118 @@
   color: var(--mute);
 }
 
-.menu .me {
-  margin-left: var(--space-1);
+.menu > .lang .label,
+.gate > .menu .label,
+.top[data-fit='icons'] > .windows .label,
+.top[data-fit^='menu'] > .windows,
+.top:not([data-fit^='menu']) .menu-items .windows {
+  display: none;
+}
+
+.top > .windows {
+  margin-left: var(--space-2);
+}
+
+.top[data-fit='full'] > .windows button {
+  padding: 0 var(--space-3);
+}
+
+/* ---- The menu under the avatar, or under three lines on a phone ---- */
+.menu .account {
   border-radius: 50%;
 }
 
-.menu .label,
-.top:not([data-fit^='menu']) .burger {
+.top[data-fit^='menu'] .account {
+  border-radius: var(--radius);
+}
+
+.top[data-fit^='menu'] .account .face,
+.top:not([data-fit^='menu']) .account > .i {
   display: none;
-}
-
-.top:not([data-fit='icons']) .menu-items .label {
-  display: inline;
-}
-
-.top:is([data-fit='full'], [data-fit='main']) .me .label {
-  display: none;
-}
-
-/* With less room only the names of the windows stay. */
-.top[data-fit='main'] :is([data-theme-switch], .lang summary, [data-out]) .label {
-  display: none;
-}
-
-.top:is([data-fit='full'], [data-fit='main']) .menu-items :is(button, summary):not(.chip, .me) {
-  padding: 0 10px;
 }
 
 .menu-items {
-  position: static;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-
-.top[data-fit^='menu'] .menu-items {
   position: fixed;
-  inset: 60px var(--space-3) auto auto;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 220px;
-  max-height: calc(100dvh - 72px);
+  inset: 72px var(--space-4) auto auto;
+  min-width: 260px;
+  max-width: calc(100vw - var(--space-5));
+  max-height: calc(100dvh - 84px);
+  margin: 0;
   padding: var(--space-1);
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow-l);
+  color: inherit;
 }
 
-.top[data-fit^='menu'] .menu-items:not(:popover-open) {
-  display: none;
-}
-
-.top[data-fit^='menu'] .menu-items :is(button, summary):not(.chip) {
+.menu .menu-items :is(button, summary):not(.chip) {
   justify-content: flex-start;
   gap: var(--space-3);
   width: 100%;
-  height: 44px;
+  height: var(--control);
   padding: 0 var(--space-3);
-  font-size: var(--text-l);
 }
 
-.top[data-fit^='menu'] .menu-items .me {
-  height: 56px;
-  margin: var(--space-1) 0 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 var(--radius) var(--radius);
+.menu .menu-items .me {
+  height: auto;
+  padding: var(--space-3);
+  text-align: left;
+  white-space: normal;
 }
 
-/* As wide as the icons above, so that the labels line up. */
-.top[data-fit^='menu'] .me > :first-child {
+.me > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.me small {
+  display: block;
+  color: var(--mute);
+  font-weight: 400;
+}
+
+/* As wide as the icons below, so that the labels line up. */
+.me > :first-child {
   width: 30px;
   height: 30px;
   margin: 0 -5px;
   font-size: 13px;
 }
 
-.top[data-fit^='menu'] summary .flag {
+.menu-items hr,
+.menu-items .windows {
+  margin: var(--space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.menu-items .windows {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.top:not([data-fit^='menu']) .menu-items .me {
+  margin-bottom: var(--space-1);
+  border-radius: calc(var(--radius) - 4px) calc(var(--radius) - 4px) 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.menu-items summary .flag {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* Inside the menu the languages unfold in place. */
+.menu-items .lang .dropdown {
+  position: static;
+  padding: 0 0 0 var(--space-5);
+  border: 0;
+  box-shadow: none;
+}
+
+.flag {
   width: var(--icon);
   height: var(--icon);
 }
@@ -325,7 +336,13 @@
   }
 
   .top .find {
+    flex: 1 1 170px;
     min-width: 170px;
+  }
+
+  .menu-items {
+    top: 64px;
+    right: var(--space-3);
   }
 
   /* The field is narrow, so the results take the whole width. */
@@ -333,10 +350,6 @@
     position: fixed;
     inset: 64px var(--space-3) auto;
     min-width: 0;
-  }
-
-  .find kbd {
-    display: none;
   }
 
   .find input {

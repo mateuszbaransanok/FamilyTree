@@ -15,30 +15,36 @@ import { preferenceButtons } from './preferences.js';
 import { followActions } from './undo.js';
 import { connectViewMenu, drawViewButton, viewButton, viewMenu } from './view-menu.js';
 
-const menuButton = (name, iconName, label, hint = label) =>
-  html`<button data-${name} title="${hint}" aria-label="${label}">
+const menuButton = (name, iconName, label) =>
+  html`<button data-${name} title="${label}" aria-label="${label}">
     ${icon(iconName)}<span class="label">${label}</span>
   </button>`;
 
+const windowButtons = () =>
+  html`${menuButton('files', 'table', tr`Files`)} ${menuButton('map', 'pin', tr`Map`)}
+  ${menuButton('stats', 'chart', tr`Statistics`)}`;
+
+/** The windows are on the bar, and where they do not fit, at the top of the menu. */
 const topbar = () =>
   html`<header class="top">
     <button class="brand" data-whole title="Show the whole tree">
       <img class="logo" src="img/logo.svg" alt="" />
       <h1>${config.siteName}</h1>
     </button>
-    ${searchField(icon('search'), tr`Find a person`, '/')}
-    <nav class="menu" aria-label="Menu">
-      <button class="burger" popovertarget="menu-items" title="Menu" aria-label="Menu">
-        ${icon('menu')}
+    <nav class="menu windows" aria-label="Windows">${windowButtons()}</nav>
+    ${searchField(icon('search'), tr`Find a person`)}
+    <div class="menu">
+      <button class="account" popovertarget="menu-items" title="Menu" aria-label="Menu">
+        ${icon('menu')}<span class="face"></span>
       </button>
       <div class="menu-items" id="menu-items" popover>
-        ${menuButton('map', 'pin', tr`Map`, tr`Map of the people visible in the tree`)}
-        ${menuButton('stats', 'chart', tr`Statistics`, tr`Family statistics`)}
-        ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
-        ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
         <button class="me" data-me></button>
+        <div class="windows">${windowButtons()}</div>
+        ${preferenceButtons()} ${menuButton('help', 'help', tr`Help`)}
+        <hr />
+        ${menuButton('out', 'out', tr`Sign out`)}
       </div>
-    </nav>
+    </div>
     ${refreshMark()}
   </header>`;
 
@@ -169,7 +175,7 @@ export function renderShell(app) {
     me: () => app.leaving(() => app.showMe()),
   });
   items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
-  fitBar(topBar, ['full', 'main', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
+  fitBar(topBar, ['full', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
   fitBar($('.overlay'), ['full', 'icons', 'compact']);
   // Never settles, because the page is about to go away.
   refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));

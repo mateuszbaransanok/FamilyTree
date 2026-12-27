@@ -177,17 +177,17 @@ export class App {
     this.showChanges();
   }
 
+  /** The avatar that opens the menu, and the first row of that menu. */
   showAccount() {
     const { me, email } = this.access;
-    const button = $('.me', this.root);
-    const face = me
-      ? avatar(this.ix.byId.get(me))
-      : html`<span class="mono">${email[0].toUpperCase()}</span>`;
-    const action = me ? tr`Show me in the tree` : tr`Your account is not linked to anyone in the tree`;
-    const name = me ? fullName(this.ix.byId.get(me)) : email;
-    put(button, html`${face}<span class="label">${name}</span>`);
-    button.title = tr`${action}\nSigned in as ${email}`;
-    button.setAttribute('aria-label', button.title);
+    const person = this.ix.byId.get(me);
+    const face = person ? avatar(person) : html`<span class="mono">${email[0].toUpperCase()}</span>`;
+    const action = person ? tr`Show me in the tree` : tr`Your account is not linked to anyone in the tree`;
+    put($('.account .face', this.root), face);
+    put(
+      $('.me', this.root),
+      html`${face}<span>${person ? fullName(person) : email}<small>${action}</small></span>`,
+    );
   }
 
   /** A person may have got a new ID when their data moved to another file, or may be gone. */

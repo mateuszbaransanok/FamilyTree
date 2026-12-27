@@ -6,11 +6,9 @@ import { hideOnLeaving, showList } from '../ui/suggestions.js';
 
 const MAX_RESULTS = 8;
 
-export const searchField = (icon, label, shortcut = '') =>
+export const searchField = (icon, label) =>
   html`<div class="find">
-    ${icon}<input type="search" placeholder="${label}" aria-label="${label}" autocomplete="off" />${
-      shortcut && html`<kbd aria-hidden="true">${shortcut}</kbd>`
-    }
+    ${icon}<input type="search" placeholder="${label}" aria-label="${label}" autocomplete="off" />
     <ul class="dropdown" hidden></ul>
   </div>`;
 

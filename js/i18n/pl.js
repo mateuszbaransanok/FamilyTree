@@ -20,7 +20,6 @@ export const PL = {
   'You can only view this person. Their data can be corrected by someone who may edit the file.':
     'Tę osobę możesz tylko oglądać. Jej dane poprawi ktoś, kto może edytować plik.',
   'Show me in the tree': 'Pokaż mnie w drzewie',
-  '{0}\nSigned in as {1}': '{0}\nZalogowano jako {1}',
   'Discard changes?': 'Porzucić zmiany?',
   'Unsaved changes will be lost. Changes: {0}.': 'Niezapisane zmiany przepadną. Liczba zmian: {0}.',
   'Discard changes': 'Porzuć zmiany',
@@ -87,6 +86,7 @@ export const PL = {
     'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
   Statistics: 'Statystyki',
+  Windows: 'Okna',
   'Family statistics': 'Statystyki rodziny',
   'The text could not be loaded.': 'Nie udało się wczytać tekstu.',
   'Open it on a separate page': 'Otwórz go na osobnej stronie',
@@ -146,7 +146,6 @@ export const PL = {
   'One at a time': 'Pojedynczo',
   'Family tree. Arrow keys move it, plus and minus zoom.':
     'Drzewo genealogiczne. Strzałki przesuwają, plus i minus zmieniają skalę.',
-  'Map of the people visible in the tree': 'Mapa osób widocznych w drzewie',
 
   // Saving and merging files
   'Someone has changed the same data in the meantime.': 'Ktoś zmienił w międzyczasie te same dane.',
