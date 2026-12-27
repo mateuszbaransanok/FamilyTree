@@ -33,6 +33,7 @@ const topbar = () =>
       </button>
       <div class="menu-items" id="menu-items" popover>
         ${menuButton('map', 'pin', tr`Map`, tr`Map of the people visible in the tree`)}
+        ${menuButton('stats', 'chart', tr`Statistics`, tr`Family statistics`)}
         ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
         ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
         <button class="me" data-me></button>
@@ -153,6 +154,7 @@ export function renderShell(app) {
     whole: () => app.leaving(() => app.showWhole()),
     files: () => app.outsideEdit(() => filesDialog(app)),
     map: () => app.leaving(() => app.showMap()),
+    stats: () => app.leaving(() => app.showStats()),
     help: () => infoDialog(),
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),

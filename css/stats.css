@@ -1,0 +1,361 @@
+/* Family statistics. The charts have one colour, the accent, so nothing depends on telling colours apart. */
+
+.stats {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 680px) {
+  .key {
+    justify-content: flex-end;
+  }
+}
+
+.key i {
+  display: inline-block;
+  margin-right: var(--space-2);
+  background: var(--trunk);
+  vertical-align: middle;
+}
+
+.key .line {
+  width: 24px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.key .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--b);
+}
+
+.behind .av {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+
+/* ---- Cards with charts ---- */
+/* A row is as high as its fullest card, and the charts in the others stretch to fill it. */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 200px;
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* One quiet line: the average, and the lowest and the highest value, which list their people. */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--mute);
+  font-size: var(--text-m);
+}
+
+:is(.figures, .values-below) b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:is(.figures, .values-below) button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+:is(.figures, .values-below) button b {
+  text-decoration: underline;
+  text-decoration-color: var(--trunk);
+  text-underline-offset: 3px;
+}
+
+:is(.figures, .values-below) button:hover b {
+  color: var(--b);
+}
+
+.chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* With an odd number of cards, the last one takes the whole row. */
+.stat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.stat:has(.columns) {
+  min-height: 350px;
+}
+
+.stat ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat ol button {
+  border: 0;
+  background: none;
+  font-size: var(--text-s);
+}
+
+.stat ol button:disabled {
+  opacity: 1;
+}
+
+.stat ol b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-height: 180px;
+}
+
+.columns li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.columns button {
+  display: grid;
+  grid-template-rows: 1fr 22px;
+  justify-items: center;
+  align-items: end;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.columns i {
+  position: relative;
+  width: 100%;
+  max-width: 44px;
+  border-radius: 4px 4px 0 0;
+  background: var(--b);
+}
+
+/* The number stands at the top of its bar, or just above a bar that is too low for it. */
+.columns b {
+  position: absolute;
+  inset: 4px 0 auto;
+  color: var(--on-b);
+  font-style: normal;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.columns .low b {
+  top: -18px;
+  color: var(--ink);
+}
+
+.columns span {
+  align-self: stretch;
+  width: 100%;
+  padding-top: 3px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.columns em {
+  font-style: normal;
+}
+
+@media (max-width: 679px) {
+  .columns:has(li:nth-child(8)) em {
+    display: none;
+  }
+}
+
+/* The lowest and the highest value at the ends, the average at its place, but never on top of them. */
+.values-below {
+  position: relative;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  min-height: 40px;
+  margin-top: var(--space-2);
+  color: var(--mute);
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+
+.values-below b {
+  display: block;
+  font-size: var(--text-m);
+}
+
+.values-below button:first-child {
+  text-align: left;
+}
+
+.values-below button:last-child {
+  text-align: right;
+}
+
+.values-below .average {
+  position: absolute;
+  left: clamp(100px, var(--at), 100% - 108px);
+  text-align: center;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.values-below .average:only-child {
+  left: 50%;
+}
+
+:is(.row-bars, .compared) {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(auto, 1fr);
+}
+
+:is(.row-bars, .compared) li {
+  max-height: 88px;
+}
+
+:is(.row-bars, .compared) button {
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr 44px;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  min-height: var(--control-s);
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-s);
+  text-align: left;
+}
+
+:is(.row-bars, .compared) b {
+  text-align: right;
+}
+
+:is(.row-bars, .compared) span {
+  overflow-wrap: anywhere;
+}
+
+.row-bars i {
+  width: max(3px, var(--size));
+  height: clamp(14px, 55%, 32px);
+  border-radius: 0 4px 4px 0;
+  background: var(--b);
+}
+
+.compared small {
+  display: block;
+}
+
+.track {
+  position: relative;
+  height: 12px;
+  margin-inline: 6px;
+  border-bottom: 1px solid var(--line);
+  translate: 0 -6px;
+}
+
+.track i {
+  position: absolute;
+  bottom: -3px;
+  min-width: 2px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--trunk);
+}
+
+.track .dot {
+  bottom: -7px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--b);
+  box-shadow: 0 0 0 2px var(--card);
+  translate: -50% 0;
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 calc(44px + var(--space-3)) 0 calc(max(90px, 38%) + var(--space-3));
+}
+
+/* ---- The people behind a bar, in place of the chart ---- */
+.stat ol button:hover:not(:disabled) :is(i:not(.track, .track *), .dot) {
+  background: var(--btn);
+}
+
+.columns button:hover i:not(.low) b {
+  color: var(--on-btn);
+}
+
+.behind {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  overflow: auto;
+  border-radius: inherit;
+  background: var(--card);
+}
+
+.behind[hidden] {
+  display: none;
+}
+
+.behind header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-2);
+  background: var(--card);
+}
+
+.behind h4 {
+  margin: 0;
+  font: 700 17px var(--head);
+}
+
+.behind li {
+  padding: 0;
+}
+
+.behind .list + .hint,
+.behind .hint + .hint {
+  margin-top: var(--space-3);
+}
+
+.behind .chip {
+  width: 100%;
+  min-height: var(--control);
+  font-size: var(--text-m);
+  touch-action: manipulation;
+}

@@ -1,0 +1,232 @@
+// Family statistics: whom they are about, what is compared, and the charts below. Everything is counted in the browser.
+import { fullName } from '../family/names.js';
+import { lang, tr } from '../i18n/i18n.js';
+import { number, years } from '../i18n/years.js';
+import { connectNarrowing, narrowingFields, segments, takeSelected } from '../person/narrowing.js';
+import { peopleIn } from '../person/scope.js';
+import { avatar } from '../ui/avatar.js';
+import { dialog } from '../ui/dialog.js';
+import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { columns, comparison, rowBars, valuesBelow } from './charts.js';
+import { COMPARISONS, groupsFor, isPossible, peopleByGroup } from './groups.js';
+import { birthYear, birthday, months, periods, topNames, topPlaces } from './counts.js';
+import { MEASURES, entriesOf, ranges, summary } from './measures.js';
+
+const MAX_LISTED = 100;
+
+const valueText = ({ isCount }, value) => (isCount ? number(value) : years(value));
+const rangeName = ({ from, to }) => (from === to ? String(from) : `${from}–${to}`);
+/** The end of a range is left out on a phone when there are many of them. */
+const rangeLabel = ({ from, to }) => html`${from}${to > from && html`<em>–${to}</em>`}`;
+
+// ---- Cards: { title, about, figures, chart, rows, edges, measure } ----
+/** The lowest and the highest value, with everyone who has it. */
+function edgesOf(measure, entries) {
+  const { least, most } = summary(entries);
+  const edge = (title, value) => ({
+    title,
+    value: valueText(measure, value),
+    name: tr`${title}: ${valueText(measure, value)}`,
+    entries: entries.filter((entry) => entry.value === value),
+  });
+  return least === most ? [] : [edge(tr`Least`, least), edge(tr`Most`, most)];
+}
+
+/** The average, and the lowest and the highest value, which list their people. */
+function figuresOf(measure, entries, edges) {
+  const [least, most] = edges.map(
+    ({ title, value }, i) => html`<button type="button" data-edge="${i}">${title} <b>${value}</b></button>`,
+  );
+  return { average: html`Average <b>${valueText(measure, summary(entries).average)}</b>`, least, most };
+}
+
+function olderLine(entries) {
+  const count = (sex) => entries.filter(({ older }) => older === sex).length;
+  return tr`The man is older: ${count('M')}, the woman: ${count('F')}.`;
+}
+
+/** With `groups` they are compared, unless fewer than two of them have any data. */
+function measureCard(key, { measure, entries, groups }) {
+  if (!entries.length) return null;
+  const edges = edgesOf(measure, entries);
+  if (measure.isCount && !edges.length) return null; // when everyone has the same number, a chart tells nothing
+  const notes = [measure.about, key === 'coupleGap' && olderLine(entries)];
+  const card = {
+    title: measure.title,
+    about: notes.filter(Boolean).join(' '),
+    edges,
+    measure,
+  };
+  const figures = figuresOf(measure, entries, edges);
+  if (groups) {
+    const above = html`<p class="figures"><span>${figures.average}</span>${figures.least}${figures.most}</p>`;
+    const rows = groups
+      .map(({ name, ids }) => ({ name, entries: entriesOf(entries, ids, measure) }))
+      .filter((row) => row.entries.length);
+    return rows.length > 1 ? { ...card, figures: above, rows, chart: comparison(rows) } : null;
+  }
+  const bins = ranges(entries);
+  const rows = bins.map((range) => ({
+    name: rangeName(range),
+    label: rangeLabel(range),
+    entries: range.entries,
+  }));
+  return { ...card, rows, chart: html`${columns(rows)}${valuesBelow(entries, bins, figures)}` };
+}
+
+/** `detailOf(person)`: what the list behind a bar says about them. */
+function countCard(ix, { title, about, groups, chart, detailOf = () => ({}) }) {
+  const toRow = ({ name, label, people }) => ({
+    name,
+    label,
+    entries: people.map((id) => ({ people: [id], ...detailOf(ix.byId.get(id)) })),
+  });
+  const rows = groups.map(toRow);
+  if (!rows.some(({ entries }) => entries.length)) return null;
+  return { title, about, chart: chart(rows), rows };
+}
+
+const drawCard = ({ title, about, figures, chart }, i) =>
+  html`<section class="stat" data-card="${i}">
+    <h3>${title}</h3>
+    ${figures}
+    <div class="chart">${chart}</div>
+    ${about && html`<p class="hint">${about}</p>`}
+    <div class="behind" hidden></div>
+  </section>`;
+
+const personButton = (p) =>
+  html`<button type="button" class="chip" data-person="${p.id}">
+    ${avatar(p)}<span>${fullName(p)}</span>
+  </button>`;
+
+function listOf(ix, { name, entries }, measure) {
+  const textOf = ({ value, text }) => (measure ? valueText(measure, value) : text);
+  const sorted = [...entries].sort((a, b) => b.value - a.value || 0).slice(0, MAX_LISTED);
+  return html`<header>
+      <h4>${name}</h4>
+      <button type="button" class="icon" data-back title="Back to the chart">${icon('close')}</button>
+    </header>
+    <ul class="list">
+      ${sorted.map(
+        (entry) =>
+          html`<li>
+            <div>${entry.people.map((id) => personButton(ix.byId.get(id)))}</div>
+            <b>${textOf(entry)}</b>
+          </li>`,
+      )}
+    </ul>
+    ${entries.length > MAX_LISTED && html`<p class="hint">And others: ${entries.length - MAX_LISTED}</p>`}
+    <p class="hint">Double click a person to find them in the tree.</p>`;
+}
+
+/** What the marks mean when groups are compared. */
+const KEY = html`<p class="figures key">
+  <span><i class="dot"></i>average</span>
+  <span><i class="line"></i>from the lowest to the highest</span>
+</p>`;
+
+/** What was chosen last time, until the page is closed. `selected`: the people that were selected in the tree then. */
+const last = { chosen: [], scope: 'descendants', compare: 'none', selected: '' };
+
+/** `selected`: people selected in the tree. With nobody chosen the statistics are about everyone. */
+export function statsDialog(ix, { selected = [], onPerson }) {
+  const choice = last;
+  if (takeSelected(choice, ix, selected)) choice.compare = selected.length > 1 ? 'chosen' : 'none';
+  const measured = Object.fromEntries(Object.entries(MEASURES).map(([key, { read }]) => [key, read(ix)]));
+  const el = dialog(
+    html`<h2>Family statistics</h2>
+      ${narrowingFields(html`<div class="option extra"></div>`)}
+      <div class="stats"></div>`,
+    { className: 'page' },
+  );
+  let cards = [];
+
+  const measureCards = (ids, groups) =>
+    Object.entries(MEASURES)
+      .filter(([, { by }]) => !groups || by.includes(choice.compare))
+      .map(([key, measure]) =>
+        measureCard(key, { measure, entries: entriesOf(measured[key], ids, measure), groups }),
+      );
+  /** One bar for everyone, or a bar for each compared group. */
+  const peopleCard = (ids, groups) =>
+    countCard(ix, {
+      title: tr`Number of people`,
+      groups: groups
+        ? peopleByGroup(ids, groups, choice.compare)
+        : [{ name: tr`All together`, people: [...ids] }],
+      chart: groups ? rowBars : columns,
+      detailOf: birthYear,
+    });
+  /** Births, names and places are about everyone together, so they are left out of comparisons. */
+  const cardsOf = (ids, people) => {
+    const groups = groupsFor(ix, ids, choice);
+    if (groups) return [peopleCard(ids, groups), ...measureCards(ids, groups)].filter(Boolean);
+    return [
+      peopleCard(ids),
+      countCard(ix, {
+        title: tr`Years of birth`,
+        groups: periods(people),
+        chart: columns,
+        detailOf: birthYear,
+      }),
+      countCard(ix, {
+        title: tr`Months of birth`,
+        about: tr`Only people with a known month of birth.`,
+        groups: months(people, lang),
+        chart: columns,
+        detailOf: (p) => birthday(p, lang),
+      }),
+      ...measureCards(ids),
+      countCard(ix, { title: tr`First names`, groups: topNames(people), chart: rowBars }),
+      countCard(ix, { title: tr`Places of birth`, groups: topPlaces(people), chart: rowBars }),
+    ].filter(Boolean);
+  };
+
+  const drawStats = () => {
+    const ids = peopleIn(ix, choice.chosen, choice.scope);
+    const people = [...ids].map((id) => ix.byId.get(id));
+    cards = cardsOf(ids, people);
+    put(
+      $('.stats', el),
+      html`${choice.compare !== 'none' && KEY}
+        <div class="stat-cards">${cards.map(drawCard)}</div>
+        ${!cards.length && html`<p>There is not enough data to show.</p>`}
+        <p class="hint">
+          Only people with the needed dates are counted, so the more complete the tree, the better the
+          numbers.
+        </p>`,
+    );
+  };
+  const drawCompare = () => {
+    if (!isPossible(choice.compare, choice)) choice.compare = 'none';
+    const possible = Object.entries(COMPARISONS).filter(([key]) => isPossible(key, choice));
+    put($('.extra', el), segments('compare', tr`Compare`, possible, choice.compare));
+  };
+
+  /** The people behind a bar, or with the lowest or the highest value, cover the chart. */
+  const showBehind = (button, rowOf) => {
+    const section = button.closest('[data-card]');
+    const card = cards[section.dataset.card];
+    const behind = $('.behind', section);
+    put(behind, listOf(ix, rowOf(card), card.measure));
+    behind.hidden = false;
+    $('[data-back]', behind).focus();
+  };
+
+  onButtons($('.stats', el), {
+    row: (i, button) => showBehind(button, (card) => card.rows[i]),
+    edge: (i, button) => showBehind(button, (card) => card.edges[i]),
+    back: (_, button) => {
+      const section = button.closest('[data-card]');
+      $('.behind', section).hidden = true;
+      $('[data-row]:not(:disabled)', section).focus();
+    },
+    person: onDoubleClick((id) => {
+      el.close();
+      onPerson(id);
+    }),
+  });
+  connectNarrowing($('.choice', el), ix, choice, { onChange: drawStats, options: { compare: drawCompare } });
+}

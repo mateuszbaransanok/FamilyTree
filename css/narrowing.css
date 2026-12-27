@@ -1,0 +1,75 @@
+/* Choosing whom the statistics and the map are about. */
+/* People on the left, the options on the right: how to compare or which place to show, and below it whose relatives count. */
+.choice {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.choice .find {
+  z-index: 2;
+  margin: 0;
+}
+
+.choice .dropdown {
+  left: 0;
+  max-height: 50dvh;
+}
+
+.choice .extra {
+  grid-area: 1 / 2;
+}
+
+.choice :is(.chosen-people, .option):empty {
+  display: none;
+}
+
+.chosen-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chosen-people .pill {
+  gap: var(--space-1);
+}
+
+/* The names of both options have the same width, so their buttons start and end together. */
+.option {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.option > span {
+  color: var(--mute);
+  font-weight: 600;
+  font-size: var(--text-m);
+}
+
+.option .seg > * {
+  padding-inline: var(--space-3);
+}
+
+@media (max-width: 859px) {
+  .choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .choice .extra {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 679px) {
+  .option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .option .seg > * {
+    padding-inline: var(--space-1);
+  }
+}

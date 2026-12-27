@@ -10,6 +10,7 @@ import { changeCount, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { renderPanel } from '../person/panel.js';
 import { confirmSave, writeChanges } from '../person/save.js';
+import { statsDialog } from '../stats/stats-dialog.js';
 import { backdrop } from '../tree/backdrop.js';
 import { avatar } from '../ui/avatar.js';
 import { confirmDialog } from '../ui/dialog.js';
@@ -381,6 +382,13 @@ export class App {
         tr`No card has the account ${email} yet. Open your card, choose “Edit” and enter this address in the basic details.`,
         'note',
       );
+  }
+
+  showStats() {
+    statsDialog(this.ix, {
+      selected: this.tree.group,
+      onPerson: (id) => this.goTo(id),
+    });
   }
 
   /** A map of the people visible in the tree. `id`: whom to start with, `field`: at which of their places. */

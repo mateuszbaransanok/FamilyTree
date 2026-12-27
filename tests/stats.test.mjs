@@ -1,0 +1,154 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildIndex } from '../js/family/family-index.js';
+import { peopleIn } from '../js/person/scope.js';
+import { COMPARISONS, groupsFor, peopleByGroup, isPossible } from '../js/stats/groups.js';
+import { birthYear, birthday, periods, topNames } from '../js/stats/counts.js';
+import { MEASURES, entriesOf, ranges, summary, yearsBetween } from '../js/stats/measures.js';
+
+const person = (id, sex, birth_date, more = {}) => ({
+  id,
+  first_name: id,
+  last_name: '',
+  sex,
+  birth_date,
+  ...more,
+});
+const child = (child_id, ...parents) => parents.map((parent_id) => ({ parent_id, child_id }));
+
+const people = [
+  person('Jan', 'M', '1900-05-10', { last_name: 'Zamojski', death_date: '1980-05-09', deceased: true }),
+  person('Ewa', 'F', '1908', {
+    last_name: 'Zamojska',
+    birth_name: 'Lis',
+    death_date: '1970',
+    deceased: true,
+  }),
+  person('Adam', 'M', '1930-02-01', { last_name: 'Zamojski' }),
+  person('Ola', 'F', '1934-08-01', { last_name: 'Kot', birth_name: 'Zamojska' }),
+  person('Iga', 'F', '1932', { last_name: 'Zamojska', birth_name: 'Wilk' }),
+  person('Leon', 'M', '1960-01-15', { last_name: 'Zamojski' }),
+  person('Nina', 'F', '', { last_name: 'Zamojska' }),
+];
+const ix = buildIndex({
+  people,
+  parentChild: [
+    ...child('Adam', 'Jan', 'Ewa'),
+    ...child('Ola', 'Jan', 'Ewa'),
+    ...child('Leon', 'Adam', 'Iga'),
+    ...child('Nina', 'Leon'),
+  ],
+  partnerships: [
+    { a_id: 'Jan', b_id: 'Ewa', kind: 'marriage' },
+    { a_id: 'Adam', b_id: 'Iga', kind: 'marriage' },
+  ],
+});
+const valuesOf = (key) =>
+  MEASURES[key]
+    .read(ix)
+    .map(({ value }) => value)
+    .sort((a, b) => a - b);
+
+test('years between dates are exact when the months are known', () => {
+  assert.equal(Math.floor(yearsBetween('1900-05-10', '1980-05-09')), 79);
+  assert.equal(Math.floor(yearsBetween('1900-05-10', '1980-05-10')), 80);
+  assert.equal(yearsBetween('1900', '1980-05-10'), 80);
+  assert.equal(yearsBetween('', '1980'), null);
+});
+
+test('measures use only the dates that are known', () => {
+  assert.deepEqual(valuesOf('life'), [62, 79]);
+  assert.deepEqual(valuesOf('coupleGap'), [2, 8]);
+  assert.deepEqual(valuesOf('siblingGap'), [4]);
+  assert.deepEqual(valuesOf('firstChild'), [22, 28, 29, 29]);
+  assert.deepEqual(valuesOf('childCount'), [1, 1, 1, 2, 2]);
+  assert.deepEqual(valuesOf('grandchildCount'), [1, 1, 1, 1]);
+  assert.deepEqual(valuesOf('partnerCount'), [1, 1, 1, 1]);
+  assert.deepEqual(valuesOf('siblingSpan'), []);
+});
+
+test('impossible values are left out', () => {
+  const wrong = [
+    person('a', 'M', '1950', { death_date: '1900', deceased: true }),
+    person('b', 'M', '1700', { death_date: '1950', deceased: true }),
+  ];
+  assert.deepEqual(MEASURES.life.read(buildIndex({ people: wrong, parentChild: [], partnerships: [] })), []);
+});
+
+test('a couple counts when one of the two is among the chosen people', () => {
+  const all = MEASURES.coupleGap.read(ix);
+  assert.equal(entriesOf(all, new Set(['Ewa']), MEASURES.coupleGap).length, 1);
+  assert.equal(entriesOf(MEASURES.life.read(ix), new Set(['Ewa']), MEASURES.life).length, 1);
+});
+
+test('ranges have round limits, no gaps, and hold every entry once', () => {
+  const entries = [3, 17, 18, 44, 95].map((value) => ({ value }));
+  const bins = ranges(entries);
+  assert.equal(bins.flatMap((bin) => bin.entries).length, entries.length);
+  bins.slice(1).forEach((bin, i) => assert.equal(bin.from, bins[i].to + 1));
+  assert.ok(bins.every(({ from }) => from % 10 === 0));
+  assert.deepEqual(ranges([]), []);
+  assert.deepEqual(summary(entries), { count: 5, least: 3, most: 95, median: 18, average: 35.4 });
+});
+
+test('whom to count: ancestors, descendants, all relatives', () => {
+  const ids = (chosen, scope) => [...peopleIn(ix, chosen, scope)].sort();
+  assert.deepEqual(ids(['Leon'], 'ancestors'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon']);
+  assert.deepEqual(ids(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
+  assert.deepEqual(ids(['Ola'], 'relatives'), ['Adam', 'Ewa', 'Jan', 'Leon', 'Nina', 'Ola']);
+  assert.equal(ids([], 'relatives').length, people.length);
+});
+
+test('groups to compare', () => {
+  const all = peopleIn(ix, [], 'relatives');
+  const groups = (compare, chosen = []) =>
+    groupsFor(ix, all, { compare, chosen, scope: 'relatives' })?.map(({ name, ids }) => [name, ids.size]);
+  assert.equal(groups('none'), undefined);
+  assert.deepEqual(groups('sex'), [
+    ['Women', 4],
+    ['Men', 3],
+  ]);
+  const withoutJoiners = ([name, size]) => [name.replaceAll('\u2060', ''), size];
+  assert.deepEqual(groups('generation').map(withoutJoiners), [
+    ['Generation 1 (1900–1908)', 2],
+    ['Generation 2 (1930–1934)', 3],
+    ['Generation 3 (1960)', 1],
+    ['Generation 4', 1],
+  ]);
+  // Zamojski and Zamojska are one family; a wife without a birth surname would not count.
+  assert.deepEqual(groups('family')[0], ['Zamojski', 5]);
+  assert.equal(isPossible('chosen', { chosen: ['Jan'] }), false);
+  assert.equal(isPossible('chosen', { chosen: ['Jan', 'Ola'] }), true);
+});
+
+test('counts of births and names', () => {
+  assert.deepEqual(
+    periods(people).map(({ label, people: ids }) => [label, ids.length]),
+    [[1900, 2], [1910, 0], [1920, 0], [1930, 3], [1940, 0], [1950, 0], [1960, 1]], // prettier-ignore
+  );
+  const long = periods(['1700', '1990'].map((birth_date, id) => ({ id, birth_date })));
+  assert.ok(long.length <= 10);
+  const names = ['Anna Maria', 'anna', 'Piotr', ''].map((first_name, id) => ({ id, first_name }));
+  assert.deepEqual(topNames(names)[0].people, [0, 1]);
+  // The oldest first, and people with the same birthday next to each other.
+  assert.ok(birthYear({ birth_date: '1900' }).value > birthYear({ birth_date: '1950' }).value);
+  const [a, b] = ['1900-05-10', '1980-05-10'].map((birth_date) => birthday({ birth_date }, 'en'));
+  assert.deepEqual(a, b);
+  assert.equal(a.text, 'May 10');
+  assert.equal(birthday({ birth_date: '1980-05' }, 'en').text, '');
+});
+
+test('each comparison has charts that tell something, and knows its own names', () => {
+  const known = Object.keys(COMPARISONS).filter((key) => key !== 'none');
+  for (const { by } of Object.values(MEASURES)) assert.ok(by.every((key) => known.includes(key)));
+  for (const key of known) assert.ok(Object.values(MEASURES).some(({ by }) => by.includes(key)));
+  assert.ok(!MEASURES.coupleGap.by.includes('sex'));
+});
+
+test('people outside every group are counted too', () => {
+  const women = [{ name: 'Women', ids: new Set(['a']) }];
+  const rows = (compare) => peopleByGroup(new Set(['a', 'b']), women, compare);
+  assert.deepEqual(rows('sex').map((row) => row.people), [['a'], ['b']]); // prettier-ignore
+  assert.notEqual(rows('sex')[1].name, rows('family')[1].name);
+  assert.equal(peopleByGroup(new Set(['a']), women, 'sex').length, 1);
+});

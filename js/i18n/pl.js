@@ -86,6 +86,8 @@ export const PL = {
   'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree. Double-click the background to zoom in there.':
     'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
+  Statistics: 'Statystyki',
+  'Family statistics': 'Statystyki rodziny',
   'The text could not be loaded.': 'Nie udało się wczytać tekstu.',
   'Open it on a separate page': 'Otwórz go na osobnej stronie',
   'Minus and plus': 'Minus i plus',
@@ -731,6 +733,83 @@ export const PL = {
   ', relationship: {0}': ', związek: {0}',
   'At most {0} cards are shown at once to keep the page fast. Collapse some branches or double-click the person you want to start from.':
     'Naraz widać najwyżej {0} kart, żeby strona działała płynnie. Zwiń część gałęzi albo kliknij dwa razy osobę, od której chcesz zacząć drzewo.',
+
+  // Statistics
+  'Generation {0}': 'Pokolenie {0}',
+  'From the oldest generation to the youngest, with the years of birth':
+    'Od najstarszego pokolenia do najmłodszego, z latami urodzenia',
+  'Number of people': 'Liczba osób',
+  Others: 'Pozostali',
+  'Sex not given': 'Bez podanej płci',
+  average: 'średnia',
+  'from the lowest to the highest': 'od najmniejszej do największej wartości',
+  Scope: 'Zakres',
+  'The chosen person and the whole kin: ancestors, descendants, siblings, cousins, but no partners from other families':
+    'Wybrana osoba i cała rodzina po przodkach: rodzice, dziadkowie, rodzeństwo, kuzyni, dzieci, ale bez partnerów z innych rodzin',
+  'The chosen person, their parents, grandparents and all the earlier generations':
+    'Wybrana osoba, jej rodzice, dziadkowie i wszystkie wcześniejsze pokolenia',
+  'The chosen person, their children, grandchildren and all the next generations':
+    'Wybrana osoba, jej dzieci, wnuki i wszystkie następne pokolenia',
+  'Everyone counted together, without comparing': 'Wszyscy liczeni razem, bez porównywania',
+  'Women next to men': 'Kobiety obok mężczyzn',
+  'People with the same birth surname, the largest families first':
+    'Osoby o tym samym nazwisku rodowym, od największego rodu',
+  'The chosen people next to one another, each with their own descendants, ancestors or relatives':
+    'Wybrane osoby obok siebie, każda ze swoimi potomkami, przodkami albo krewnymi',
+  Average: 'Średnio',
+  'Years of birth': 'Lata urodzenia',
+  'Months of birth': 'Miesiące urodzenia',
+  'First names': 'Imiona',
+  'Places of birth': 'Miejsca urodzenia',
+  'Age at the first child': 'Wiek przy pierwszym dziecku',
+  'How old the biological parents were when it was born.':
+    'Ile lat mieli rodzice biologiczni, gdy się urodziło.',
+  'Gap between children': 'Przerwa między dziećmi',
+  'Years from one child to the next one of the same parents.':
+    'Ile lat minęło od jednego dziecka do następnego tych samych rodziców.',
+  'From the first to the last child': 'Od pierwszego do ostatniego dziecka',
+  'Years between the oldest and the youngest, when the same parents have at least three children.':
+    'Ile lat dzieli najstarsze i najmłodsze, gdy ci sami rodzice mają co najmniej troje dzieci.',
+  'There is not enough data to show.': 'Za mało danych, żeby coś pokazać.',
+  'Double click a person to find them in the tree.': 'Kliknij osobę dwa razy, żeby znaleźć ją w drzewie.',
+  'Number of grandchildren': 'Liczba wnuków',
+  'Only people who have any.': 'Tylko osoby, które mają wnuki.',
+  'Number of relationships': 'Liczba związków',
+  'Marriages, partners and parents of the same child.': 'Małżeństwa, partnerzy i rodzice wspólnego dziecka.',
+  Least: 'Najmniej',
+  Most: 'Najwięcej',
+  Relatives: 'Krewni',
+  Ancestors: 'Przodkowie',
+  'All together': 'Razem',
+  Families: 'Rody',
+  People: 'Osoby',
+  'Narrow down to a person': 'Zawęź do wybranej osoby',
+  'Back to the chart': 'Wróć do wykresu',
+  '“Statistics” at the top shows charts: length of life, age differences in couples and between siblings, number of children and grandchildren, names and places. Choose one or more people to count only their relatives, ancestors or descendants, and compare women and men, generations or families. Click a bar, or “Least” and “Most”, to see who is behind it, and double click a person to find them in the tree. Everything is counted in your browser.':
+    '„Statystyki” na górze pokazują wykresy: długość życia, różnice wieku w parach i między rodzeństwem, liczbę dzieci i wnuków, imiona i miejsca. Wybierz jedną lub kilka osób, żeby liczyć tylko ich krewnych, przodków albo potomków, i porównaj kobiety i mężczyzn, pokolenia albo rody. Kliknij słupek albo „Najmniej” i „Najwięcej”, żeby zobaczyć, kogo dotyczy, a osobę dwa razy, żeby znaleźć ją w drzewie. Wszystko liczy Twoja przeglądarka.',
+  'Length of life': 'Długość życia',
+  'People who have died, with both dates known.': 'Zmarli, u których znane są obie daty.',
+  'Age of the living': 'Wiek żyjących',
+  'How old they are today.': 'Ile mają dziś lat.',
+  'Age difference in couples': 'Różnica wieku w parze',
+  'Married couples, partners and parents of the same child.':
+    'Małżeństwa, partnerzy i rodzice wspólnego dziecka.',
+  'Number of children': 'Liczba dzieci',
+  'Only people who have any children in the tree.': 'Tylko osoby, które mają w drzewie jakieś dzieci.',
+  Descendants: 'Potomkowie',
+  Women: 'Kobiety',
+  Men: 'Mężczyźni',
+  Generations: 'Pokolenia',
+  '{0}: {1}': '{0}: {1}',
+  '{0}: on average {1}, from {2} to {3}': '{0}: średnio {1}, od {2} do {3}',
+  'Entries: {0}': 'Przypadków: {0}',
+  'The man is older: {0}, the woman: {1}.': 'Mężczyzna jest starszy: {0}, kobieta: {1}.',
+  'And others: {0}': 'I inni: {0}',
+  'Remove from the choice': 'Usuń z wyboru',
+  Compare: 'Porównaj',
+  'Only people with a known month of birth.': 'Tylko osoby, u których znany jest miesiąc urodzenia.',
+  'Only people with the needed dates are counted, so the more complete the tree, the better the numbers.':
+    'Liczone są tylko osoby z potrzebnymi datami, więc im pełniejsze drzewo, tym lepsze liczby.',
 
   // Shared elements
   'Crop the photo': 'Wybierz fragment zdjęcia',

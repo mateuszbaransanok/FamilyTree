@@ -45,6 +45,14 @@ export const helpText = () =>
       from the map. You can mark the exact spot of a grave while editing, with the button below the place of
       burial.
     </dd>
+    <dt>Statistics</dt>
+    <dd>
+      “Statistics” at the top shows charts: length of life, age differences in couples and between siblings,
+      number of children and grandchildren, names and places. Choose one or more people to count only their
+      relatives, ancestors or descendants, and compare women and men, generations or families. Click a bar, or
+      “Least” and “Most”, to see who is behind it, and double click a person to find them in the tree.
+      Everything is counted in your browser.
+    </dd>
     <dt>Minus and plus</dt>
     <dd>
       They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest
