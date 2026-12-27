@@ -86,6 +86,8 @@ export const PL = {
   'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree. Double-click the background to zoom in there.':
     'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
+  'The text could not be loaded.': 'Nie udało się wczytać tekstu.',
+  'Open it on a separate page': 'Otwórz go na osobnej stronie',
   'Minus and plus': 'Minus i plus',
   'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
     'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Przy włączonym „Pojedynczo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
@@ -438,8 +440,8 @@ export const PL = {
   // Maps
   'The map could not be loaded. Check your internet connection and refresh the page.':
     'Nie udało się wczytać mapy. Sprawdź internet i odśwież stronę.',
-  'Directions to the grave': 'Prowadź do grobu',
   'Open in Google Maps': 'Otwórz w Mapach Google',
+  'Directions to the grave': 'Prowadź do grobu',
   'not found: {0}': 'nie znaleziono: {0}',
   'no place given': 'nie podano miejsca',
   'Not shown on the map: {1}': 'Nie widać na mapie: {1}',
@@ -477,8 +479,8 @@ export const PL = {
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Open your card, choose “Edit” and enter this address in the basic details.':
     'Żadna karta nie ma jeszcze konta {0}. Otwórz swoją kartę, wybierz „Edytuj” i wpisz ten adres w podstawowych danych.',
-  'The button in the bottom right corner shows the people currently visible in the tree, each at the first known place: burial (only the deceased), residence or birth. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the button below the place of burial.':
-    'Przycisk w prawym dolnym rogu pokazuje osoby widoczne teraz w drzewie, każdą w pierwszym znanym miejscu: pochówku (tylko zmarli), zamieszkania albo urodzenia. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem pod miejscem pochówku.',
+  '“Map” at the top shows the people currently visible in the tree, each at the first known place: burial (only the deceased), residence or birth. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the button below the place of burial.':
+    '„Mapa” na górze pokazuje osoby widoczne teraz w drzewie, każdą w pierwszym znanym miejscu: pochówku (tylko zmarli), zamieszkania albo urodzenia. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem pod miejscem pochówku.',
 
   // Person card and editing
   Standard: 'Zwykła',
@@ -635,13 +637,13 @@ export const PL = {
   '({1}). You will settle the differences next, while editing.':
     '({1}). Różnice rozstrzygniesz potem w edycji.',
   'first name, surname or year': 'imię, nazwisko albo rok',
+  'Choose a person': 'Wybierz osobę',
   Parents: 'Rodzice',
   'parent|to add': 'rodzica',
   Partners: 'Partnerzy',
   'partner|to add': 'partnera',
   Children: 'Dzieci',
   'Already in the tree': 'Jest już w drzewie',
-  'Choose a person': 'Wybierz osobę',
   'date or year': 'data lub rok',
   'Other parent': 'Drugi rodzic',
   'I don’t know / someone else': 'Nie wiem / ktoś inny',

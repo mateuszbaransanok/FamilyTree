@@ -9,6 +9,7 @@ import { relativeDialog } from '../person/relative-dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
+import { pageLinks } from './info-dialog.js';
 import { preferenceButtons } from './preferences.js';
 
 function showGate(app, title, body, handlers = {}) {
@@ -44,9 +45,7 @@ export function loginGate(app) {
       </button>
       ${knownEmail && html`<button class="btn quiet" data-other>Use another account</button>`}
       <p class="muted">This site can only see tree files, not the rest of your Drive.</p>
-      <nav class="page-links muted">
-        <a href="about.html">About the app</a><a href="privacy.html">Privacy policy</a>
-      </nav>`,
+      ${pageLinks}`,
     {
       google: (_, button) =>
         busy(button, async () => {

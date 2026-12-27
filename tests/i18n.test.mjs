@@ -15,6 +15,7 @@ const ACCEPTED = {
   'files/people-pool.js': ['Enter'],
   'main.js': ['Escape', '.find input'],
   'map/place-field.js': ['Enter', 'Escape', 'Tab'],
+  'map/map-dialog.js': ['page map-dialog'],
   'map/pin-picker.js': ['pin town'],
   'map/place-dialog.js': ['Enter'],
   'tree/tree-view.js': ['card ghost'],

@@ -1,4 +1,5 @@
 import { App } from './app/app.js';
+import { connectPageLinks } from './app/info-dialog.js';
 import { connectPreferences } from './app/preferences.js';
 import { changeCount } from './person/commit.js';
 import { $ } from './ui/dom.js';
@@ -8,6 +9,7 @@ $('#fonts').media = 'all';
 const root = $('#app');
 const app = new App(root);
 connectPreferences(root, () => app.leaveEdit());
+connectPageLinks();
 connectFormKeys();
 
 addEventListener('keydown', (event) => {

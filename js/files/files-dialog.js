@@ -15,8 +15,7 @@ import { shareDialog } from './share-dialog.js';
 import { unlockEditing } from './unlock-editing.js';
 
 const content = (data) =>
-  html`<h2>Files</h2>
-    <p class="muted">
+  html`<p class="muted">
       ${
         data.files.length > 1
           ? tr`The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.`
@@ -46,8 +45,8 @@ async function isReadable(drive, id) {
 /** The only place to manage files: adding, creating, ordering, access, the sheet itself and removing from the list. */
 export function filesDialog(app) {
   const { store } = app;
-  const el = dialog(html`<div data-body></div>`, { className: 'wide' });
-  const body = $('[data-body]', el);
+  const el = dialog(html`<h2>Files</h2>`, { className: 'wide' });
+  const body = $('.dialog-body', el);
   const fileById = (id) => app.data.files.find((file) => file.id === id);
 
   const draw = () => {

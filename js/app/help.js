@@ -1,114 +1,103 @@
 import { MAX_CARDS } from '../tree/plan.js';
-import { dialog } from '../ui/dialog.js';
 import { html } from '../ui/dom.js';
 
-export const helpDialog = () =>
-  dialog(
-    html`<h2>Help</h2>
-      <dl class="help">
-        <dt>Person card</dt>
-        <dd>
-          Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with
-          the X or by pulling it down.
-        </dd>
-        <dt>Editing</dt>
-        <dd>
-          The “Edit” button in the top right corner of the tree turns on editing for every card. Change as
-          many people as you like, then choose “Save”. A green pencil marks changed people and a green plus
-          marks new ones. The arrows undo and redo one step at a time and show the person it was about.
-          Nothing goes to the files until you save.
-        </dd>
-        <dt>Your avatar at the top</dt>
-        <dd>
-          Moves the tree to you, if the Google account you sign in with is entered on your card. When you are
-          in the tree in several places, each click moves on to the next one.
-        </dd>
-        <dt>Person’s photo</dt>
-        <dd>
-          While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the
-          face. Only the crop is saved, so keep the original.
-        </dd>
-        <dt>Labels under people</dt>
-        <dd>
-          They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone
-          else and they all change. When no one is selected, there are no labels.
-        </dd>
-        <dt>The whole tree and one person’s tree</dt>
-        <dd>
-          Everyone is shown at first: parents at the bottom and their children above them. Families with no
-          link yet stand side by side. Double-click an avatar to show only that person and their descendants;
-          a click on the greyed-out parents goes one generation back. The logo at the top brings back the
-          whole tree. Double-click the background to zoom in there.
-        </dd>
-        <dt>Map</dt>
-        <dd>
-          The button in the bottom right corner shows the people currently visible in the tree, each at the
-          first known place: burial (only the deceased), residence or birth. Places are found by name, and
-          only the names of places are sent to the map search. While you type a place, suggestions appear:
-          chosen lately, already in the family and from the map. You can mark the exact spot of a grave while
-          editing, with the button below the place of burial.
-        </dd>
-        <dt>Minus and plus</dt>
-        <dd>
-          They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest
-          generation and “Expand” gives everyone one more. With “One at a time” on, opening one couple’s
-          children collapses all other couples at the same level, also in the families next to it. At most
-          ${MAX_CARDS} cards are shown at once. A family member has a solid circle and their partners a dashed
-          one. When a marriage joins two families, the children appear in one of them and the couple has a
-          plus in the other.
-        </dd>
-        <dt>Timeline</dt>
-        <dd>
-          “View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of
-          birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors
-          and descendants, and “Expand” brings back one generation on both sides. “One at a time” leaves only
-          the ancestors and descendants of the selected people.
-        </dd>
-        <dt>Several people at once</dt>
-        <dd>
-          On the timeline on a computer, click avatars holding Ctrl, or Cmd on a Mac. With “One at a time” on,
-          you will see the families of all of them. Another such click removes a person. This does not work
-          while editing.
-        </dd>
-        <dt>Files</dt>
-        <dd>
-          A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove
-          them from the list and set their order. The plus next to a file copies people into it from the
-          others. When data differs, the file higher on the list wins. While editing a card you tick the files
-          to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the
-          link can do, invite people and answer requests for access.
-        </dd>
-        <dt>The same person in two files</dt>
-        <dd>
-          The site joins entries that have the same e-mail address, or the same first name, birth surname (the
-          usual one if it is missing), year or date of birth, and place of birth. A year matches a full date,
-          one first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different
-          people would fit.
-        </dd>
-        <dt>Joining and separating by hand</dt>
-        <dd>
-          To join two entries of one person, choose “Link to another entry of this person” while editing, find
-          the other one, choose the correct data and save. Two entries in one file are joined the same way:
-          one stays, with the relatives of both. To separate two people, tick only one file while editing and
-          correct in it the data the site joined them by.
-        </dd>
-        <dt>Triangle with an exclamation mark</dt>
-        <dd>
-          In the tree it marks people whose data differs between files, even if only in a note, a photo or how
-          exact a date is. While editing, choose the correct value under the field and save. In “Files” it
-          marks a sheet with entries to fix and opens their list.
-        </dd>
-        <dt>Sheet</dt>
-        <dd>
-          You can also edit the data directly in Google Sheets. Then refresh this page. In the relationships
-          tab, “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In
-          the sheet you can also restore an earlier version (File > Version history), make a copy or download
-          an Excel file.
-        </dd>
-      </dl>
-      <nav class="page-links muted">
-        <a href="about.html" target="_blank">About the app</a>
-        <a href="privacy.html" target="_blank">Privacy policy</a>
-      </nav> `,
-    { className: 'wide' },
-  );
+export const helpText = () =>
+  html`<dl class="help">
+    <dt>Person card</dt>
+    <dd>
+      Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with the X
+      or by pulling it down.
+    </dd>
+    <dt>Editing</dt>
+    <dd>
+      The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many
+      people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new
+      ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the
+      files until you save.
+    </dd>
+    <dt>Your avatar at the top</dt>
+    <dd>
+      Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in
+      the tree in several places, each click moves on to the next one.
+    </dd>
+    <dt>Person’s photo</dt>
+    <dd>
+      While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the face.
+      Only the crop is saved, so keep the original.
+    </dd>
+    <dt>Labels under people</dt>
+    <dd>
+      They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone else
+      and they all change. When no one is selected, there are no labels.
+    </dd>
+    <dt>The whole tree and one person’s tree</dt>
+    <dd>
+      Everyone is shown at first: parents at the bottom and their children above them. Families with no link
+      yet stand side by side. Double-click an avatar to show only that person and their descendants; a click
+      on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree.
+      Double-click the background to zoom in there.
+    </dd>
+    <dt>Map</dt>
+    <dd>
+      “Map” at the top shows the people currently visible in the tree, each at the first known place: burial
+      (only the deceased), residence or birth. Places are found by name, and only the names of places are sent
+      to the map search. While you type a place, suggestions appear: chosen lately, already in the family and
+      from the map. You can mark the exact spot of a grave while editing, with the button below the place of
+      burial.
+    </dd>
+    <dt>Minus and plus</dt>
+    <dd>
+      They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest
+      generation and “Expand” gives everyone one more. With “One at a time” on, opening one couple’s children
+      collapses all other couples at the same level, also in the families next to it. At most ${MAX_CARDS}
+      cards are shown at once. A family member has a solid circle and their partners a dashed one. When a
+      marriage joins two families, the children appear in one of them and the couple has a plus in the other.
+    </dd>
+    <dt>Timeline</dt>
+    <dd>
+      “View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of
+      birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and
+      descendants, and “Expand” brings back one generation on both sides. “One at a time” leaves only the
+      ancestors and descendants of the selected people.
+    </dd>
+    <dt>Several people at once</dt>
+    <dd>
+      On the timeline on a computer, click avatars holding Ctrl, or Cmd on a Mac. With “One at a time” on, you
+      will see the families of all of them. Another such click removes a person. This does not work while
+      editing.
+    </dd>
+    <dt>Files</dt>
+    <dd>
+      A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them
+      from the list and set their order. The plus next to a file copies people into it from the others. When
+      data differs, the file higher on the list wins. While editing a card you tick the files to save to, and
+      the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite
+      people and answer requests for access.
+    </dd>
+    <dt>The same person in two files</dt>
+    <dd>
+      The site joins entries that have the same e-mail address, or the same first name, birth surname (the
+      usual one if it is missing), year or date of birth, and place of birth. A year matches a full date, one
+      first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different people
+      would fit.
+    </dd>
+    <dt>Joining and separating by hand</dt>
+    <dd>
+      To join two entries of one person, choose “Link to another entry of this person” while editing, find the
+      other one, choose the correct data and save. Two entries in one file are joined the same way: one stays,
+      with the relatives of both. To separate two people, tick only one file while editing and correct in it
+      the data the site joined them by.
+    </dd>
+    <dt>Triangle with an exclamation mark</dt>
+    <dd>
+      In the tree it marks people whose data differs between files, even if only in a note, a photo or how
+      exact a date is. While editing, choose the correct value under the field and save. In “Files” it marks a
+      sheet with entries to fix and opens their list.
+    </dd>
+    <dt>Sheet</dt>
+    <dd>
+      You can also edit the data directly in Google Sheets. Then refresh this page. In the relationships tab,
+      “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In the sheet
+      you can also restore an earlier version (File > Version history), make a copy or download an Excel file.
+    </dd>
+  </dl>`;

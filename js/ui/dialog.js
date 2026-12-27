@@ -2,10 +2,16 @@ import { tr } from '../i18n/i18n.js';
 import { $, $$, html, put } from './dom.js';
 import { icon } from './icons.js';
 
+/** `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. */
 export function dialog(content, { className = '' } = {}) {
   const el = document.createElement('dialog');
   el.className = className;
   put(el, html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>${content}`);
+  const [, , ...rest] = el.children;
+  const body = document.createElement('div');
+  body.className = 'dialog-body';
+  body.append(...rest);
+  el.append(body);
   el.addEventListener('click', (event) => event.target.closest('[data-close]') && el.close());
   el.addEventListener('close', () => el.remove());
   document.body.append(el);

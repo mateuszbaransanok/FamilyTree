@@ -470,10 +470,6 @@ main:has(.panel[hidden]) {
   pointer-events: auto;
 }
 
-.overlay .floating-button {
-  margin-left: auto;
-}
-
 .edit-bar {
   --gap: var(--space-4);
   position: absolute;
@@ -482,7 +478,6 @@ main:has(.panel[hidden]) {
   z-index: 1;
 }
 
-/* "Map" and "Edit" stand one above the other, so they are equally wide. */
 .floating-button {
   justify-content: center;
   width: 128px;
@@ -495,11 +490,6 @@ main:has(.panel[hidden]) {
 
 .floating-button .i {
   color: var(--b);
-}
-
-/* When even the icons do not fit, the map button goes above the bar. */
-.overlay[data-fit='compact'] {
-  flex-wrap: wrap-reverse;
 }
 
 .toolbar {
@@ -578,7 +568,6 @@ main:has(.panel[hidden]) {
   padding: 0;
 }
 
-.overlay:not([data-fit='full']) .floating-button,
 .overlay:not([data-fit='full']) ~ .edit-bar .floating-button {
   width: calc(var(--control) + 10px);
   padding: 0;

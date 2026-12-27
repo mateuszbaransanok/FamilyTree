@@ -15,6 +15,7 @@ const browser = [
   'Blob',
   'Response',
   'FileReader',
+  'DOMParser',
   'CSS',
   'ResizeObserver',
   'MutationObserver',

@@ -71,13 +71,6 @@
 }
 
 /* ---- Map dialog ---- */
-.map-dialog {
-  width: calc(100vw - 48px);
-  max-width: none;
-  height: calc(100dvh - 48px);
-  max-height: none;
-}
-
 .map-box {
   position: relative;
   display: grid;
@@ -118,13 +111,6 @@
 .map-info ul {
   max-height: 24dvh;
   overflow: auto;
-}
-
-@media (max-width: 679px) {
-  .map-dialog {
-    width: calc(100vw - 16px);
-    height: calc(100dvh - 16px);
-  }
 }
 
 /* ---- Pins with faces ---- */

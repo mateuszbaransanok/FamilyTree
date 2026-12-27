@@ -167,11 +167,16 @@
   display: inline;
 }
 
-.top[data-fit='full'] .me .label {
+.top:is([data-fit='full'], [data-fit='main']) .me .label {
   display: none;
 }
 
-.top[data-fit='full'] .menu-items :is(button, summary):not(.chip, .me) {
+/* With less room only the names of the windows stay. */
+.top[data-fit='main'] :is([data-theme-switch], .lang summary, [data-out]) .label {
+  display: none;
+}
+
+.top:is([data-fit='full'], [data-fit='main']) .menu-items :is(button, summary):not(.chip, .me) {
   padding: 0 10px;
 }
 

@@ -10,13 +10,13 @@ import { icon } from '../ui/icons.js';
 import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
-import { helpDialog } from './help.js';
+import { infoDialog } from './info-dialog.js';
 import { preferenceButtons } from './preferences.js';
 import { followActions } from './undo.js';
 import { connectViewMenu, viewButton, viewMenu } from './view-menu.js';
 
-const menuButton = (name, iconName, label) =>
-  html`<button data-${name} title="${label}" aria-label="${label}">
+const menuButton = (name, iconName, label, hint = label) =>
+  html`<button data-${name} title="${hint}" aria-label="${label}">
     ${icon(iconName)}<span class="label">${label}</span>
   </button>`;
 
@@ -32,6 +32,7 @@ const topbar = () =>
         ${icon('menu')}
       </button>
       <div class="menu-items" id="menu-items" popover>
+        ${menuButton('map', 'pin', tr`Map`, tr`Map of the people visible in the tree`)}
         ${menuButton('files', 'table', tr`Files`)} ${menuButton('help', 'help', tr`Help`)}
         ${preferenceButtons()} ${menuButton('out', 'out', tr`Sign out`)}
         <button class="me" data-me></button>
@@ -114,17 +115,7 @@ export function renderShell(app) {
           tabindex="0"
           aria-label="Family tree. Arrow keys move it, plus and minus zoom."
         ></div>
-        <div class="overlay">
-          ${toolbar()}
-          <button
-            class="floating floating-button"
-            data-map
-            aria-label="Map"
-            title="Map of the people visible in the tree"
-          >
-            ${icon('pin')}<span class="label">Map</span>
-          </button>
-        </div>
+        <div class="overlay">${toolbar()}</div>
         ${viewMenu()}
         <div class="edit-bar" hidden></div>
         <aside class="panel" hidden aria-label="Person card"></aside>
@@ -161,16 +152,16 @@ export function renderShell(app) {
   onButtons(topBar, {
     whole: () => app.leaving(() => app.showWhole()),
     files: () => app.outsideEdit(() => filesDialog(app)),
-    help: helpDialog,
+    map: () => app.leaving(() => app.showMap()),
+    help: () => infoDialog(),
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });
   items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
-  fitBar(topBar, ['full', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
+  fitBar(topBar, ['full', 'main', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
   fitBar($('.overlay'), ['full', 'icons', 'compact']);
   // Never settles, because the page is about to go away.
   refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));
-  $('[data-map]').onclick = () => app.leaving(() => app.showMap());
   connectSearch($('.find'), {
     people: () => [...app.ix.byId.values()],
     onPick: (id) => app.leaving(() => app.goTo(id)),
