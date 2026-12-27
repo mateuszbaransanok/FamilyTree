@@ -49,18 +49,11 @@ const confirmSkip = ({ step, message }) =>
   );
 
 /** Some files are already saved, so the rest just needs finishing. */
-async function finishWriting(store, { rest, message }) {
-  const again = await confirmDialog(tr`Saving is not finished`, message, tr`Try again`, {
+const confirmFinishing = ({ message }) =>
+  confirmDialog(tr`Saving is not finished`, message, tr`Try again`, {
     back: tr`Skip the rest`,
     kind: 'primary',
   });
-  if (!again) return;
-  try {
-    await during(tr`Saving changes…`, () => store.writeAll(rest));
-  } catch (error) {
-    await finishWriting(store, { rest: error.rest || rest, message: error.message });
-  }
-}
 
 /** Returns new IDs of people (old → new), or null when the user prefers to go back to editing. */
 export async function writeChanges(store, forced = new Set(), skipped = new Set()) {
@@ -69,8 +62,9 @@ export async function writeChanges(store, forced = new Set(), skipped = new Set(
     toast(tr`Changes saved.`);
     return renamed;
   } catch (error) {
-    if (error.rest) {
-      await finishWriting(store, error);
+    if (error.isPartial) {
+      if (await confirmFinishing(error)) return writeChanges(store, forced, skipped);
+      store.forgetEdits();
       return new Map();
     }
     if (!error.step) throw error;

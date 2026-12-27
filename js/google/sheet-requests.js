@@ -3,6 +3,7 @@ import { TABS } from '../sheet/tabs.js';
 import { toGrids } from '../sheet/write.js';
 
 const SPARE_ROWS = 100;
+const MAX_SAVES = 10; // marks kept in the sheet, so that a few saves by others do not push mine out
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export const tabProperties = (key, { rowCount = 200, columnCount = HEAD[key].length } = {}) => ({
@@ -73,9 +74,12 @@ function cellsRequest(key, sheetId, rows, old, { rows: endRowIndex, columns: end
   };
 }
 
-/** Only the tabs that changed or have spare columns. */
-export function writeRequests(tree, { grids, keep, tabs }) {
-  const next = toGrids(tree, keep);
+/** Only the tabs that changed or have spare columns. `mark`: left in the sheet together with the changes, see siteGrid. */
+export function writeRequests(tree, { grids, keep, tabs }, mark) {
+  const plain = toGrids(tree, keep);
+  const isChanged = Object.keys(TABS).some((key) => !same(plain[key], grids[key] || []));
+  const saves = [...(keep.saves || []), mark].slice(-MAX_SAVES);
+  const next = isChanged ? toGrids(tree, { ...keep, saves }) : plain;
   return Object.keys(TABS).flatMap((key) => {
     const rows = next[key];
     const old = grids[key] || [];

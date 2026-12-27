@@ -1,6 +1,6 @@
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
-import { fromGrids } from '../sheet/read.js';
+import { fromGrids, readSettings } from '../sheet/read.js';
 import { TABS, trimGrid } from '../sheet/tabs.js';
 import { GoogleClient } from './client.js';
 import { DRIVE_FILES, SHEET_MIME } from './drive-api.js';
@@ -12,6 +12,7 @@ const SPREADSHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 const TAB_FIELDS = 'sheetId,title,gridProperties(rowCount,columnCount)';
 
 const spreadsheetUrl = (id) => `${SPREADSHEETS}/${encodeURIComponent(id)}`;
+const newMark = () => Math.random().toString(36).slice(2, 12);
 const quotedTitle = (title) => `'${title.replace(/'/g, "''")}'`;
 
 /** Tabs are recognised by number, because someone may have renamed them. A sheet converted from Excel has other numbers but the same names. */
@@ -78,15 +79,33 @@ export class DriveFiles extends GoogleClient {
     );
     const { data, issues, keep } = fromGrids(grids, id, properties.title);
     this.lastRead.set(id, { grids, keep, tabs });
-    return { data, issues, canEdit, canShare, isPublic };
+    return { data, issues, canEdit, canShare, isPublic, saves: keep.saves };
   }
 
-  /** In a single request: either everything is saved or nothing. */
+  /**
+   * In a single request: either everything is saved or nothing. When no answer comes, the sheet itself says which.
+   * An error with a `mark` means that it is still not certain: the mark may turn up in `saves` of a later read.
+   */
   async write(id, tree) {
     if (!this.lastRead.has(id)) await this.read(id);
-    const requests = writeRequests(tree, this.lastRead.get(id));
+    const read = this.lastRead.get(id);
+    const mark = newMark();
+    const requests = writeRequests(tree, read, mark);
     this.lastRead.delete(id); // the next save starts with a fresh read anyway
-    if (requests.length) await this.batchUpdate(id, requests);
+    if (!requests.length) return;
+    try {
+      await this.batchUpdate(id, requests);
+    } catch (error) {
+      if (!error.offline) throw error;
+      const saves = await this.readSaves(id, read.tabs).catch(() => []);
+      if (!saves.includes(mark)) throw Object.assign(error, { mark });
+    }
+  }
+
+  async readSaves(id, tabs) {
+    const range = encodeURIComponent(quotedTitle((tabs.site || TABS.site).title));
+    const { valueRanges } = await this.call(`${spreadsheetUrl(id)}/values:batchGet?ranges=${range}`);
+    return readSettings(valueRanges[0].values, () => {}).saves || [];
   }
 
   async create(tree) {

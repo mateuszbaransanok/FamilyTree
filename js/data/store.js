@@ -184,29 +184,16 @@ export class Store {
   /** Always on fresh files, so other people's changes stay. Returns what `fn` returns. */
   async change(fn) {
     const work = new Work(await this.readAll());
+    this.files = null; // after an error the next load reads fresh files
     const result = fn(work);
-    await this.writeAll(work.result());
+    for (const file of work.result()) await this.drive.write(file.id, file.tree);
     this.files = work.files;
     return result;
   }
 
-  async writeAll(files) {
-    for (const [n, file] of files.entries()) {
-      try {
-        await this.drive.write(file.id, file.tree);
-      } catch (error) {
-        this.files = null;
-        if (n === 0) throw error;
-        throw appError(
-          tr`Saved only to: ${quoted(files.slice(0, n))}. Failed for: ${quoted(files.slice(n))}. ${error.message}`,
-          { rest: files.slice(n) },
-        );
-      }
-    }
-  }
-
   addFirst(person) {
     return this.change((work) => {
+      if (work.merged.accounts.has(this.email)) return; // saved the last time, although no answer came
       const id = work.create(0, person);
       if (!person.deceased) setAccount(work, [0], id, this.email);
     });
@@ -242,31 +229,80 @@ export class Store {
   }
 
   discardEdits() {
-    this.files = this.steps[0]?.before ?? this.shown;
+    const isPartlySaved = this.done.size > 0 || this.attempt?.saved.size > 0;
+    this.files = isPartlySaved ? null : (this.steps[0]?.before ?? this.shown);
     this.forgetEdits();
   }
 
   forgetEdits() {
     this.steps = [];
+    this.attempt = null; // the last save, when it did not get through whole
+    this.done = new Set(); // changes that are already on Drive
+    this.renamed = new Map(); // new IDs of the people from those changes
   }
 
   /**
    * Every changed file is written once. `forced`: changes that should replace someone else's, `skipped`: left out.
+   * After an error it can be called again: what is already on Drive is not repeated.
    * Returns new IDs of people: old → new.
    */
   async saveEdits({ forced, skipped = new Set() } = {}) {
     const fresh = await this.readAll();
     this.files = null; // after an error the screen keeps showing the changes from the browser
-    const steps = this.steps.filter((step) => !skipped.has(step));
-    const { files, changed, renamed } = replay(fresh, steps, forced);
-    try {
-      await this.writeAll(changed);
-    } catch (error) {
-      if (error.rest) this.forgetEdits(); // part of it is already on Drive, so the whole must not be repeated
-      throw error;
-    }
+    if (await this.finishAttempt(fresh, forced, skipped)) return this.saveEdits({ forced, skipped });
+    const steps = this.steps.filter((step) => !skipped.has(step) && !this.done.has(step));
+    const { files, changed, renamed } = replay(fresh, steps, forced, this.renamed);
+    await this.write(changed, { steps, renamed, before: fresh, saved: new Set() });
     this.files = files;
     this.forgetEdits();
     return renamed;
+  }
+
+  /** `attempt`: what is being saved: { steps, renamed, before: files without these changes, saved: IDs of files that have them }. */
+  async write(changed, attempt) {
+    const { saved } = attempt;
+    const waiting = changed.filter((file) => !saved.has(file.id));
+    for (const [n, file] of waiting.entries()) {
+      try {
+        await this.drive.write(file.id, file.tree);
+        saved.add(file.id);
+      } catch (error) {
+        this.attempt = { ...attempt, unsure: { id: file.id, mark: error.mark } };
+        if (!saved.size) throw error;
+        const done = changed.filter(({ id }) => saved.has(id));
+        throw appError(
+          tr`Saved only to: ${quoted(done)}. Failed for: ${quoted(waiting.slice(n))}. ${error.message}`,
+          { isPartial: true },
+        );
+      }
+    }
+  }
+
+  /**
+   * When the last save reached only some files, repeats its changes in the others. The files that have them take part as
+   * they were before, so that nobody is added twice. Returns false when there was nothing to finish.
+   */
+  async finishAttempt(fresh, forced, skipped) {
+    if (!this.attempt) return false;
+    const { steps, before, saved, unsure, renamed: earlier } = this.attempt;
+    if (unsure.mark && fresh.find(({ id }) => id === unsure.id)?.saves?.includes(unsure.mark))
+      saved.add(unsure.id);
+    if (!saved.size) {
+      this.attempt = null;
+      return false;
+    }
+    const start = fresh.map(
+      (file) => (saved.has(file.id) && before.find(({ id }) => id === file.id)) || file,
+    );
+    const wanted = steps.filter((step) => !skipped.has(step));
+    const { changed, renamed } = replay(start, wanted, forced, this.renamed);
+    // Leaving a change out moves the numbers of the next new people, but not in the files that already have them.
+    for (const [old, id] of earlier)
+      if ([...saved].some((file) => id.endsWith(`-${file}`))) renamed.set(old, id);
+    await this.write(changed, { steps, renamed, before: start, saved });
+    steps.forEach((step) => this.done.add(step));
+    this.renamed = renamed;
+    this.attempt = null;
+    return true;
   }
 }

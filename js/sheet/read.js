@@ -7,7 +7,7 @@ import { TABS, VERSION } from './tabs.js';
 
 const byPart = (index) => (a, b) => a[index] - b[index];
 
-function readSettings(grid = [], note) {
+export function readSettings(grid = [], note) {
   const text = grid
     .slice(1)
     .filter((row) => row[0] === 'settings')
@@ -47,6 +47,7 @@ export function fromGrids(grids, file, name) {
   if (info.format > VERSION)
     throw new Error(tr`This sheet was saved by a newer version of the site. Refresh the page and try again.`);
 
+  const saves = Array.isArray(info.saves) ? info.saves.map(String) : [];
   const { people, accounts, last, keep } = readPeople(
     grids.people || [],
     file,
@@ -60,7 +61,7 @@ export function fromGrids(grids, file, name) {
 
   return {
     issues,
-    keep: { ...keep, ...relations.keep, photoOrder },
+    keep: { ...keep, ...relations.keep, photoOrder, saves },
     data: { name, last, people, parentChild, partnerships, accounts },
   };
 }

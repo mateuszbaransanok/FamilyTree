@@ -98,8 +98,9 @@ function photosGrid(tree, keep, numbers) {
   return [HEAD.photos, ...rows];
 }
 
-function siteGrid(last) {
-  const settings = { format: VERSION, last };
+/** `saves`: marks of the latest saves, by which the site knows a save that went through although no answer came. */
+function siteGrid(last, saves) {
+  const settings = { format: VERSION, last, ...(saves?.length && { saves }) };
   return [HEAD.site, ...chunks(JSON.stringify(settings)).map((data, i) => ['settings', i + 1, data])];
 }
 
@@ -110,6 +111,6 @@ export function toGrids(tree, keep = {}) {
     people: trimGrid(peopleGrid(tree, keep, numbers)),
     rels: trimGrid(relationsGrid(tree, keep, numbers)),
     photos: trimGrid(photosGrid(tree, keep, numbers)),
-    site: trimGrid(siteGrid(last)),
+    site: trimGrid(siteGrid(last, keep.saves)),
   };
 }

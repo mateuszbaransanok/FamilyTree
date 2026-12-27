@@ -53,9 +53,12 @@ function matchCreated(before, after, renamed) {
   }
 }
 
-/** Returns the changed files, those to be written (`changed`) and the new IDs. An error points to the change it is about. */
-export function replay(files, steps, forced = new Set()) {
-  const renamed = new Map();
+/**
+ * Returns the changed files, those to be written (`changed`) and the new IDs. An error points to the change it is about.
+ * `known`: new IDs from the changes saved earlier.
+ */
+export function replay(files, steps, forced = new Set(), known = new Map()) {
+  const renamed = new Map(known);
   const touched = new Set();
   let current = files;
   for (const step of steps) {

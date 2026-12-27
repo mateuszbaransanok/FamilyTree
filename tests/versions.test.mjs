@@ -74,7 +74,8 @@ test('a save erases nothing of what someone added to the sheet', async () => {
   assert.equal(people.length, 8);
   assert.match(opened[0].issues[0].text, /unknown relation “neighbour”. Possible: parent, couple/);
   await save(s, await who(s, 'Filip'), { patch: { bio: 'x' } });
-  assert.deepEqual(settings(tab('own', 'app_data')), { format: VERSION, last: 8 });
+  const { saves, ...rest } = settings(tab('own', 'app_data'));
+  assert.deepEqual([rest, saves.length], [{ format: VERSION, last: 8 }, 1]);
   assert.deepEqual([tab('own', 'people')[0].at(-1), tab('own', 'people')[1].at(-1)], ['job', 'row 1']);
   assert.ok(tab('own', 'relationships').some((row) => row[1] === 'neighbour'));
   assert.ok(files.get('own').sheets.some((sheet) => sheet.title === 'recipes'));

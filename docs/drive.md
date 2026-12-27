@@ -25,7 +25,8 @@ Status: built and checked by tests with a fake Google.
 - A person's ID is their number and the sheet. There is no second, hidden ID. The site does not reuse the number of a removed person.
 - Photos: a portrait is a cropped 256×256 square, a photo of a grave is up to 800 px. The site does not keep originals.
 - Only the values from the drop-down lists are understood, with no synonyms.
-- Hidden: `photos` and `app_data` (the layout version and the last used number).
+- Hidden: `photos` and `app_data` (the layout version, the last used number and `saves`: random marks of the latest ten saves).
+- When no answer comes to a save, the site looks for its mark in the sheet. A mark that is there means that the save went through, so trying again adds nobody twice.
 - `sex`: `male` or `female`. Dates: `1943-05-12`, or `1943-05` or `1943` when the rest is not known. A death without a known date: `?` in `death_date`.
 - While a place is typed, suggestions appear below the field (`js/map/place-field.js`): chosen lately in this browser, already in the family, and towns in Poland from [Photon](https://photon.komoot.io), written in full, e.g. `Nowa Wieś, powiat rzeszowski, podkarpackie`. Only the town is sent there, without the street. The last row searches the whole map in Nominatim (`js/map/town-search.js`), also abroad, by Polish names. It asks only after a click, because the [rules of the OpenStreetMap search](https://operations.osmfoundation.org/policies/nominatim/) forbid searching while typing and allow at most one request per second for the whole site.
 - Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that. Of a place of residence only the town is sent, without the street and the house number.
@@ -119,7 +120,7 @@ What is written about the person decides, compared each time the files are opene
 - **Moving to another file:** tick the new file and click the bin next to the old one. One save does both.
 - **Copying many people:** the plus next to a file in the "Files" dialog. You can tick everyone, a branch, or those found by search. Data, photos, the e-mail address and relationships with those who are also in that file are copied. It is not possible without a year of birth or an address.
 - **Removing:** the bin next to the file name. It takes effect after saving and can be undone until then. As long as a person stays in some file, they are visible.
-- **What is missing:** an empty field cannot hide a value from another file. Saving to several files is not a single operation: when it breaks off, the site says where it succeeded.
+- **What is missing:** an empty field cannot hide a value from another file. Saving to several files is not a single operation: when it breaks off, the site says where it succeeded. "Try again" reads fresh files and repeats the changes only in the others.
 
 ## Signing in and starting
 
