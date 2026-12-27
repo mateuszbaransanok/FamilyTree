@@ -1,6 +1,7 @@
 import { tr } from '../i18n/i18n.js';
 import { html, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { townQuery } from './places.js';
 import { findTowns } from './town-search.js';
 
 /** `action`: the data attribute of the button. */
@@ -15,6 +16,10 @@ export function placeLine(text, action) {
 
 /** Looks for the towns and shows them in the `list` as buttons with data-town. Returns them in the same order. */
 export async function listTowns(list, text) {
+  if (!townQuery(text)) {
+    put(list, html`<li class="muted">Add the town after the street and a comma.</li>`);
+    return [];
+  }
   put(list, html`<li class="muted">Looking for the place on the map…</li>`);
   try {
     const towns = await findTowns(text);

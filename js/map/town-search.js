@@ -36,10 +36,12 @@ const byRelevance = (town) => (a, b) => {
   );
 };
 
-/** `typed` may start with a street or a cemetery, which stays in front and is not sent: "Leśna 3, Nowa Wieś". Returns [{ town, text, at }]. */
+/** `typed` may start with a street or a cemetery, which stays in front and is not sent: "Leśna 3, Nowa Wieś". Without a town nothing is sent. Returns [{ town, text, at }]. */
 export async function findTowns(typed, wait) {
+  const asked = townQuery(typed);
+  if (!asked) return [];
   const { query, hits } = await askFirst(
-    townQuery(typed) || typed,
+    asked,
     (q) => askMap({ q, featureType: 'settlement', addressdetails: '1', limit: String(MAX_TOWNS) }),
     wait,
   );

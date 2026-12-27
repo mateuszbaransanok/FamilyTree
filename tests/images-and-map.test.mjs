@@ -135,5 +135,8 @@ test('towns with the same name are told apart, and the street or the cemetery st
   );
   assert.equal((await textsFor('Nowa Wieś, rzeszowski'))[0], full[0], 'a county typed by hand is replaced');
   assert.deepEqual(await textsFor('Nowhere'), []);
+  globalThis.fetch = async () => assert.fail('a street without a town must not be sent');
+  for (const typed of ['ul. Leśna 3', 'ul. Leśna 3, 38-500', 'Cmentarz Komunalny'])
+    assert.deepEqual(await textsFor(typed), []);
   globalThis.fetch = old;
 });

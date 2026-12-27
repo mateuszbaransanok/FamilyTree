@@ -478,6 +478,7 @@ export const PL = {
   'I’m here now': 'Jestem tu teraz',
   'The pale pin shows the place found by name. It is not saved.':
     'Blada pinezka pokazuje miejsce znalezione po nazwie. Nie zapisuje się.',
+  'Add the town after the street and a comma.': 'Dopisz po przecinku miejscowość, np. Leśna 3, Sanok.',
   'Looking for the place on the map…': 'Szukam miejsca na mapie…',
   'These coordinates are not clear. Enter e.g. 51.1079, 17.0385.':
     'Nie rozumiem tych współrzędnych. Wpisz np. 51.1079, 17.0385.',
