@@ -40,8 +40,10 @@
   --radius-s: 6px;
   --radius: 10px;
   --radius-l: 18px;
+  /* Heights: buttons and fields, small buttons in rows, and what floats over the tree. */
   --control: 40px;
   --control-s: 32px;
+  --bar: calc(var(--control) + 10px);
   --icon: 20px;
   --icon-s: 16px;
   --text-s: 13px;

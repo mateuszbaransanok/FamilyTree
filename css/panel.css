@@ -388,7 +388,7 @@
   .panel {
     --pad: 16px;
     /* The bar with the edit and save buttons stays above the card. */
-    inset: calc(var(--control) + 26px) 0 0;
+    inset: calc(var(--bar) + 2 * var(--space-2)) 0 0;
     width: auto;
     border: 0;
     border-radius: var(--radius-l) var(--radius-l) 0 0;

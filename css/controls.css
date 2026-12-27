@@ -39,7 +39,7 @@ button:disabled {
   background: var(--card);
   color: var(--ink);
   font-weight: 600;
-  font-size: var(--text-l);
+  font-size: var(--text-m);
   text-decoration: none;
 }
 
@@ -75,7 +75,6 @@ button:disabled {
 .btn.small {
   min-height: var(--control-s);
   padding: var(--space-1) var(--space-3);
-  font-size: var(--text-m);
 }
 
 .icon {
@@ -155,8 +154,8 @@ button:disabled {
 }
 
 .pill .i {
-  width: 18px;
-  height: 18px;
+  width: var(--icon-s);
+  height: var(--icon-s);
 }
 
 /* ---- Switch between two or three options ---- */
