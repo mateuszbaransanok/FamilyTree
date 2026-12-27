@@ -5,9 +5,10 @@ import { forgetPlaces } from '../map/places.js';
 
 const LAST_KEY = 'familytree-recent-files';
 
-export function rememberFiles(ids) {
-  writeJson(localStorage, LAST_KEY, { ids });
-  history.replaceState(null, '', treePath(ids));
+/** The address has only the visible files, so a link copied from it opens what is on screen. */
+export function rememberFiles({ ids, hidden, visibleIds }) {
+  writeJson(localStorage, LAST_KEY, { ids, hidden: [...hidden] });
+  history.replaceState(null, '', treePath(visibleIds));
 }
 
 export function forgetFiles() {
@@ -18,9 +19,15 @@ export function forgetFiles() {
 /** Files from the link or the last ones opened. A remembered set keeps its order, a new one is sorted automatically. */
 export function filesToOpen() {
   const fromLink = idsFromLink();
-  const last = readJson(localStorage, LAST_KEY)?.ids || [];
+  const { ids: last = [], hidden: lastHidden = [] } = readJson(localStorage, LAST_KEY) || {};
   const isKnown = fromLink.every((id) => last.includes(id));
-  return { ids: isKnown ? last : fromLink, fromLink, isKnown, keepOrder: isKnown && last.length > 1 };
+  return {
+    ids: isKnown ? last : fromLink,
+    hidden: isKnown ? lastHidden.filter((id) => !fromLink.includes(id)) : [],
+    fromLink,
+    isKnown,
+    keepOrder: isKnown && last.length > 1,
+  };
 }
 
 /**

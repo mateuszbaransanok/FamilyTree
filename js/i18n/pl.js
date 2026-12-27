@@ -94,8 +94,8 @@ export const PL = {
   'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. With “One at a time” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
     'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Przy włączonym „Pojedynczo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
-  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
-    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
+  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The eye hides a file: it stays on the list, but the site works as if it was not there. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
+    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Oko ukrywa plik: zostaje na liście, ale strona działa tak, jakby go nie było. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
   'The site joins entries that have the same e-mail address, or the same first name, birth surname (the usual one if it is missing), year or date of birth, and place of birth. A year matches a full date, one first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different people would fit.':
     'Strona sama łączy wpisy, które mają ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), rok lub datę urodzenia oraz miejsce urodzenia. Sam rok pasuje do pełnej daty, jedno imię do dwóch (Jan i Jan Adam), a puste miejsce do każdego, chyba że pasowałyby dwie różne osoby.',
@@ -290,6 +290,11 @@ export const PL = {
   person: 'osoba',
   people: 'osoby',
   'people|five or more': 'osób',
+  'At least one file has to be visible': 'Co najmniej jeden plik musi być widoczny',
+  'Hide. The file stays on the list, but its people are not in the tree or in the statistics':
+    'Ukryj. Plik zostanie na liście, ale jego osób nie będzie w drzewie ani w statystykach',
+  'Show in the tree again': 'Pokaż znowu w drzewie',
+  hidden: 'ukryty',
   'Remove from the list. The file stays on Drive': 'Usuń z listy. Plik zostanie na Dysku',
   Share: 'Udostępnij',
   'Copy people here from other files': 'Skopiuj tu osoby z innych plików',

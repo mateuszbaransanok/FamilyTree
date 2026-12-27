@@ -137,6 +137,10 @@ dialog.progress {
   background: var(--card);
 }
 
+.files .hidden-file > div {
+  opacity: 0.6;
+}
+
 .files [data-issues] .i {
   color: var(--warn);
 }

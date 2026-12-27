@@ -7,23 +7,23 @@ import { sortable } from '../ui/sortable.js';
 import { askAccessDialog } from './ask-access-dialog.js';
 import { copyDialog } from './copy-dialog.js';
 import { copyLinkDialog } from './copy-link-dialog.js';
-import { fileRow, lostRow } from './file-row.js';
+import { fileRows, lostRow } from './file-row.js';
 import { issuesDialog } from './issues-dialog.js';
 import { newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
 import { unlockEditing } from './unlock-editing.js';
 
-const content = (data) =>
+const content = (data, ids) =>
   html`<p class="muted">
       ${
-        data.files.length > 1
+        data.files.length + data.hidden.length > 1
           ? tr`The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.`
           : tr`You can add more files and the site will show them together as one tree.`
       }
     </p>
     <ul class="list files">
-      ${data.files.map((file, i) => fileRow(data, file, i))} ${data.lost.map(lostRow)}
+      ${fileRows(data, ids)} ${data.lost.map(lostRow)}
     </ul>
     <div class="actions">
       <button class="btn" data-link>Copy link</button>
@@ -50,7 +50,7 @@ export function filesDialog(app) {
   const fileById = (id) => app.data.files.find((file) => file.id === id);
 
   const draw = () => {
-    put(body, content(app.data));
+    put(body, content(app.data, store.ids));
     sortable($('.files', body), (movedId) => busy(null, () => saveOrder(movedId)));
   };
   const refresh = async () => {
@@ -69,6 +69,12 @@ export function filesDialog(app) {
     await refresh();
   };
 
+  const setHidden = async (id, isHidden) => {
+    store.setHidden(id, isHidden);
+    await refresh();
+    $(`[data-file="${id}"] :is([data-hide], [data-show])`, body)?.focus();
+  };
+
   const adding = (ids) => during(tr`Adding to the tree…`, () => add(ids));
 
   onButtons(body, {
@@ -80,10 +86,12 @@ export function filesDialog(app) {
         if (await unlockEditing(app, [id])) toast(tr`You can edit this file now.`);
         draw();
       }),
+    hide: (id, button) => busy(button, () => setHidden(id, true)),
+    show: (id, button) => busy(button, () => setHidden(id, false)),
     link: () => copyLinkDialog(app.data.files, store.ids),
     off: (id, button) =>
       busy(button, async () => {
-        if (app.data.files.every((file) => file.id === id)) {
+        if ([...app.data.files, ...app.data.hidden].every((file) => file.id === id)) {
           el.close();
           app.forget();
           return;

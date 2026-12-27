@@ -16,6 +16,8 @@ export class Store {
     this.drive = drive;
     this.names = new Map();
     this.ready = [];
+    this.hidden = new Set(); // IDs of files on the list that are left out of the tree
+    this.resting = []; // those files, read once
     this.forgetEdits();
   }
 
@@ -28,9 +30,11 @@ export class Store {
   }
 
   // ---- Open files ----
-  /** `keepOrder`: this is a remembered set, so it keeps its order. */
-  async open(ids, { keepOrder = false } = {}) {
+  /** `keepOrder`: this is a remembered set, so it keeps its order. `hidden`: files on the list, but not in the tree. */
+  async open(ids, { keepOrder = false, hidden = [] } = {}) {
     this.ids = unique([ids].flat());
+    this.hidden = new Set(hidden);
+    this.resting = [];
     this.mainFile = null;
     this.names = new Map();
     await this.readAll({ sort: !keepOrder, ready: this.ready });
@@ -44,6 +48,26 @@ export class Store {
   close(id) {
     this.ids = this.ids.filter((x) => x !== id);
     if (this.mainFile === id) this.mainFile = null;
+    this.hidden.delete(id);
+    if (!this.visibleIds.length) this.showAll(); // something has to be in the tree
+    this.useShown();
+  }
+
+  get visibleIds() {
+    return this.ids.filter((id) => !this.hidden.has(id));
+  }
+
+  showAll() {
+    this.hidden.clear();
+    this.resting = [];
+  }
+
+  /** A hidden file stays on the list, but the tree is made as if it was not there. */
+  setHidden(id, isHidden) {
+    if (isHidden) this.hidden.add(id);
+    else this.hidden.delete(id);
+    this.resting = this.resting.filter((file) => file.id !== id); // it may have changed since then, so it is read again
+    if (this.mainFile === id) this.mainFile = null;
     this.useShown();
   }
 
@@ -54,7 +78,7 @@ export class Store {
 
   /** Changing the list needs no second read of the files already on screen. Saves always read fresh ones. */
   useShown() {
-    this.ready = [...this.ready, ...(this.shown || [])];
+    this.ready = [...this.ready, ...(this.shown || []), ...this.resting];
     this.files = null;
   }
 
@@ -103,7 +127,13 @@ export class Store {
   /** `ready`: files read a moment ago, not to be read again. */
   async readAll({ sort = false, ready = [] } = {}) {
     this.ready = [];
-    const { files, failed } = await this.readFiles(this.ids, ready);
+    const isHidden = ({ id }) => this.hidden.has(id);
+    const { files: all, failed } = await this.readFiles(this.ids, [
+      ...ready,
+      ...this.resting.filter(isHidden),
+    ]);
+    if (all.every(isHidden)) this.hidden.clear(); // the visible ones cannot be opened any more
+    const files = all.filter((file) => !isHidden(file));
     // Without the file we write to, the change would end up somewhere else.
     const blocking = failed.find((f) => f.id === this.mainFile) || (!files.length && failed[0]);
     if (blocking) throw blocking.error;
@@ -114,6 +144,7 @@ export class Store {
     }
     this.mainFile = files.find((f) => f.canEdit)?.id || null;
     this.lost = failed;
+    this.resting = all.filter(isHidden);
     this.files = files;
     return files;
   }
@@ -127,11 +158,13 @@ export class Store {
 
   describe(files) {
     const merged = mergeTrees(files);
+    const withoutTree = ({ tree, ...file }) => ({ ...file, count: tree.people.length });
     const canEditPerson = (p) => p.sources.some((i) => files[i].canEdit);
     return {
       ...merged,
       name: files[0].name,
-      files: files.map(({ tree, ...file }) => ({ ...file, count: tree.people.length })),
+      files: files.map(withoutTree),
+      hidden: this.resting.map(withoutTree),
       lost: this.lost,
       differences: differences(files, merged),
       copy: (id, i) => copyOf(files, merged, i, id),

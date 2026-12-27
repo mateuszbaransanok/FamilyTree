@@ -59,6 +59,25 @@ const unlockButton = (file) =>
     ${icon('edit')}
   </button>`;
 
+function hideButton(file, isOnly) {
+  const label = isOnly
+    ? tr`At least one file has to be visible`
+    : tr`Hide. The file stays on the list, but its people are not in the tree or in the statistics`;
+  return html`<button
+    class="pill round plain"
+    data-hide="${file.id}"
+    ${isOnly && html`disabled`}
+    ${tip(label, file)}
+  >
+    ${icon('eye')}
+  </button>`;
+}
+
+const showButton = (file) =>
+  html`<button class="pill round plain" data-show="${file.id}" ${tip(tr`Show in the tree again`, file)}>
+    ${icon('eyeOff')}
+  </button>`;
+
 function copyButton(data, file, index) {
   const canCopy = peopleOutside(data, index).length > 0;
   const label = canCopy
@@ -85,7 +104,9 @@ const grip = (file, index) =>
     ${icon('grip')}<b>${index + 1}</b>
   </button>`;
 
-export function fileRow(data, file, index) {
+/** `place`: which one it is on the list. */
+function fileRow(data, file, place) {
+  const index = data.files.indexOf(file);
   const isMany = data.files.length > 1;
   const about = [
     peopleCount(file.count),
@@ -93,12 +114,28 @@ export function fileRow(data, file, index) {
     isMany && file.count > 0 && !hasSharedPeople(data, index) && tr`no shared people`,
   ];
   return html`<li data-file="${file.id}">
-    ${isMany && grip(file, index)}
+    ${(isMany || data.hidden.length > 0) && grip(file, place)}
     <div><b>${file.name}</b><small>${about.filter(Boolean).join(' · ')}</small></div>
     <span class="tools"
-      >${file.issues.length > 0 && issuesButton(file)}${isMany && file.canEdit && copyButton(data, file, index)}${file.isPublic && unlockButton(file)}${file.canShare && shareButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${closeButton(file)}</span
+      >${file.issues.length > 0 && issuesButton(file)}${isMany && file.canEdit && copyButton(data, file, index)}${file.isPublic && unlockButton(file)}${file.canShare && shareButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, !isMany)}${closeButton(file)}</span
     >
   </li>`;
+}
+
+const hiddenRow = (file, place) =>
+  html`<li class="hidden-file" data-file="${file.id}">
+    ${grip(file, place)}
+    <div><b>${file.name}</b><small>${peopleCount(file.count)} · ${tr`hidden`}</small></div>
+    <span class="tools"
+      >${sheetLink(file, tr`Open the Google Sheet`)}${showButton(file)}${closeButton(file)}</span
+    >
+  </li>`;
+
+/** Visible and hidden files together, in the order of the list. */
+export function fileRows(data, ids) {
+  const place = ({ id }) => ids.indexOf(id);
+  const all = [...data.files, ...data.hidden].sort((a, b) => place(a) - place(b));
+  return all.map((file, i) => (data.hidden.includes(file) ? hiddenRow(file, i) : fileRow(data, file, i)));
 }
 
 export const lostRow = (file) =>

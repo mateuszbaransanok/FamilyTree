@@ -87,14 +87,14 @@ export class App {
       loginGate(this);
       return;
     }
-    const { ids, fromLink, keepOrder } = filesToOpen();
+    const { ids, hidden, fromLink, keepOrder } = filesToOpen();
     this.isStarting = ids.length > 0;
     if (!this.isStarting) {
       filesGate(this);
       return;
     }
     try {
-      await this.openTree(ids, { keepOrder });
+      await this.openTree(ids, { keepOrder, hidden });
     } catch (error) {
       if (error.signedOut) {
         loginGate(this); // still starting, because replies about the other files may come later
@@ -130,7 +130,7 @@ export class App {
   }
 
   remember() {
-    rememberFiles(this.store.ids);
+    rememberFiles(this.store);
   }
 
   /** Closes all files and returns to the first screen. */
