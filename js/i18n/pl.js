@@ -667,7 +667,7 @@ export const PL = {
   'Enter a first name or a surname.': 'Wpisz imię lub nazwisko.',
   'This sheet was saved by a newer version of the site. Refresh the page and try again.':
     'Ten arkusz zapisała nowsza wersja strony. Odśwież stronę i spróbuj ponownie.',
-  '{0}: enter e.g. 12.05.1943, 05.1943 or 1943, or leave the field empty.':
+  '{0}: enter e.g. 1943-05-12, 1943-05 or 1943, or leave the field empty.':
     '{0}: wpisz np. 12.05.1943, 05.1943 lub 1943 albo zostaw pole puste.',
   columns: 'kolumn',
   column: 'kolumny',

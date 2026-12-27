@@ -13,7 +13,7 @@ function readDate(field, text, base) {
   if (date !== null) return date;
   if (text === base[field]) return text;
   throw formError(
-    tr`${LABELS[field]}: enter e.g. 12.05.1943, 05.1943 or 1943, or leave the field empty.`,
+    tr`${LABELS[field]}: enter e.g. 1943-05-12, 1943-05 or 1943, or leave the field empty.`,
     field,
   );
 }

@@ -1,5 +1,6 @@
 // Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
 import { gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
+import { parseDate, showDate } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName } from '../family/names.js';
 import { connectPlaceField } from '../map/place-field.js';
@@ -45,6 +46,11 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     [...inputs.sex].find((input) => input.value === sex).checked = true;
     onChange('sex');
   };
+  /** Whatever format was typed, the field shows the usual one. An unclear date stays as typed. */
+  const tidyDate = (input) => {
+    const date = parseDate(input.value);
+    if (date) input.value = values[input.name] = showDate(date);
+  };
   const setGravePin = (at) => {
     Object.assign(values, gravePinPatch(at));
     drawGravePin();
@@ -86,6 +92,7 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
   el.onchange = ({ target }) => {
     if (target.type === 'file') busy(null, () => setPhoto(target.name, target));
     if ('sameGrave' in target.dataset && target.value) copyGrave(target.value);
+    if (target.name === 'birth_date' || target.name === 'death_date') tidyDate(target);
     if (target.name === 'first_name' || target.name === 'last_name') suggestSex();
     onSelect(target);
   };

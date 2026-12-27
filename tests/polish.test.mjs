@@ -13,7 +13,15 @@ test('without a chosen language the site is in Polish', () => {
   assert.equal(lang, 'pl');
   assert.equal(tr`Sign in`, 'Zaloguj');
   assert.deepEqual(template(['<b title="Sign out">Sign in</b>']).parts, ['<b title="Wyloguj">Zaloguj</b>']);
-  assert.equal(showDate('ok. 1890'), 'ok. 1890');
+});
+
+test('Polish dates', () => {
+  assert.deepEqual(['1943-05-12', '1943-05', '1943', 'ok. 1890'].map(showDate), [
+    '12.05.1943',
+    '05.1943',
+    '1943',
+    'ok. 1890',
+  ]);
 });
 
 test('Polish names of relatives', () => {
