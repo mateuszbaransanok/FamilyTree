@@ -82,8 +82,8 @@ export const PL = {
   'They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone else and they all change. When no one is selected, there are no labels.':
     'Mówią, kim ktoś jest dla zaznaczonej osoby, np. żona, teść albo bratanek. Kliknij kogoś innego, a zmienią się wszystkie. Gdy nikt nie jest zaznaczony, podpisów nie ma.',
   'The whole tree and one person’s tree': 'Całe drzewo i drzewo jednej osoby',
-  'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree. Double-click the background to zoom in there.':
-    'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości. Dwa kliknięcia w tło przybliżają to miejsce.',
+  'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and refreshes the files. Double-click the background to zoom in there.':
+    'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości i odświeża pliki. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
   Statistics: 'Statystyki',
   Windows: 'Okna',
@@ -113,7 +113,7 @@ export const PL = {
   Language: 'Język',
   'Find a person': 'Szukaj osoby',
   'No one like that in the tree.': 'Nikogo takiego nie ma w drzewie.',
-  'Show the whole tree': 'Pokaż całe drzewo',
+  'Show the whole tree and refresh the files': 'Pokaż całe drzewo i odśwież pliki',
   Menu: 'Menu',
   'Tree view': 'Widok drzewa',
   'Zoom out': 'Oddal',
@@ -437,6 +437,7 @@ export const PL = {
 
   // Waiting
   'Opening the file…': 'Otwieram plik…',
+  'Refreshing the files…': 'Odświeżam pliki…',
   'Opening the files…': 'Otwieram pliki…',
   'Creating the file…': 'Tworzę plik…',
   'Adding to the tree…': 'Dodaję do drzewa…',

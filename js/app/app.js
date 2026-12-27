@@ -178,6 +178,11 @@ export class App {
     this.showChanges();
   }
 
+  /** Brings what others have changed. Not while changes wait to be saved: the save reads fresh files by itself. */
+  async refreshFiles() {
+    if (!this.store.steps.length) await during(tr`Refreshing the files…`, () => this.reload());
+  }
+
   /** The avatar that opens the menu, and the first row of that menu. */
   showAccount() {
     const { me, email } = this.access;

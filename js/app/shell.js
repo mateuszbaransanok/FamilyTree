@@ -7,6 +7,7 @@ import { TreeView } from '../tree/tree-view.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { fitBar } from '../ui/fit-bar.js';
 import { icon } from '../ui/icons.js';
+import { busy } from '../ui/feedback.js';
 import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
@@ -27,7 +28,7 @@ const windowButtons = () =>
 /** The windows are on the bar, and where they do not fit, at the top of the menu. */
 const topbar = () =>
   html`<header class="top">
-    <button class="brand" data-whole title="Show the whole tree">
+    <button class="brand" data-whole title="Show the whole tree and refresh the files">
       <img class="logo" src="img/logo.svg" alt="" />
       <h1>${config.siteName}</h1>
     </button>
@@ -177,7 +178,11 @@ export function renderShell(app) {
   const topBar = $('.top');
   const items = $('.menu-items');
   onButtons(topBar, {
-    whole: () => app.leaving(() => app.showEveryone()),
+    whole: () =>
+      app.leaving(() => {
+        app.showEveryone();
+        return busy(null, () => app.refreshFiles());
+      }),
     ...windows,
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
