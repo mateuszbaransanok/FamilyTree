@@ -1,0 +1,60 @@
+// Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
+import { yearOf } from '../family/dates.js';
+import { byName, fullName, nameWithYears } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
+import { fold, matcher } from '../lib/text.js';
+
+/** How many years younger than the first person the other one usually is: [least, most]. */
+const AGE_GAPS = { child: [12, 75], partner: [-30, 30], parent: [-75, -12] };
+
+const firstNames = (ix, ids) =>
+  ids.map((id) => ix.byId.get(id).first_name || fullName(ix.byId.get(id))).join(', ');
+
+/** What tells apart people of the same name: the birth surname and the closest relatives. */
+export function aboutPerson(ix, p) {
+  const relatives = [
+    [tr`parents`, ix.parents(p.id)],
+    [tr`partners`, ix.partners(p.id)],
+    [tr`children`, ix.children(p.id)],
+  ]
+    .filter(([, ids]) => ids.length)
+    .slice(0, 2)
+    .map(([title, ids]) => `${title}: ${firstNames(ix, ids)}`);
+  const birthName = p.birth_name && p.birth_name !== p.last_name && tr`born ${p.birth_name}`;
+  return [birthName, ...relatives].filter(Boolean).join(' · ');
+}
+
+/** 0: the age fits the relation, 1: not known, 2: does not fit. */
+function ageRank(anchor, relation, p) {
+  const [mine, theirs] = [yearOf(anchor?.birth_date), yearOf(p.birth_date)];
+  if (!relation || !mine || !theirs) return 1;
+  const [least, most] = AGE_GAPS[relation];
+  const gap = theirs - mine;
+  return gap >= least && gap <= most ? 0 : 2;
+}
+
+/** People to choose from for a relation with `anchor`: first those whose age fits, then by name. */
+export function likelyFirst(people, anchor, relation) {
+  const rank = new Map(people.map((p) => [p, ageRank(anchor, relation, p)]));
+  return [...people].sort((a, b) => rank.get(a) - rank.get(b) || byName(a, b));
+}
+
+/** Names that start with the typed words go first, then other matches, then matches by relatives and places. */
+export function findPeople(ix, people, query) {
+  const words = fold(query).split(' ').filter(Boolean);
+  if (!words.length) return people;
+  const matches = matcher(query);
+  const rankOf = (p) => {
+    const names = `${nameWithYears(p)} ${p.birth_name}`;
+    if (matches(names)) {
+      const parts = fold(names).split(/[ (]/);
+      return words.every((word) => parts.some((part) => part.startsWith(word))) ? 0 : 1;
+    }
+    return matches(`${names} ${aboutPerson(ix, p)} ${p.birth_place} ${p.address}`) ? 2 : 3;
+  };
+  return people
+    .map((p) => ({ p, rank: rankOf(p) }))
+    .filter(({ rank }) => rank < 3)
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ p }) => p);
+}

@@ -330,10 +330,31 @@ dialog.progress {
   color: var(--red-ink);
 }
 
-/* ---- Searching for another entry ---- */
-.twins {
-  max-height: min(420px, 50dvh);
+/* ---- Choosing a person ---- */
+.people {
+  max-height: min(360px, 44dvh);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1);
   overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.people li.muted {
+  padding: var(--space-3);
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border: 1px solid var(--b);
+  border-radius: var(--radius);
+}
+
+.chosen .pill {
+  gap: var(--space-1);
 }
 
 /* ---- Cropping a photo ---- */

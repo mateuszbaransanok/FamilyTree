@@ -17,6 +17,7 @@ const ACCEPTED = {
   'map/place-field.js': ['Enter', 'Escape', 'Tab'],
   'map/map-dialog.js': ['page map-dialog'],
   'map/pin-picker.js': ['pin town'],
+  'person/person-picker.js': ['Enter'],
   'map/place-dialog.js': ['Enter'],
   'tree/tree-view.js': ['card ghost'],
   'ui/form-keys.js': ['Enter', 'Tab'],

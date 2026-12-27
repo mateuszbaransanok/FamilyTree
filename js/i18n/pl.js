@@ -636,8 +636,9 @@ export const PL = {
   'Choose the entry that also describes this person:': 'Wskaż wpis, który też opisuje tę osobę:',
   '({1}). You will settle the differences next, while editing.':
     '({1}). Różnice rozstrzygniesz potem w edycji.',
-  'first name, surname or year': 'imię, nazwisko albo rok',
-  'Choose a person': 'Wybierz osobę',
+  'name, year, place or a relative': 'imię, rok, miejsce albo krewny',
+  'And others: {0}. Type more to find them.': 'I inni: {0}. Wpisz więcej, żeby ich znaleźć.',
+  'Now: {0}': 'Teraz: {0}',
   Parents: 'Rodzice',
   'parent|to add': 'rodzica',
   Partners: 'Partnerzy',

@@ -1,23 +1,30 @@
 import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
-import { byName, fullName, nameWithYears } from '../family/names.js';
+import { relations } from '../family/kin.js';
+import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
 import { blankPerson } from './draft.js';
+import { likelyFirst } from './find-people.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
+import { connectPicker, personPicker } from './person-picker.js';
 import { RELATIONS, closeRelatives, parentWords } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 // ---- Who can be chosen ----
-function existingPeople({ ix }, anchor) {
+function existingPeople({ ix }, anchor, relation) {
   if (!anchor) return [];
   const { id } = anchor;
   const taken = new Set([id, ...closeRelatives(ix, id)]);
-  return [...ix.byId.values()].filter((p) => !taken.has(p.id)).sort(byName);
+  return likelyFirst(
+    [...ix.byId.values()].filter((p) => !taken.has(p.id)),
+    anchor,
+    relation,
+  );
 }
 
 /** The current partner first. */
@@ -45,14 +52,10 @@ const modeSwitch = html`<div class="seg" role="group">
   <button type="button" data-mode="old" aria-pressed="false">Already in the tree</button>
 </div>`;
 
-const existingField = (people) =>
+const existingField = () =>
   html`<div data-part="old" hidden>
-    <label
-      >Choose a person<select name="existing">
-        <option value="">Choose…</option>
-        ${selectOptions(people.map((p) => [p.id, nameWithYears(p)]))}
-      </select></label
-    >
+    <input type="hidden" name="existing" />
+    ${personPicker(tr`Find a person`)}
   </div>`;
 
 const otherParentField = (options) =>
@@ -108,8 +111,7 @@ const fileField = (files) =>
     </select></label
   >`;
 
-function content(app, { anchor, relation, title, files, isMe, spouse, isFull }, state) {
-  const people = existingPeople(app, anchor);
+function content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state) {
   const parents = relation === 'child' ? otherParents(app, anchor) : [];
   const children = anchor ? sharedChildren(app, anchor, relation) : [];
   const relatives = anchor ? [anchor.id, ...closeRelatives(app.ix, anchor.id)] : [];
@@ -119,7 +121,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull }, 
   return html`<h2>${relation ? tr`Add ${RELATIONS[relation].whom}` : title}</h2>
     ${anchor && html`<p class="muted">For: ${fullName(anchor)}</p>`} ${people.length > 0 && modeSwitch}
     <form novalidate>
-      ${existingField(people)}
+      ${existingField()}
       <div class="fields" data-part="new">
         ${personHeader(state, html`<h3 data-name>${fullName(state.values) || tr`New person`}</h3>`)}
       </div>
@@ -163,12 +165,13 @@ function readRelative(el, form, { relation, spouse }, mode, { values, newPhotos 
 /** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `isMe`: the account is known. */
 export function relativeDialog(app, { anchor, relation, title, files = [], isMe = false, onDone }) {
   const spouse = firstParent(app, anchor, relation);
+  const people = existingPeople(app, anchor, relation);
   const isFull = relation === 'parent' && app.ix.biological(anchor.id).length >= 2;
   const state = blankPerson({
     last_name: relation === 'child' ? anchor.last_name : '',
     sex: spouse ? bySex(spouse.sex, 'F', 'M', '') : '',
   });
-  const el = dialog(content(app, { anchor, relation, title, files, isMe, spouse, isFull }, state), {
+  const el = dialog(content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state), {
     className: 'wide',
   });
   const form = $('form', el);
@@ -192,6 +195,16 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     onChange: drawParent,
     onSelect: drawParent,
   });
+  const kin = anchor ? relations(app.ix, anchor.id) : new Map();
+  const finder = connectPicker($('.picker', el), {
+    ix: app.ix,
+    people,
+    extraOf: (p) => kin.has(p.id) && tr`Now: ${kin.get(p.id)}`,
+    onPick: (p) => {
+      inputs.existing.value = p?.id || '';
+      drawParent();
+    },
+  });
   onButtons(el, {
     gravePin: openGraveMap,
     mode: (next) => {
@@ -201,13 +214,14 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
         part.hidden = part.dataset.part !== mode;
       });
       drawParent();
+      if (mode === 'old') focusWithMouse(finder);
     },
   });
   drawParent();
   form.onsubmit = (event) => {
     event.preventDefault();
     if (mode === 'old' && !inputs.existing.value) {
-      showError(el, tr`Choose a person from the list.`, inputs.existing);
+      showError(el, tr`Choose a person from the list.`, finder);
       return;
     }
     let relative;
