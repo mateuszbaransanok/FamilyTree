@@ -54,12 +54,10 @@ const placeField = ({ values }, choice, field) =>
 const graveButtons = (choice) =>
   html`<div>
       <div class="pair">
-        <label class="btn file"
-          ><i data-grave-photo></i>Photo of the grave<input type="file" name="grave_photo" accept="image/*"
+        <label class="btn file" title="Photo of the grave"
+          ><i data-grave-photo></i><span>Photo</span><input type="file" name="grave_photo" accept="image/*"
         /></label>
-        <button type="button" class="btn" data-grave-pin>
-          <i data-grave-mark></i><span>Grave on the map</span>
-        </button>
+        <button type="button" class="btn" data-grave-pin><i data-grave-mark></i><span>Location</span></button>
       </div>
     </div>
     ${choice('grave_photo')} ${choice('grave_pin')}`;

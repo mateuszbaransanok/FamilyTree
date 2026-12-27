@@ -451,6 +451,7 @@ export const PL = {
   'Find a town': 'Znajdź miejscowość',
   'Find the town, zoom in and click the exact place of the grave.':
     'Znajdź miejscowość, przybliż mapę i kliknij dokładne miejsce grobu.',
+  Location: 'Lokalizacja',
   'Mark the grave on the map': 'Wskaż grób na mapie',
   'The grave is marked on the map. Click to see or change it.':
     'Grób jest zaznaczony na mapie. Kliknij, aby go zobaczyć albo zmienić.',
