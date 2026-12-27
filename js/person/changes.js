@@ -14,7 +14,7 @@ import { addedPhotos, readPersonForm } from './validate.js';
 const COMPARED = [
   'first_name',
   'last_name',
-  'maiden_name',
+  'birth_name',
   'sex',
   'birth_date',
   'birth_place',

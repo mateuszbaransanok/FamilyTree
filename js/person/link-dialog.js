@@ -34,7 +34,7 @@ export function linkDialog(app, p, onPick) {
   const list = $('.twins', el);
   const draw = () => {
     const matches = matcher(input.value);
-    const found = candidates.filter((x) => matches(`${nameWithYears(x)} ${x.maiden_name}`));
+    const found = candidates.filter((x) => matches(`${nameWithYears(x)} ${x.birth_name}`));
     const rows = found.slice(0, MAX_RESULTS).map(
       (x) =>
         html`<li>

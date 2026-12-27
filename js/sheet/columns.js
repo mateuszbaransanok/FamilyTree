@@ -6,7 +6,7 @@ export const HEAD = {
     'email',
     'first_name',
     'last_name',
-    'maiden_name',
+    'birth_name',
     'sex',
     'birth_date',
     'birth_place',
@@ -23,7 +23,7 @@ export const HEAD = {
 export const TEXT_COLUMNS = {
   first_name: 'first_name',
   last_name: 'last_name',
-  maiden_name: 'maiden_name',
+  birth_name: 'birth_name',
   birth_place: 'birth_place',
   address: 'residence',
   cemetery: 'burial_place',

@@ -4,10 +4,10 @@ import { parseDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 
-export const IDENTITY = ['first_name', 'last_name', 'maiden_name', 'birth_date', 'birth_place'];
+export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'birth_place'];
 
 /** Kowalska and Kowalski are the same surname. */
-export const surnameOf = (p) => fold(p.maiden_name || p.last_name).replace(/(s|c|dz)ka\b/g, '$1ki');
+export const surnameOf = (p) => fold(p.birth_name || p.last_name).replace(/(s|c|dz)ka\b/g, '$1ki');
 
 const identityKey = (p) => {
   const year = parseDate(p.birth_date)?.slice(0, 4);

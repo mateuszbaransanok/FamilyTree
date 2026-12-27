@@ -5,7 +5,7 @@ export const TABS = {
   site: { id: 104, title: 'app_data', hidden: true },
 };
 /** The layout of the sheet. Raise it when a site that has not been refreshed would misread new sheets: it then refuses to open them. */
-export const VERSION = 6;
+export const VERSION = 7;
 
 export const sheetUrl = (id) => `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/edit`;
 

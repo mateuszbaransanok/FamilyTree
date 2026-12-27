@@ -165,7 +165,7 @@ test('a new person needs no relationships, and keeps their later changes and coo
 test('a new relative keeps everything typed in the form, also the account, in every ticked file', async () => {
   const x = await chain();
   const { s, mine, cousin } = x;
-  const person = { first_name: 'Ewa', last_name: 'Nowak', maiden_name: 'Lis', address: 'Lesko', bio: 'n' };
+  const person = { first_name: 'Ewa', last_name: 'Nowak', birth_name: 'Lis', address: 'Lesko', bio: 'n' };
   const op = {
     op: 'add',
     relation: 'child',

@@ -8,7 +8,7 @@ import { html } from '../ui/dom.js';
 export const LABELS = {
   first_name: tr`First name`,
   last_name: tr`Surname`,
-  maiden_name: tr`Birth surname`,
+  birth_name: tr`Birth surname`,
   sex: tr`Sex`,
   birth_date: tr`Date of birth`,
   birth_place: tr`Place of birth`,

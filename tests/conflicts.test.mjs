@@ -106,7 +106,7 @@ test('a birth surname in the other file is an outdated entry, not a conflict', a
   const x = await chain();
   const { s, mine } = x;
   const adam = `n2-${mine}`;
-  await save(s, adam, { patch: { last_name: 'Wrona', maiden_name: 'Lis' }, files: [mine] });
+  await save(s, adam, { patch: { last_name: 'Wrona', birth_name: 'Lis' }, files: [mine] });
   const d = await s.load();
   assert.deepEqual(
     diffs(d).filter((y) => y[1] === 'last_name'),

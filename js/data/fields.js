@@ -3,7 +3,7 @@ import { lower } from '../lib/text.js';
 export const TEXT_FIELDS = [
   'first_name',
   'last_name',
-  'maiden_name',
+  'birth_name',
   'birth_date',
   'birth_place',
   'death_date',
@@ -73,7 +73,7 @@ export const lacks = (field, mine, other) =>
 /** A birth surname in place of the married one is an outdated entry, not a conflicting one. */
 export const isBehind = (p, field, other) =>
   addsNothing(field, valueOf(p, field), other) ||
-  (field === 'last_name' && !!p.maiden_name && equal(field, other, p.maiden_name));
+  (field === 'last_name' && !!p.birth_name && equal(field, other, p.birth_name));
 
 /** What the screen shows when a person is in several files. */
 export const shownValue = (copies, field) =>

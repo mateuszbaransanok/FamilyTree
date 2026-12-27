@@ -21,7 +21,7 @@ test('linking aligns the data in the ticked files and leaves no reference behind
   };
   let x = await mk();
   let { s, a, b } = x;
-  const same = { first_name: 'Ewa', maiden_name: 'Kos', birth_date: '1982-03-04', birth_place: '' };
+  const same = { first_name: 'Ewa', birth_name: 'Kos', birth_date: '1982-03-04', birth_place: '' };
   await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, same, [a]), /file “B” keeps different data/);
   await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, { ...same, birth_date: '' }, [a, b]), /year of birth/);
   assert.equal(await link(s, `n2-${a}`, `n1-${b}`, same, [a, b]), `n2-${a}`);
@@ -33,10 +33,10 @@ test('linking aligns the data in the ticked files and leaves no reference behind
   );
   assert.deepEqual(
     [
-      cell(x, a, 2, 'maiden_name'),
+      cell(x, a, 2, 'birth_name'),
       cell(x, a, 2, 'birth_date'),
       cell(x, b, 1, 'first_name'),
-      cell(x, b, 1, 'maiden_name'),
+      cell(x, b, 1, 'birth_name'),
     ],
     ['Kos', '1982-03-04', 'Ewa', ''],
   );
@@ -78,7 +78,7 @@ test('linking merges two entries of one person in the same file', async () => {
         accounts,
       }),
     );
-  const same = { first_name: 'Ewa', maiden_name: 'Kos', birth_date: '1982-01-01', birth_place: '' };
+  const same = { first_name: 'Ewa', birth_name: 'Kos', birth_date: '1982-01-01', birth_place: '' };
   let a = await make(
     [
       [1, 4],
@@ -108,7 +108,7 @@ test('linking merges two entries of one person in the same file', async () => {
   const d = await s.load();
   const p = d.byId.get(id(1));
   assert.deepEqual(
-    [d.people.length, p.first_name, p.last_name, p.maiden_name, p.birth_date, p.bio, p.address, p.cemetery],
+    [d.people.length, p.first_name, p.last_name, p.birth_name, p.birth_date, p.bio, p.address, p.cemetery],
     [6, 'Ewa', 'Lis', 'Kos', '1982-01-01', 'Pierwsza\n\nDruga', 'Krosno', 'X'],
   );
   assert.deepEqual(
@@ -129,7 +129,7 @@ test('linking merges two entries of one person in the same file', async () => {
   await assert.rejects(link(s, id(1), id(2), same, [a]), /link them first/);
   a = await make([]);
   await s.open(a);
-  await link(s, id(2), id(1), { first_name: 'Ewunia', maiden_name: 'Kos', birth_date: '', birth_place: '' }, [
+  await link(s, id(2), id(1), { first_name: 'Ewunia', birth_name: 'Kos', birth_date: '', birth_place: '' }, [
     a,
   ]);
   assert.deepEqual(
@@ -177,7 +177,7 @@ test('linking while editing: differences show below the fields, and saving joins
   const same = {
     first_name: 'Ewa',
     last_name: 'Kos',
-    maiden_name: '',
+    birth_name: '',
     birth_date: '1982-03-04',
     birth_place: '',
   };
@@ -206,7 +206,7 @@ test(`linking with an entry from someone else's file accepts its identifying dat
   const d = await s.load();
   const { card } = pairUp(d, {}, d.byId.get(`n1-${a}`), d.byId.get(`n1-${b}`));
   assert.deepEqual(
-    [card.first_name, card.maiden_name, card.birth_date, card.last_name],
+    [card.first_name, card.birth_name, card.birth_date, card.last_name],
     ['Ewunia', 'Kos', '1983-01-01', 'Lis'],
   );
 });
@@ -250,7 +250,7 @@ test('linking: a copy in my file and the same person in another join into one', 
     s,
     `n1-${a}`,
     `n2-${a}`,
-    { first_name: 'Ewa', maiden_name: 'Kos', birth_date: '1982-01-01', birth_place: '' },
+    { first_name: 'Ewa', birth_name: 'Kos', birth_date: '1982-01-01', birth_place: '' },
     [a],
   );
   await s.open([a, b], { keepOrder: true });

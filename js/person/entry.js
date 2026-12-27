@@ -20,7 +20,7 @@ export function entryLine({ data, ix }, p) {
     .filter(([, ids]) => ids.length)
     .slice(0, 2)
     .map(([title, ids]) => `${title}: ${firstNames(ix, ids)}`);
-  const about = [p.maiden_name && tr`born ${p.maiden_name}`, ...relatives].filter(Boolean).join(' · ');
+  const about = [p.birth_name && tr`born ${p.birth_name}`, ...relatives].filter(Boolean).join(' · ');
   return html`${avatar(p)}<span
       >${nameWithYears(p)}<small>${about}</small><small>${spotsOf(data, p)}</small></span
     >`;

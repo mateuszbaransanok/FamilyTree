@@ -17,7 +17,7 @@ test('without an e-mail address only the first name, birth surname, date and pla
       ...t,
       people: t.people.map((p, i) => ({
         ...p,
-        maiden_name: list[i][1] || '',
+        birth_name: list[i][1] || '',
         birth_place: list[i][2] || '',
       })),
     });
@@ -100,7 +100,7 @@ test('without an e-mail address only the first name, birth surname, date and pla
       {
         first_name: 'Ala',
         last_name: 'Kot',
-        maiden_name: 'Lis',
+        birth_name: 'Lis',
         birth_date: '1950-01-01',
         birth_place: 'Sanok',
       },

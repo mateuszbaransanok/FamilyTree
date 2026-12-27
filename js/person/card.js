@@ -20,8 +20,8 @@ const header = (p, others) =>
     ${p.photo ? photoLink(p.photo, avatar(p)) : avatar(p)}
     <div>
       <h2>${fullName(p)}</h2>
-      ${p.maiden_name && html`<p>born ${p.maiden_name}</p>`}
-      ${others('first_name', 'last_name', 'maiden_name', 'sex', 'photo')}
+      ${p.birth_name && html`<p>born ${p.birth_name}</p>`}
+      ${others('first_name', 'last_name', 'birth_name', 'sex', 'photo')}
     </div>
   </header>`;
 

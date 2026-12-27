@@ -85,7 +85,7 @@ export function personFields(app, state, { relatives = [], hasAccount = true, ch
     ${hasAccount && accountField(state, choice)}
     ${textField('first_name', LABELS.first_name, values.first_name)} ${choice('first_name')}
     ${textField('last_name', LABELS.last_name, values.last_name)} ${choice('last_name')}
-    ${textField('maiden_name', LABELS.maiden_name, values.maiden_name)} ${choice('maiden_name')}
+    ${textField('birth_name', LABELS.birth_name, values.birth_name)} ${choice('birth_name')}
     ${sexField(values.sex)} ${choice('sex')}
     ${textField('birth_date', LABELS.birth_date, values.birth_date, { hint: tr`e.g. 12.05.1943 or 1943` })}
     ${choice('birth_date')} ${placeField(state, choice, 'birth_place', tr`town`)}

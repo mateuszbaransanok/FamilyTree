@@ -8,7 +8,7 @@ import { copiesOf, spotsOf, valueGroups } from './conflicts.js';
 function acceptIdentity(card, fixed) {
   for (const field of ['first_name', 'birth_date', 'birth_place'])
     if (fixed[field] && !isMoreExact(field, card[field], fixed[field])) copyField(card, fixed, field);
-  if (surnameOf(card) !== surnameOf(fixed)) card.maiden_name = fixed.maiden_name || fixed.last_name;
+  if (surnameOf(card) !== surnameOf(fixed)) card.birth_name = fixed.birth_name || fixed.last_name;
 }
 
 function mergedCard(data, p, q, hasSharedFile) {
@@ -23,9 +23,9 @@ function mergedCard(data, p, q, hasSharedFile) {
   }
   if (hasSharedFile) card.bio = joinNotes(p.bio, q.bio);
   const fixed = [p, q].find((x) => x.sources.some((i) => !data.files[i].canEdit));
-  const hadMaidenName = !!card.maiden_name;
+  const hadBirthName = !!card.birth_name;
   if (fixed) acceptIdentity(card, fixed);
-  return { card, hadMaidenName };
+  return { card, hadBirthName };
 }
 
 /**
@@ -34,15 +34,15 @@ function mergedCard(data, p, q, hasSharedFile) {
  */
 export function pairUp(data, accounts, p, q) {
   const sharedFiles = p.sources.filter((i) => q.sources.includes(i));
-  const { card, hadMaidenName } = mergedCard(data, p, q, sharedFiles.length > 0);
+  const { card, hadBirthName } = mergedCard(data, p, q, sharedFiles.length > 0);
   const copies = [p, q].flatMap((x) => copiesOf(data, x));
   const conflicts = new Map(
     FIELD_NAMES.filter((field) => field !== 'bio' || !sharedFiles.length)
       .map((field) => [field, valueGroups(data, card, copies, field)])
       .filter(([, groups]) => groups.length > 1),
   );
-  const mustDecide = ['first_name', 'maiden_name', 'birth_date', 'birth_place'];
-  if (!hadMaidenName && surnameOf(p) !== surnameOf(q)) mustDecide.push('last_name');
+  const mustDecide = ['first_name', 'birth_name', 'birth_date', 'birth_place'];
+  if (!hadBirthName && surnameOf(p) !== surnameOf(q)) mustDecide.push('last_name');
   const resolved = [...conflicts.keys()].filter(
     (field) => sharedFiles.length > 0 || mustDecide.includes(field),
   );

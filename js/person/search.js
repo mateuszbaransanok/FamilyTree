@@ -32,7 +32,7 @@ export function connectSearch(root, { people, onPick, more = () => '', handlers 
     }
     const matches = matcher(text);
     const found = people()
-      .filter((p) => matches(`${fullName(p)} ${p.maiden_name} ${lifespan(p)}`))
+      .filter((p) => matches(`${fullName(p)} ${p.birth_name} ${lifespan(p)}`))
       .slice(0, MAX_RESULTS);
     const rows = found.map(
       (p) => html`<li><button class="chip" data-id="${p.id}">${personLine(p, lifespan(p))}</button></li>`,

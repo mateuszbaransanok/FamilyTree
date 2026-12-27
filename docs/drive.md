@@ -12,7 +12,7 @@ Status: built and checked by tests with a fake Google.
 ## The file
 
 - Tabs and headers are in English, lowercase with `_`.
-- `people`: `id`, `email` (the person's Google account), `first_name`, `last_name`, `maiden_name`, `sex`, `birth_date`, `birth_place`, `death_date`, `residence`, `burial_place`, `grave_gps` (the optional exact spot of the grave, e.g. `51.1079, 17.0385`), `note`. Only people, no relationships.
+- `people`: `id`, `email` (the person's Google account), `first_name`, `last_name`, `birth_name`, `sex`, `birth_date`, `birth_place`, `death_date`, `residence`, `burial_place`, `grave_gps` (the optional exact spot of the grave, e.g. `51.1079, 17.0385`), `note`. Only people, no relationships.
   A new sheet has all the columns from the start, even empty ones. Missing ones are reported and added on the first save from the site.
 - Tabs have only the columns they need. A save cuts off empty ones on the right, but never a column with a header or data in it.
 - Columns in the sheet are not frozen, but the first row with headers is.
