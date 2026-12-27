@@ -45,7 +45,7 @@ export const helpDialog = () =>
           first known place: burial (only the deceased), residence or birth. Places are found by name, and
           only the names of places are sent to the map search. While you type a place, suggestions appear:
           chosen lately, already in the family and from the map. You can mark the exact spot of a grave while
-          editing, with the pin button next to the place of burial.
+          editing, with the button below the place of burial.
         </dd>
         <dt>Minus and plus</dt>
         <dd>

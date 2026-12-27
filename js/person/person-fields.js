@@ -37,37 +37,36 @@ function sameGraveField({ ix }, relatives) {
   );
 }
 
-const gravePhotoField = html`<label class="file photo-field"
-  >${LABELS.grave_photo}<span class="btn" data-grave-photo></span
-  ><input type="file" name="grave_photo" accept="image/*"
-/></label>`;
+/** A thumbnail of the photo of the grave, if there is one. */
+export const gravePhotoMark = (url) => (url ? html`<img src="${url}" alt="" />` : icon('camera'));
 
-/** What the field shows: a thumbnail of the photo, if there is one, and what a click does. */
-export const gravePhotoContent = (url) =>
-  html`${url ? html`<img src="${url}" alt="" />` : icon('camera')}${url ? tr`Change photo` : tr`Add photo`}`;
-
-/** A place with suggestions while typing. `more`: other buttons and notes. */
-const placeField = ({ values }, choice, field, more = '') =>
+/** A place with suggestions while typing. */
+const placeField = ({ values }, choice, field) =>
   html`<div class="place">
-      ${textField(field, LABELS[field], values[field], { hint: tr`town` })}${hintList} ${more}
+      ${textField(field, LABELS[field], values[field], { hint: tr`town` })}${hintList}
     </div>
     ${choice(field)}`;
 
-/** Only a grave can also have an exact spot on the map. */
-function burialField(state, choice) {
-  const label = tr`Mark the grave on the map`;
-  const pin = html`<button type="button" class="icon" data-grave-pin aria-label="${label}" title="${label}">
-      ${icon('pin')}
-    </button>
-    <small data-grave-at></small>`;
-  return html`${placeField(state, choice, 'cemetery', pin)} ${choice('grave_pin')}`;
-}
+/** Only a grave can also have a photo and an exact spot on the map. */
+const graveButtons = (choice) =>
+  html`<div>
+      <div class="pair">
+        <label class="btn file"
+          ><i data-grave-photo></i>Photo of the grave<input type="file" name="grave_photo" accept="image/*"
+        /></label>
+        <button type="button" class="btn" data-grave-pin title="Mark the grave on the map">
+          ${icon('pin')}<span>Grave on the map</span>
+        </button>
+      </div>
+      <small data-grave-at></small>
+    </div>
+    ${choice('grave_photo')} ${choice('grave_pin')}`;
 
 const deathFields = (app, state, choice, relatives) =>
   html`<div class="fields" data-dead hidden>
     ${textField('death_date', LABELS.death_date, state.values.death_date, { hint: tr`date or year` })}
-    ${choice('death')} ${burialField(state, choice)} ${sameGraveField(app, relatives)} ${gravePhotoField}
-    ${choice('grave_photo')}
+    ${choice('death')} ${placeField(state, choice, 'cemetery')} ${graveButtons(choice)}
+    ${sameGraveField(app, relatives)}
   </div>`;
 
 const accountField = ({ values }, choice) =>

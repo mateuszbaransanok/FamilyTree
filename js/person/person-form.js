@@ -10,7 +10,7 @@ import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
 import { LABELS, fieldOf } from './labels.js';
-import { gravePhotoContent } from './person-fields.js';
+import { gravePhotoMark } from './person-fields.js';
 
 const GRAVE_PHOTO_SIZE = 800;
 
@@ -27,10 +27,7 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
       avatar(values.first_name ? values : base, photoUrl(newPhotos.photo || values.photo)),
     );
   const drawGravePhoto = () =>
-    put(
-      $('[data-grave-photo]', el),
-      gravePhotoContent(photoUrl(newPhotos.grave_photo || values.grave_photo)),
-    );
+    put($('[data-grave-photo]', el), gravePhotoMark(photoUrl(newPhotos.grave_photo || values.grave_photo)));
   const drawDeath = () => {
     $('[data-dead]', el).hidden = !values.deceased;
     const account = $('[data-account]', el);

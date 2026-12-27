@@ -138,10 +138,6 @@ input:placeholder-shown {
   min-width: 0;
 }
 
-.place small {
-  flex-basis: 100%;
-}
-
 .place .dropdown {
   z-index: 3;
   left: 0;
@@ -154,10 +150,6 @@ input:placeholder-shown {
 
 .place .dropdown small {
   color: var(--mute);
-}
-
-.place small:empty {
-  display: none;
 }
 
 /* ---- Ticking ---- */
@@ -253,19 +245,35 @@ input:is([type='radio'], [type='checkbox']) {
   outline-offset: 2px;
 }
 
-/* As wide as the fields around it. */
-.photo-field {
-  justify-self: stretch;
+/* ---- Two buttons of the same width ---- */
+.pair {
+  display: flex;
+  gap: var(--space-2);
 }
 
-.photo-field .btn {
-  width: 100%;
-  margin-top: var(--space-1);
+.pair > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--space-2);
   border-color: var(--field);
-  border-radius: var(--radius);
+  line-height: 1.2;
 }
 
-.photo-field img {
+.pair + small {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.pair + small:empty {
+  display: none;
+}
+
+.pair i {
+  display: grid;
+  flex: none;
+}
+
+.pair img {
   width: 32px;
   height: 32px;
   border-radius: var(--space-1);

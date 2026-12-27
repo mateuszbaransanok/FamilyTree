@@ -455,14 +455,15 @@ export const PL = {
     'Nie rozumiem tych współrzędnych. Wpisz np. 51.1079, 17.0385.',
   'Mark the grave on the map': 'Wskaż grób na mapie',
   town: 'miejscowość',
+  'Grave on the map': 'Grób na mapie',
   'Coordinates of the grave': 'Współrzędne grobu',
   'Photo or coordinates': 'Zdjęcie albo współrzędne',
   'Save in file': 'Zapisz w pliku',
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Open your card, choose “Edit” and enter this address in the basic details.':
     'Żadna karta nie ma jeszcze konta {0}. Otwórz swoją kartę, wybierz „Edytuj” i wpisz ten adres w podstawowych danych.',
-  'The button in the bottom right corner shows the people currently visible in the tree, each at the first known place: burial (only the deceased), residence or birth. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the pin button next to the place of burial.':
-    'Przycisk w prawym dolnym rogu pokazuje osoby widoczne teraz w drzewie, każdą w pierwszym znanym miejscu: pochówku (tylko zmarli), zamieszkania albo urodzenia. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem z pinezką obok miejsca pochówku.',
+  'The button in the bottom right corner shows the people currently visible in the tree, each at the first known place: burial (only the deceased), residence or birth. Places are found by name, and only the names of places are sent to the map search. While you type a place, suggestions appear: chosen lately, already in the family and from the map. You can mark the exact spot of a grave while editing, with the button below the place of burial.':
+    'Przycisk w prawym dolnym rogu pokazuje osoby widoczne teraz w drzewie, każdą w pierwszym znanym miejscu: pochówku (tylko zmarli), zamieszkania albo urodzenia. Miejsca wyszukują się po nazwie, a do wyszukiwarki map trafiają tylko nazwy miejsc. Gdy wpisujesz miejsce, pojawiają się podpowiedzi: ostatnio wybrane, te z rodziny i z mapy. Dokładne miejsce grobu wskażesz w edycji, przyciskiem pod miejscem pochówku.',
 
   // Person card and editing
   Standard: 'Zwykła',
