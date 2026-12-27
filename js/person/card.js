@@ -3,6 +3,7 @@ import { showDate } from '../family/dates.js';
 import { fullName, isDead, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { directionsUrl } from '../map/links.js';
+import { shortPlace } from '../map/place-hints.js';
 import { avatar } from '../ui/avatar.js';
 import { html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -26,15 +27,27 @@ const header = (p, others) =>
   </header>`;
 
 // ---- Basic information ----
-const fact = (label, values, extra = '') => {
-  const known = values.filter(Boolean);
-  return html`<div>
+const fact = (label, value, extra = '') =>
+  html`<div>
     <dt>${label}</dt>
-    <dd>
-      ${known.length ? html`<span>${known.join(', ')}</span>` : html`<span class="none">not given</span>`}${extra}
-    </dd>
+    <dd>${value ? html`<span>${value}</span>` : html`<span class="none">not given</span>`}${extra}</dd>
   </div>`;
-};
+
+/** Only the name of the town. The full one shows on hover and on the map. `before`: what stands in front of the place, or alone. */
+function placeFact(p, label, field, { before = '', extra, hasPin = true }) {
+  if (!p[field]) return fact(label, before, extra);
+  const name = shortPlace(p[field]);
+  const value = html`${before && `${before}, `}<span title="${p[field]}">${name}</span>`;
+  const button = html`<button
+    class="pill round plain"
+    data-map="${field}"
+    aria-label="Show on the map: ${name}"
+    title="Show on the map"
+  >
+    ${icon('pin')}
+  </button>`;
+  return fact(label, html`${value}${hasPin && button}`, extra);
+}
 
 const graveButtons = (at) =>
   html`<div class="pair">
@@ -66,10 +79,20 @@ function facts(p, account, others) {
           <dd>${account ? html`<span>${account}</span>` : html`<span class="none">none</span>`}</dd>
         </div>`
       }
-      ${fact(tr`Date and place of birth`, [showDate(p.birth_date), p.birth_place], others('birth_date', 'birth_place'))}
-      ${dead && fact(tr`Date of death`, [showDate(p.death_date)], others('death'))}
-      ${(!dead || p.address) && fact(tr`Place of residence`, [p.address], others('address'))}
-      ${dead && fact(tr`Place of burial`, [p.cemetery || (gravePin && tr`marked on the map`)], buried)}
+      ${placeFact(p, tr`Date and place of birth`, 'birth_place', {
+        before: showDate(p.birth_date),
+        extra: others('birth_date', 'birth_place'),
+      })}
+      ${dead && fact(tr`Date of death`, showDate(p.death_date), others('death'))}
+      ${(!dead || p.address) && placeFact(p, tr`Place of residence`, 'address', { extra: others('address') })}
+      ${
+        dead &&
+        placeFact(p, tr`Place of burial`, 'cemetery', {
+          before: !p.cemetery && gravePin && tr`marked on the map`,
+          extra: buried,
+          hasPin: !gravePin,
+        })
+      }
       ${
         p.bio &&
         html`<div>
@@ -163,6 +186,6 @@ export function renderCard(el, app, id) {
   onButtons(el, {
     close: () => app.closePanel({ force: true }),
     go: (other) => app.goTo(other),
-    map: () => app.showMap(id),
+    map: (field) => app.showMap(id, field),
   });
 }

@@ -66,6 +66,12 @@
   overflow-wrap: anywhere;
 }
 
+/* The button does not make the line higher. */
+.facts dd .pill {
+  margin: -6px 0 -6px var(--space-1);
+  vertical-align: middle;
+}
+
 .facts :is(.none, .bio) {
   font-weight: 400;
 }

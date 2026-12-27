@@ -18,6 +18,12 @@ export function splitPlace(text) {
   return { prefix: first, town: rest.filter(Boolean).join(', ') };
 }
 
+/** Without the county and the region: "Leśna 3, Sanok, powiat sanocki, podkarpackie" → "Leśna 3, Sanok". */
+export function shortPlace(text) {
+  const { prefix, town } = splitPlace(text);
+  return [prefix, town.split(', ')[0]].filter(Boolean).join(', ');
+}
+
 /** The most frequent first. A place of birth is a town, so streets and cemeteries are left out of it. */
 function familyPlaces(people, field) {
   const counts = new Map();

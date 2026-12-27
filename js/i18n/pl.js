@@ -428,7 +428,7 @@ export const PL = {
   'Open in Google Maps': 'Otwórz w Mapach Google',
   'not found: {0}': 'nie znaleziono: {0}',
   'no place given': 'nie podano miejsca',
-  'Not shown on the map: {0}': 'Nie widać na mapie: {0}',
+  'Not shown on the map: {1}': 'Nie widać na mapie: {1}',
   'Finding places on the map. Remaining: {0}': 'Szukam miejsc na mapie. Zostało: {0}',
   'People currently visible in the tree, at the first known place: burial, residence, birth. Only the names of places are sent to OpenStreetMap.':
     'Osoby widoczne teraz w drzewie, w pierwszym znanym miejscu: pochówku, zamieszkania, urodzenia. Do OpenStreetMap trafiają tylko nazwy miejsc.',
@@ -512,6 +512,8 @@ export const PL = {
   'born {0}': 'z domu {0}',
   'not given': 'nie podano',
   'On the map': 'Na mapie',
+  'Show on the map': 'Pokaż na mapie',
+  'Show on the map: {1}': 'Pokaż na mapie: {1}',
   'marked on the map': 'zaznaczone na mapie',
   Directions: 'Prowadź',
   'Photo of the grave': 'Zdjęcie grobu',

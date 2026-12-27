@@ -28,6 +28,8 @@ test('map: the living at their residence, the dead at their grave, and nearby pi
   );
   assert.equal(field({ deceased: true, address: 'Lesko', birth_place: 'Krosno' }), 'address');
   assert.equal(field({ birth_place: 'Krosno' }), 'birth_place');
+  const buried = { deceased: true, grave_lat: 50, grave_lng: 20, birth_place: 'Sanok' };
+  assert.deepEqual(placeOf(buried, known, 'birth_place').at, [49.5, 22.2], 'the place asked for');
   assert.deepEqual(
     see({ address: 'Nigdzie', birth_place: 'Sanok' }),
     [[49.5, 22.2], false, false],

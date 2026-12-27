@@ -373,12 +373,12 @@ export class App {
       );
   }
 
-  /** A map of the people visible in the tree. `id`: whom to start with. */
-  showMap(id) {
+  /** A map of the people visible in the tree. `id`: whom to start with, `field`: at which of their places. */
+  showMap(id, field) {
     const ids = new Set([...this.tree.visibleIds(), id].filter(Boolean));
     mapDialog(
       [...ids].map((x) => this.ix.byId.get(x)),
-      { focusId: id, onPerson: (x) => this.leaving(() => this.goTo(x)) },
+      { focusId: id, field, onPerson: (x) => this.leaving(() => this.goTo(x)) },
     );
   }
 }

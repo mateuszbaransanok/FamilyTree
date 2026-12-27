@@ -11,33 +11,40 @@ import { addFitButton, showFoundTown } from './map-controls.js';
 import { clusters, placeOf, recall, seek } from './places.js';
 import { listTowns } from './town-list.js';
 
-const FOCUS_ZOOM = 16;
+const GRAVE_ZOOM = 16;
+const TOWN_ZOOM = 13;
 const PLACES_PER_PERSON = 3;
 
 // ---- Information below the map ----
 const missingReason = ({ text }) => (text ? tr`not found: ${text}` : tr`no place given`);
 
-const missingList = (spots) =>
-  html`<details>
+const missingList = (spots, isOpen) =>
+  html`<details ${isOpen && html`open`}>
     <summary>Not shown on the map: ${spots.length}</summary>
     <ul class="plain">
       ${spots.map((spot) => html`<li>${fullName(spot.p)}<small> ${missingReason(spot)}</small></li>`)}
     </ul>
   </details>`;
 
-function mapInfo(spots, { isSeeking, error }) {
+function mapInfo(spots, { isSeeking, error, focusId }) {
   const waiting = spots.filter((spot) => spot.wait);
   const missing = spots.filter((spot) => !spot.at && !spot.wait);
   const progress = html`<p class="muted" role="status">
     Finding places on the map. Remaining: ${waiting.length}
   </p>`;
   return html`${error && html`<p class="err" role="alert">${error}</p>`} ${isSeeking && progress}
-  ${missing.length > 0 && missingList(missing)}`;
+  ${
+    missing.length > 0 &&
+    missingList(
+      missing,
+      missing.some(({ p }) => p.id === focusId),
+    )
+  }`;
 }
 
 // ---- Dialog ----
-/** `people`: those visible in the tree, `focusId`: whom to show right away. */
-export async function mapDialog(people, { onPerson, focusId }) {
+/** `people`: those visible in the tree, `focusId`: whom to show right away, `field`: at which of their places. */
+export async function mapDialog(people, { onPerson, focusId, field }) {
   await loadLeaflet();
   const el = dialog(
     html`<h2>Map</h2>
@@ -62,14 +69,14 @@ export async function mapDialog(people, { onPerson, focusId }) {
 
   const spots = () => {
     const known = recall();
-    return people.map((p) => ({ p, ...placeOf(p, known) }));
+    return people.map((p) => ({ p, ...placeOf(p, known, p.id === focusId ? field : null) }));
   };
   const visible = () => spots().filter((spot) => spot.at);
   const waitingTexts = () =>
     spots()
       .filter((spot) => spot.wait)
       .map((spot) => spot.text);
-  const showInfo = (error = '') => put($('.map-info', el), mapInfo(spots(), { isSeeking, error }));
+  const showInfo = (error = '') => put($('.map-info', el), mapInfo(spots(), { isSeeking, error, focusId }));
   const draw = () => {
     layer.clearLayers();
     const onScreen = visible().map((spot) => ({ ...spot, xy: map.latLngToLayerPoint(spot.at) }));
@@ -83,7 +90,7 @@ export async function mapDialog(people, { onPerson, focusId }) {
   const fit = () => {
     const all = visible().map((spot) => spot.at);
     const focused = visible().find(({ p }) => p.id === toOpen);
-    if (focused) map.setView(focused.at, FOCUS_ZOOM, { animate: false });
+    if (focused) map.setView(focused.at, focused.exact ? GRAVE_ZOOM : TOWN_ZOOM, { animate: false });
     else if (all.length)
       map.fitBounds(all, {
         paddingTopLeft: [60, 120],

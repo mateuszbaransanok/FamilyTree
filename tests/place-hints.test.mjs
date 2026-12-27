@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/fake-files.js';
-import { localHints, onlineHints, splitPlace } from '../js/map/place-hints.js';
+import { localHints, onlineHints, shortPlace, splitPlace } from '../js/map/place-hints.js';
 import { noteRecent } from '../js/map/places.js';
 
 const storage = new Map();
@@ -15,6 +15,12 @@ test('a street or a cemetery is told apart from a town', () => {
   assert.deepEqual(splitPlace('Cmentarz Komunalny, Sanok'), { prefix: 'Cmentarz Komunalny', town: 'Sanok' });
   assert.deepEqual(splitPlace('Sanok, podkarpackie'), { prefix: '', town: 'Sanok, podkarpackie' });
   assert.deepEqual(splitPlace('Leśna 3'), { prefix: 'Leśna 3', town: '' });
+});
+
+test('the card shows a place without the county and the region', () => {
+  assert.equal(shortPlace('Sanok, powiat sanocki, podkarpackie'), 'Sanok');
+  assert.equal(shortPlace('Leśna 3, Sanok, powiat sanocki, podkarpackie'), 'Leśna 3, Sanok');
+  assert.equal(shortPlace('Leśna 3'), 'Leśna 3');
 });
 
 test('suggestions start with places chosen lately, then those in the family', () => {

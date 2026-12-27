@@ -25,15 +25,15 @@ export function forgetPlaces() {
   localStorage.removeItem(RECENT_KEY);
 }
 
-/** The grave of someone deceased, then where they lived, then where they were born: the first place that is on the map. `wait`: its name has not been looked up yet. */
-export function placeOf(p, known = {}) {
+/** The grave of someone deceased, then where they lived, then where they were born: the first place that is on the map. `wait`: its name has not been looked up yet, `wanted`: the only field to look at. */
+export function placeOf(p, known = {}, wanted = null) {
   const dead = isDead(p);
-  const pin = dead && gravePinOf(p);
+  const pin = dead && (!wanted || wanted === 'cemetery') && gravePinOf(p);
   if (pin) return { field: 'cemetery', text: clean(p.cemetery), at: pin, exact: true, dead };
   const places = [dead && 'cemetery', 'address', 'birth_place']
     .filter(Boolean)
     .map((field) => ({ field, text: clean(p[field]), dead }))
-    .filter(({ text }) => text);
+    .filter(({ field, text }) => text && (!wanted || field === wanted));
   const place = places.find(({ text }) => known[text] !== null) || places[0];
   if (!place) return { dead, at: null };
   return { ...place, at: known[place.text] || null, wait: !Object.hasOwn(known, place.text) };
