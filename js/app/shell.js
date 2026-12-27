@@ -169,7 +169,7 @@ export function renderShell(app) {
   const topBar = $('.top');
   const items = $('.menu-items');
   onButtons(topBar, {
-    whole: () => app.leaving(() => app.showWhole()),
+    whole: () => app.leaving(() => app.showEveryone()),
     ...windows,
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),

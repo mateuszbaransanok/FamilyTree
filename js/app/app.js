@@ -377,6 +377,14 @@ export class App {
     this.climb(this.home, null);
   }
 
+  /** Everyone at once, with nobody selected. */
+  showEveryone() {
+    this.closePanel({ force: true });
+    this.tree.single = false;
+    this.tree.setFocus(null);
+    this.drawViewControls();
+  }
+
   showMe() {
     const { me, email } = this.access;
     if (me) this.goTo(me, { isNext: true });
