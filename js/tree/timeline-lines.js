@@ -1,23 +1,22 @@
 // The lines of the timeline: dashed between partners, solid from parents to children.
 import { groupBy } from '../lib/collections.js';
 import { curve } from './timeline-curve.js';
-import { knotOf } from './timeline-places.js';
+import { SNAP, middleOf } from './timeline-places.js';
 import { roundedPath, router } from './timeline-routes.js';
 
 const STUB = 24; // from a card to the nearest bend
 const SIDE = 14; // the same, beside a card
-const SNAP = 20; // a line this close to straight becomes straight
 const CORNER = 30; // corners of a card are left free
 const ENTRIES = [0, 22, -22, 44, -44]; // when several couples are the parents of one child
 
-const middleOf = (node) => node.y + node.h / 2;
+const halfUp = (node) => node.y + node.h / 2;
 
 /** From the side of one partner to the side of the other: a curve, or `points` when something stands in its way. */
 function coupleLine(routes, left, right, net) {
   const from = left.x + left.cw / 2;
   const to = right.x - right.cw / 2;
   const ends = { skip: [left.id, right.id] };
-  const soft = curve([from, middleOf(left)], [to, middleOf(right)]);
+  const soft = curve([from, halfUp(left)], [to, halfUp(right)]);
   const [[, start], [half], , [, end]] = soft.points;
   const along = [[0, start, from, half], [1, half, start, end], [0, end, half, to]]; // prettier-ignore
   const price = along.reduce((sum, piece) => sum + routes.costOf(...piece, net, ends.skip), 0);
@@ -26,7 +25,7 @@ function coupleLine(routes, left, right, net) {
 
   const top = Math.max(left.y, right.y) + CORNER;
   const bottom = Math.min(left.y + left.h, right.y + right.h) - CORNER;
-  const middle = Math.min(bottom, Math.max(top, (middleOf(left) + middleOf(right)) / 2));
+  const middle = Math.min(bottom, Math.max(top, (halfUp(left) + halfUp(right)) / 2));
   const heights = Array.from({ length: 21 }, (_, i) => middle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5);
   const straight = heights
     .filter((y) => y >= top && y <= bottom)
@@ -39,7 +38,7 @@ function coupleLine(routes, left, right, net) {
   const options = shifts.flatMap((up) =>
     shifts.flatMap((down) =>
       [0, 10, 20].map((away) => {
-        const [first, last] = [middleOf(left) + up, middleOf(right) + down];
+        const [first, last] = [halfUp(left) + up, halfUp(right) + down];
         const x = first < last ? to - SIDE - away : from + SIDE + away;
         const pieces = [[0, first, from, x], [1, x, first, last], [0, last, x, to]]; // prettier-ignore
         const cost = pieces.reduce((sum, piece) => sum + routes.costOf(...piece, net, ends.skip), 0);
@@ -55,7 +54,7 @@ function coupleLine(routes, left, right, net) {
   const leave = (node, side, sign) =>
     shifts
       .flatMap((shift) =>
-        [0, 10, 20].map((away) => ({ x: side + sign * (SIDE + away), y: middleOf(node) + shift })),
+        [0, 10, 20].map((away) => ({ x: side + sign * (SIDE + away), y: halfUp(node) + shift })),
       )
       .map((point) => ({
         ...point,
@@ -135,7 +134,7 @@ export function drawLines(nodes, couples, families) {
   });
   for (const { net, ids, isStep, kids, parents } of withNodes.sort(byReach)) {
     const way = ids.length > 1 && ways.get(net);
-    const wanted = knotOf(parents.map(({ x }) => x), kids.map(({ node }) => node.x), parents[0].cw / 2 + SIDE); // prettier-ignore
+    const wanted = middleOf(parents.map(({ x }) => x));
     const from = way ? knotOn(way, wanted) : { x: parents[0].x, y: parents[0].y };
     for (const { points, kid } of childLines(routes, from, kids, net, way ? [] : ids))
       lines.push({ net, points, people: [...ids, kid.id], look: isStep ? 'step' : '' });

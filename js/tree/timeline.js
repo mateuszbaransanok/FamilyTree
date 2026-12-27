@@ -33,7 +33,6 @@ function placeFamilies(ix, home, couples, families, years, wider) {
       couples: ofFamily(couples),
       families: ofFamily(families),
       spaceOf,
-      room: (CARD.w + GAP.partners * wider) / 2,
     });
     const shift = edge - Math.min(...x.values());
     x.forEach((place, id) => places.set(id, place + shift));

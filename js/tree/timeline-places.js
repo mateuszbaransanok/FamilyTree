@@ -2,26 +2,15 @@
 // straight above the line between their parents. Then the shorter the lines, the better.
 const BEND = 60; // how much longer a line may get to become straight
 const COUPLE_PULL = 0.4;
-const CENTER_PULL = 0.3; // children towards the middle between their parents
 const ROUNDS = 12;
+export const SNAP = 20; // a line this close to straight becomes straight
 
 const sum = (numbers) => numbers.reduce((total, x) => total + x, 0);
-const middleOf = (places) => (Math.min(...places) + Math.max(...places)) / 2;
-const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
-
-/** Where the line to the children starts: under the middle child, as far as the parents allow. */
-export function knotOf(parents, kids, room) {
-  const sorted = [...kids].sort((a, b) => a - b);
-  const [low, high] = [Math.min(...parents), Math.max(...parents)];
-  if (low === high) return low;
-  const within = sorted.filter((x) => x >= low + room && x <= high - room);
-  const middle = (sorted[0] + sorted.at(-1)) / 2;
-  const best = within.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0] ?? middle;
-  return low + room > high - room ? (low + high) / 2 : clamp(best, low + room, high - room);
-}
+/** The line to the children starts in the middle between the parents. */
+export const middleOf = (places) => (Math.min(...places) + Math.max(...places)) / 2;
 
 /** `order`: people from left to right. `spaceOf(a, b)`: the distance they need, or 0. Returns person → x. */
-export function placePeople({ order, couples, families, spaceOf, room }) {
+export function placePeople({ order, couples, families, spaceOf }) {
   const right = new Map(order.map((id) => [id, []]));
   const left = new Map(order.map((id) => [id, []]));
   order.forEach((a, i) => {
@@ -45,13 +34,8 @@ export function placePeople({ order, couples, families, spaceOf, room }) {
       people: [...ids, ...kids.map(({ id }) => id)],
       cost: (at) => {
         const places = kids.map(({ id }) => at(id));
-        const parents = ids.map(at);
-        const knot = knotOf(parents, places, room);
-        const aside = CENTER_PULL * Math.abs(knot - middleOf(parents));
-        return (
-          aside +
-          sum(places.map((place) => Math.abs(place - knot) + (Math.abs(place - knot) > 0.5 ? BEND : 0)))
-        );
+        const knot = middleOf(ids.map(at));
+        return sum(places.map((place) => Math.abs(place - knot) + (Math.abs(place - knot) > 0.5 ? BEND : 0)));
       },
     })),
     ...couples.map(({ ids: [a, b] }) => ({
@@ -105,21 +89,21 @@ export function placePeople({ order, couples, families, spaceOf, room }) {
   for (let round = 0, isBetter = true; isBetter && round < ROUNDS; round++) {
     isBetter = false;
     families.forEach(({ ids, kids }, i) => {
+      const knotNow = () => middleOf(ids.map((id) => x.get(id)));
       for (const { id } of kids) {
-        const knot = knotOf(ids.map((parent) => x.get(parent)), kids.map((kid) => x.get(kid.id)), room); // prettier-ignore
+        const knot = knotNow();
         if (improve(parts[i], [id], ids, knot - x.get(id))) isBetter = true;
       }
-      // The outer parent makes room for the child to stand straight above the line.
+      // One parent moves away until the middle is under the child.
       if (ids.length < 2) return;
       const [a, b] = [...ids].sort((p, q) => x.get(p) - x.get(q));
       const all = kids.map(({ id }) => id);
-      const parents = ids.map((id) => x.get(id));
-      const aside = middleOf(parents) - knotOf(parents, all.map((id) => x.get(id)), room); // prettier-ignore
+      const aside = knotNow() - middleOf(all.map((id) => x.get(id)));
       for (const share of [1, 0.5, 0.25]) if (improve(parts[i], all, ids, aside * share)) isBetter = true;
       for (const { id } of kids) {
         const place = x.get(id);
-        if (improve(parts[i], [a], [id], Math.min(0, place - room - x.get(a)))) isBetter = true;
-        if (improve(parts[i], [b], [id], Math.max(0, place + room - x.get(b)))) isBetter = true;
+        if (improve(parts[i], [a], [id], Math.min(0, 2 * (place - knotNow())))) isBetter = true;
+        if (improve(parts[i], [b], [id], Math.max(0, 2 * (place - knotNow())))) isBetter = true;
       }
     });
     couples.forEach(({ ids }, i) => {

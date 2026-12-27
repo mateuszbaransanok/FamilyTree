@@ -200,3 +200,15 @@ test('the timeline of some generations, or of the lines of some people', () => {
   assert.ok(both.has('danuta'));
   for (const id of line) assert.ok(both.has(id), 'the second person only adds');
 });
+
+test('the line to the children starts in the middle between their parents', () => {
+  for (const ix of [buildIndex(ourTree()), bigFamily(60)]) {
+    const { nodes, links } = timeline(ix, [...ix.byId.keys()][0]);
+    const x = new Map(nodes.map((node) => [node.id, node.x]));
+    for (const { d, net, people } of links.filter(({ look }) => look === 'knot')) {
+      const [a, b] = people.map((id) => x.get(id));
+      const aside = Math.abs(pointsOf(d)[0][0] - (a + b) / 2);
+      assert.ok(aside < 1, `the knot of ${net} is ${aside} away from the middle`);
+    }
+  }
+});
