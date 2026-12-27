@@ -373,8 +373,13 @@ main:has(.panel[hidden]) {
   stroke-linecap: butt;
 }
 
+/* The --step is also in js/tree/timeline-curve.js. The first dash is centred on the knot. */
 .timeline .links .mate {
-  stroke-dasharray: 0 8;
+  --dash: 5;
+  --step: 14;
+  stroke: color-mix(in srgb, var(--trunk), var(--ink) 40%);
+  stroke-dasharray: var(--dash) calc(var(--step) - var(--dash));
+  stroke-dashoffset: calc(var(--dash) / 2);
   stroke-width: 4;
 }
 
@@ -401,11 +406,14 @@ main:has(.panel[hidden]) {
   stroke-width: 5;
 }
 
-.timeline.far .links .mate {
-  stroke-dasharray: 1 10;
+.timeline.far .links path.mate {
+  --dash: 8;
+  --step: 21; /* so that a dash ends at the card also when the partners stand close */
+  stroke-width: 6;
 }
 
 .timeline.far .links .lit:not(.knot) {
+  --dash: 5;
   stroke-width: 9;
 }
 
