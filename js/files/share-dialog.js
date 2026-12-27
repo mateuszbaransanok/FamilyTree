@@ -90,6 +90,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
         canStillEdit
           ? tr`Access changed, but everyone with the link can still edit this file.`
           : tr`Access changed.`,
+        canStillEdit ? 'note' : 'done',
       );
       await refresh();
     });
@@ -137,7 +138,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
     );
     const wrong = emails.find((x) => !isEmail(x));
     if (wrong) {
-      toast(tr`“${wrong}” does not look like an e-mail address.`, true);
+      toast(tr`“${wrong}” does not look like an e-mail address.`, 'bad');
       return;
     }
     busy(event.submitter, async () => {

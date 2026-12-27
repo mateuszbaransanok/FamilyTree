@@ -107,6 +107,7 @@ export function filesDialog(app) {
         else
           toast(
             ids.length > 1 ? tr`These files are already on the list.` : tr`This file is already on the list.`,
+            'note',
           );
       }),
     new: () =>

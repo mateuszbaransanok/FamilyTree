@@ -98,7 +98,7 @@ export class App {
       }
       if (!error.missing) throw error;
       filesGate(this, error.trashed || error.invalid ? [] : fromLink);
-      if (error.invalid) toast(error.message, true);
+      if (error.invalid) toast(error.message, 'bad');
     }
     this.isStarting = false;
   }
@@ -117,9 +117,12 @@ export class App {
     );
     const { files, lost } = this.data;
     if (files.some((file) => file.issues.length))
-      toast(tr`The sheet has entries to fix. See the list under the triangle in “Files”.`);
+      toast(tr`The sheet has entries to fix. See the list under the triangle in “Files”.`, 'note');
     else if (lost.length)
-      toast(tr`Files not opened: ${lost.map((file) => file.name).join(', ')}. See the reason in “Files”.`);
+      toast(
+        tr`Files not opened: ${lost.map((file) => file.name).join(', ')}. See the reason in “Files”.`,
+        'note',
+      );
   }
 
   remember() {
@@ -377,6 +380,7 @@ export class App {
     else
       toast(
         tr`No card has the account ${email} yet. Open your card, choose “Edit” and enter this address in the basic details.`,
+        'note',
       );
   }
 

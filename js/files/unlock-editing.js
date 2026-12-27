@@ -21,6 +21,6 @@ export async function unlockEditing(app, ids) {
   app.store.add(picked);
   await app.reload();
   const canEdit = app.data.files.some((file) => ids.includes(file.id) && file.canEdit);
-  if (!canEdit) toast(tr`You can only view this tree. Ask its owner for permission to edit.`);
+  if (!canEdit) toast(tr`You can only view this tree. Ask its owner for permission to edit.`, 'note');
   return canEdit;
 }

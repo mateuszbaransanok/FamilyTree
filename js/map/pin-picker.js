@@ -58,7 +58,7 @@ export function pinPicker(el, start, onChange) {
   };
   const locate = (button) => {
     if (!navigator.geolocation) {
-      toast(tr`This browser does not provide your location.`, true);
+      toast(tr`This browser does not provide your location.`, 'bad');
       return;
     }
     button.disabled = true;
@@ -70,7 +70,7 @@ export function pinPicker(el, start, onChange) {
       },
       () => {
         button.disabled = false;
-        toast(tr`Could not get your location. Allow it in the browser or click the place on the map.`, true);
+        toast(tr`Could not get your location. Allow it in the browser or click the place on the map.`, 'bad');
       },
       { enableHighAccuracy: true, timeout: 15000 },
     );

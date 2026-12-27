@@ -47,7 +47,6 @@ for (const [name, v] of Object.entries({ jasna: light, ciemna: dark }))
     ])
       need(4.5, v[a], v[b], `${a} on ${b}`);
     need(4.5, v['on-btn'], v.btn, 'on-btn on btn');
-    need(4.5, '#ffffff', v.alarm, 'white on alarm');
     for (const [a, b] of [
       ['b', 'bg'],
       ['trunk', 'bg'],

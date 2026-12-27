@@ -24,6 +24,8 @@ const PATHS = {
   redo: 'M15.5 5L20 9.5 15.5 14M20 9.5H9.5a5 5 0 0 0 0 10H13',
   warn: 'M12 4L2.5 20h19zM12 10v4.5M12 17.2v.1',
   refresh: 'M19 12a7 7 0 1 1-2.1-5M17 3v4h-4',
+  info: 'M12 11v6.5M12 6.7v.1',
+  alert: 'M12 6v7.5M12 17.4v.1',
   menu: 'M4 6.5h16M4 12h16M4 17.5h16',
   branch: 'M12 20v-7M12 13L6 6M12 13l6-7M6 9.5V6h3.5M18 9.5V6h-3.5',
   grip: 'M5 9h14M5 15h14',

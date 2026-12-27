@@ -206,7 +206,7 @@ export class TreeView {
     this.open = before;
     toast(
       tr`At most ${MAX_CARDS} cards are shown at once to keep the page fast. Collapse some branches or double-click the person you want to start from.`,
-      true,
+      'note',
     );
     return false;
   }

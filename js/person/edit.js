@@ -100,7 +100,7 @@ export function renderEdit(el, app) {
     change();
     if (biologicalParentCount(ix, draft) > 2) {
       undo();
-      toast(TOO_MANY_PARENTS, true);
+      toast(TOO_MANY_PARENTS, 'bad');
     }
     drawRelations();
   };

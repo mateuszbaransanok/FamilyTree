@@ -69,7 +69,7 @@ export function connectPool(form, { branchOf, onChange }) {
       });
     branch.value = '';
     update();
-    if (!ids.size) toast(tr`This person has no descendants in this file.`, true);
+    if (!ids.size) toast(tr`This person has no descendants in this file.`, 'note');
   };
   $('.pool', form).onchange = ({ target }) => {
     if (target === every)

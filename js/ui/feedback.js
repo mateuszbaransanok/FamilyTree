@@ -1,14 +1,22 @@
 import { tr } from '../i18n/i18n.js';
-import { $, $$ } from './dom.js';
+import { $, $$, html, put } from './dom.js';
+import { icon } from './icons.js';
 
 const LEAVING_TIME = 300;
+const READING_TIME_PER_LETTER = 70;
+/** `done`: it worked, `note`: worth knowing, `bad`: it failed. */
+const KINDS = {
+  done: { icon: 'check', time: 3500 },
+  note: { icon: 'info', time: 6000 },
+  bad: { icon: 'alert', time: 7000 },
+};
 
-/** Shows a message in the corner of the page, in place of a finished “please wait”. Returns a function that lets it fade away. */
-export function showMessage(message, className = '') {
+/** Shows a message in the corner of the page, in place of a finished “please wait”. `kind`: one of KINDS or `working`. Returns a function that lets it fade away. */
+export function showMessage(message, kind) {
   const box = $('#toasts');
   const el = document.createElement('div');
-  el.className = `toast ${className}`;
-  el.textContent = message;
+  el.className = `toast ${kind}`;
+  put(el, html`<i class="badge">${KINDS[kind] && icon(KINDS[kind].icon)}</i><span>${message}</span>`);
   $$('.working', box).forEach((earlier) => earlier.remove());
   box.append(el);
   // Opening the box again puts it above the dialogs opened in the meantime.
@@ -20,8 +28,11 @@ export function showMessage(message, className = '') {
   };
 }
 
-export function toast(message, isError = false) {
-  setTimeout(showMessage(message, isError ? 'bad' : ''), isError ? 7000 : 3500);
+export function toast(message, kind = 'done') {
+  setTimeout(
+    showMessage(message, kind),
+    Math.max(KINDS[kind].time, message.length * READING_TIME_PER_LETTER),
+  );
 }
 
 /** Blocks the button and shows a spinner on it while saving and shows an error instead of losing it. */
@@ -31,7 +42,7 @@ export async function busy(button, fn) {
     return await fn();
   } catch (error) {
     console.error(error);
-    toast(error.message || tr`Something went wrong. Try again.`, true);
+    toast(error.message || tr`Something went wrong. Try again.`, 'bad');
     return undefined;
   } finally {
     if (button) button.disabled = button.ariaBusy = false;
