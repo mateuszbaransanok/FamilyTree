@@ -21,9 +21,13 @@ function coupleLine({ isFree, connect }, start, end, net, ceiling) {
   return { points: [start, ...connect(out, back, net, { axis: 0, ceiling, flatAt: x }), end] };
 }
 
-/** Where the children's line leaves the couple's one: in the middle, or as close to it as the horizontal pieces allow. */
-function knotOn({ points, middle }, wanted) {
-  if (middle) return [middle.x, middle.y];
+/** The point of the couple's line at a place, or as close to it as the horizontal pieces allow. */
+function knotOn({ points, heightAt }, wanted) {
+  if (heightAt) {
+    const [from, to] = [points[0][0] + SIDE, points.at(-1)[0] - SIDE];
+    const x = Math.max(from, Math.min(to, wanted));
+    return [x, heightAt(x)];
+  }
   const flat = points
     .slice(1)
     .map((b, i) => ({ y: b[1], isFlat: points[i][1] === b[1], ends: [points[i][0], b[0]] }))
@@ -34,6 +38,10 @@ function knotOn({ points, middle }, wanted) {
   const room = Math.min(SIDE, (high - low) / 2);
   return [Math.max(low + room, Math.min(high - room, wanted)), y];
 }
+
+/** How far a line from a knot runs close along the couple's line before it turns up to the child. */
+const alongCouple = ([knot, bend, corner]) =>
+  corner && Math.abs(bend[1] - knot[1]) < BELOW_CARD ? Math.abs(corner[0] - knot[0]) : 0;
 
 /** Where the lines of the couples start and end, on the sides of the cards: [[x, y], [x, y]] for each one. */
 function sidesOf(pairs) {
@@ -124,31 +132,43 @@ export function drawLines(nodes, couples, families) {
     return { net, people: ids, look: 'mate', d: way.d ?? roundedPath(way.points), length: way.length };
   });
 
-  // 2. The knots, all of them before the lines to children, which have to leave them room.
-  const dots = [];
-  const starts = homes.map(({ net, ids, middle, parents }, i) => {
+  // 2. Room for the knots in the middle of the couples, before any line to a child.
+  const starts = homes.map(({ net, middle, parents }, i) => {
     const way = ways.get(net);
     // These lines may touch the curve between the parents, but not run along a bent line.
     const number = way?.d ? way.number : pairs.length + i + 1;
     if (!way) return { number, point: [parents[0].x, parents[0].y] };
     const point = knotOn(way, middle);
     routes.leaveRoom(point, number);
-    dots.push({ net, d: `M${point.join(' ')}h0`, people: ids, look: 'knot' });
-    return { number, point };
+    return { number, point, way };
   });
 
   // 3. The children, each from the card down to the knot.
-  const births = homes.flatMap(({ net, ids, isStep, kids, bendAt }, i) =>
-    kids.map(({ id, node, x }) => {
-      const { number, point } = starts[i];
-      const bottom = node.y + node.h;
-      const points = routes
-        .connect([x, bottom], point, number, { axis: 1, ceiling: bottom, bendAt })
-        .reverse();
-      routes.keep(points, number);
-      return { net, people: [...ids, id], look: isStep ? 'step' : '', d: roundedPath(points) };
-    }),
-  );
+  const dots = [];
+  const births = homes.flatMap(({ net, ids, isStep, kids, bendAt }, i) => {
+    const { number, point, way } = starts[i];
+    const linesTo = (knot) =>
+      kids.map(({ node, x }) => {
+        const bottom = node.y + node.h;
+        return routes.connect([x, bottom], knot, number, { axis: 1, ceiling: bottom, bendAt }).reverse();
+      });
+    const aside = (lines) => Math.max(...lines.map(alongCouple));
+
+    let [knot, lines] = [point, linesTo(point)];
+    // The knot leaves the middle only when a line would run along the couple's one: it goes to where that line turns up.
+    if (way && aside(lines) > SIDE) {
+      const turn = lines.find((points) => alongCouple(points) > SIDE)[2];
+      const moved = knotOn(way, turn[0]);
+      const movedLines = linesTo(moved);
+      if (aside(movedLines) < aside(lines)) [knot, lines] = [moved, movedLines];
+    }
+
+    if (way) dots.push({ net, d: `M${knot.join(' ')}h0`, people: ids, look: 'knot' });
+    return kids.map(({ id }, n) => {
+      routes.keep(lines[n], number);
+      return { net, people: [...ids, id], look: isStep ? 'step' : '', d: roundedPath(lines[n]) };
+    });
+  });
 
   return [...withHalos([...mates, ...births]), ...dots];
 }

@@ -253,3 +253,18 @@ test('a line goes around a card to the bend of a sibling, not close under the si
   assert.deepEqual(heights, [150, 150]);
   assertClear({ nodes, links });
 });
+
+test('the knot leaves the middle only when a line would run along the one of the parents', () => {
+  const card = (id, x, y) => ({ id, x, y, cw: 144, h: 186 });
+  const family = { net: 'a', ids: ['mother', 'father'] };
+  const knotFor = (...others) => {
+    const nodes = [card('mother', 0, 300), card('father', 700, 300), card('child', 120, -200), ...others];
+    const links = drawLines(nodes, [family], [{ ...family, kids: [{ id: 'child', entry: 0 }] }]);
+    assertClear({ nodes, links });
+    return pointsOf(links.find(({ look }) => look === 'knot').d)[0];
+  };
+  assert.equal(knotFor()[0], 350);
+  const [x, y] = knotFor(card('inTheWay', 350, 195)); // it stands right above the middle
+  assert.ok(x > 72 && x < 350 - 72, `the knot is at ${x}`);
+  assert.ok(Math.abs(y - 393) < 1);
+});
