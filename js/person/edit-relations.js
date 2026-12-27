@@ -8,10 +8,19 @@ import { selectOptions } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
 import { fileNames } from './conflicts.js';
-import { isRemoved, relationId } from './draft.js';
+import { isRemoved } from './draft.js';
 import { personLine } from './entry.js';
 import { kindName } from './labels.js';
-import { RELATIONS, kindDiffsOf, kindOf, parentWords, relationWord, relatives } from './relations.js';
+import {
+  RELATIONS,
+  kindDiffsOf,
+  kindOf,
+  parentWords,
+  relationId,
+  relationWord,
+  relatives,
+} from './relations.js';
+import { removedSince, withRemoved } from './removed-relations.js';
 
 const chip = (p, note) => html`<span class="chip">${personLine(p, note)}</span>`;
 
@@ -87,6 +96,29 @@ function removedRow(p, key) {
   </li>`;
 }
 
+const removeButton = (p, key) =>
+  html`<button
+    type="button"
+    class="pill round plain delete"
+    data-toggle-relation="${key}"
+    aria-label="Remove relation: ${fullName(p)}"
+    title="Remove relation"
+  >
+    ${icon('close')}
+  </button>`;
+
+/** Removed earlier, before moving on from the card. */
+function earlierRow({ ix }, draft, relation, other) {
+  const p = ix.byId.get(other);
+  const key = relationId(relation, other);
+  const kind = draft.restoredRelations.get(key);
+  if (!kind) return removedRow(p, key);
+  return html`<li>
+    ${chip(p, [relationWord(p.sex, relation, kind), lifespan(p)].filter(Boolean).join(' · '))}
+    ${removeButton(p, key)}
+  </li>`;
+}
+
 function currentRow(app, draft, relation, other) {
   const { ix, data } = app;
   const p = ix.byId.get(other);
@@ -100,18 +132,7 @@ function currentRow(app, draft, relation, other) {
     relationWord(p.sex, relation, kindOf(ix, draft.id, relation, other));
   return html`<li>
     ${chip(p, [word, lifespan(p)].filter(Boolean).join(' · '))}
-    ${
-      isRemovable(app, draft, relation, other) &&
-      html`<button
-        type="button"
-        class="pill round plain delete"
-        data-toggle-relation="${key}"
-        aria-label="Remove relation: ${fullName(p)}"
-        title="Remove relation"
-      >
-        ${icon('close')}
-      </button>`
-    }
+    ${isRemovable(app, draft, relation, other) && removeButton(p, key)}
     ${canChangeKind && kindSelect(app, draft, relation, other)}
     ${canChangeKind && kindConflict(app, draft, relation, other)}
   </li>`;
@@ -122,6 +143,8 @@ export function relationEditor(app, draft, relation) {
   const { ix } = app;
   const { title, whom } = RELATIONS[relation];
   const current = relatives(ix, draft.id, relation);
+  const removed = removedSince(app, draft.id, relation);
+  const rowOf = (other) => (removed.has(other) ? earlierRow : currentRow)(app, draft, relation, other);
   const fromTwin = draft.link
     ? relatives(ix, draft.link.id, relation).filter((x) => !current.includes(x))
     : [];
@@ -132,7 +155,7 @@ export function relationEditor(app, draft, relation) {
   return html`<section>
     <h3>${title}</h3>
     <ul class="rel">
-      ${current.map((other) => currentRow(app, draft, relation, other))}
+      ${withRemoved(app, draft.id, relation, removed).map(rowOf)}
       ${fromTwin.map((other) => html`<li>${chip(ix.byId.get(other), tr`will come from the other entry`)}</li>`)}
       <li>
         <button type="button" class="chip add" data-add="${relation}">

@@ -184,6 +184,11 @@ export class Store {
   }
 
   // ---- Edit mode: changes wait in the browser for one shared save ----
+  /** The people from before all the changes that wait to be saved. */
+  beforeEdits() {
+    return this.describe(this.steps[0].before);
+  }
+
   /** The people as they would be after this change. */
   preview(id, card) {
     return this.describe(applyStep(this.shown, { id, card }).files);

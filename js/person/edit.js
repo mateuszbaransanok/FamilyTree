@@ -6,7 +6,7 @@ import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
-import { biologicalParentCount, linkedDraft, splitRelationId, unlinkedDraft } from './draft.js';
+import { biologicalParentCount, linkedDraft, unlinkedDraft } from './draft.js';
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection } from './files-section.js';
@@ -14,7 +14,8 @@ import { inputOf, toInput } from './labels.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
-import { RELATIONS, kindOf } from './relations.js';
+import { RELATIONS, kindOf, splitRelationId } from './relations.js';
+import { removedSince } from './removed-relations.js';
 
 const TOO_MANY_PARENTS = tr`There can be at most two biological parents. Change the type or remove one of them.`;
 
@@ -119,8 +120,16 @@ export function renderEdit(el, app) {
     );
   };
   const toggleRelation = (key) => {
-    const { removedRelations } = draft;
-    if (removedRelations.has(key))
+    const { removedRelations, restoredRelations } = draft;
+    const [relation, other] = splitRelationId(key);
+    const removedKind = removedSince(app, id, relation).get(other);
+    if (restoredRelations.delete(key)) drawRelations();
+    else if (removedKind)
+      changeParents(
+        () => restoredRelations.set(key, removedKind),
+        () => restoredRelations.delete(key),
+      );
+    else if (removedRelations.has(key))
       changeParents(
         () => removedRelations.delete(key),
         () => removedRelations.add(key),

@@ -23,6 +23,8 @@ import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './ses
 import { renderShell } from './shell.js';
 import { recordChanges, startHistory } from './undo.js';
 
+const withIndex = (data) => ({ data, ix: buildIndex(data) });
+
 export class App {
   /** From this width the person card stays on the right. On a phone it slides up from the bottom. */
   wideScreen = matchMedia('(min-width:680px)');
@@ -158,6 +160,7 @@ export class App {
     this.access = data.access;
     this.ix = buildIndex(data);
     this.conflictCounts = conflictCounts(data);
+    this.before = this.store.steps.length ? withIndex(this.store.beforeEdits()) : null;
     if (!data.people.length) {
       this.tree = this.draft = this.selected = null;
       emptyTreeGate(this);

@@ -8,6 +8,10 @@ export const RELATIONS = {
   parent: { title: tr`Parents`, whom: tr`parent|to add`, word: tr`parent` },
 };
 
+/** A relation on the card of one person. */
+export const relationId = (relation, other) => `${relation} ${other}`;
+export const splitRelationId = (key) => key.split(' ');
+
 export const relatives = (ix, id, relation) =>
   ({ parent: ix.parents, partner: ix.partners, child: ix.children })[relation](id);
 

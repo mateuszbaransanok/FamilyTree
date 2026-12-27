@@ -1,6 +1,7 @@
 // Connects the history of changes with the tree and the card.
 import { copyDraft, isTouched } from '../person/draft.js';
 import { EditHistory } from './edit-history.js';
+import { changedPlaces, showChange } from './show-change.js';
 
 export function startHistory(app) {
   app.history = new EditHistory(app.store.shown);
@@ -31,7 +32,7 @@ export function recordChanges(app) {
 }
 
 /** Shows the state with the person it is about. On a phone the card would cover the tree, so it stays closed. */
-async function show(app, { steps, files, draft, about }) {
+async function show(app, { steps, files, draft, about, between }) {
   const hasPerson = (id) => files.some(({ tree }) => tree.people.some((p) => p.id === id));
   const before = app.selected;
   app.store.restore(steps, files);
@@ -41,6 +42,7 @@ async function show(app, { steps, files, draft, about }) {
   await app.reload();
   if (app.selected !== before) app.panel.scrollTop = 0;
   if (app.selected) app.bringIntoView(app.selected);
+  showChange(app.panel, changedPlaces(between, app.data.canon));
 }
 
 export const undo = (app) => show(app, app.history.undo());

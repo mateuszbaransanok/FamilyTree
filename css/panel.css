@@ -138,6 +138,20 @@
   font-weight: 500;
 }
 
+/* ---- What undo or redo has just changed ---- */
+.changed {
+  border-radius: var(--radius);
+  animation: highlight 2s ease-out;
+}
+
+@keyframes highlight {
+  0%,
+  50% {
+    background: var(--hover);
+    box-shadow: 0 0 0 6px var(--hover);
+  }
+}
+
 /* ---- Conflicting data ---- */
 .warn {
   display: flex;

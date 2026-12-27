@@ -6,9 +6,9 @@ import { COUPLE_KINDS, kindsOf } from '../family/kinds.js';
 import { fullName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { spotsOf } from './conflicts.js';
-import { newTargets, saveTargets, splitRelationId } from './draft.js';
+import { newTargets, saveTargets } from './draft.js';
 import { LABELS, SEX_WORDS, showValue } from './labels.js';
-import { RELATIONS, kindOf, relationWord } from './relations.js';
+import { RELATIONS, kindOf, relationWord, splitRelationId } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 const COMPARED = [
@@ -102,6 +102,17 @@ function removedRelations({ ix }, draft) {
   });
 }
 
+function restoredRelations({ ix }, draft) {
+  return [...draft.restoredRelations].map(([key, kind]) => {
+    const [relation, x] = splitRelationId(key);
+    const { word } = RELATIONS[relation];
+    return {
+      op: { op: 'add', relation, existing: x, kind, parentKind: kind },
+      line: added(tr`Relation restored (${word}): ${fullName(ix.byId.get(x))}`),
+    };
+  });
+}
+
 function changedKinds({ ix }, draft) {
   const titles = { partner: tr`Relationship`, parent: tr`Type of parent`, child: tr`Parent of` };
   // Biological ones last, because an earlier change may be what frees their place.
@@ -174,7 +185,11 @@ export function collectChanges(app, draft) {
   const account = person.account.toLowerCase();
   const accountChanged = account !== initial.account;
   // Removals first, because someone else may take the freed place of a biological parent.
-  const relations = [...removedRelations(app, draft), ...changedKinds(app, draft)];
+  const relations = [
+    ...removedRelations(app, draft),
+    ...restoredRelations(app, draft),
+    ...changedKinds(app, draft),
+  ];
   return {
     card: {
       base: app.ix.byId.get(draft.id),

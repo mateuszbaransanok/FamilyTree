@@ -538,6 +538,7 @@ export const PL = {
   'Person will be added to file: {0}': 'Osoba zostanie dopisana do pliku: {0}',
   'Person will be removed from file: {0}': 'Osoba zniknie z pliku: {0}',
   'Relation removed ({0}): {1}': 'Usunięta relacja ({0}): {1}',
+  'Relation restored ({0}): {1}': 'Przywrócona relacja ({0}): {1}',
   Relationship: 'Związek',
   'Type of parent': 'Rodzaj rodzica',
   'Parent of': 'Rodzic dla',

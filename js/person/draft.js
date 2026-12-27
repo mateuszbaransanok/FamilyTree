@@ -3,6 +3,7 @@ import { FIELDS, TEXT_FIELDS, gravePinOf, gravePinPatch } from '../data/fields.j
 import { showDate } from '../family/dates.js';
 import { isDead } from '../family/names.js';
 import { pairUp } from './pair-up.js';
+import { relationId, splitRelationId } from './relations.js';
 
 /** Files the person is in, and those they can be added to. */
 export const saveTargets = (data, p) =>
@@ -45,6 +46,8 @@ function createDraft(app, p, account = app.access.accounts[p.id] || '') {
     resolved: new Set(),
     newPhotos: {},
     removedRelations: new Set(),
+    /** Relations removed earlier and now coming back: relation → kind. */
+    restoredRelations: new Map(),
     changedKinds: new Map(),
   };
 }
@@ -72,7 +75,13 @@ export const isDirty = (app) => {
     !!link ||
     Object.keys(values).some((key) => values[key] !== initial[key]) ||
     Object.keys(newPhotos).length > 0 ||
-    [draft.removedRelations, draft.changedKinds, draft.resolved, draft.removeFrom].some((x) => x.size > 0) ||
+    [
+      draft.removedRelations,
+      draft.restoredRelations,
+      draft.changedKinds,
+      draft.resolved,
+      draft.removeFrom,
+    ].some((x) => x.size > 0) ||
     newTargets(app, draft).length > 0
   );
 };
@@ -93,6 +102,7 @@ const CHANGING_PARTS = [
   'removeFrom',
   'resolved',
   'removedRelations',
+  'restoredRelations',
   'changedKinds',
 ];
 const copyPart = (value) => {
@@ -119,21 +129,28 @@ export const isTouched = (draft) =>
   (!!draft.link ||
     !sameEntries(draft.values, draft.initial) ||
     !sameEntries(draft.saveTo, draft.initialFiles) ||
-    [draft.newPhotos, draft.removeFrom, draft.resolved, draft.removedRelations, draft.changedKinds].some(
-      (part) => entriesOf(part).length > 0,
-    ));
+    [
+      draft.newPhotos,
+      draft.removeFrom,
+      draft.resolved,
+      draft.removedRelations,
+      draft.restoredRelations,
+      draft.changedKinds,
+    ].some((part) => entriesOf(part).length > 0));
 
 // ---- Relationships in the draft ----
-export const relationId = (relation, other) => `${relation} ${other}`;
-export const splitRelationId = (key) => key.split(' ');
 export const isRemoved = (draft, relation, other) =>
   !!draft?.removedRelations.has(relationId(relation, other));
 
 export function biologicalParentCount(ix, draft) {
-  return ix.parents(draft.id).filter((parent) => {
+  const restored = [...draft.restoredRelations].filter(
+    ([key, kind]) => splitRelationId(key)[0] === 'parent' && kind === 'biological',
+  );
+  const current = ix.parents(draft.id).filter((parent) => {
     const kind = draft.changedKinds.get(relationId('parent', parent)) || ix.parentKind(parent, draft.id);
     return kind === 'biological' && !isRemoved(draft, 'parent', parent);
-  }).length;
+  });
+  return current.length + restored.length;
 }
 
 // ---- Linking with another entry ----
@@ -150,6 +167,7 @@ export function unlinkedDraft(draft) {
     values: { ...before.values, ...Object.fromEntries(typed) },
     newPhotos: draft.newPhotos,
     removedRelations: draft.removedRelations,
+    restoredRelations: draft.restoredRelations,
     changedKinds: draft.changedKinds,
   };
 }
@@ -167,6 +185,7 @@ export function linkedDraft(app, draft, twin) {
     ...next,
     newPhotos: before.newPhotos,
     removedRelations: before.removedRelations,
+    restoredRelations: before.restoredRelations,
     changedKinds: before.changedKinds,
     beforeLink: before,
     linkedValues: { ...next.values },
