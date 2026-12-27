@@ -522,7 +522,6 @@ export const PL = {
   'Place of burial': 'Miejsce pochówku',
   none: 'brak',
   'Linked Google account': 'Powiązane konto Google',
-  'Date and place of birth': 'Data i miejsce urodzenia',
   'Place of residence': 'Miejsce zamieszkania',
   Note: 'Notatka',
   'Basic details': 'Podstawowe dane',

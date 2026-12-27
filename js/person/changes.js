@@ -18,9 +18,9 @@ const COMPARED = [
   'sex',
   'birth_date',
   'birth_place',
+  'address',
   'deceased',
   'death_date',
-  'address',
   'cemetery',
   'bio',
 ];

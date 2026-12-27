@@ -6,8 +6,8 @@ export const TEXT_FIELDS = [
   'birth_name',
   'birth_date',
   'birth_place',
-  'death_date',
   'address',
+  'death_date',
   'cemetery',
   'bio',
 ];

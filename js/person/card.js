@@ -47,11 +47,11 @@ const accountValue = (email) =>
     >`,
   );
 
-/** Only the name of the town. The full one shows on hover and on the map. `before`: what stands in front of the place, or alone. */
-function placeFact(p, label, field, { before = '', extra, hasPin = true }) {
-  if (!p[field]) return fact(label, before, extra);
+/** Only the name of the town. The full one shows on hover and on the map. `fallback`: what to show when there is no name. */
+function placeFact(p, label, field, { fallback = '', extra, hasPin = true }) {
+  if (!p[field]) return fact(label, fallback, extra);
   const name = shortPlace(p[field]);
-  const value = html`${before && `${before}, `}<span title="${p[field]}">${name}</span>`;
+  const value = html`<span title="${p[field]}">${name}</span>`;
   const button = html`<button
     class="pill round plain"
     data-map="${field}"
@@ -93,16 +93,14 @@ function facts(p, account, others) {
           <dd>${account ? accountValue(account) : html`<span class="none">none</span>`}</dd>
         </div>`
       }
-      ${placeFact(p, tr`Date and place of birth`, 'birth_place', {
-        before: showDate(p.birth_date),
-        extra: others('birth_date', 'birth_place'),
-      })}
-      ${dead && fact(tr`Date of death`, showDate(p.death_date), others('death'))}
+      ${fact(tr`Date of birth`, showDate(p.birth_date), others('birth_date'))}
+      ${placeFact(p, tr`Place of birth`, 'birth_place', { extra: others('birth_place') })}
       ${(!dead || p.address) && placeFact(p, tr`Place of residence`, 'address', { extra: others('address') })}
+      ${dead && fact(tr`Date of death`, showDate(p.death_date), others('death'))}
       ${
         dead &&
         placeFact(p, tr`Place of burial`, 'cemetery', {
-          before: !p.cemetery && gravePin && tr`marked on the map`,
+          fallback: gravePin && tr`marked on the map`,
           extra: buried,
           hasPin: !gravePin,
         })
