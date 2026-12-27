@@ -95,7 +95,10 @@ function photosGrid(tree, keep, numbers) {
       chunks(p[field] || '').map((data, i) => [numbers.get(p.id), kind, i + 1, data]),
     ),
   );
-  return [HEAD.photos, ...rows];
+  const byId = new Map(tree.people.map((p) => [p.id, p]));
+  // An entry that is not understood stays until its person is removed or gets a new photo in its place.
+  const isKept = ({ person, field }) => !person || (byId.has(person) && !byId.get(person)[field]);
+  return [HEAD.photos, ...rows, ...(keep.badPhotos || []).filter(isKept).map(({ cells }) => cells)];
 }
 
 /** `saves`: marks of the latest saves, by which the site knows a save that went through although no answer came. */

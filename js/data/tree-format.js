@@ -12,7 +12,7 @@ export const joinNotes = (a, b) => (!a || !b || equal('bio', a, b) ? a || b : `$
 const textOf = (value) => (typeof value === 'string' ? value : '');
 const isId = (value) => typeof value === 'string' && /^[\w-]{1,80}$/.test(value);
 /** Also checks that the text can be decoded, because one damaged photo must not stop the whole tree. */
-function isImage(value) {
+export function isImage(value) {
   const [, body, padding] =
     (typeof value === 'string' &&
       /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/]+)(={0,2})$/.exec(value)) ||

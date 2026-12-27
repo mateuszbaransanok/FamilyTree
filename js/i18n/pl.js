@@ -423,6 +423,9 @@ export const PL = {
   'The sign-in window was closed or blocked.': 'Okno logowania zostało zamknięte lub zablokowane.',
   'No connection to Google Drive. Check your internet connection and try again.':
     'Brak połączenia z Dyskiem Google. Sprawdź internet i spróbuj ponownie.',
+  'unknown kind of photo “{0}”. Possible: {1}.': 'nieznany rodzaj zdjęcia „{0}”. Możliwe: {1}.',
+  'this photo is damaged or in an unknown format. Add it again on the site.':
+    'to zdjęcie jest uszkodzone albo w nieznanym formacie. Dodaj je ponownie na stronie.',
   'You chose the account {0}, but you are working as {1}. Sign in to that account, or sign out first to change it.':
     'Wybrano konto {0}, a pracujesz jako {1}. Zaloguj się na to drugie albo najpierw się wyloguj, żeby zmienić konto.',
   'This is not a tree sheet: the people tab is missing. It contains: {0}{1}.':

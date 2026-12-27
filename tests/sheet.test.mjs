@@ -247,3 +247,35 @@ test('a damaged counter of numbers loses nobody', () => {
     assert.equal(cleanTree(data).people.length, 3, `last: ${last}`);
   }
 });
+
+test('photos that are not understood stay in the sheet and are reported', async () => {
+  const { s, tab } = await drive();
+  const id = await s.drive.create(T(['a|Jan|Lis|1950', 'b|Ola|Lis|1955']));
+  const gif = ['1', 'person', '1', 'data:image/gif;base64,AAAA'];
+  const orphan = ['77', 'person', '1', 'data:image/png;base64,AAAA'];
+  const house = ['2', 'house', '1', 'data:image/png;base64,BBBB'];
+  tab(id, 'photos').splice(0, 9, [...HEAD.photos], gif, orphan, house);
+  const rows = () =>
+    tab(id, 'photos')
+      .slice(1)
+      .map((row) => row.join())
+      .filter((row) => /\w/.test(row));
+  await s.open(id);
+  const { files, people } = await s.load();
+  assert.deepEqual(
+    files[0].issues.map(({ tab: name, row }) => [name, row]),
+    [
+      ['photos', 2],
+      ['photos', 3],
+      ['photos', 4],
+    ],
+  );
+  assert.ok(people.every(({ photo }) => !photo));
+  await save(s, await who(s, 'Ola'), { patch: { bio: 'x' } });
+  assert.deepEqual(rows(), [gif, orphan, house].map(String));
+  await save(s, await who(s, 'Jan'), { patch: { photo: PIC } });
+  assert.ok(!rows().includes(String(gif)) && rows().includes(String(orphan)), 'a new photo replaces it');
+  const ola = await who(s, 'Ola');
+  await save(s, ola, { onlyRemove: true, out: [id] });
+  assert.ok(!rows().includes(String(house)), 'photos go away with the person');
+});
