@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DriveFiles } from '../js/google/drive-files.js';
-import { answerRequest, listRequests } from '../js/google/sharing.js';
+import { answerRequest, listAccess, listRequests } from '../js/google/sharing.js';
 
 /** `reply`: the text Google sends back. */
 function talk(reply) {
@@ -40,4 +40,23 @@ test('answering a request survives an empty reply from Google', async () => {
     log.map((x) => x.body),
     [{ action: 'ACCEPT', role: ['reader'], sendNotification: true }, { action: 'DENY' }],
   );
+});
+
+test('a long list of people is read to the end, also when link access comes last', async () => {
+  const { io } = talk('');
+  const people = Array.from({ length: 130 }, (_, n) => ({
+    id: `u${n}`,
+    type: 'user',
+    role: 'reader',
+    emailAddress: `u${n}@x.pl`,
+  }));
+  const all = [...people, { id: 'link', type: 'anyone', role: 'writer' }];
+  globalThis.fetch = async (url) => {
+    const from = Number(new URL(url).searchParams.get('pageToken') || 0);
+    const nextPageToken = from + 100 < all.length ? String(from + 100) : undefined;
+    return new Response(JSON.stringify({ permissions: all.slice(from, from + 100), nextPageToken }));
+  };
+  const access = await listAccess(io, 'F');
+  assert.equal(access.length, 131);
+  assert.deepEqual(access.at(-1), { id: 'link', role: 'writer', email: '', anyone: true });
 });

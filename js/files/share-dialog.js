@@ -6,11 +6,12 @@ import { confirmDialog, dialog } from '../ui/dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
+import { accessList } from './access-list.js';
 import { showRequests } from './access-requests.js';
 import { copyLinkDialog } from './copy-link-dialog.js';
 import { fileChecks, tickedIds } from './file-checks.js';
 import { invitation } from './links.js';
-import { ROLE_NAMES, ROLE_OPTIONS } from './roles.js';
+import { ROLE_OPTIONS } from './roles.js';
 
 const LINK_OPTIONS = [['', tr`Nothing, only invited people`], ...ROLE_OPTIONS];
 
@@ -21,10 +22,6 @@ const content = (file, others) =>
     </p>
     <div data-requests></div>
     <label>What anyone with the link can do<select data-anyone></select></label>
-    <h3>People with access</h3>
-    <ul class="list" data-people>
-      <li><span class="muted">Checking who has access…</span></li>
-    </ul>
     <form>
       <h3>Invite</h3>
       <label
@@ -45,16 +42,8 @@ const content = (file, others) =>
         <button type="button" class="btn" data-link>Copy link</button>
         <button class="btn primary">Invite</button>
       </div>
-    </form>`;
-
-const accessRow = ({ id, email, role }) =>
-  html`<li>
-    <div><b>${email}</b><small>${ROLE_NAMES[role]}</small></div>
-    ${
-      role !== 'owner' &&
-      html`<button class="btn quiet" data-revoke="${id}" data-email="${email}">Remove</button>`
-    }
-  </li>`;
+    </form>
+    <section class="access" data-people></section>`;
 
 const confirmLinkAccess = (file, role) =>
   confirmDialog(
@@ -90,6 +79,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
   const others = data.files.filter((f) => f.id !== file.id && f.canShare);
   const el = dialog(content(file, others), { className: 'wide' });
   const linkSelect = $('[data-anyone]', el);
+  const showPeople = accessList($('[data-people]', el));
   let linkRole = '';
   const chosenFiles = () => {
     const ids = tickedIds(el);
@@ -99,7 +89,7 @@ export async function shareDialog({ store: { drive }, data }, file) {
     const access = await listAccess(drive, file.id);
     linkRole = access.find((x) => x.anyone)?.role || '';
     put(linkSelect, selectOptions(LINK_OPTIONS, linkRole));
-    put($('[data-people]', el), access.filter((x) => !x.anyone).map(accessRow));
+    showPeople(access.filter((x) => !x.anyone));
   };
 
   linkSelect.onchange = async () => {

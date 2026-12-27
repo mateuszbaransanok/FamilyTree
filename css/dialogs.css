@@ -55,6 +55,13 @@ dialog .close {
   z-index: 2;
 }
 
+.access {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
 /* ---- Waiting for Google ---- */
 dialog.cover {
   width: 100vw;

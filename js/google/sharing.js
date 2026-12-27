@@ -3,10 +3,23 @@ import { DRIVE_FILES } from './drive-api.js';
 const permissionsUrl = (file, rest = '') => `${DRIVE_FILES}/${encodeURIComponent(file)}/permissions${rest}`;
 const permissionUrl = (file, id) => permissionsUrl(file, `/${encodeURIComponent(id)}`);
 
+/** Google gives long lists in parts. `fields`: what to take from every item. */
+async function listAll(drive, url, name, fields = '') {
+  const items = [];
+  let next = '';
+  do {
+    const query = new URLSearchParams({ pageSize: 100 });
+    if (fields) query.set('fields', `nextPageToken,${name}(${fields})`);
+    if (next) query.set('pageToken', next);
+    const page = await drive.call(`${url}?${query}`);
+    items.push(...(page[name] || []));
+    next = page.nextPageToken;
+  } while (next);
+  return items;
+}
+
 export async function listAccess(drive, file) {
-  const { permissions } = await drive.call(
-    permissionsUrl(file, '?pageSize=100&fields=permissions(id,type,role,emailAddress)'),
-  );
+  const permissions = await listAll(drive, permissionsUrl(file), 'permissions', 'id,type,role,emailAddress');
   return permissions.map(({ id, type, role, emailAddress }) => ({
     id,
     role: ['owner', 'writer'].includes(role) ? role : 'reader',
@@ -28,7 +41,7 @@ export const revoke = (drive, file, id) => drive.call(permissionUrl(file, id), {
 const requestsUrl = (file, rest = '') => `${DRIVE_FILES}/${encodeURIComponent(file)}/accessproposals${rest}`;
 
 export async function listRequests(drive, file) {
-  const { accessProposals = [] } = await drive.call(requestsUrl(file, '?pageSize=100'));
+  const accessProposals = await listAll(drive, requestsUrl(file), 'accessProposals');
   return accessProposals.map(({ proposalId, requesterEmailAddress, requestMessage, rolesAndViews = [] }) => ({
     id: proposalId,
     email: requesterEmailAddress,
