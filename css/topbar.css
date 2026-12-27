@@ -159,7 +159,7 @@
 }
 
 .menu .label,
-.top:not([data-fit='menu']) .burger {
+.top:not([data-fit^='menu']) .burger {
   display: none;
 }
 
@@ -185,7 +185,7 @@
   color: inherit;
 }
 
-.top[data-fit='menu'] .menu-items {
+.top[data-fit^='menu'] .menu-items {
   position: fixed;
   inset: 60px var(--space-3) auto auto;
   flex-direction: column;
@@ -200,11 +200,11 @@
   box-shadow: var(--shadow-l);
 }
 
-.top[data-fit='menu'] .menu-items:not(:popover-open) {
+.top[data-fit^='menu'] .menu-items:not(:popover-open) {
   display: none;
 }
 
-.top[data-fit='menu'] .menu-items :is(button, summary):not(.chip) {
+.top[data-fit^='menu'] .menu-items :is(button, summary):not(.chip) {
   justify-content: flex-start;
   gap: var(--space-3);
   width: 100%;
@@ -213,7 +213,7 @@
   font-size: var(--text-l);
 }
 
-.top[data-fit='menu'] .menu-items .me {
+.top[data-fit^='menu'] .menu-items .me {
   height: 56px;
   margin: var(--space-1) 0 0;
   border-top: 1px solid var(--line);
@@ -221,20 +221,20 @@
 }
 
 /* As wide as the icons above, so that the labels line up. */
-.top[data-fit='menu'] .me > :first-child {
+.top[data-fit^='menu'] .me > :first-child {
   width: 30px;
   height: 30px;
   margin: 0 -5px;
   font-size: 13px;
 }
 
-.top[data-fit='menu'] summary .flag {
+.top[data-fit^='menu'] summary .flag {
   width: var(--icon);
   height: var(--icon);
 }
 
 /* Inside the menu the languages unfold in place. */
-.top[data-fit='menu'] .lang .dropdown {
+.top[data-fit^='menu'] .lang .dropdown {
   position: static;
   padding: 0 0 0 var(--space-5);
   border: 0;
@@ -275,10 +275,39 @@
   color: var(--b);
 }
 
+/* The name goes last, when even the menu under one button leaves too little room for the search. */
+.top[data-fit='menu-logo'] h1 {
+  display: none;
+}
+
+/* ---- Pulling the bar down. js/ui/pull-refresh.js moves the mark ---- */
+.refresh-mark {
+  position: absolute;
+  z-index: -1;
+  top: calc(100% - 30px);
+  left: calc(50% - 20px);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow-l);
+  color: var(--mute);
+  pointer-events: none;
+}
+
+.refresh-mark.ready {
+  color: var(--b);
+}
+
+.refresh-mark.working .i {
+  animation: spin 0.8s linear infinite;
+}
+
 @media (max-width: 679px) {
   .top {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
   }
 
@@ -286,9 +315,15 @@
     font-size: 17px;
   }
 
-  .find {
-    grid-area: 2 / 1 / auto / -1;
-    margin-left: 0;
+  .top .find {
+    min-width: 170px;
+  }
+
+  /* The field is narrow, so the results take the whole width. */
+  .top .find .dropdown {
+    position: fixed;
+    inset: 64px var(--space-3) auto;
+    min-width: 0;
   }
 
   .find kbd {

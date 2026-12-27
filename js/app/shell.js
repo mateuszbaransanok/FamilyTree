@@ -7,6 +7,7 @@ import { TreeView } from '../tree/tree-view.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { fitBar } from '../ui/fit-bar.js';
 import { icon } from '../ui/icons.js';
+import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
 import { helpDialog } from './help.js';
@@ -34,6 +35,7 @@ const topbar = () =>
         <button class="me" data-me></button>
       </div>
     </nav>
+    ${refreshMark()}
   </header>`;
 
 const toolbar = () =>
@@ -139,8 +141,10 @@ export function renderShell(app) {
     me: () => app.leaving(() => app.showMe()),
   });
   items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
-  fitBar(topBar, ['full', 'icons', 'menu'], () => items.hidePopover());
+  fitBar(topBar, ['full', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
   fitBar($('.overlay'), ['full', 'icons', 'compact']);
+  // Never settles, because the page is about to go away.
+  refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));
   $('[data-map]').onclick = () => app.leaving(() => app.showMap());
   connectSearch($('.find'), {
     people: () => [...app.ix.byId.values()],
