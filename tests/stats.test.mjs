@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { peopleIn } from '../js/person/scope.js';
 import { COMPARISONS, groupsFor, peopleByGroup, isPossible } from '../js/stats/groups.js';
-import { birthYear, birthday, periods, topNames } from '../js/stats/counts.js';
+import { birthYear, birthday, living, missing, periods, topNames } from '../js/stats/counts.js';
 import { MEASURES, entriesOf, ranges, summary, yearsBetween } from '../js/stats/measures.js';
 
 const person = (id, sex, birth_date, more = {}) => ({
@@ -176,4 +176,60 @@ test('people outside every group are counted too', () => {
   assert.deepEqual(rows('sex').map((row) => row.people), [['a'], ['b']]); // prettier-ignore
   assert.notEqual(rows('sex')[1].name, rows('family')[1].name);
   assert.equal(peopleByGroup(new Set(['a']), women, 'sex').length, 1);
+});
+
+test('who lived in a given year', () => {
+  const lives = [
+    person('a', 'M', '1900', { death_date: '1950' }),
+    person('b', 'F', '1945-03-01'),
+    person('c', 'F', '1910', { deceased: true }), // nobody knows until when
+    person('d', 'M', '1890'), // too old to be still living
+    person('e', 'M', '2026-01-01'),
+  ];
+  const rows = living(lives, 2026).map(({ name, people: ids }) => [name, ids.join('')]);
+  assert.deepEqual([rows[0], rows.at(-1)], [['1900', 'a'], ['2026', 'be']]); // prettier-ignore
+  assert.deepEqual(Object.fromEntries(rows)['1960'], 'b');
+  assert.ok(rows.length <= 8);
+  assert.equal(living([person('x', 'M', '2026')], 2026).length, 1);
+  assert.deepEqual(living([person('x', 'M', '')], 2026), []);
+});
+
+test('what is missing, without the things nobody lacks', () => {
+  const list = [
+    person('a', 'M', '1900', { deceased: true, photo: 'x', birth_place: 'Sanok', cemetery: 'Sanok' }),
+    person('b', 'F', '', { photo: 'x', birth_place: 'Sanok' }),
+  ];
+  assert.deepEqual(
+    missing(list, (id) => id === 'b').map(({ name, people: ids }) => [name, ids.join('')]),
+    [['Date of birth', 'b'], ['Parents', 'a'], ['Date of death', 'a']], // prettier-ignore
+  );
+});
+
+test('grandparents: age at the first grandchild and the years together', () => {
+  const family = buildIndex({
+    people: [
+      person('old', 'M', '1900', { death_date: '1970' }),
+      person('early', 'F', '1902', { death_date: '1940' }),
+      person('unknown', 'F', '1905', { deceased: true }),
+      person('m', 'F', '1930'),
+      person('n', 'M', '1931'),
+      person('first', 'M', '1955'),
+      person('second', 'F', '1960', { death_date: '1965' }),
+    ],
+    parentChild: [
+      ...child('m', 'old', 'early'),
+      ...child('n', 'unknown'),
+      ...child('first', 'm', 'n'),
+      ...child('second', 'm', 'n'),
+    ],
+    partnerships: [],
+  });
+  const read = (key) => MEASURES[key].read(family).map(({ value, people: ids }) => [...ids, value]);
+  assert.deepEqual(read('firstGrandchild'), [['old', 'first', 55]]);
+  assert.deepEqual(read('timeTogether'), [
+    ['old', 'first', 15],
+    ['old', 'second', 5],
+    ['early', 'first', 0],
+    ['early', 'second', 0],
+  ]);
 });

@@ -132,9 +132,45 @@ const countEach = (countOf) => (ix) =>
     .filter(({ value }) => value > 0);
 
 const childCount = countEach((ix, id) => ix.children(id).filter((child) => isOwnChild(ix, id, child)).length);
-const grandchildCount = countEach(
-  (ix, id) => new Set(ix.children(id).flatMap((child) => ix.children(child))).size,
-);
+
+const grandchildrenOf = (ix, id) => [...new Set(ix.children(id).flatMap((child) => ix.children(child)))];
+const grandchildCount = countEach((ix, id) => grandchildrenOf(ix, id).length);
+
+/** The last day of a life, today for the living, or nothing when it is not known. */
+const endOf = (p) => (isDead(p) ? p.death_date : today());
+
+/** Only grandparents who lived to see it. */
+const firstGrandchild = (ix) =>
+  collect(
+    everyone(ix).flatMap((p) => {
+      const births = grandchildrenOf(ix, p.id)
+        .map((id) => ({ id, years: yearsBetween(p.birth_date, ix.byId.get(id).birth_date) }))
+        .filter(({ years }) => years !== null)
+        .sort((a, b) => a.years - b.years);
+      if (!births.length) return [];
+      const [{ id, years }] = births;
+      const left = yearsBetween(ix.byId.get(id).birth_date, endOf(p));
+      return left === null || left < 0 ? [] : [{ ...ageOf(years), people: [p.id, id], who: p.id }];
+    }),
+    [20, 110],
+  );
+
+/** Counted when one of the two has died, because the others still have time ahead of them. 0 also when they never met. */
+const timeTogether = (ix) =>
+  collect(
+    everyone(ix).flatMap((p) =>
+      grandchildrenOf(ix, p.id).flatMap((id) => {
+        const grandchild = ix.byId.get(id);
+        const pair = [p, grandchild];
+        if (!pair.some(isDead)) return [];
+        const lefts = pair.map((x) => yearsBetween(grandchild.birth_date, endOf(x)));
+        if (lefts.includes(null)) return [];
+        return [{ ...ageOf(Math.max(0, Math.min(...lefts))), people: [p.id, id], who: p.id }];
+      }),
+    ),
+    [0, 90],
+  );
+
 const partnerCount = countEach((ix, id) => ix.partners(id).length);
 
 /**
@@ -200,6 +236,18 @@ export const MEASURES = {
     read: grandchildCount,
     by: ['family', 'chosen'],
     isCount: true,
+  },
+  firstGrandchild: {
+    title: tr`Age at the first grandchild`,
+    about: tr`Only people who lived to see it.`,
+    read: firstGrandchild,
+    by: ['sex', 'generation', 'family', 'chosen'],
+  },
+  timeTogether: {
+    title: tr`Grandparents and grandchildren together`,
+    about: tr`How many years they both lived, when one of them has died. Zero also means that they never met.`,
+    read: timeTogether,
+    by: ['sex', 'generation', 'family', 'chosen'],
   },
 };
 

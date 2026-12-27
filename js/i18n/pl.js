@@ -792,6 +792,16 @@ export const PL = {
   'Double click a person to find them in the tree.': 'Kliknij osobę dwa razy, żeby znaleźć ją w drzewie.',
   'Number of grandchildren': 'Liczba wnuków',
   'Only people who have any.': 'Tylko osoby, które mają wnuki.',
+  'Age at the first grandchild': 'Wiek przy pierwszym wnuku',
+  'Only people who lived to see it.': 'Tylko osoby, które go dożyły.',
+  'Grandparents and grandchildren together': 'Wspólne lata dziadków i wnuków',
+  'How many years they both lived, when one of them has died. Zero also means that they never met.':
+    'Ile lat żyli w tym samym czasie, gdy jedno z nich już zmarło. Zero oznacza też, że się nie poznali.',
+  'People living in a given year': 'Ile osób żyło w danym roku',
+  'Without those who have died and have no date of death.': 'Bez zmarłych, u których brakuje daty śmierci.',
+  'What is missing': 'Czego brakuje',
+  'Click a bar to see whose data can be filled in.':
+    'Kliknij słupek, żeby zobaczyć, komu można uzupełnić dane.',
   'Number of relationships': 'Liczba związków',
   'Marriages, partners and parents of the same child.': 'Małżeństwa, partnerzy i rodzice wspólnego dziecka.',
   Least: 'Najmniej',

@@ -10,7 +10,7 @@ import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { columns, comparison, rowBars, valuesBelow } from './charts.js';
 import { COMPARISONS, groupsFor, isPossible, peopleByGroup } from './groups.js';
-import { birthYear, birthday, months, periods, topNames, topPlaces } from './counts.js';
+import { birthYear, birthday, living, missing, months, periods, topNames, topPlaces } from './counts.js';
 import { MEASURES, entriesOf, ranges, summary } from './measures.js';
 
 const MAX_LISTED = 100;
@@ -166,6 +166,13 @@ export function statsDialog(ix, { selected = [], onPerson }) {
     return [
       peopleCard(ids),
       countCard(ix, {
+        title: tr`People living in a given year`,
+        about: tr`Without those who have died and have no date of death.`,
+        groups: living(people),
+        chart: columns,
+        detailOf: birthYear,
+      }),
+      countCard(ix, {
         title: tr`Years of birth`,
         groups: periods(people),
         chart: columns,
@@ -181,6 +188,13 @@ export function statsDialog(ix, { selected = [], onPerson }) {
       ...measureCards(ids),
       countCard(ix, { title: tr`First names`, groups: topNames(people), chart: rowBars }),
       countCard(ix, { title: tr`Places of birth`, groups: topPlaces(people), chart: rowBars }),
+      countCard(ix, {
+        title: tr`What is missing`,
+        about: tr`Click a bar to see whose data can be filled in.`,
+        groups: missing(people, (id) => ix.parents(id).length > 0),
+        chart: rowBars,
+        detailOf: birthYear,
+      }),
     ].filter(Boolean);
   };
 

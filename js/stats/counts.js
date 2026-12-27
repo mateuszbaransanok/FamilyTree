@@ -1,5 +1,8 @@
-// Simple counts: names, places, years and months of birth, as [{ name, label, people }].
+// Simple counts: names, places, dates and missing data, as [{ name, label, people }].
 import { parseDate, yearOf } from '../family/dates.js';
+import { gravePinOf } from '../data/fields.js';
+import { isDead } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { townQuery } from '../map/places.js';
@@ -45,6 +48,50 @@ export function periods(people) {
       people: born.filter(isWithin).map(({ id }) => id),
     };
   });
+}
+
+const YEARS_APART = [5, 10, 20, 50, 100];
+const MAX_YEARS_SHOWN = 8; // more would not fit on a phone
+const LONGEST_LIFE = 110; // someone older without a date of death has most likely died
+
+/** The first and the last year of a life, or null when one of them is not known. */
+function lifeOf(p, now) {
+  const born = Number(yearOf(p.birth_date));
+  const died = Number(yearOf(p.death_date));
+  if (!born || (isDead(p) && !died) || (!died && now - born > LONGEST_LIFE)) return null;
+  return { id: p.id, born, last: died || now };
+}
+
+/** Who lived in round years, the same distance apart, and who lives now. */
+export function living(people, now = new Date().getFullYear()) {
+  const lives = people.map((p) => lifeOf(p, now)).filter(Boolean);
+  if (!lives.length) return [];
+  const first = Math.min(...lives.map(({ born }) => born));
+  const roundYears = (step) => {
+    const from = Math.ceil(first / step) * step;
+    return Array.from({ length: Math.max(0, Math.ceil((now - from) / step)) }, (_, i) => from + i * step);
+  };
+  const step = YEARS_APART.find((x) => roundYears(x).length < MAX_YEARS_SHOWN) || YEARS_APART.at(-1);
+  return [...roundYears(step), now].map((year) => ({
+    name: String(year),
+    people: lives.filter(({ born, last }) => born <= year && year <= last).map(({ id }) => id),
+  }));
+}
+
+/** What could still be filled in, without the things that nobody lacks. */
+export function missing(people, hasParents) {
+  const isBuried = (p) => p.cemetery || gravePinOf(p);
+  const lacking = [
+    [tr`Date of birth`, (p) => !yearOf(p.birth_date)],
+    [tr`Place of birth`, (p) => !p.birth_place],
+    [tr`Parents`, (p) => !hasParents(p.id)],
+    [tr`Photo`, (p) => !p.photo],
+    [tr`Date of death`, (p) => isDead(p) && !yearOf(p.death_date)],
+    [tr`Place of burial`, (p) => isDead(p) && !isBuried(p)],
+  ];
+  return lacking
+    .map(([name, isLacking]) => ({ name, people: people.filter(isLacking).map(({ id }) => id) }))
+    .filter((row) => row.people.length);
 }
 
 export function months(people, lang) {
