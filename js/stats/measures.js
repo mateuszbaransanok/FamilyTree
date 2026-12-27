@@ -1,5 +1,6 @@
 // What can be measured in a family. Every measure gives entries { value, people, who }.
 // `people`: everyone the entry is about, `who`: the one it is counted for when groups are compared.
+// Years have also `exact`, the value before rounding, so that the average is not too low.
 import { parseDate, yearOf } from '../family/dates.js';
 import { isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -15,6 +16,11 @@ export function yearsBetween(from, to) {
   const months = (b[0] - a[0]) * 12 + b[1] - a[1];
   return (months + ((b[2] || 15) - (a[2] || 15)) / 31) / 12;
 }
+
+/** Age, the way people say it: only the years that have passed. */
+const ageOf = (years) => ({ value: years && Math.floor(years), exact: years });
+/** Time between two births, to the nearest year. */
+const gapOf = (years) => ({ value: years && Math.round(years), exact: years });
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -47,8 +53,8 @@ const life = (ix) =>
     everyone(ix)
       .filter(isDead)
       .map((p) => {
-        const value = yearsBetween(p.birth_date, p.death_date);
-        return { value: value && Math.floor(value), people: [p.id], who: p.id };
+        const years = yearsBetween(p.birth_date, p.death_date);
+        return { ...ageOf(years), people: [p.id], who: p.id };
       }),
     [0, 122],
   );
@@ -58,8 +64,8 @@ const age = (ix) =>
     everyone(ix)
       .filter((p) => !isDead(p))
       .map((p) => {
-        const value = yearsBetween(p.birth_date, today());
-        return { value: value && Math.floor(value), people: [p.id], who: p.id };
+        const years = yearsBetween(p.birth_date, today());
+        return { ...ageOf(years), people: [p.id], who: p.id };
       }),
     [0, 110],
   );
@@ -72,12 +78,12 @@ const coupleGap = (ix) =>
       const years = yearsBetween(p.birth_date, q.birth_date);
       const [first, second] = years >= 0 ? [p, q] : [q, p];
       const isMixed = p.sex && q.sex && p.sex !== q.sex;
-      const value = years === null ? null : Math.floor(Math.abs(years));
+      const gap = gapOf(years && Math.abs(years));
       return {
-        value,
+        ...gap,
         people: [first.id, second.id],
         who: first.id,
-        older: isMixed && value ? first.sex : '',
+        older: isMixed && gap.value ? first.sex : '',
       };
     }),
     [0, 70],
@@ -88,8 +94,8 @@ const firstChild = (ix) =>
     everyone(ix).flatMap((p) => {
       const child = ix.children(p.id).find((id) => ix.parentKind(p.id, id) === 'biological');
       if (!child) return [];
-      const value = yearsBetween(p.birth_date, ix.byId.get(child).birth_date);
-      return [{ value: value && Math.floor(value), people: [p.id, child], who: p.id }];
+      const years = yearsBetween(p.birth_date, ix.byId.get(child).birth_date);
+      return [{ ...ageOf(years), people: [p.id, child], who: p.id }];
     }),
     [10, 90],
   );
@@ -98,8 +104,8 @@ const siblingGap = (ix) =>
   collect(
     siblingGroups(ix).flatMap((ids) =>
       ids.slice(1).map((id, i) => {
-        const value = yearsBetween(ix.byId.get(ids[i]).birth_date, ix.byId.get(id).birth_date);
-        return { value: value && Math.floor(value), people: [ids[i], id], who: id };
+        const years = yearsBetween(ix.byId.get(ids[i]).birth_date, ix.byId.get(id).birth_date);
+        return { ...gapOf(years), people: [ids[i], id], who: id };
       }),
     ),
     [0, 45],
@@ -113,8 +119,8 @@ const siblingSpan = (ix) =>
       .filter((ids) => ids.length > 2)
       .map((ids) => {
         const [first, last] = [ids[0], ids.at(-1)];
-        const value = yearsBetween(ix.byId.get(first).birth_date, ix.byId.get(last).birth_date);
-        return { value: Math.floor(value), people: [first, last], who: first };
+        const years = yearsBetween(ix.byId.get(first).birth_date, ix.byId.get(last).birth_date);
+        return { ...gapOf(years), people: [first, last], who: first };
       }),
     [0, 45],
   );
@@ -201,12 +207,16 @@ export const MEASURES = {
 export const entriesOf = (entries, ids, { isOfCouples } = {}) =>
   entries.filter(({ who, people }) => (isOfCouples ? people.some((id) => ids.has(id)) : ids.has(who)));
 
+export const mean = (numbers) => numbers.reduce((sum, x) => sum + x, 0) / numbers.length;
+
 export function summary(entries) {
   const values = entries.map(({ value }) => value).sort((a, b) => a - b);
   const half = values.length / 2;
   const median = Number.isInteger(half) ? (values[half - 1] + values[half]) / 2 : values[Math.floor(half)];
-  const average = values.reduce((sum, x) => sum + x, 0) / values.length;
-  return { count: values.length, least: values[0], most: values.at(-1), median, average };
+  const [least, most] = [values[0], values.at(-1)];
+  // Someone aged 39.9 is shown as 39, and the average must not be above the highest value on the screen.
+  const average = Math.max(least, Math.min(most, mean(entries.map(({ value, exact }) => exact ?? value))));
+  return { count: values.length, least, most, median, average };
 }
 
 const STEPS = [1, 2, 5, 10, 20, 50, 100];

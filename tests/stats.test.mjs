@@ -59,12 +59,37 @@ test('years between dates are exact when the months are known', () => {
 test('measures use only the dates that are known', () => {
   assert.deepEqual(valuesOf('life'), [62, 79]);
   assert.deepEqual(valuesOf('coupleGap'), [2, 8]);
-  assert.deepEqual(valuesOf('siblingGap'), [4]);
+  assert.deepEqual(valuesOf('siblingGap'), [5]); // four and a half
   assert.deepEqual(valuesOf('firstChild'), [22, 28, 29, 29]);
   assert.deepEqual(valuesOf('childCount'), [1, 1, 1, 2, 2]);
   assert.deepEqual(valuesOf('grandchildCount'), [1, 1, 1, 1]);
   assert.deepEqual(valuesOf('partnerCount'), [1, 1, 1, 1]);
   assert.deepEqual(valuesOf('siblingSpan'), []);
+});
+
+test('ages count only full years, gaps go to the nearest one, and averages come from exact values', () => {
+  const kids = [
+    person('a', 'M', '2000-01-01'),
+    person('b', 'F', '2001-12-01'),
+    person('c', 'F', '2003-02-01'),
+  ];
+  const parents = [person('m', 'F', '1970-02-01'), person('n', 'F', '1980-01-01')];
+  const family = buildIndex({
+    people: [...parents, ...kids, person('d', 'M', '2009-07-01')],
+    parentChild: [...kids.flatMap(({ id }) => child(id, 'm')), ...child('d', 'n')],
+    partnerships: [],
+  });
+  const read = (key) => MEASURES[key].read(family);
+  assert.deepEqual(
+    read('siblingGap').map(({ value }) => value),
+    [2, 1],
+  );
+  assert.deepEqual(
+    read('firstChild').map(({ value }) => value),
+    [29, 29],
+  );
+  assert.equal(summary(read('siblingGap')).average.toFixed(2), '1.54');
+  assert.equal(summary(read('firstChild')).average, 29); // not above what is shown for the two people
 });
 
 test('impossible values are left out', () => {

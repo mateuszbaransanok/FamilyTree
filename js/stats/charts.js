@@ -3,7 +3,7 @@
 import { number } from '../i18n/years.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
-import { summary } from './measures.js';
+import { mean, summary } from './measures.js';
 
 const percent = (value, whole) => `${whole ? Math.round((value / whole) * 1000) / 10 : 0}%`;
 
@@ -40,7 +40,7 @@ export function columns(rows) {
 export function valuesBelow(entries, bins, { average, least, most }) {
   const [from, to] = [bins[0].from, bins.at(-1).to + 1];
   // A whole number stands in the middle of its place: 7 in the middle of the bar "7".
-  const at = (summary(entries).average + 0.5 - from) / (to - from);
+  const at = (mean(entries.map(({ value }) => value)) + 0.5 - from) / (to - from);
   return html`<div class="values-below">
     ${least}<span class="average" style="--at:${percent(at, 1)}">${average}</span>${most}
   </div>`;
