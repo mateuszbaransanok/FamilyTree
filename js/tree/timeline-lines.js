@@ -94,14 +94,16 @@ function knotOn({ points, yAt }, wanted) {
 /** From one point to each of the children, the straight lines first. */
 function childLines(routes, from, kids, net, skip) {
   const lowest = Math.max(...kids.map(({ node }) => node.y + node.h));
-  const wanted = Math.min(lowest + STUB, Math.max(from.y - STUB / 2, lowest + STUB / 2));
+  // The bend is a fixed distance from the card, or half-way when the children are right above the parents.
+  const stubTo = (bottom) => (from.y > bottom ? Math.min(STUB, (from.y - bottom) / 2) : STUB);
+  const wanted = lowest + stubTo(lowest);
   return kids
     .map((kid) => ({ ...kid, x: kid.node.x + (ENTRIES[kid.entry] ?? 0) }))
     .map((kid) => (Math.abs(kid.x - from.x) < SNAP ? { ...kid, x: from.x } : kid))
     .sort((a, b) => Math.abs(a.x - from.x) - Math.abs(b.x - from.x))
     .map(({ node, x }) => {
       const end = { x, y: node.y + node.h };
-      const way = routes.connect(from, end, net, { wanted, skip: [node.id, ...skip] });
+      const way = routes.connect(from, end, net, { wanted, skip: [node.id, ...skip], stub: stubTo(end.y) });
       const points = way.points || [[from.x, from.y], [from.x, wanted], [x, wanted], [x, end.y]]; // prettier-ignore
       routes.keep(points, net, [node.id, ...skip]);
       return { points, kid: node };

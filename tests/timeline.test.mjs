@@ -212,3 +212,19 @@ test('the line to the children starts in the middle between their parents', () =
     }
   }
 });
+
+test('a line to a child bends at a distance from the card', () => {
+  for (const ix of [buildIndex(ourTree()), bigFamily(60)]) {
+    const { nodes, links } = timeline(ix, [...ix.byId.keys()][0]);
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    for (const { d, people } of links.filter(
+      (link) => ['', 'step'].includes(link.look) && link.d.includes('Q'),
+    )) {
+      const { id, y, h } = byId.get(people.at(-1));
+      const room = Number(d.match(/^M\S+ (\S+?)[LQ]/)[1]) - y - h;
+      const bend = Number([...d.matchAll(/Q\S+ (\S+)/g)].at(-1)[1]) - y - h;
+      const least = room > 0 ? Math.min(24, room / 2) : 24;
+      assert.ok(bend > least - 1, `the line to ${id} bends ${bend} from the card`);
+    }
+  }
+});

@@ -1,8 +1,9 @@
 // Finds the way for a line: as straight as possible, never over a card, not along other lines, and rarely across them.
 const CLEARANCE = 9;
-const BELOW = 16; // room under a card for the lines to that person
+const BELOW = 24; // room under a card for the lines to that person
+const BELOW_LEAST = 16; // the same, when a line does not fit otherwise
 const APART = 9; // between lines of different couples
-const COST = { bend: 1, crossing: 2.6, along: 60, pixel: 0.0015, away: 0.004 };
+const COST = { bend: 1, crossing: 2.6, along: 60, tight: 6, pixel: 0.0015, away: 0.004 };
 const HEIGHTS = 70;
 const DETOURS = 48;
 
@@ -34,6 +35,10 @@ export function router(cards) {
       [left - CLEARANCE, right + CLEARANCE],
       [top - CLEARANCE, bottom + BELOW],
     ],
+    closer: [
+      [left - CLEARANCE, right + CLEARANCE],
+      [top - CLEARANCE, bottom + BELOW_LEAST],
+    ],
     edges: [
       [left, right],
       [top, bottom],
@@ -44,7 +49,11 @@ export function router(cards) {
   const drawn = [strips(), strips()]; // horizontal and vertical pieces: { at, from, to, net }
 
   /** Lines may touch the cards they join, but not go over them. */
-  const roomOf = ({ id, sides, edges }, skip) => (skip.includes(id) ? edges : sides);
+  let isCrowded = false;
+  const roomOf = ({ id, sides, closer, edges }, skip) => {
+    if (skip.includes(id)) return edges;
+    return isCrowded ? closer : sides;
+  };
 
   /** The cost of a piece along an axis (0: horizontal), at a place on the other one. `skip`: cards it starts or ends at. */
   const costOf = (axis, at, a, b, net, skip = []) => {
@@ -85,7 +94,7 @@ export function router(cards) {
     return [...new Set(list)].sort((p, q) => distance(p) - distance(q)).slice(0, count);
   };
 
-  const search = (start, end, net, { wanted, skip }, effort) => {
+  const search = (start, end, net, { wanted, skip, stub = 0 }, effort) => {
     if (Math.abs(start.x - end.x) < 0.5) {
       const cost = costOf(1, start.x, start.y, end.y, net, skip);
       if (cost < COST.along) return { cost, points: [[start.x, start.y], [start.x, end.y]] }; // prettier-ignore
@@ -98,7 +107,13 @@ export function router(cards) {
       heights
         .map((height) => ({ height, cost: costOf(1, x, y, height, net, skip) }))
         .filter(({ cost }) => cost < Infinity);
-    const [up, down] = [leave(start), leave(end)];
+    // The bend next to a card keeps its distance, unless there is no other way.
+    const tightness = (height) => Math.max(0, 1 - Math.abs(height - end.y) / (stub || 1));
+    const up = leave(start);
+    const down = leave(end).map(({ height, cost }) => {
+      const tight = stub && tightness(height);
+      return { height, cost: cost + (tight && COST.bend + tight * COST.tight) };
+    });
     const arrival = new Map(down.map(({ height, cost }) => [height, cost]));
     const simple = cheapest(
       up
@@ -149,11 +164,16 @@ export function router(cards) {
 
   /**
    * The best way between two points that a line leaves vertically, as { cost, points }.
-   * `wanted`: the height for the horizontal part, if possible.
+   * `wanted`: the height for the horizontal part, if possible. `stub`: how far from the end the line should bend.
    */
-  const connect = (start, end, net, { wanted, skip }) => {
-    const way = search(start, end, net, { wanted, skip }, 1);
-    return way.cost < COST.along ? way : cheapest([way, search(start, end, net, { wanted, skip }, 4)]);
+  const connect = (start, end, net, options) => {
+    let way = search(start, end, net, options, 1);
+    if (way.cost >= COST.along) way = cheapest([way, search(start, end, net, options, 4)]);
+    if (way.cost < COST.along) return way;
+    isCrowded = true;
+    way = cheapest([way, search(start, end, net, options, 4)]);
+    isCrowded = false;
+    return way;
   };
 
   let clashes = 0;
@@ -183,13 +203,13 @@ export function roundedPath(points, radius = 22) {
     if (way.length > 1 && isStraight(way.at(-2), way.at(-1), point)) way.pop();
     way.push(point);
   }
-  const towards = (a, b) => {
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const share = Math.min(radius, length / 2) / length;
-    return `${a[0] + (b[0] - a[0]) * share} ${a[1] + (b[1] - a[1]) * share}`;
-  };
-  const corners = way
-    .slice(1, -1)
-    .map((point, i) => `L${towards(point, way[i])}Q${point.join(' ')} ${towards(point, way[i + 2])}`);
+  const lengthOf = (i) => Math.hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1]);
+  // Two corners share the piece between them, the first and the last piece have only one.
+  const spareOf = (i) => (i === 0 || i === way.length - 2 ? lengthOf(i) : lengthOf(i) / 2);
+  const towards = (a, b, share) => `${a[0] + (b[0] - a[0]) * share} ${a[1] + (b[1] - a[1]) * share}`;
+  const corners = way.slice(1, -1).map((point, i) => {
+    const size = Math.min(radius, spareOf(i), spareOf(i + 1));
+    return `L${towards(point, way[i], size / lengthOf(i))}Q${point.join(' ')} ${towards(point, way[i + 2], size / lengthOf(i + 1))}`;
+  });
   return `M${way[0].join(' ')}${corners.join('')}L${way.at(-1).join(' ')}`;
 }
