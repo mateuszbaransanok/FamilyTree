@@ -8,12 +8,11 @@ const VIEW_KEY = 'familytree-last-view';
 export const forgetView = () => localStorage.removeItem(VIEW_KEY);
 
 /** The files are saved too, because the same ID can be someone else in another tree. */
-export function saveView({ tree, store, selected, isCardClosed }) {
+export function saveView({ tree, store, selected }) {
   if (!tree?.layout?.nodes.length) return;
   writeJson(localStorage, VIEW_KEY, {
     files: store.visibleIds,
     selected,
-    isCardClosed,
     window: openWindow(),
     ...viewOf(tree),
   });
@@ -36,8 +35,9 @@ export function restoreView(app) {
   const saved = savedView(app);
   if (!saved) return false;
   // The card first, because it takes some room from the tree. On a phone it would cover the tree, so it stays closed.
-  if (app.isWide && !saved.isCardClosed) app.select(app.current(saved.selected) || app.home);
-  else app.closePanel({ force: app.isWide });
+  const selected = app.isWide && app.current(saved.selected);
+  if (selected) app.select(selected);
+  else app.closePanel({ force: true });
   drawSavedView(app.tree, saved);
   app.drawViewControls();
   return true;

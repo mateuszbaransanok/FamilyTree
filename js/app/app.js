@@ -43,7 +43,7 @@ export class App {
     return this.wideScreen.matches;
   }
 
-  /** Whose card opens at the start: mine, or the family founder when no card has my account. */
+  /** Whose card opens when there is room for one and nobody is selected: mine, or the family founder when no card has my account. */
   get home() {
     return homeOf(this.data, this.ix);
   }
@@ -202,7 +202,7 @@ export class App {
     if (!ix.byId.has(this.draft?.id)) this.draft = null;
     const isFirst = !tree.layout;
     drawLiveTree(this, { isReloaded: true });
-    if (isFirst && !restoreView(this)) this.showWhole();
+    if (isFirst && !restoreView(this)) this.showEveryone();
   }
 
   refreshPanel() {
@@ -365,19 +365,15 @@ export class App {
   }
 
   /** Changes the root and shows that person's card. On a phone the card stays closed. */
-  climb(person, focus = person) {
+  climb(person) {
     const id = this.current(person);
     if (!id) return;
     if (this.isCardPinned) this.select(id);
     else this.closePanel();
-    this.tree.setFocus(focus && id);
+    this.tree.setFocus(id);
   }
 
-  showWhole() {
-    this.climb(this.home, null);
-  }
-
-  /** Everyone at once, with nobody selected. */
+  /** Everyone at once, with nobody selected: after signing in and after a click on the logo. */
   showEveryone() {
     this.closePanel({ force: true });
     this.tree.single = false;
