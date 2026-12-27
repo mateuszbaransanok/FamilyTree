@@ -2,7 +2,7 @@
 import { relationId } from '../person/relations.js';
 import { $$ } from '../ui/dom.js';
 
-const WHOLE = ['.choose', '.chip.add', 'li', '.pair', 'label'].join();
+const WHOLE = ['.choose', '.chip.add', 'li', 'label'].join();
 
 /** Keys that are only in one of the collections or have different values. */
 function changedKeys(a, b) {
