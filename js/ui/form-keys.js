@@ -1,4 +1,4 @@
-// Filling in forms without a mouse: Tab goes through every choice and Enter takes it.
+// Filling in forms without a mouse: Tab goes through every choice and scrolls the form, and Enter takes a choice.
 import { $$ } from './dom.js';
 
 const isRadio = (el) => el?.matches?.('input[type="radio"]');
@@ -11,6 +11,13 @@ function takeWithEnter(event) {
   else if (target.matches('select')) target.showPicker?.();
   else return;
   event.preventDefault();
+}
+
+/** Browsers scroll only when a field is out of sight, so the next ones would stay hidden below the edge. */
+function showInTheMiddle(el) {
+  if (!el.closest('.panel, dialog')) return;
+  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'center', behavior: isCalm ? 'auto' : 'smooth' });
 }
 
 export function connectFormKeys() {
@@ -34,8 +41,11 @@ export function connectFormKeys() {
     step = 0;
   });
   document.addEventListener('focusin', ({ target, relatedTarget }) => {
-    if (!step || !isRadio(target)) return;
-    const group = groupOf(target);
-    if (!group.includes(relatedTarget)) group.at(step > 0 ? 0 : -1).focus();
+    if (!step) return;
+    if (isRadio(target)) {
+      const group = groupOf(target);
+      if (!group.includes(relatedTarget)) group.at(step > 0 ? 0 : -1).focus();
+    }
+    showInTheMiddle(document.activeElement);
   });
 }
