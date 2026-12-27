@@ -423,6 +423,8 @@ export const PL = {
   'The sign-in window was closed or blocked.': 'Okno logowania zostało zamknięte lub zablokowane.',
   'No connection to Google Drive. Check your internet connection and try again.':
     'Brak połączenia z Dyskiem Google. Sprawdź internet i spróbuj ponownie.',
+  'You chose the account {0}, but you are working as {1}. Sign in to that account, or sign out first to change it.':
+    'Wybrano konto {0}, a pracujesz jako {1}. Zaloguj się na to drugie albo najpierw się wyloguj, żeby zmienić konto.',
   'This is not a tree sheet: the people tab is missing. It contains: {0}{1}.':
     'To nie jest arkusz drzewa: brakuje zakładki people. Są w nim: {0}{1}.',
   'This file is in the Google Drive bin.': 'Ten plik jest w koszu na Dysku Google.',

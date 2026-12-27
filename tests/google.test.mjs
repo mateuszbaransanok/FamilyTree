@@ -171,3 +171,22 @@ test('a connection lost while a file is being read is not a damaged file', async
   };
   await assert.rejects(s.open([a, b]), (error) => error.offline && /No connection/.test(error.message));
 });
+
+test('signing in to another account in the middle of work sends nothing and keeps the changes', async () => {
+  const { log } = fakeDrive();
+  const io = new DriveFiles({ googleClientId: '1-x' }, (signIn) => signIn());
+  io.requestToken = async () => ({ access_token: 'valid', expires_in: 3600 });
+  globalThis.localStorage = { setItem() {}, getItem: () => null };
+  const s = new Store(io);
+  const id = await s.create('My family');
+  assert.equal(io.email, 'me@x.pl');
+  await s.open(id);
+  await s.load();
+  s.edit('', { create: { first_name: 'Ala' }, file: id }, {});
+  io.email = 'someone@else.pl';
+  io.session = null;
+  log.length = 0;
+  await assert.rejects(s.saveEdits(), (error) => error.signedOut && /me@x.pl/.test(error.message));
+  assert.ok(log.every(({ path }) => path.endsWith('/about')));
+  assert.deepEqual([io.session, s.steps.length], [null, 1]);
+});

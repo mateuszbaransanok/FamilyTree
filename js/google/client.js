@@ -121,14 +121,19 @@ export class GoogleClient {
     });
   }
 
+  /** Another account in the middle of work is refused: the waiting changes would be saved in its name. */
   async signIn() {
-    const previous = this.email;
     const { access_token: token, expires_in: seconds } = await this.requestToken();
-    this.session = { token, until: Date.now() + (seconds - 60) * 1000 };
-    const { user } = await this.call(ABOUT_ME);
-    this.email = this.session.email = user.emailAddress.toLowerCase();
+    const { user } = resultOf(await request(ABOUT_ME, { headers: signedBy(token) }));
+    const email = user.emailAddress.toLowerCase();
+    if (this.email && this.email !== email)
+      throw appError(
+        tr`You chose the account ${email}, but you are working as ${this.email}. Sign in to that account, or sign out first to change it.`,
+        { signedOut: true },
+      );
+    this.session = { token, until: Date.now() + (seconds - 60) * 1000, email };
+    this.email = email;
     writeJson(localStorage, SESSION_KEY, this.session);
-    if (previous && previous !== this.email) location.reload();
   }
 
   signOut() {
