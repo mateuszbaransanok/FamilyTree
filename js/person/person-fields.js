@@ -73,10 +73,6 @@ const accountField = ({ values }, choice) =>
   html`<div class="fields" data-account>
     ${textField('account', LABELS.account, values.account, { hint: tr`e-mail address`, type: 'email' })}
     ${choice('account')}
-    <p class="hint">
-      When this person signs in, the tree opens on them. The address alone gives no access to the file. You
-      give it in the “Files” window.
-    </p>
   </div>`;
 
 export function personFields(app, state, { relatives = [], hasAccount = true, choice = () => '' } = {}) {

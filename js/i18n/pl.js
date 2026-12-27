@@ -510,8 +510,6 @@ export const PL = {
   'The search did not work. Try again in a moment.':
     'Wyszukiwanie się nie udało. Spróbuj ponownie za chwilę.',
   'Search the whole map for “{0}”': 'Szukaj „{0}” na całej mapie',
-  'When this person signs in, the tree opens on them. The address alone gives no access to the file. You give it in the “Files” window.':
-    'Gdy ta osoba się zaloguje, drzewo zacznie się od niej. Sam adres nie daje dostępu do pliku. Nadasz go w oknie „Pliki”.',
   'Both entries are here (id {0} and {1}). One will stay.': 'Są tu oba wpisy (id {0} i {1}). Zostanie jeden.',
   'The person will be removed from here': 'Osoba zostanie stąd usunięta',
   'View only, you cannot change it': 'Tylko do oglądania, nie możesz go zmienić',
