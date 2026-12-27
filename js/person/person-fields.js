@@ -47,8 +47,10 @@ export const gravePhotoContent = (url) =>
   html`${url ? html`<img src="${url}" alt="" />` : icon('camera')}${url ? tr`Change photo` : tr`Add photo`}`;
 
 /** A place with suggestions while typing. `more`: other buttons and notes. */
-const placeField = ({ values }, choice, field, hint, more = '') =>
-  html`<div class="place">${textField(field, LABELS[field], values[field], { hint })}${hintList} ${more}</div>
+const placeField = ({ values }, choice, field, more = '') =>
+  html`<div class="place">
+      ${textField(field, LABELS[field], values[field], { hint: tr`town` })}${hintList} ${more}
+    </div>
     ${choice(field)}`;
 
 /** Only a grave can also have an exact spot on the map. */
@@ -58,12 +60,12 @@ function burialField(state, choice) {
       ${icon('pin')}
     </button>
     <small data-grave-at></small>`;
-  return html`${placeField(state, choice, 'cemetery', tr`town or cemetery`, pin)} ${choice('grave_pin')}`;
+  return html`${placeField(state, choice, 'cemetery', pin)} ${choice('grave_pin')}`;
 }
 
 const deathFields = (app, state, choice, relatives) =>
   html`<div class="fields" data-dead hidden>
-    ${textField('death_date', LABELS.death_date, state.values.death_date, { hint: tr`e.g. 12.05.1943 or 1943` })}
+    ${textField('death_date', LABELS.death_date, state.values.death_date, { hint: tr`date or year` })}
     ${choice('death')} ${burialField(state, choice)} ${sameGraveField(app, relatives)} ${gravePhotoField}
     ${choice('grave_photo')}
   </div>`;
@@ -87,9 +89,9 @@ export function personFields(app, state, { relatives = [], hasAccount = true, ch
     ${textField('last_name', LABELS.last_name, values.last_name)} ${choice('last_name')}
     ${textField('birth_name', LABELS.birth_name, values.birth_name)} ${choice('birth_name')}
     ${sexField(values.sex)} ${choice('sex')}
-    ${textField('birth_date', LABELS.birth_date, values.birth_date, { hint: tr`e.g. 12.05.1943 or 1943` })}
-    ${choice('birth_date')} ${placeField(state, choice, 'birth_place', tr`town`)}
-    ${placeField(state, choice, 'address', tr`town or address`)}
+    ${textField('birth_date', LABELS.birth_date, values.birth_date, { hint: tr`date or year` })}
+    ${choice('birth_date')} ${placeField(state, choice, 'birth_place')}
+    ${placeField(state, choice, 'address')}
     <label class="switch"
       ><input type="checkbox" name="deceased" ${values.deceased && html`checked`} />Deceased</label
     >
