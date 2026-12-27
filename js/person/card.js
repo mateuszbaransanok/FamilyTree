@@ -132,8 +132,8 @@ function footer(app, p, canEdit) {
 function conflictText(count, conflicts, canEdit) {
   return count === conflicts.size && differOnlyInDetail(conflicts)
     ? html`<span
-        >Some files give less exact data, e.g. only a
-        year.${canEdit && tr` Make it the same while editing.`}</span
+        >Some files give less exact data, e.g. only a year or one of two first
+        names.${canEdit && tr` Make it the same while editing.`}</span
       >`
     : html`<span>The files have conflicting data.${canEdit && tr` Fix it while editing.`}</span>`;
 }

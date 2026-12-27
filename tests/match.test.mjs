@@ -38,7 +38,24 @@ test('without an e-mail address only the first name, birth surname, date and pla
   assert.deepEqual(m(['a|Jan|Nowak|1900-05-02'], ['A|Jan|Nowak|1900-05-03']), [], 'two different days');
   assert.deepEqual(m(['a|Jan|Nowak|1900-01-01'], ['A|Jan|Nowak|1901-01-01']), []);
   assert.deepEqual(m(['a|Jan|Nowak'], ['A|Jan|Nowak']), [], 'without a date of birth nobody is joined');
-  assert.deepEqual(m(['a|Jan|Nowak|1900-01-01'], ['A|Jan Piotr|Nowak|1900-01-01']), []);
+  assert.deepEqual(
+    m(['a|Jan|Nowak|1900'], ['A|Jan Adam|Nowak|1900']),
+    ['a=A'],
+    'the second name may be missing',
+  );
+  assert.deepEqual(m(['a|Anna-Maria|Nowak|1900'], ['A|Anna Maria|Nowak|1900']), ['a=A']);
+  assert.deepEqual(
+    m(['a|Jan Piotr|Nowak|1900'], ['A|Jan Adam|Nowak|1900']),
+    [],
+    'two different second names',
+  );
+  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Janusz|Nowak|1900']), [], 'only whole names count');
+  assert.deepEqual(m(['a|Adam|Nowak|1900'], ['A|Jan Adam|Nowak|1900']), [], 'the second name alone');
+  assert.deepEqual(
+    pairs(P(['a|Jan|Nowak|1900']), P(['b|Jan Adam|Nowak|1900']), P(['c|Jan Piotr|Nowak|1900'])),
+    [],
+    'one name matches two different people, so it joins neither',
+  );
   assert.deepEqual(
     m(['a|Ewa|Kos|1960-01-01'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
     ['a=A'],

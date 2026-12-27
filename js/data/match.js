@@ -1,5 +1,5 @@
 // Files know nothing about each other. The same person is recognised by e-mail address, or by first name, birth surname
-// (the current one if missing), date and place of birth. The date needs at least the year.
+// (the current one if missing), date and place of birth. The date needs at least the year, and the second name may be missing.
 import { parseDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
@@ -9,20 +9,22 @@ export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 
 /** Kowalska and Kowalski are the same surname. */
 export const surnameOf = (p) => fold(p.birth_name || p.last_name).replace(/(s|c|dz)ka\b/g, '$1ki');
 
+/** What has to be the same. The rest only must not contradict: see detailsAgree. */
 const identityKey = (p) => {
   const year = parseDate(p.birth_date)?.slice(0, 4);
-  const parts = [fold(p.first_name), surnameOf(p), year];
+  const parts = [fold(p.first_name).split(' ')[0], surnameOf(p), year];
   return parts.every(Boolean) ? parts.join('|') : '';
 };
 const agree = (a, b, separator) =>
   !a || !b || a === b || a.startsWith(b + separator) || b.startsWith(a + separator);
-/** A year agrees with any day of it, and a town with the same name followed by the county and region. */
-const birthsAgree = (p, q) =>
+/** Jan agrees with Jan Adam, a year with any day of it, and a town with the same name followed by the county and region. */
+const detailsAgree = (p, q) =>
+  agree(fold(p.first_name), fold(q.first_name), ' ') &&
   agree(parseDate(p.birth_date), parseDate(q.birth_date), '-') &&
   agree(fold(p.birth_place), fold(q.birth_place), ',');
 
 export const isKnown = (p) => !!identityKey(p);
-export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && birthsAgree(a, b);
+export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && detailsAgree(a, b);
 
 function groupsByEmail(files) {
   const accounts = files.flatMap(({ tree }) =>
@@ -39,18 +41,20 @@ function groupsByIdentity(files) {
   const entries = files.flatMap(({ tree }, file) =>
     tree.people.filter(isKnown).map((p) => ({ ...p, file, key: identityKey(p) })),
   );
-  return [...groupBy(entries, (x) => x.key).values()].filter((list) => list.length > 1).flatMap(splitByBirth);
+  return [...groupBy(entries, (x) => x.key).values()]
+    .filter((list) => list.length > 1)
+    .flatMap(splitByDetails);
 }
 
-/** Anyone who matches two people who do not match each other (e.g. a year alone against two different days) is joined with neither. */
-function splitByBirth(list) {
-  const matching = (x) => list.filter((y) => birthsAgree(x, y));
-  const clear = list.filter((x) => matching(x).every((a) => matching(x).every((b) => birthsAgree(a, b))));
+/** Anyone who matches two people who do not match each other (e.g. Jan against Jan Adam and Jan Piotr) is joined with neither. */
+function splitByDetails(list) {
+  const matching = (x) => list.filter((y) => detailsAgree(x, y));
+  const clear = list.filter((x) => matching(x).every((a) => matching(x).every((b) => detailsAgree(a, b))));
   const groups = [];
   const done = new Set();
   for (const x of clear) {
     if (done.has(x)) continue;
-    const group = clear.filter((y) => birthsAgree(x, y));
+    const group = clear.filter((y) => detailsAgree(x, y));
     group.forEach((y) => done.add(y));
     const single = group.filter((a) => group.filter((b) => b.file === a.file).length === 1);
     if (single.length > 1) groups.push(single.map((a) => a.id));

@@ -85,6 +85,22 @@ test('a year joins a full date, the full one is shown and the difference is repo
   assert.equal(conflictCounts(await s.load()).size, 0);
 });
 
+test('one first name joins two, both are shown and the difference is reported until the files agree', async () => {
+  const x = await chain();
+  const { s, mine, cousin, tab } = x;
+  const adam = `n2-${mine}`;
+  tab(cousin, 'people')[1][H('first_name')] = 'Adam Jan';
+  await s.open([mine, cousin]);
+  const d = await s.load();
+  assert.deepEqual([d.byId.get(adam).first_name, d.byId.get(adam).sources], ['Adam Jan', [0, 1]]);
+  assert.deepEqual(diffs(d), [['Adam Jan', 'first_name', 'Adam Jan', 'Adam']]);
+  assert.ok(differOnlyInDetail(conflictsOf(d, adam)));
+
+  await save(s, adam, { patch: { first_name: 'Adam Jan' }, files: [mine, cousin] });
+  assert.equal(cell(x, mine, 2, 'first_name'), 'Adam Jan');
+  assert.equal(conflictCounts(await s.load()).size, 0);
+});
+
 test('every conflict gives a mark in the tree, including a note and a photo', async () => {
   const x = await chain();
   const { s, mine, cousin } = x;

@@ -93,8 +93,8 @@ export const PL = {
   'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
     'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
-  'The site joins entries that have the same e-mail address, or the same first name, birth surname (the usual one if it is missing), year or date of birth, and place of birth. A year matches a full date and an empty place matches any, unless two different people would fit.':
-    'Strona sama łączy wpisy, które mają ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), rok lub datę urodzenia oraz miejsce urodzenia. Sam rok pasuje do pełnej daty, a puste miejsce do każdego, chyba że pasowałyby dwie różne osoby.',
+  'The site joins entries that have the same e-mail address, or the same first name, birth surname (the usual one if it is missing), year or date of birth, and place of birth. A year matches a full date, one first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different people would fit.':
+    'Strona sama łączy wpisy, które mają ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), rok lub datę urodzenia oraz miejsce urodzenia. Sam rok pasuje do pełnej daty, jedno imię do dwóch (Jan i Jan Adam), a puste miejsce do każdego, chyba że pasowałyby dwie różne osoby.',
   'Triangle with an exclamation mark': 'Trójkąt z wykrzyknikiem',
   'Joining and separating by hand': 'Ręczne łączenie i rozdzielanie',
   'To join two entries of one person, choose “Link to another entry of this person” while editing, find the other one, choose the correct data and save. Two entries in one file are joined the same way: one stays, with the relatives of both. To separate two people, tick only one file while editing and correct in it the data the site joined them by.':
@@ -489,8 +489,8 @@ export const PL = {
   'How does the site know it is the same person?': 'Skąd strona wie, że to ta sama osoba?',
   'It joins entries from different files when they have:': 'Łączy wpisy z różnych plików, gdy mają:',
   'the same e-mail address, or': 'ten sam adres e-mail albo',
-  'the same first name, birth surname, year or date of birth, and place of birth (it may be empty).':
-    'to samo imię, nazwisko rodowe, rok lub data urodzenia oraz miejsce urodzenia (może być puste).',
+  'the same first name (the second one may be missing), birth surname, year or date of birth, and place of birth (it may be empty).':
+    'to samo imię (drugiego może brakować), nazwisko rodowe, rok lub data urodzenia oraz miejsce urodzenia (może być puste).',
   'To join': 'Aby połączyć',
   'entries that differ, for example by a typo, use the button above.':
     'wpisy, które się różnią, np. literówką, użyj przycisku powyżej.',
@@ -529,8 +529,8 @@ export const PL = {
   ' Fix it while editing.': ' Popraw je w edycji.',
   ' Make it the same while editing.': ' Ujednolić je w edycji.',
   'The files have conflicting data.{0}': 'Pliki podają sprzeczne dane.{0}',
-  'Some files give less exact data, e.g. only a year.{0}':
-    'Część plików podaje mniej dokładne dane, np. sam rok.{0}',
+  'Some files give less exact data, e.g. only a year or one of two first names.{0}':
+    'Część plików podaje mniej dokładne dane, np. sam rok albo jedno z dwóch imion.{0}',
   yes: 'tak',
   no: 'nie',
   'New photo of the person': 'Nowe zdjęcie osoby',

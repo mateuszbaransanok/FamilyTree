@@ -66,8 +66,9 @@ export const helpDialog = () =>
         <dt>The same person in two files</dt>
         <dd>
           The site joins entries that have the same e-mail address, or the same first name, birth surname (the
-          usual one if it is missing), year or date of birth, and place of birth. A year matches a full date
-          and an empty place matches any, unless two different people would fit.
+          usual one if it is missing), year or date of birth, and place of birth. A year matches a full date,
+          one first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different
+          people would fit.
         </dd>
         <dt>Joining and separating by hand</dt>
         <dd>

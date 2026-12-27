@@ -60,11 +60,13 @@ const normalized = (text) => lower(text).replace(/\s+/g, ' ');
 export const equal = (field, a, b) =>
   a === b || (!PHOTO_FIELDS.includes(field) && normalized(a) === normalized(b));
 
-/** "Sanok, powiat sanocki" is more exact than "Sanok". */
-const isPlaceWithin = (place, other) => normalized(place).startsWith(`${normalized(other)},`);
+const continues = (text, start, separator) => normalized(text).startsWith(normalized(start) + separator);
+
+/** "Sanok, powiat sanocki" is more exact than "Sanok", and "Jan Adam" than "Jan". */
 export const isMoreExact = (field, value, other) =>
   (DATE_FIELDS.includes(field) && value.startsWith(`${other}-`)) ||
-  (PLACE_FIELDS.includes(field) && isPlaceWithin(value, other));
+  (PLACE_FIELDS.includes(field) && continues(value, other, ',')) ||
+  (field === 'first_name' && !!other && continues(value, other, ' '));
 
 const addsNothing = (field, mine, other) => !other || (field === 'death' && other === '?' && mine !== '?');
 export const lacks = (field, mine, other) =>
