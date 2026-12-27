@@ -22,6 +22,7 @@ const browser = [
   'getComputedStyle',
   'matchMedia',
   'requestAnimationFrame',
+  'queueMicrotask',
   'setTimeout',
   'clearTimeout',
   'createImageBitmap',

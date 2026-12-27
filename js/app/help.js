@@ -15,7 +15,8 @@ export const helpDialog = () =>
         <dd>
           The “Edit” button in the top right corner of the tree turns on editing for every card. Change as
           many people as you like, then choose “Save”. A green pencil marks changed people and a green plus
-          marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.
+          marks new ones. The arrows undo and redo one step at a time and show the person it was about.
+          Nothing goes to the files until you save.
         </dd>
         <dt>Your avatar at the top</dt>
         <dd>

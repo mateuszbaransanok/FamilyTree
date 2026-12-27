@@ -71,8 +71,8 @@ export const PL = {
   'Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with the X or by pulling it down.':
     'Kliknij awatar. Karta pokazuje dane osoby i jej najbliższych. Na telefonie zamkniesz ją krzyżykiem albo przeciągnięciem w dół.',
   Editing: 'Edycja',
-  'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo changes. Nothing goes to the files until you save.':
-    'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i ponawiają zmiany. Do zapisu nic nie trafia do plików.',
+  'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the files until you save.':
+    'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i przywracają po jednym kroku i pokazują osobę, której dotyczył. Do zapisu nic nie trafia do plików.',
   'Your avatar at the top': 'Twój awatar na górze',
   'Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in the tree in several places, each click moves on to the next one.':
     'Przesuwa drzewo do Ciebie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz. Gdy jesteś w drzewie w kilku miejscach, każde kliknięcie przenosi do następnego.',

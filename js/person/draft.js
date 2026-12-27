@@ -38,6 +38,7 @@ function createDraft(app, p, account = app.access.accounts[p.id] || '') {
     base: p,
     initial: { ...values },
     values,
+    initialFiles: new Set(defaults.map((target) => target.id)),
     saveTo: new Set(defaults.map((target) => target.id)),
     removeFrom: new Set(),
     /** Fields where one of the different values was chosen. */
@@ -75,6 +76,52 @@ export const isDirty = (app) => {
     newTargets(app, draft).length > 0
   );
 };
+
+// ---- Copies for undoing ----
+const entriesOf = (value) =>
+  value instanceof Set || value instanceof Map ? [...value] : Object.entries(value);
+const sameEntries = (a, b) => {
+  const [x, y] = [a, b].map(
+    (value) => new Map(entriesOf(value).map((e) => (Array.isArray(e) ? e : [e, true]))),
+  );
+  return x.size === y.size && [...x].every(([key, value]) => y.has(key) && y.get(key) === value);
+};
+const CHANGING_PARTS = [
+  'values',
+  'newPhotos',
+  'saveTo',
+  'removeFrom',
+  'resolved',
+  'removedRelations',
+  'changedKinds',
+];
+const copyPart = (value) => {
+  if (value instanceof Set) return new Set(value);
+  return value instanceof Map ? new Map(value) : { ...value };
+};
+
+export const copyDraft = (draft) => ({
+  ...draft,
+  ...Object.fromEntries(CHANGING_PARTS.map((key) => [key, copyPart(draft[key])])),
+});
+
+export const sameDraft = (a, b) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.id === b.id &&
+    a.link === b.link &&
+    CHANGING_PARTS.every((key) => sameEntries(a[key], b[key])));
+
+/** Unlike isDirty, also counts choosing files, which alone gives nothing to save. */
+export const isTouched = (draft) =>
+  !!draft &&
+  (!!draft.link ||
+    !sameEntries(draft.values, draft.initial) ||
+    !sameEntries(draft.saveTo, draft.initialFiles) ||
+    [draft.newPhotos, draft.removeFrom, draft.resolved, draft.removedRelations, draft.changedKinds].some(
+      (part) => entriesOf(part).length > 0,
+    ));
 
 // ---- Relationships in the draft ----
 export const relationId = (relation, other) => `${relation} ${other}`;

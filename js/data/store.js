@@ -183,25 +183,15 @@ export class Store {
   /** `info` describes the change on the confirmation list. Returns the person's ID after the change. */
   edit(id, card, info) {
     const { files, saved, created } = applyStep(this.shown, { id, card });
-    this.steps.push({ id, card, info, created, saved, before: this.shown, after: files });
-    this.undone = [];
+    this.steps.push({ id, card, info, created, saved, before: this.shown });
     this.files = this.shown = files;
     return saved;
   }
 
-  /** Returns the change taken back. */
-  undoEdit() {
-    const step = this.steps.pop();
-    this.undone.push(step);
-    this.files = this.shown = step.before;
-    return step;
-  }
-
-  redoEdit() {
-    const step = this.undone.pop();
-    this.steps.push(step);
-    this.files = this.shown = step.after;
-    return step;
+  /** Goes back or forward to another moment of editing. */
+  restore(steps, files) {
+    this.steps = [...steps];
+    this.files = this.shown = files;
   }
 
   discardEdits() {
@@ -211,7 +201,6 @@ export class Store {
 
   forgetEdits() {
     this.steps = [];
-    this.undone = [];
   }
 
   /**

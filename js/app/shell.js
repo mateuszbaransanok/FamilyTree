@@ -12,6 +12,7 @@ import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
 import { helpDialog } from './help.js';
 import { preferenceButtons } from './preferences.js';
+import { followActions } from './undo.js';
 
 const menuButton = (name, iconName, label) =>
   html`<button data-${name} title="${label}" aria-label="${label}">
@@ -118,7 +119,7 @@ export function renderShell(app) {
     onClose: () => app.leaving(() => app.closePanel({ force: true })),
   });
   const main = $('main');
-  for (const type of ['input', 'change', 'click']) main.addEventListener(type, () => app.showChanges());
+  followActions(main, app);
   const tree = createTree(app);
   onButtons($('.toolbar'), {
     zoomOut: () => tree.zoom(0.8),

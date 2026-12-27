@@ -8,7 +8,6 @@ import { appError } from '../lib/errors.js';
 import { mapDialog } from '../map/map-dialog.js';
 import { changeCount, changeMarks, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
-import { isDirty } from '../person/draft.js';
 import { renderPanel } from '../person/panel.js';
 import { confirmSave, writeChanges } from '../person/save.js';
 import { backdrop } from '../tree/backdrop.js';
@@ -21,6 +20,7 @@ import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
+import { recordChanges, startHistory } from './undo.js';
 
 export class App {
   /** From this width the person card stays on the right. On a phone it slides up from the bottom. */
@@ -250,11 +250,18 @@ export class App {
   // ---- Edit mode ----
   startEdit() {
     this.isEditing = true;
+    startHistory(this);
     this.renderPanel();
     this.showChanges();
   }
 
+  /** Waits until everything that happens on one click is done. */
   showChanges() {
+    queueMicrotask(() => this.tree && this.drawChanges());
+  }
+
+  drawChanges() {
+    if (this.isEditing) recordChanges(this);
     drawEditBar(this.editBar, this);
     const marks = changeMarks(this);
     if (String([...marks]) === String([...this.changeMarks])) return;
@@ -268,6 +275,10 @@ export class App {
       if (commitDraft(this)) await this.reload();
       return true;
     } catch (error) {
+      if (this.panel.hidden) {
+        this.panel.hidden = false;
+        this.renderPanel();
+      }
       const { elements } = $('form', this.panel);
       const input = error.field === 'files' ? $('[data-files] input', this.panel) : elements[error.field];
       showError(this.panel, error.message, input);
@@ -277,32 +288,6 @@ export class App {
 
   async leaving(fn) {
     if (await this.commit()) await fn();
-  }
-
-  /** Changes in the open card count as the last one. When they cannot be added to the list, they are just dropped. */
-  async undoEdit() {
-    const canUndo = !isDirty(this) || this.commitQuietly();
-    const step = canUndo && this.store.undoEdit();
-    await this.showStep(step && (step.id ?? step.info.person.id));
-  }
-
-  async redoEdit() {
-    await this.showStep(this.store.redoEdit().saved);
-  }
-
-  commitQuietly() {
-    try {
-      return commitDraft(this);
-    } catch {
-      return false;
-    }
-  }
-
-  /** After undo and redo an open card shows the person it was about. */
-  async showStep(id) {
-    this.draft = null;
-    if (id && !this.panel.hidden) this.selected = id;
-    await this.reload();
   }
 
   /** Ends editing without saving. Returns false when the user wants to go back to the unsaved changes. */
@@ -356,9 +341,18 @@ export class App {
       this.closePanel();
       this.tree.select(id);
     } else this.select(id);
+    this.reveal(id, options);
+  }
+
+  reveal(id, options) {
     if (this.tree.reveal(id, options)) return;
     this.tree.setFocus(null); // someone outside a single-person tree is found by going back to the whole one
     if (!this.tree.reveal(id)) this.tree.setFocus(id);
+  }
+
+  /** Leaves the view alone when the whole tree is on the screen. */
+  bringIntoView(id) {
+    if (!this.tree.view.fitted || !this.tree.visibleIds().includes(id)) this.reveal(id);
   }
 
   /** Changes the root and shows that person's card. On a phone the card stays closed. */

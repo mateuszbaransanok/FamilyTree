@@ -11,6 +11,7 @@ export function newPersonDialog(app) {
     onDone: async ({ person, file = files[0].id }) => {
       const id = commitNewPerson(app, person, file);
       app.draft = null;
+      app.selected = id;
       await app.reload();
       app.goTo(id);
     },

@@ -42,7 +42,7 @@ test('changes to many people show right away, and each file is saved once', asyn
   assert.deepEqual([cell(x, mine, 2, 'residence'), cell(x, cousin, 1, 'residence')], ['Opole', 'Opole']);
 });
 
-test('undo takes back the last change, and discarding takes back all of them', async () => {
+test('discarding takes back all changes', async () => {
   const { s, mine } = await chain();
   const written = countWrites(s);
   const adam = `n2-${mine}`;
@@ -51,34 +51,8 @@ test('undo takes back the last change, and discarding takes back all of them', a
   s.edit(adam, { patch: { address: 'Opole' }, files: [mine] }, {});
   s.edit(adam, { patch: { address: 'Nysa' }, files: [mine] }, {});
   assert.equal(await address(), 'Nysa');
-  s.undoEdit();
-  assert.equal(await address(), 'Opole');
-  s.edit(adam, { onlyRemove: true, out: [mine] }, {});
   s.discardEdits();
   assert.deepEqual([await address(), s.steps, written], [before, [], []]);
-});
-
-test('redo brings back what was undone, until there is a new change', async () => {
-  const { s, mine } = await chain();
-  const adam = `n2-${mine}`;
-  await s.load();
-  s.edit(adam, { files: [mine], ops: [child('Leon')] }, {});
-  s.edit(adam, { patch: { address: 'Nysa' }, files: [mine] }, {});
-  s.undoEdit();
-  s.undoEdit();
-  assert.equal(byName(await s.load(), 'Leon'), undefined);
-  s.redoEdit();
-  s.redoEdit();
-  const d = await s.load();
-  assert.ok(byName(d, 'Leon'));
-  assert.deepEqual([d.byId.get(adam).address, s.steps.length, s.undone], ['Nysa', 2, []]);
-  s.undoEdit();
-  s.edit(adam, { patch: { address: 'Brzeg' }, files: [mine] }, {});
-  assert.deepEqual(s.undone, []);
-  await s.saveEdits();
-  const saved = await s.load();
-  assert.ok(byName(saved, 'Leon'));
-  assert.equal(saved.byId.get(adam).address, 'Brzeg');
 });
 
 test('a new person counts as a change at once and is marked differently from edited ones', async () => {
@@ -92,8 +66,7 @@ test('a new person counts as a change at once and is marked differently from edi
   s.edit(adam, { patch: { address: 'Nysa' }, files: [mine] }, {});
   app.data = await s.load();
   assert.deepEqual([changeCount(app), changeMarks(app).get(app.data.canon(adam))], [2, 'edited']);
-  s.undoEdit();
-  s.undoEdit();
+  s.discardEdits();
   app.data = await s.load();
   assert.deepEqual([changeCount(app), changeMarks(app).size], [0, 0]);
 });
