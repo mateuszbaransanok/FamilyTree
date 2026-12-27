@@ -3,6 +3,7 @@ import { tr } from '../i18n/i18n.js';
 import { clean } from '../lib/text.js';
 import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { hideOnLeaving, showList } from '../ui/suggestions.js';
 import { localHints, onlineHints } from './place-hints.js';
 import { noteRecent, remember } from './places.js';
 import { listTowns, placeLine } from './town-list.js';
@@ -44,7 +45,8 @@ export function connectPlaceField(root, { people, onPick }) {
       hints.map(({ town }, i) => placeLine(town, html`data-hint="${i}"`)),
       typed.length > 1 && searchRow(typed),
     ]);
-    list.hidden = !hints.length && typed.length < 2;
+    if (hints.length || typed.length > 1) showList(list);
+    else list.hidden = true;
   };
   const askOnline = async () => {
     request = new AbortController();
@@ -71,10 +73,7 @@ export function connectPlaceField(root, { people, onPick }) {
     draw();
     timer = setTimeout(askOnline, TYPING_PAUSE);
   });
-  list.onmousedown = (event) => event.preventDefault(); // the field keeps the focus, so the list stays open for the click
-  root.addEventListener('focusout', ({ relatedTarget }) => {
-    if (!root.contains(relatedTarget)) hide();
-  });
+  hideOnLeaving(root, list, hide);
   root.addEventListener('keydown', (event) => {
     if (list.hidden) return;
     const stops = [input, ...$$('button', list)];

@@ -141,7 +141,7 @@ input:placeholder-shown {
 .place .dropdown {
   z-index: 3;
   left: 0;
-  max-height: 300px;
+  max-height: min(300px, var(--room, 300px));
 }
 
 .place .dropdown .chip {

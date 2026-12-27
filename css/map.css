@@ -96,7 +96,7 @@
 .map-box .dropdown {
   right: auto;
   left: 0;
-  max-height: 40dvh;
+  max-height: min(40dvh, var(--room, 40dvh));
 }
 
 .map-info {

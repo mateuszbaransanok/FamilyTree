@@ -38,7 +38,7 @@
   right: 0;
   top: calc(100% + var(--space-2));
   min-width: 100%;
-  max-height: calc(100dvh - 90px);
+  max-height: min(calc(100dvh - 90px), var(--room, 100dvh));
   margin: 0;
   padding: var(--space-1);
   overflow: auto;
@@ -113,6 +113,10 @@
 
 .find input:is(:focus, :not(:placeholder-shown)) + kbd {
   display: none;
+}
+
+.find .dropdown .chip {
+  white-space: normal;
 }
 
 .find li.muted {

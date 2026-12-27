@@ -14,7 +14,7 @@
 
 .choice .dropdown {
   left: 0;
-  max-height: 50dvh;
+  max-height: min(50dvh, var(--room, 50dvh));
 }
 
 .choice .extra {
@@ -33,6 +33,17 @@
 
 .chosen-people .pill {
   gap: var(--space-1);
+  max-width: 100%;
+}
+
+.chosen-people span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chosen-people .i {
+  flex: none;
 }
 
 /* The names of both options have the same width, so their buttons start and end together. */
@@ -67,6 +78,10 @@
   .option {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
+  }
+
+  .option .seg {
+    flex-wrap: wrap;
   }
 
   .option .seg > * {

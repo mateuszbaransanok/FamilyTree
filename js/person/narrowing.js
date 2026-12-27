@@ -35,7 +35,7 @@ const chosenPills = (ix, chosen) =>
   chosen.map(
     (id) =>
       html`<button type="button" class="pill" data-drop="${id}" title="Remove from the choice">
-        ${fullName(ix.byId.get(id))} ${icon('close')}
+        <span>${fullName(ix.byId.get(id))}</span>${icon('close')}
       </button>`,
   );
 

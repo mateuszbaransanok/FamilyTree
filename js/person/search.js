@@ -2,6 +2,7 @@ import { fullName, lifespan } from '../family/names.js';
 import { matcher } from '../lib/text.js';
 import { personLine } from './entry.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
+import { hideOnLeaving, showList } from '../ui/suggestions.js';
 
 const MAX_RESULTS = 8;
 
@@ -24,6 +25,11 @@ export function connectSearch(root, { people, onPick, more = () => '', handlers 
     input.value = '';
     hide();
   };
+  /** Leaving the field also closes the keyboard on a phone. */
+  const finish = () => {
+    clear();
+    input.blur();
+  };
   input.oninput = () => {
     const text = input.value.trim();
     if (!text) {
@@ -40,7 +46,7 @@ export function connectSearch(root, { people, onPick, more = () => '', handlers 
     const extra = more(text);
     const nobody = !extra && html`<li class="muted">No one like that in the tree.</li>`;
     put(list, [rows.length ? rows : nobody, extra]);
-    list.hidden = false;
+    showList(list);
   };
   input.onkeydown = (event) => {
     if (event.key === 'Enter') $('button', list)?.click();
@@ -52,14 +58,12 @@ export function connectSearch(root, { people, onPick, more = () => '', handlers 
   };
   onButtons(list, {
     id: (id) => {
-      clear();
+      finish();
       onPick(id);
     },
     ...Object.fromEntries(
-      Object.entries(handlers).map(([name, run]) => [name, (value) => run(value, { list, clear })]),
+      Object.entries(handlers).map(([name, run]) => [name, (value) => run(value, { list, clear: finish })]),
     ),
   });
-  root.addEventListener('focusout', ({ relatedTarget }) => {
-    if (!root.contains(relatedTarget)) hide();
-  });
+  hideOnLeaving(root, list, hide);
 }
