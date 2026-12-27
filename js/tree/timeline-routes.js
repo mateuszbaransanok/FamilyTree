@@ -1,205 +1,110 @@
-// Finds the way for a line: as straight as possible, never over a card, not along other lines, and rarely across them.
-const CLEARANCE = 9;
-const BELOW = 24; // room under a card for the lines to that person
-const BELOW_LEAST = 16; // the same, when a line does not fit otherwise
-const APART = 9; // between lines of different couples
-const COST = { bend: 1, crossing: 2.6, along: 60, tight: 6, pixel: 0.0015, away: 0.004 };
-const HEIGHTS = 70;
-const DETOURS = 48;
+// Finds the way for a line: the cheapest one on the net of lanes. It never goes over a card. All the other rules are
+// the prices below, in pixels of extra way.
+import { BELOW_CARD, laneFrom } from './timeline-lanes.js';
 
-export const cheapest = (list, none = { cost: Infinity }) =>
-  list.reduce((best, x) => (x.cost < best.cost ? x : best), none);
+const PRICE = {
+  bend: 900,
+  crossing: 2200, // of another line
+  // For each pixel:
+  nearLine: 40, // along another line
+  nearCard: 16, // along a card
+  back: 8, // away from the other end
+  above: 60, // up, above the children it leads to
+  offHeight: 5, // from the height at which it should bend
+};
 
-/** Finds things near a place quickly: they are kept in strips of equal width. */
-function strips(width = 200) {
-  const lists = new Map();
-  const none = [];
+/** Things to visit from the cheapest one. Prices are whole numbers, and a new one is never lower than the last visited. */
+function queue() {
+  const waiting = [];
+  let price = 0;
   return {
-    add(item, from, to = from) {
-      for (let i = Math.floor(from / width); i <= Math.floor(to / width); i++) {
-        if (!lists.has(i)) lists.set(i, []);
-        lists.get(i).push(item);
-      }
-    },
-    at: (place) => lists.get(Math.floor(place / width)) || none,
-    each(from, to, visit) {
-      for (let i = Math.floor(from / width); i <= Math.floor(to / width); i++) lists.get(i)?.forEach(visit);
+    add: (item, itsPrice) => (waiting[Math.max(price, itsPrice)] ??= []).push(item),
+    next() {
+      while (price < waiting.length && !waiting[price]?.length) price++;
+      return waiting[price]?.pop();
     },
   };
 }
 
-/** A card with free space around it, as [[left, right], [top, bottom]]. */
-const spaceAround = ({ left, right, top, bottom }, beside, below) => [
-  [left - beside, right + beside],
-  [top - beside, bottom + below],
-];
-const xy = ({ x, y }) => [x, y];
-
-/** `cards`: [{ id, left, right, top, bottom }]. A `net` is all the lines of one couple, which may touch one another. */
-export function router(cards) {
-  const boxes = cards.map((card) => ({
-    id: card.id,
-    edges: spaceAround(card, 0, 0),
-    usual: spaceAround(card, CLEARANCE, BELOW),
-    crowded: spaceAround(card, CLEARANCE, BELOW_LEAST),
-  }));
-  const boxesAcross = [strips(), strips()];
-  for (const box of boxes) [0, 1].forEach((axis) => boxesAcross[axis].add(box, ...box.usual[1 - axis]));
-  const drawn = [strips(), strips()]; // horizontal and vertical pieces: { at, from, to, net }
-
-  let room = 'usual'; // or 'crowded'
-  /** Lines may touch the cards they join (`skip`), but not go over them. */
-  const roomOf = (box, skip) => (skip.includes(box.id) ? box.edges : box[room]);
-
-  /** The cost of a piece along an axis (0: horizontal), at a place on the other one. `skip`: cards it starts or ends at. */
-  const costOf = (axis, at, a, b, net, skip = []) => {
-    const [from, to] = a < b ? [a, b] : [b, a];
-    if (to - from < 0.5) return 0;
-    for (const box of boxesAcross[axis].at(at)) {
-      const sides = roomOf(box, skip);
-      const [along, across] = [sides[axis], sides[1 - axis]];
-      if (at > across[0] && at < across[1] && to > along[0] && from < along[1]) return Infinity;
-    }
-    let cost = (to - from) * COST.pixel;
-    drawn[axis].each(at - APART, at + APART, (o) => {
-      if (o.net !== net && Math.abs(o.at - at) < APART && o.to > from - APART && o.from < to + APART)
-        cost += COST.along;
-    });
-    drawn[1 - axis].each(from - 4, to + 4, (o) => {
-      if (o.net !== net && o.at > from - 4 && o.at < to + 4 && at > o.from - 4 && at < o.to + 4)
-        cost += COST.crossing;
-    });
-    return cost;
-  };
-
-  /** How far a horizontal line can go from `x` to each side before it meets a card. */
-  const clearAround = (y, x, skip) => {
-    const reach = [-Infinity, Infinity];
-    for (const box of boxesAcross[0].at(y)) {
-      const [[left, right], [top, bottom]] = roomOf(box, skip);
-      if (y <= top || y >= bottom) continue;
-      if (right <= x) reach[0] = Math.max(reach[0], right);
-      else if (left >= x) reach[1] = Math.min(reach[1], left);
-      else return [x, x];
-    }
-    return reach;
-  };
-
-  const nearest = (list, a, b, count) => {
-    const distance = (x) => Math.max(0, Math.min(a, b) - x, x - Math.max(a, b));
-    return [...new Set(list)].sort((p, q) => distance(p) - distance(q)).slice(0, count);
-  };
-
-  /** Around the cards that stand in the way: up to one height, aside, and on at another height. */
-  const detour = ({ start, end, ways, price, skip }, direct, tries) => {
-    const beside = boxes.flatMap(({ usual: [[left, right]] }) =>
-      [1, 10, 19, 28].flatMap((step) => [left - step, right + step]),
-    );
-    const heightsAt = (x, side) =>
-      ways
-        .filter((way) => way[side] < Infinity)
-        .map((way) => ({ height: way.height, cost: way[side], reach: clearAround(way.height, x, skip) }))
-        .sort((p, q) => p.cost - q.cost);
-    const [ups, downs] = [heightsAt(start.x, 'up'), heightsAt(end.x, 'down')];
-    let found = direct;
-    /** The three best heights at which a line can go from `x` to `to`. */
-    const best = (heights, x, to) =>
-      heights
-        .filter(({ cost, reach }) => to >= reach[0] && to <= reach[1] && cost + 4 * COST.bend < found.cost)
-        .map(({ height, cost }) => ({ height, cost: cost + price(0, height, x, to) }))
-        .sort((p, q) => p.cost - q.cost)
-        .slice(0, 3);
-    for (const x of nearest(beside, start.x, end.x, tries)) {
-      const arrivals = best(downs, end.x, x);
-      if (!arrivals.length) continue;
-      for (const a of best(ups, start.x, x))
-        for (const b of arrivals) {
-          const sofar = a.cost + b.cost + 4 * COST.bend;
-          if (sofar >= found.cost) continue;
-          const cost = sofar + price(1, x, a.height, b.height);
-          if (cost < found.cost)
-            found = { cost, points: [xy(start), [start.x, a.height], [x, a.height], [x, b.height], [end.x, b.height], xy(end)] }; // prettier-ignore
-        }
-    }
-    return found;
-  };
-
-  /** Straight when possible, then with one horizontal part, then around the cards. */
-  const search = (start, end, net, { wanted, skip, stub = 0 }, effort) => {
-    const price = (axis, at, a, b) => costOf(axis, at, a, b, net, skip);
-    if (Math.abs(start.x - end.x) < 0.5) {
-      const cost = price(1, start.x, start.y, end.y);
-      if (cost < COST.along) return { cost, points: [xy(start), [start.x, end.y]] };
-    }
-    // The bend next to a card keeps its distance, unless there is no other way.
-    const tightCost = (height) => {
-      const tightness = stub && Math.max(0, 1 - Math.abs(height - end.y) / stub);
-      return tightness && COST.bend + tightness * COST.tight;
-    };
-    /** Heights for the horizontal part, with the cost of getting there from both ends. */
-    const ways = Array.from({ length: HEIGHTS * effort }, (_, i) => {
-      const height = wanted + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * APART;
-      return {
-        height,
-        up: price(1, start.x, start.y, height),
-        down: price(1, end.x, end.y, height) + tightCost(height),
-      };
-    });
-    const direct = cheapest(
-      ways
-        .filter(({ up, down }) => up + down < Infinity)
-        .map(({ height, up, down }) => ({
-          cost:
-            up +
-            down +
-            price(0, height, start.x, end.x) +
-            Math.abs(height - wanted) * COST.away +
-            2 * COST.bend,
-          points: [xy(start), [start.x, height], [end.x, height], xy(end)],
-        })),
-    );
-    if (direct.cost < 4 * COST.bend) return direct;
-    return detour({ start, end, ways, price, skip }, direct, DETOURS * effort);
+/** `net`: from laneNet(). */
+export function router({ lanes, steps, isOnCard, isNearCard, isNearLine, isCrossing }) {
+  const width = lanes[0].length;
+  // A state is a cell with the axis of the line in it.
+  const states = 2 * width * lanes[1].length;
+  const best = new Float64Array(states);
+  const cameFrom = new Int32Array(states);
+  const placeOf = (state) => [lanes[0][(state >> 1) % width], lanes[1][Math.floor((state >> 1) / width)]];
+  const stateAt = (point, axis) => {
+    const [x, y] = point.map((place, i) => laneFrom(lanes[i], place));
+    return 2 * (y * width + x) + axis;
   };
 
   /**
-   * The points of the best way between two places that a line leaves vertically.
-   * `wanted`: the height for the horizontal part, if possible. `stub`: how far from the end the line should bend.
+   * The points of the cheapest way between two points.
+   * `axis`: along which one it leaves both of them, 0 for horizontal and 1 for vertical.
+   * `ceiling`: the height above which it should not go. `bendAt`: the height for the first and the last bend.
+   * `flatAt`: the place where it has to be horizontal.
    */
-  const connect = (start, end, net, options) => {
-    const { wanted } = options;
-    let way = { cost: Infinity, points: [xy(start), [start.x, wanted], [end.x, wanted], xy(end)] };
-    // Each attempt takes longer or leaves less room than the one before.
-    const attempts = [[1, 'usual'], [4, 'usual'], [4, 'crowded']]; // prettier-ignore
-    for (const [effort, howMuch] of attempts) {
-      room = howMuch;
-      way = cheapest([way, search(start, end, net, options, effort)], way);
-      if (way.cost < COST.along) break;
+  return (start, end, net, { axis: outAxis, ceiling = -Infinity, bendAt = null, flatAt = null }) => {
+    const [first, goal] = [stateAt(start, outAxis), stateAt(end, outAxis)];
+    const [startX, endX] = [first, goal].map((state) => placeOf(state)[0]);
+    const waiting = queue();
+    best.fill(Infinity);
+
+    /** The least that is still to pay, so that the search goes towards the end. */
+    const restFrom = (state) => {
+      const [dx, dy] = placeOf(state).map((place, i) => Math.abs(end[i] - place));
+      const isAside = (outAxis ? dx : dy) > 0.01;
+      const bends = (state & 1) === outAxis ? isAside * 2 : 1;
+      return dx + dy + bends * PRICE.bend;
+    };
+    const reach = (state, price, from) => {
+      if (price >= best[state]) return;
+      best[state] = price;
+      cameFrom[state] = from;
+      waiting.add(state, Math.round(price + restFrom(state)));
+    };
+
+    const bendPrice = ([x, y]) => {
+      const isOutermost = bendAt !== null && (x === startX || x === endX);
+      return PRICE.bend + (isOutermost ? Math.abs(y - bendAt) * PRICE.offHeight : 0);
+    };
+    /** Of one pixel along an axis, from a place to the next one. `piece`: the cell which knows what is between them. */
+    const pixelPrice = (axis, piece, place, next) => {
+      const isRising = axis === 1 && next < place[1] && next < ceiling;
+      const isBack = (next - place[axis]) * (end[axis] - place[axis]) <= 0;
+      const isInFlat = axis === 1 && flatAt !== null && Math.abs(place[0] - flatAt) < BELOW_CARD;
+      return (
+        1 +
+        (isNearLine(axis, piece, net) || isInFlat ? PRICE.nearLine : 0) +
+        (isNearCard(axis, piece) ? PRICE.nearCard : 0) +
+        (isBack ? PRICE.back : 0) +
+        (isRising ? PRICE.above : 0)
+      );
+    };
+    const goOn = (state, sign) => {
+      const [cell, axis, place] = [state >> 1, state & 1, placeOf(state)];
+      const number = axis ? Math.floor(cell / width) : cell % width;
+      const next = lanes[axis][number + sign];
+      const nextCell = cell + sign * steps[axis];
+      const piece = Math.min(cell, nextCell);
+      if (next === undefined || isOnCard(axis, piece)) return;
+      const way = Math.abs(next - place[axis]) * pixelPrice(axis, piece, place, next);
+      const crossing = isCrossing(axis, nextCell, net) ? PRICE.crossing : 0;
+      reach(2 * nextCell + axis, best[state] + way + crossing, state);
+    };
+
+    reach(first, 0, -1);
+    for (let state = waiting.next(); state !== undefined && state !== goal; state = waiting.next()) {
+      reach(state ^ 1, best[state] + bendPrice(placeOf(state)), state);
+      goOn(state, -1);
+      goOn(state, 1);
     }
-    room = 'usual';
-    return way.points;
+
+    if (best[goal] === Infinity) return [start, end];
+    const bends = [];
+    for (let state = goal; state !== first; state = cameFrom[state])
+      if (cameFrom[state] === (state ^ 1)) bends.unshift(placeOf(state));
+    return [start, ...bends, end];
   };
-
-  /** The straight pieces of a line, as the first arguments of costOf(). */
-  const piecesOf = (points) =>
-    points.slice(1).map((b, i) => {
-      const a = points[i];
-      const axis = Math.abs(a[1] - b[1]) < 0.5 ? 0 : 1;
-      return [axis, a[1 - axis], a[axis], b[axis]];
-    });
-  const costOfLine = (points, net, skip) =>
-    piecesOf(points).reduce((sum, piece) => sum + costOf(...piece, net, skip), 0);
-
-  let clashes = 0;
-  /** Remembers a drawn line, so that the next ones keep away from it. `skip`: cards it starts or ends at. */
-  const keep = (points, net, skip) =>
-    piecesOf(points).forEach(([axis, at, a, b]) => {
-      const [from, to] = a < b ? [a, b] : [b, a];
-      if (to - from < 0.5) return;
-      if (costOf(axis, at, from, to, net, skip) >= COST.along) clashes++;
-      drawn[axis].add({ at, from, to, net }, at);
-    });
-
-  /** `clashes()`: how many pieces run along others or over a card, as there was no better way. */
-  return { costOf, costOfLine, connect, keep, clashes: () => clashes };
 }

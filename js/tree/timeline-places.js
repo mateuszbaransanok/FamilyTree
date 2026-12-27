@@ -4,7 +4,7 @@ const BEND = 60; // how much longer a line may get to become straight
 const COUPLE_PULL = 0.4;
 const ROUNDS = 12;
 const SHARES = [1, 0.5, 0.25]; // when there is no room for the whole move, a part of it may do
-export const SNAP = 20; // a line this close to straight becomes straight
+export const SNAP = 24; // a line this close to straight becomes straight
 
 const sum = (numbers) => numbers.reduce((total, x) => total + x, 0);
 /** The line to the children starts in the middle between the parents. */

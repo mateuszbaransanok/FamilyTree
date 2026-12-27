@@ -186,3 +186,53 @@ export const sampleFiles = () => ({
   },
   jawor: { data: jaworTree(), perms: { 'halina@przyklad.pl': 'owner', 'me@example.com': 'reader' } },
 });
+
+/** An invented family like a real one: two partners, both with ancestors, siblings, aunts and their families. */
+export function twoLineages(seed) {
+  const MANY = 170;
+  let state = seed * 7919 + 13;
+  const random = (n) => (state = (state * 16807) % 2147483647) % n;
+  const family = { people: [], parentChild: [], partnerships: [] };
+  const add = (year) => {
+    const id = `p${family.people.length}`;
+    family.people.push({ id, first_name: id, birth_date: random(4) ? String(year) : '' });
+    return id;
+  };
+  const marry = (a, b) => family.partnerships.push({ a_id: a, b_id: b, kind: 'marriage' });
+  const born = (child, ...parents) =>
+    parents.forEach((parent) => family.parentChild.push({ parent_id: parent, child_id: child }));
+
+  const addChildren = (id, year, depth) => {
+    if (depth <= 0 || !random(4) || family.people.length > MANY) return;
+    const partner = add(year + random(8) - 4);
+    marry(id, partner);
+    for (let left = random(3) + 1; left > 0; left--) {
+      const childYear = year + 22 + random(12);
+      const child = add(childYear);
+      born(child, id, partner);
+      addChildren(child, childYear, depth - 1);
+    }
+  };
+  const addAncestors = (id, year, depth) => {
+    if (depth <= 0 || family.people.length > MANY) return;
+    const [fatherYear, motherYear] = [year - 24 - random(8), year - 22 - random(8)];
+    const [father, mother] = [add(fatherYear), add(motherYear)];
+    marry(father, mother);
+    born(id, father, mother);
+    for (let left = random(4); left > 0; left--) {
+      const siblingYear = year - 8 + random(16);
+      const sibling = add(siblingYear);
+      born(sibling, father, mother);
+      addChildren(sibling, siblingYear, 2);
+    }
+    addAncestors(father, fatherYear, depth - 1);
+    addAncestors(mother, motherYear, depth - 1);
+  };
+
+  const [me, partner] = [add(1997), add(1998)];
+  marry(me, partner);
+  addAncestors(me, 1997, 4);
+  addAncestors(partner, 1998, 3);
+  born(add(2024), me, partner);
+  return family;
+}

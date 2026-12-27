@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ourTree } from './helpers/families.js';
+import { ourTree, twoLineages } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { birthYears } from '../js/tree/timeline-years.js';
 import { ALL, narrower, wider } from '../js/tree/generations.js';
 import { timeline } from '../js/tree/timeline.js';
+import { drawLines } from '../js/tree/timeline-lines.js';
 
 /** Three generations or more of couples who marry across families. */
 function bigFamily(size) {
@@ -103,6 +104,10 @@ test('in a large family married across all lines, no line goes over a card', () 
   const chart = timeline(ix, [...ix.byId.keys()][0]);
   assert.equal(chart.nodes.length, ix.byId.size);
   assertClear(chart);
+});
+
+test('no line goes over a card in many invented families', () => {
+  for (let seed = 1; seed <= 12; seed++) assertClear(timeline(buildIndex(twoLineages(seed)), 'p0'));
 });
 
 /** Ancestors of two partners, known one generation further on one side. */
@@ -227,4 +232,24 @@ test('a line to a child bends at a distance from the card', () => {
       assert.ok(bend > least - 1, `the line to ${id} bends ${bend} from the card`);
     }
   }
+});
+
+test('a line goes around a card to the bend of a sibling, not close under the sibling', () => {
+  const card = (id, x, y) => ({ id, x, y, cw: 144, h: 186 });
+  const nodes = [
+    card('mother', -70, 240),
+    card('father', 138, 305),
+    card('older', 132, -60),
+    card('younger', 306, -148),
+    card('inTheWay', 310, 143),
+  ];
+  const family = { net: 'a', ids: ['mother', 'father'] };
+  const kids = ['older', 'younger'].map((id) => ({ id, entry: 0 }));
+  const links = drawLines(nodes, [family], [{ ...family, kids }]);
+  const heights = kids.map(({ id }) => {
+    const points = pointsOf(links.find(({ people }) => people?.at(-1) === id).d);
+    return points.find(([x], i) => i > 0 && x !== points[0][0])[1];
+  });
+  assert.deepEqual(heights, [150, 150]);
+  assertClear({ nodes, links });
 });

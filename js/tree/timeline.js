@@ -11,17 +11,15 @@ const CARD = { w: TILE + 16, h: 186 };
 const YEAR = 13;
 const ROW_GAP = 76;
 const GAP = { people: 28, partners: 48, families: 180 };
-const WIDER = [1, 1.6, 2.4]; // when the lines do not fit between the cards
-const MANY = 150; // people for whom trying again would take too long
 
 export const heightOfYear = (year) => -year * YEAR;
 
 /** Person → x. Families with no ties stand one after another. */
-function placeFamilies(ix, home, couples, families, years, wider) {
+function placeFamilies(ix, home, couples, families, years) {
   const isClose = (a, b) => Math.abs(years.get(a) - years.get(b)) * YEAR < CARD.h + ROW_GAP;
   const spaceOf = (a, b) => {
-    if (ix.partners(a).includes(b)) return CARD.w + GAP.partners * wider;
-    return isClose(a, b) ? CARD.w + GAP.people * wider : 0;
+    if (ix.partners(a).includes(b)) return CARD.w + GAP.partners;
+    return isClose(a, b) ? CARD.w + GAP.people : 0;
   };
   const places = new Map();
   let edge = 0;
@@ -58,28 +56,19 @@ export function timeline(everyone, home, { range = ALL, only = [] } = {}) {
   const ix = onlyPeople(everyone, (id) => shown.has(id));
 
   const [couples, families] = [couplesOf(ix), familiesOf(ix)];
-  const draw = (wider) => {
-    const nodes = [...placeFamilies(ix, home, couples, families, years, wider)].map(([id, x]) => ({
-      key: `t:${id}`,
-      id,
-      x,
-      depth: 0,
-      kids: [],
-      folds: [],
-      rows: [{ id }],
-      cw: CARD.w,
-      h: CARD.h,
-      y: heightOfYear(years.get(id)) - FACE, // the year is at the middle of the photo
-    }));
-    return { nodes, ...drawLines(nodes, couples, families) };
-  };
-  let best = null;
-  for (const wider of WIDER) {
-    const next = draw(wider);
-    if (!best || next.clashes < best.clashes) best = next;
-    if (!best.clashes || ix.byId.size > MANY) break;
-  }
-  const { nodes, links } = best;
+  const nodes = [...placeFamilies(ix, home, couples, families, years)].map(([id, x]) => ({
+    key: `t:${id}`,
+    id,
+    x,
+    depth: 0,
+    kids: [],
+    folds: [],
+    rows: [{ id }],
+    cw: CARD.w,
+    h: CARD.h,
+    y: heightOfYear(years.get(id)) - FACE, // the year is at the middle of the photo
+  }));
+  const links = drawLines(nodes, couples, families);
   const all = nodes.map(({ id }) => years.get(id));
   return {
     nodes,
