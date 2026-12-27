@@ -2,10 +2,12 @@ import { App } from './app/app.js';
 import { connectPreferences } from './app/preferences.js';
 import { changeCount } from './person/commit.js';
 import { $ } from './ui/dom.js';
+import { connectFormKeys } from './ui/form-keys.js';
 
 const root = $('#app');
 const app = new App(root);
 connectPreferences(root, () => app.leaveEdit());
+connectFormKeys();
 
 addEventListener('keydown', (event) => {
   const isElsewhere = $('dialog[open]') || event.target.closest('input,textarea,select');

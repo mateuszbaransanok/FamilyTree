@@ -14,9 +14,10 @@ const ACCEPTED = {
   'app/shell.js': ['.toolbar output'],
   'files/people-pool.js': ['Enter'],
   'main.js': ['Escape', '.find input'],
-  'map/place-field.js': ['Escape'],
+  'map/place-field.js': ['Enter', 'Escape', 'Tab'],
   'map/pin-picker.js': ['pin town'],
   'tree/tree-view.js': ['card ghost'],
+  'ui/form-keys.js': ['Enter', 'Tab'],
   'ui/progress.js': ['cover progress'],
 };
 const dir = new URL('../js/', import.meta.url);

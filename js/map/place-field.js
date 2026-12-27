@@ -1,4 +1,4 @@
-// A field with a place: suggestions appear below it while typing.
+// A field with a place: suggestions appear below it while typing. Arrows go through them, Tab goes on to the next field.
 import { tr } from '../i18n/i18n.js';
 import { clean } from '../lib/text.js';
 import { $, $$, html, onButtons, put } from '../ui/dom.js';
@@ -61,6 +61,7 @@ export function connectPlaceField(root, { people, onPick }) {
     noteRecent(text);
     input.value = text;
     onPick(text);
+    input.focus(); // before hiding, because the focus may be in the list
     hide();
   };
 
@@ -78,12 +79,14 @@ export function connectPlaceField(root, { people, onPick }) {
     if (list.hidden) return;
     const stops = [input, ...$$('button', list)];
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (event.key === 'Escape') {
+    const isEnterInField = event.key === 'Enter' && document.activeElement === input;
+    if (event.key === 'Escape' || event.key === 'Tab' || isEnterInField) {
       input.focus();
       hide();
+      if (event.key === 'Tab') return; // the browser moves on by itself
     } else if (step) stops[stops.indexOf(document.activeElement) + step]?.focus();
     else return;
-    event.preventDefault(); // Escape would also close the dialog
+    event.preventDefault(); // Escape would also close the dialog, and Enter send the form
   });
   onButtons(list, {
     hint: (i) => pick(hints[i]),

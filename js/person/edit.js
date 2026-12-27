@@ -2,7 +2,7 @@
 import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { $, $$, onButtons, put } from '../ui/dom.js';
+import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
@@ -28,9 +28,9 @@ export function renderEdit(el, app) {
   const inputs = form.elements;
 
   // ---- Refreshing parts ----
-  const drawFiles = () => put($('[data-files]', el), filesSection(app.data, draft));
+  const drawFiles = () => redraw($('[data-files]', el), filesSection(app.data, draft));
   const drawRelations = () =>
-    put(
+    redraw(
       $('[data-relations]', el),
       Object.keys(RELATIONS).map((relation) => relationEditor(app, draft, relation)),
     );
@@ -71,7 +71,6 @@ export function renderEdit(el, app) {
       if (checked) draft.saveTo.add(saveTo);
       else draft.saveTo.delete(saveTo);
       drawFiles();
-      $(`[data-save-to="${saveTo}"]`, el).focus();
     },
   });
   const takeValue = (field, button) => {

@@ -33,6 +33,14 @@ export function put(el, content) {
 export const $ = (selector, el = document) => el.querySelector(selector);
 export const $$ = (selector, el = document) => [...el.querySelectorAll(selector)];
 
+/** Draws a part of a form again and leaves the focus in the same place, so that Tab goes on from there. */
+export function redraw(el, content) {
+  const controls = () => $$('button, input, select', el);
+  const at = controls().indexOf(document.activeElement);
+  put(el, content);
+  if (at >= 0) controls()[at]?.focus();
+}
+
 /** A click on a button with a data-name attribute calls `handlers.name(value, button)`. */
 export function onButtons(el, handlers) {
   el.onclick = (event) => {
