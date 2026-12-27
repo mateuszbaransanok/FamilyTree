@@ -127,10 +127,9 @@ export class GoogleClient {
     const { user } = resultOf(await request(ABOUT_ME, { headers: signedBy(token) }));
     const email = user.emailAddress.toLowerCase();
     if (this.email && this.email !== email)
-      throw appError(
-        tr`You chose the account ${email}, but you are working as ${this.email}. Sign in as ${this.email}, or sign out first to change the account.`,
-        { signedOut: true },
-      );
+      throw appError(tr`This is a different account. Sign in as ${this.email} to continue.`, {
+        signedOut: true,
+      });
     this.session = { token, until: Date.now() + (seconds - 60) * 1000, email };
     this.email = email;
     writeJson(localStorage, SESSION_KEY, this.session);

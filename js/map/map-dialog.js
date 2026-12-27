@@ -13,7 +13,7 @@ import { saveChoice, startingChoice } from './map-choice.js';
 import { addFitButton, showFoundTown } from './map-controls.js';
 import { PLACES } from './place-kinds.js';
 import { TOWN_ZOOM } from './pin-picker.js';
-import { clusters, placeOf, recall, seek } from './places.js';
+import { clusters, placeOf, recall, seek, townQuery } from './places.js';
 import { listTowns } from './town-list.js';
 
 const GRAVE_ZOOM = 16;
@@ -169,6 +169,7 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
     people: () => visible().map(({ p }) => p),
     onPick: showPerson,
     more: (text) =>
+      !!townQuery(text) &&
       html`<li>
         <button type="button" class="chip" data-find="${text}">
           ${icon('pin')}<span>${tr`Find the town “${text}”`}</span>

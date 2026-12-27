@@ -186,7 +186,7 @@ test('signing in to another account in the middle of work sends nothing and keep
   io.email = 'someone@else.pl';
   io.session = null;
   log.length = 0;
-  await assert.rejects(s.saveEdits(), (error) => error.signedOut && /me@x.pl/.test(error.message));
+  await assert.rejects(s.saveEdits(), (error) => error.signedOut && /someone@else.pl/.test(error.message));
   assert.ok(log.every(({ path }) => path.endsWith('/about')));
   assert.deepEqual([io.session, s.steps.length], [null, 1]);
 });

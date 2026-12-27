@@ -5,7 +5,7 @@ import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { hideOnLeaving, showList } from '../ui/suggestions.js';
 import { localHints, onlineHints } from './place-hints.js';
-import { noteRecent, remember } from './places.js';
+import { noteRecent, remember, townQuery } from './places.js';
 import { listTowns, placeLine } from './town-list.js';
 
 const TYPING_PAUSE = 350;
@@ -38,14 +38,15 @@ export function connectPlaceField(root, { people, onPick }) {
   };
   const draw = (online = []) => {
     const typed = clean(input.value);
+    const canSearch = typed.length > 1 && !!townQuery(typed); // a street alone is not sent anywhere
     const local = localHints(people(), input.name, typed).map((text) => ({ town: text, text }));
     hints = [...new Map([...online, ...local].map((hint) => [hint.text, hint])).values()];
     hints.sort((a, b) => !!a.at - !!b.at);
     put(list, [
       hints.map(({ town }, i) => placeLine(town, html`data-hint="${i}"`)),
-      typed.length > 1 && searchRow(typed),
+      canSearch && searchRow(typed),
     ]);
-    if (hints.length || typed.length > 1) showList(list);
+    if (hints.length || canSearch) showList(list);
     else list.hidden = true;
   };
   const askOnline = async () => {
