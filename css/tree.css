@@ -111,19 +111,24 @@ main:has(.panel[hidden]) {
   text-overflow: ellipsis;
 }
 
-/* Two first names that do not fit in one line go one below the other. */
-.tile > b {
+/* Names that do not fit in one line go on in the next one, after a space or a hyphen. */
+.tile > :is(b, .surname) {
   display: -webkit-box;
-  margin-top: 12px;
-  font: 700 16px/1.15 var(--head);
+  flex: none;
   white-space: normal;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
+.tile > b {
+  margin-top: 12px;
+  font: 700 16px/1.15 var(--head);
+}
+
 .tile > .surname {
   min-height: 18px;
-  font: 500 14px/1.25 var(--head);
+  font: 500 14px/1.15 var(--head);
 }
 
 .tile > small {
@@ -345,8 +350,12 @@ main:has(.panel[hidden]) {
 }
 
 .timeline .card {
-  height: 172px;
+  height: 186px;
   padding: 0 8px;
+}
+
+.timeline .tile > b {
+  margin-top: 10px;
 }
 
 .timeline .tile > .caption {

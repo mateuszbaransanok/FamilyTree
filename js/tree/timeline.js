@@ -7,7 +7,7 @@ import { orderPeople } from './timeline-order.js';
 import { placePeople } from './timeline-places.js';
 import { birthYears } from './timeline-years.js';
 
-const CARD = { w: TILE + 16, h: 172 };
+const CARD = { w: TILE + 16, h: 186 };
 const YEAR = 13;
 const ROW_GAP = 76;
 const GAP = { people: 28, partners: 48, families: 180 };
