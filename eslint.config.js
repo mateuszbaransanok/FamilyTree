@@ -40,7 +40,7 @@ const browser = [
 ];
 
 export default [
-  { ignores: ['_site/'] },
+  { ignores: ['_site/', 'js/vendor/'] },
   {
     files: ['*.{js,mjs}', 'js/**/*.js', 'tests/**/*.{js,mjs}'],
     languageOptions: { globals: Object.fromEntries(browser.map((name) => [name, 'readonly'])) },

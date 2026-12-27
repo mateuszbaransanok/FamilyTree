@@ -25,7 +25,7 @@ const ACCEPTED = {
 };
 const dir = new URL('../js/', import.meta.url);
 const files = readdirSync(dir, { recursive: true }).filter(
-  (file) => file.endsWith('.js') && !file.startsWith('i18n/'),
+  (file) => file.endsWith('.js') && !/^(i18n|vendor)\//.test(file),
 );
 const used = new Map();
 const plain = [];

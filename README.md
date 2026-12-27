@@ -67,6 +67,7 @@ The site is made of ES modules and starts in `js/main.js`. Locally it runs witho
 | `js/sheet/` | turning a tree into a sheet and back, column order |
 | `js/google/` | signing in, Drive, Sheets and the file picker |
 | `js/i18n/` | languages and the Polish dictionary |
+| `js/vendor/` | the map library Leaflet, copied unchanged from its npm package |
 | `js/early.js` | the theme, set before the first paint |
 | `css/` | styles by part of the page. Spacing, sizes and colours are in `css/base.css` |
 

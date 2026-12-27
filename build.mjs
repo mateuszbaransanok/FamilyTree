@@ -10,7 +10,8 @@ const LOCAL_FILE = /(?<=(?:href|src)=")((?:css|js)\/[^"]+)/g;
 const version = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 12);
 
 rmSync(OUT, { recursive: true, force: true });
-for (const name of ['css', 'img', 'js/early.js']) cpSync(name, `${OUT}/${name}`, { recursive: true });
+for (const name of ['css', 'img', 'js/early.js', 'js/vendor'])
+  cpSync(name, `${OUT}/${name}`, { recursive: true });
 for (const page of PAGES)
   writeFileSync(`${OUT}/${page}`, readFileSync(page, 'utf8').replace(LOCAL_FILE, `$1?v=${version}`));
 

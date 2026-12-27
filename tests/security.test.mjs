@@ -52,6 +52,11 @@ test('every page has a content policy and no scripts of its own inside', () => {
     const text = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
     const [, scripts] = /Content-Security-Policy[^]*?script-src ([^;]+);/.exec(text);
     assert.doesNotMatch(scripts, /unsafe|\*/, page);
+    assert.doesNotMatch(
+      scripts,
+      /https:(?!\/\/(accounts|apis)\.google\.com)/,
+      `${page}: scripts only from here and Google`,
+    );
     assert.doesNotMatch(text, /<script>|\son\w+=/, page);
   }
 });
