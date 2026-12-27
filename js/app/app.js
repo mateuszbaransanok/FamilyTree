@@ -1,12 +1,12 @@
 import { config } from '../config.js';
 import { Store } from '../data/store.js';
-import { buildIndex, defaultRoot } from '../family/family-index.js';
+import { buildIndex } from '../family/family-index.js';
 import { fullName } from '../family/names.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { mapDialog } from '../map/map-dialog.js';
-import { changeCount, changeMarks, commitDraft } from '../person/commit.js';
+import { changeCount, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { renderPanel } from '../person/panel.js';
 import { confirmSave, writeChanges } from '../person/save.js';
@@ -18,6 +18,7 @@ import { showError, toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
+import { drawLiveTree, homeOf } from './live-tree.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
 import { recordChanges, startHistory } from './undo.js';
@@ -40,7 +41,7 @@ export class App {
 
   /** Whose card opens at the start: mine, or the family founder when no card has my account. */
   get home() {
-    return this.access.me || defaultRoot(this.ix);
+    return homeOf(this.data, this.ix);
   }
 
   get isCardPinned() {
@@ -190,17 +191,11 @@ export class App {
 
   refreshTree() {
     const { tree, ix } = this;
-    this.selected = tree.selected = this.current(this.selected);
-    tree.focus = this.current(tree.focus);
+    this.selected = this.current(this.selected);
     if (!ix.byId.has(this.draft?.id)) this.draft = null;
-    this.changeMarks = changeMarks(this);
     const isFirst = !tree.layout;
-    tree.setData(ix, this.home);
+    drawLiveTree(this, { isReloaded: true });
     if (isFirst) this.showWhole();
-    else {
-      tree.render();
-      tree.refit();
-    }
   }
 
   refreshPanel() {
@@ -263,10 +258,7 @@ export class App {
   drawChanges() {
     if (this.isEditing) recordChanges(this);
     drawEditBar(this.editBar, this);
-    const marks = changeMarks(this);
-    if (String([...marks]) === String([...this.changeMarks])) return;
-    this.changeMarks = marks;
-    this.tree.drawCards();
+    drawLiveTree(this);
   }
 
   /** Adds the open card to the changes waiting to be saved. Returns false when something in it needs correcting. */

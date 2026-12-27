@@ -23,13 +23,19 @@ function cardChange(app, draft) {
   return { card, info: { person: base, lines, note, files: savedIn(app.data, base, draft.saveTo) } };
 }
 
-/** Returns true when there was something to add. Throws an error with the name of the field (`field`) to correct. */
-export function commitDraft(app) {
-  const { draft, store } = app;
-  if (!isDirty(app)) return false;
+/** The open card as a change to save, or null when there is none. Throws an error with the name of the field (`field`) to correct. */
+export function draftChange(app) {
+  const { draft } = app;
+  if (!isDirty(app)) return null;
   // When only the removal is left, the rest of the card no longer matters.
   const isRemoval = draft.removeFrom.size > 0 && !draft.saveTo.size;
-  const change = isRemoval ? removal(app, draft) : cardChange(app, draft);
+  return isRemoval ? removal(app, draft) : cardChange(app, draft);
+}
+
+/** Returns true when there was something to add. */
+export function commitDraft(app) {
+  const { draft, store } = app;
+  const change = draftChange(app);
   if (!change) return false;
   app.selected = store.edit(draft.id, change.card, change.info) ?? null;
   app.draft = null;
@@ -75,8 +81,8 @@ export function commitNewPerson({ store, data }, person, file) {
 export const changeCount = (app) => app.store.steps.length + (isDirty(app) ? 1 : 0);
 
 /** Who is marked in the tree: person → 'edited' or 'new'. */
-export function changeMarks(app) {
-  const { store, data, draft } = app;
+export function changeMarks(app, data = app.data) {
+  const { store, draft } = app;
   const marks = new Map();
   const mark = (ids, kind) =>
     ids

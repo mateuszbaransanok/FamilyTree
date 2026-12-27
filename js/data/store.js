@@ -122,6 +122,10 @@ export class Store {
     const files = this.files || (this.steps.length ? this.shown : await this.readAll({ ready: this.ready }));
     this.shown = files;
     this.files = null; // the next load reads fresh files
+    return this.describe(files);
+  }
+
+  describe(files) {
     const merged = mergeTrees(files);
     const canEditPerson = (p) => p.sources.some((i) => files[i].canEdit);
     return {
@@ -180,6 +184,11 @@ export class Store {
   }
 
   // ---- Edit mode: changes wait in the browser for one shared save ----
+  /** The people as they would be after this change. */
+  preview(id, card) {
+    return this.describe(applyStep(this.shown, { id, card }).files);
+  }
+
   /** `info` describes the change on the confirmation list. Returns the person's ID after the change. */
   edit(id, card, info) {
     const { files, saved, created } = applyStep(this.shown, { id, card });

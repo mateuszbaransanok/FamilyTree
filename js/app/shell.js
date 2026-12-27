@@ -67,9 +67,9 @@ const toolbar = () =>
   </div>`;
 
 function createTree(app) {
-  return new TreeView($('.tree'), {
+  const tree = new TreeView($('.tree'), {
     onPerson: (id) => {
-      if (id !== app.draft?.id) app.leaving(() => app.open(id));
+      if (id !== tree.selected || app.panel.hidden) app.leaving(() => app.open(id));
     },
     onRoot: (id) => app.leaving(() => app.climb(id)),
     isCovered: () => !app.isWide || app.panel.hidden,
@@ -80,8 +80,9 @@ function createTree(app) {
     onZoom: (scale) => {
       $('.toolbar output').textContent = `${Math.round(scale * 100)}%`;
     },
-    marksOf: (id) => ({ hasConflict: app.conflictCounts.has(id), change: app.changeMarks.get(id) }),
+    marksOf: (id) => ({ hasConflict: app.live.conflicts.has(id), change: app.live.marks.get(id) }),
   });
+  return tree;
 }
 
 /** Draws the top bar, the tree and the place for the person card. */

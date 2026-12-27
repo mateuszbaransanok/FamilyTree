@@ -55,9 +55,22 @@ export class TreeView {
   /** `home`: the person whose family stands first on the left. */
   setData(ix, home) {
     Object.assign(this, { ix, home });
-    if (this.focus && !ix.byId.has(this.focus)) this.focus = null;
     this.captions = relations(ix, this.selected);
     this.arrange();
+  }
+
+  /** The selected person stays in the same place on screen, unless the whole tree fits itself to the window. */
+  update(ix, { home, selected, focus }) {
+    const place = () => this.layout?.nodes.find(hasPerson(selected));
+    const before = place();
+    Object.assign(this, { selected, focus });
+    this.setData(ix, home);
+    if (!this.layout) return;
+    const { fitted, scale } = this.view;
+    this.render();
+    const after = before && place();
+    if (fitted) this.refit();
+    else if (after) this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale);
   }
 
   select(id) {
