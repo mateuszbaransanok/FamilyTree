@@ -12,6 +12,7 @@ import { renderPanel } from '../person/panel.js';
 import { confirmSave, writeChanges } from '../person/save.js';
 import { statsDialog } from '../stats/stats-dialog.js';
 import { backdrop } from '../tree/backdrop.js';
+import { groupWith } from '../tree/picking.js';
 import { avatar } from '../ui/avatar.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { $, html, put } from '../ui/dom.js';
@@ -240,12 +241,16 @@ export class App {
     if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
   }
 
-  /** A click with Ctrl or Cmd selects several people, without a card. Not while editing, which is about one person. */
-  selectMore(id) {
+  /**
+   * A click with Ctrl or Cmd, or a held finger, selects several people, without a card. Not while editing, which is
+   * about one person.
+   */
+  selectMore(id, { isHeld = false } = {}) {
     if (this.isEditing) return false;
-    const group = this.tree.groupWith(id);
+    const group = groupWith(this.tree, id, isHeld);
+    const isPicking = isHeld || this.tree.isPicking;
     this.closePanel({ force: true });
-    this.tree.selectGroup(group);
+    this.tree.selectGroup(group, isPicking);
     return true;
   }
 

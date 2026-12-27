@@ -70,8 +70,9 @@ export const helpText = () =>
     </dd>
     <dt>Several people at once</dt>
     <dd>
-      On the timeline on a computer, click avatars holding Ctrl, or Cmd on a Mac. With “Compact” on, you will
-      see the families of all of them. Another such click removes a person. This does not work while editing.
+      On the timeline on a phone, hold a finger on an avatar, then tap other people. On a computer, click
+      avatars holding Ctrl, or Cmd on a Mac. Doing it again removes a person. With “Compact” on, you will see
+      the families of all of them. This does not work while editing.
     </dd>
     <dt>Files</dt>
     <dd>

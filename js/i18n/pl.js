@@ -124,10 +124,12 @@ export const PL = {
   Collapse: 'Zwiń',
   View: 'Widok',
   'Several people at once': 'Kilka osób naraz',
+  'Selected: {0}': 'Zaznaczono: {0}',
+  'Deselect everyone': 'Odznacz wszystkich',
   '“View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and descendants, and “Expand” brings back one generation on both sides. “Compact” leaves only the ancestors and descendants of the selected people.':
     '„Widok” na dole zmienia drzewo w oś czasu: każdy stoi raz, na wysokości roku urodzenia. „Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, i wśród przodków, i wśród potomków, a „Rozwiń” przywraca po jednym pokoleniu z obu stron. „Kompaktowo” zostawia tylko przodków i potomków zaznaczonych osób.',
-  'On the timeline on a computer, click avatars holding Ctrl, or Cmd on a Mac. With “Compact” on, you will see the families of all of them. Another such click removes a person. This does not work while editing.':
-    'Na osi czasu na komputerze klikaj awatary, trzymając Ctrl, a na Macu Cmd. Przy włączonym „Kompaktowo” zobaczysz rodziny ich wszystkich. Ponowne takie kliknięcie odznacza osobę. W trybie edycji to nie działa.',
+  'On the timeline on a phone, hold a finger on an avatar, then tap other people. On a computer, click avatars holding Ctrl, or Cmd on a Mac. Doing it again removes a person. With “Compact” on, you will see the families of all of them. This does not work while editing.':
+    'Na osi czasu na telefonie przytrzymaj palec na awatarze, a potem stukaj kolejne osoby. Na komputerze klikaj awatary, trzymając Ctrl, a na Macu Cmd. Zrobienie tego ponownie odznacza osobę. Przy włączonym „Kompaktowo” zobaczysz rodziny ich wszystkich. W trybie edycji to nie działa.',
   'Choose the type of the chart': 'Wybierz rodzaj grafu',
   Tree: 'Drzewo',
   'Couples and their children': 'Pary i ich dzieci',

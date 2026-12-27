@@ -29,6 +29,7 @@ main:has(.panel[hidden]) {
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .tree:active {
@@ -232,6 +233,13 @@ main:has(.panel[hidden]) {
   background: var(--b);
   color: var(--on-b);
   filter: none;
+}
+
+/* Holding a finger on a photo selects the person, so the browser must not offer to save or drag the photo. */
+@media (pointer: coarse) {
+  .who .av {
+    pointer-events: none;
+  }
 }
 
 @media (hover: hover) {
@@ -484,6 +492,27 @@ main:has(.panel[hidden]) {
   top: var(--gap);
   right: calc(var(--side) + var(--gap));
   z-index: 1;
+}
+
+/* Above the bottom bar, while a finger selects several people. */
+.picking-bar {
+  position: absolute;
+  left: 0;
+  right: var(--side);
+  bottom: calc(var(--safe-bottom) + var(--bar) + 2 * var(--space-2));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.picking-bar .toolbar {
+  padding-left: var(--space-4);
+}
+
+.picking-bar output {
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
 }
 
 .floating-button {

@@ -91,7 +91,12 @@ function createTree(app) {
       if (id !== tree.selected || app.panel.hidden) app.leaving(() => app.open(id));
     },
     onRoot: (id) => app.leaving(() => app.climb(id)),
-    onGroup: (id) => app.selectMore(id),
+    onGroup: (id, options) => app.selectMore(id, options),
+    onPicking: (count) => {
+      const bar = $('.picking-bar');
+      bar.hidden = !count;
+      $('output', bar).textContent = tr`Selected: ${count}`;
+    },
     isCovered: () => !app.isWide || app.panel.hidden,
     onFolds: ({ canFold, canUnfold }) => {
       $('[data-fold]').disabled = !canFold;
@@ -117,6 +122,14 @@ export function renderShell(app) {
           aria-label="Family tree. Arrow keys move it, plus and minus zoom."
         ></div>
         <div class="overlay">${toolbar()}</div>
+        <div class="picking-bar" hidden>
+          <div class="floating toolbar">
+            <output></output>
+            <button class="icon" data-unpick aria-label="Deselect everyone" title="Deselect everyone">
+              ${icon('close')}
+            </button>
+          </div>
+        </div>
         ${viewMenu()}
         <div class="edit-bar" hidden></div>
         <aside class="panel" hidden aria-label="Person card"></aside>
@@ -149,6 +162,7 @@ export function renderShell(app) {
       app.drawViewControls();
     },
   });
+  onButtons($('.picking-bar'), { unpick: () => tree.select(null) });
   connectViewMenu(tree, (mode) => {
     tree.setMode(mode);
     app.drawViewControls();

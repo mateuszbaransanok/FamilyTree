@@ -8,6 +8,7 @@ import { ALL, narrower, wider } from './generations.js';
 import { H, foldKey, layout } from './layout.js';
 import { MAX_CARDS, plan } from './plan.js';
 import { hasPerson, nextPlace, pathTo } from './places.js';
+import { pickByHolding } from './picking.js';
 import { pressHandler } from './presses.js';
 import { timeline } from './timeline.js';
 import { EDGE, Viewport, shiftInto } from './viewport.js';
@@ -20,13 +21,14 @@ const TOOLBAR = 84;
 const EDIT_BAR = 76;
 
 export class TreeView {
-  constructor(el, { onPerson, onRoot, onZoom, onFolds, onGroup, isCovered, marksOf }) {
-    Object.assign(this, { el, onFolds, onRoot, onGroup, marksOf });
+  constructor(el, { onPerson, onRoot, onZoom, onFolds, onGroup, onPicking, isCovered, marksOf }) {
+    Object.assign(this, { el, onFolds, onRoot, onGroup, onPicking, marksOf });
     this.open = new Map();
     this.single = false;
     this.mode = 'tree';
     this.range = ALL; // generations on the timeline
     this.group = []; // several people selected at once, only on the timeline
+    this.isPicking = false; // started by holding a finger: each tap adds or removes a person
     this.lines = []; // whose lines the timeline shows with "Compact"
     this.cards = new Map();
     this.paths = [];
@@ -51,6 +53,7 @@ export class TreeView {
       onDouble: (id) => (id === this.focus || this.isTimeline ? onPerson(id) : onRoot(id)),
       isCovered,
     });
+    this.holds = pickByHolding(this);
     new ResizeObserver(() => el.isConnected && this.refit()).observe(el);
     el.addEventListener('click', (event) => this.click(event));
   }
@@ -90,23 +93,18 @@ export class TreeView {
 
   select(id) {
     this.group = [];
+    this.isPicking = false;
     this.selected = id;
     this.captions = relations(this.ix, id);
     if (this.isTimeline && this.single && id && String(this.lines) !== id) this.showLines([id]);
     else this.drawSelection();
   }
 
-  /** The selected people with one more, or without them when they were already selected. */
-  groupWith(id) {
-    const shownLines = this.single ? this.lines : [];
-    const now = [this.group, [this.selected].filter(Boolean), shownLines].find((ids) => ids.length) || [];
-    return now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
-  }
-
   /** Several people at once, without a card. "Compact" then shows the families of all of them. */
-  selectGroup(ids) {
+  selectGroup(ids, isPicking = false) {
     this.select(null);
     this.group = ids;
+    this.isPicking = isPicking && ids.length > 0;
     if (this.single && ids.length) this.showLines(ids);
     else this.drawSelection();
   }
@@ -124,6 +122,7 @@ export class TreeView {
   drawSelection() {
     if (this.isTimeline && this.layout?.levels) this.updateFolds();
     const { marked } = this;
+    this.onPicking(this.isPicking ? marked.length : 0);
     for (const tile of $$('.tile', this.box)) {
       const face = $('.who', tile);
       const caption = $('.caption', tile);
@@ -148,6 +147,7 @@ export class TreeView {
     this.selected = this.marked.length === 1 ? this.marked[0] : null;
     this.captions = relations(this.ix, this.selected);
     this.group = [];
+    this.isPicking = false;
     this.lines = [];
     this.mode = mode;
     this.el.classList.toggle('timeline', this.isTimeline);
@@ -241,11 +241,12 @@ export class TreeView {
   // ---- Clicks ----
   click(event) {
     const isKeyboard = event.detail === 0;
-    if (this.view.wasDragged && !isKeyboard) return;
+    if ((this.view.wasDragged || this.holds.wasHeld) && !isKeyboard) return;
     const fold = event.target.closest('[data-toggle]');
     const face = event.target.closest('[data-person]');
     const isGhost = face?.closest('.ghost');
-    const wantsMore = this.isTimeline && (event.ctrlKey || event.metaKey) && face && !isGhost;
+    const wantsMore =
+      this.isTimeline && (event.ctrlKey || event.metaKey || this.isPicking) && face && !isGhost;
     if (wantsMore && this.onGroup(face.dataset.person)) this.presses.cancel();
     else if (face && !isGhost) this.presses.press(face.dataset.person);
     else this.presses.cancel();
