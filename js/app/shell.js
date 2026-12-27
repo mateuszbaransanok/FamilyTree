@@ -80,14 +80,8 @@ const toolbar = () =>
       ${icon('unfold')}<span class="label">Expand</span>
     </button>
     <hr />
-    <button
-      data-single
-      role="switch"
-      aria-checked="false"
-      aria-label="One at a time"
-      title="${HINTS.tree.single}"
-    >
-      ${icon('branch')}<span class="label">One at a time</span>
+    <button data-single role="switch" aria-checked="false" aria-label="Compact" title="${HINTS.tree.single}">
+      ${icon('branch')}<span class="label">Compact</span>
     </button>
   </div>`;
 

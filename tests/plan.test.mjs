@@ -83,7 +83,7 @@ test('a tree that is too large starts with its youngest generations collapsed', 
   );
 });
 
-test('"One at a time" leaves at most one open couple on a level, also across unrelated families', () => {
+test('"Compact" leaves at most one open couple on a level, also across unrelated families', () => {
   const d = ourTree();
   const kid = (p, c) => d.parentChild.push({ parent_id: p, child_id: c, kind: 'biological' });
   d.people.push(...['o1', 'o2', 'o3'].map((id) => ({ id })));

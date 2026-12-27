@@ -27,7 +27,7 @@ export class TreeView {
     this.mode = 'tree';
     this.range = ALL; // generations on the timeline
     this.group = []; // several people selected at once, only on the timeline
-    this.lines = []; // whose lines the timeline shows with "One at a time"
+    this.lines = []; // whose lines the timeline shows with "Compact"
     this.cards = new Map();
     this.paths = [];
     this.markups = new WeakMap();
@@ -103,7 +103,7 @@ export class TreeView {
     return now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
   }
 
-  /** Several people at once, without a card. "One at a time" then shows the families of all of them. */
+  /** Several people at once, without a card. "Compact" then shows the families of all of them. */
   selectGroup(ids) {
     this.select(null);
     this.group = ids;
@@ -111,7 +111,7 @@ export class TreeView {
     else this.drawSelection();
   }
 
-  /** "One at a time" on the timeline: only the ancestors and descendants of these people. */
+  /** "Compact" on the timeline: only the ancestors and descendants of these people. */
   showLines(ids) {
     const { fitted } = this.view;
     this.lines = ids;
@@ -332,7 +332,7 @@ export class TreeView {
     return this.lines;
   }
 
-  /** "One at a time" immediately collapses everything except the path to the selected person and their children. */
+  /** "Compact" immediately collapses everything except the path to the selected person and their children. */
   setSingle(isOn) {
     this.single = isOn;
     if (this.isTimeline) {

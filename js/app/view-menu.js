@@ -7,12 +7,12 @@ const VIEWS = {
   tree: {
     icon: 'treeView',
     name: tr`Tree`,
-    about: tr`Couples and their children. Branches can be collapsed.`,
+    about: tr`Couples and their children`,
   },
   timeline: {
     icon: 'timeline',
     name: tr`Timeline`,
-    about: tr`Everyone at once, by year of birth. The oldest are at the bottom.`,
+    about: tr`Everyone by year of birth`,
   },
 };
 

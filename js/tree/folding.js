@@ -31,7 +31,7 @@ export const closedOf = ({ nodes }, ids) =>
     false,
   );
 
-/** "One at a time": what to collapse so that each level, across all trees, keeps at most one open couple. */
+/** "Compact": what to collapse so that each level, across all trees, keeps at most one open couple. */
 export function otherBranches({ nodes }, node, key) {
   const parentOf = new Map(nodes.flatMap((n) => n.kids.map((kid) => [kid, n])));
   const kept = new Set([key]);
