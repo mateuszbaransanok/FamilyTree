@@ -4,7 +4,7 @@ import { toGrids } from '../sheet/write.js';
 
 const SPARE_ROWS = 100;
 const MAX_SAVES = 10; // marks kept in the sheet, so that a few saves by others do not push mine out
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export const tabProperties = (key, { rowCount = 200, columnCount = HEAD[key].length } = {}) => ({
   sheetId: TABS[key].id,

@@ -6,7 +6,7 @@ import { GoogleClient } from './client.js';
 import { DRIVE_FILES, SHEET_MIME } from './drive-api.js';
 import { pickSheets, preparePicker } from './picker.js';
 import { appearanceRequests } from './sheet-appearance.js';
-import { tabProperties, writeRequests } from './sheet-requests.js';
+import { same, tabProperties, writeRequests } from './sheet-requests.js';
 
 const SPREADSHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 const TAB_FIELDS = 'sheetId,title,gridProperties(rowCount,columnCount)';
@@ -71,15 +71,33 @@ export class DriveFiles extends GoogleClient {
     const { canEdit, canShare, isPublic } = about;
     const { properties, sheets } = await (isPublic ? this.readPublic(structureUrl) : structure);
     const tabs = findTabs(sheets.map((s) => s.properties));
-    const ranges = Object.values(tabs).map((t) => `ranges=${encodeURIComponent(quotedTitle(t.title))}`);
-    const valuesUrl = `${url}/values:batchGet?${ranges.join('&')}`;
-    const { valueRanges } = await (isPublic ? this.readPublic(valuesUrl) : this.call(valuesUrl));
-    const grids = Object.fromEntries(
-      Object.keys(tabs).map((key, i) => [key, trimGrid(valueRanges[i].values || [])]),
-    );
+    const grids = await this.readGrids(id, tabs, { isPublic });
     const { data, issues, keep } = fromGrids(grids, id, properties.title);
     this.lastRead.set(id, { grids, keep, tabs });
     return { data, issues, canEdit, canShare, isPublic, saves: keep.saves };
+  }
+
+  /** What the tabs contain: { people: rows, … }. */
+  async readGrids(id, tabs, { isPublic = false } = {}) {
+    const ranges = Object.values(tabs).map((t) => `ranges=${encodeURIComponent(quotedTitle(t.title))}`);
+    const url = `${spreadsheetUrl(id)}/values:batchGet?${ranges.join('&')}`;
+    const { valueRanges } = await (isPublic ? this.readPublic(url) : this.call(url));
+    return Object.fromEntries(
+      Object.keys(tabs).map((key, i) => [key, trimGrid(valueRanges[i].values || [])]),
+    );
+  }
+
+  /**
+   * Stops a save when someone has changed the sheet since it was read. Photos are too heavy to read again, but a save
+   * from the site also leaves its mark in `app_data`.
+   */
+  async checkUnchanged(id, { grids, tabs }) {
+    const light = Object.fromEntries(Object.entries(tabs).filter(([key]) => key !== 'photos'));
+    const now = await this.readGrids(id, light);
+    if (Object.keys(light).some((key) => !same(now[key], grids[key])))
+      throw appError(tr`Someone else is saving to the same file right now. Try again in a moment.`, {
+        isOutdated: true,
+      });
   }
 
   /**
@@ -93,6 +111,7 @@ export class DriveFiles extends GoogleClient {
     const requests = writeRequests(tree, read, mark);
     this.lastRead.delete(id); // the next save starts with a fresh read anyway
     if (!requests.length) return;
+    if (!read.isNew) await this.checkUnchanged(id, read);
     try {
       await this.batchUpdate(id, requests);
     } catch (error) {
@@ -103,9 +122,8 @@ export class DriveFiles extends GoogleClient {
   }
 
   async readSaves(id, tabs) {
-    const range = encodeURIComponent(quotedTitle((tabs.site || TABS.site).title));
-    const { valueRanges } = await this.call(`${spreadsheetUrl(id)}/values:batchGet?ranges=${range}`);
-    return readSettings(valueRanges[0].values, () => {}).saves || [];
+    const { site } = await this.readGrids(id, { site: tabs.site || TABS.site });
+    return readSettings(site, () => {}).saves || [];
   }
 
   async create(tree) {
@@ -114,7 +132,7 @@ export class DriveFiles extends GoogleClient {
       properties: { title: tree.name, locale: 'pl_PL' },
       sheets: Object.values(tabs).map((properties, index) => ({ properties: { ...properties, index } })),
     });
-    this.lastRead.set(id, { grids: {}, keep: {}, tabs });
+    this.lastRead.set(id, { grids: {}, keep: {}, tabs, isNew: true });
     await this.write(id, tree);
     // Only the owner decides who else sees the family. Without this every editor could pass the access on.
     await this.send('PATCH', `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=id`, {

@@ -9,6 +9,7 @@ import { setAccount } from './work-account.js';
 import { copyPeople } from './work-copy.js';
 import { Work } from './work.js';
 
+const MAX_TRIES = 3; // when others keep saving to the same file
 const quoted = (files) => files.map((f) => tr`“${f.name}”`).join(', ');
 
 export class Store {
@@ -182,7 +183,21 @@ export class Store {
 
   // ---- Changes ----
   /** Always on fresh files, so other people's changes stay. Returns what `fn` returns. */
-  async change(fn) {
+  change(fn) {
+    return this.untilUpToDate(() => this.changeOnce(fn));
+  }
+
+  /** Someone may save between our read and our save. Then everything starts again on fresh files. */
+  async untilUpToDate(save, tries = MAX_TRIES) {
+    try {
+      return await save();
+    } catch (error) {
+      if (!error.isOutdated || tries <= 1) throw error;
+      return this.untilUpToDate(save, tries - 1);
+    }
+  }
+
+  async changeOnce(fn) {
     const work = new Work(await this.readAll());
     this.files = null; // after an error the next load reads fresh files
     const result = fn(work);
@@ -246,10 +261,14 @@ export class Store {
    * After an error it can be called again: what is already on Drive is not repeated.
    * Returns new IDs of people: old → new.
    */
-  async saveEdits({ forced, skipped = new Set() } = {}) {
+  saveEdits(options) {
+    return this.untilUpToDate(() => this.saveOnce(options));
+  }
+
+  async saveOnce({ forced, skipped = new Set() } = {}) {
     const fresh = await this.readAll();
     this.files = null; // after an error the screen keeps showing the changes from the browser
-    if (await this.finishAttempt(fresh, forced, skipped)) return this.saveEdits({ forced, skipped });
+    if (await this.finishAttempt(fresh, forced, skipped)) return this.saveOnce({ forced, skipped });
     const steps = this.steps.filter((step) => !skipped.has(step) && !this.done.has(step));
     const { files, changed, renamed } = replay(fresh, steps, forced, this.renamed);
     await this.write(changed, { steps, renamed, before: fresh, saved: new Set() });
@@ -268,7 +287,7 @@ export class Store {
         saved.add(file.id);
       } catch (error) {
         this.attempt = { ...attempt, unsure: { id: file.id, mark: error.mark } };
-        if (!saved.size) throw error;
+        if (!saved.size || error.isOutdated) throw error;
         const done = changed.filter(({ id }) => saved.has(id));
         throw appError(
           tr`Saved only to: ${quoted(done)}. Failed for: ${quoted(waiting.slice(n))}. ${error.message}`,

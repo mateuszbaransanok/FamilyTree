@@ -32,7 +32,7 @@ Status: built and checked by tests with a fake Google.
 - Coordinates are never filled in from the name of a place. Without them, and for places other than graves, the map puts the pin in the town found by name, and only the browser remembers that. Of a place of residence only the town is sent, without the street and the house number.
 - The name of the sheet is the name of the tree. It is changed on Drive. Moving the file breaks nothing, but a shared folder also gives access to the tree.
 - When saving, the site reads a fresh file and adds only my change to it. If someone has changed the same field, it asks.
-- A weak point: if two people save at exactly the same moment (while the file is being sent), the last one wins. The earlier version can then be recovered from the version history on Drive, as long as Google keeps it.
+- A weak point: just before sending, the site checks that the sheet has not changed since it was read, and otherwise starts again on a fresh one. If two people still save at exactly the same moment (between that check and the save), the last one wins. A photo put into the hidden tab by hand is not noticed by the check. The earlier version can then be recovered from the version history on Drive, as long as Google keeps it.
 - A backup is made in the sheet: File > Make a copy. Mistakes are undone there too (File > Version history), and an Excel file is downloaded there. The site has no history or export of its own, as they would repeat what Google provides.
 
 ## The version of the layout

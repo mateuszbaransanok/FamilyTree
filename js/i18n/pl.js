@@ -423,6 +423,8 @@ export const PL = {
   'The sign-in window was closed or blocked.': 'Okno logowania zostało zamknięte lub zablokowane.',
   'No connection to Google Drive. Check your internet connection and try again.':
     'Brak połączenia z Dyskiem Google. Sprawdź internet i spróbuj ponownie.',
+  'Someone else is saving to the same file right now. Try again in a moment.':
+    'Ktoś inny właśnie zapisuje w tym samym pliku. Spróbuj ponownie za chwilę.',
   'unknown kind of photo “{0}”. Possible: {1}.': 'nieznany rodzaj zdjęcia „{0}”. Możliwe: {1}.',
   'this photo is damaged or in an unknown format. Add it again on the site.':
     'to zdjęcie jest uszkodzone albo w nieznanym formacie. Dodaj je ponownie na stronie.',
