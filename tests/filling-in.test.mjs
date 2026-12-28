@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { surnameAfter, surnameFor } from '../js/family/surnames.js';
-import { nameHints } from '../js/person/name-hints.js';
+import { birthSurnameHint, nameHints } from '../js/person/name-hints.js';
 import { calendarChoices, daysBefore } from '../js/person/date-field.js';
 
 test('a surname follows the sex', () => {
@@ -23,6 +23,19 @@ test('the birth surname is after the father, or after the mother without him', (
     'the surname of the father is unknown',
   );
   assert.equal(surnameAfter([], 'F'), null);
+});
+
+test('a birth surname is suggested only when the usual one differs from that of the parent', () => {
+  const father = { sex: 'M', last_name: 'Zamojski' };
+  const mother = { sex: 'F', last_name: 'Lis' };
+  const hint = (last_name, parents) => birthSurnameHint({ last_name, sex: 'F' }, parents)?.surname;
+  assert.equal(hint('Kot', [mother, father]), 'Zamojska');
+  assert.equal(hint('Zamojska', [mother, father]), undefined, 'the same surname in the other form');
+  assert.equal(hint('Lis', [mother, father]), 'Zamojska', 'the father goes first');
+  assert.equal(hint('Kot', [mother]), 'Lis');
+  assert.equal(hint('Lis', [mother]), undefined);
+  assert.equal(hint(' ', [father]), undefined, 'no surname yet');
+  assert.equal(hint('Kot', []), undefined);
 });
 
 test('names from the family are suggested, the most frequent first', () => {

@@ -4,6 +4,7 @@ import { relations } from '../family/kin.js';
 import { fullName, knownName } from '../family/names.js';
 import { surnameAfter } from '../family/surnames.js';
 import { tr } from '../i18n/i18n.js';
+import { messageOf } from '../lib/errors.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
@@ -251,7 +252,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     try {
       relative = readRelative(el, form, { relation, spouse }, mode, state);
     } catch (error) {
-      showError(el, error.message, inputs[error.field]);
+      showError(el, messageOf(error), inputs[error.field]);
       return;
     }
     busy(event.submitter, async () => {

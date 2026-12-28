@@ -31,12 +31,13 @@ function draftPlaces(draft, earlier) {
       'remove-file',
       'restore-file',
     ),
-    ...(part('removeFrom').length ? ['[data-remove-person]', '[data-restore-person]'] : []),
+    ...(part('removeFrom').length ? ['[data-remove-everywhere]', '[data-restore-everywhere]'] : []),
     ...byKey(
       [...part('removedRelations'), ...part('restoredRelations'), ...part('changedKinds')],
       'toggle-relation',
       'kind',
     ),
+    ...byKey(part('keptRelations'), 'keep-relation'),
     ...(!isSameCard && draft.link ? ['[data-link]'] : []),
   ];
 }

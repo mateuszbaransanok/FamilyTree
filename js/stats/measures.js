@@ -34,7 +34,7 @@ const isOwnChild = (ix, parent, child) => ix.parentKind(parent, child) !== 'step
 const parentsKey = (ix, id) => [...ix.biological(id)].sort().join(' ');
 
 /** Children of the same parents, from the oldest. */
-export function siblingGroups(ix) {
+function siblingGroups(ix) {
   const groups = new Map();
   for (const id of ix.byId.keys()) {
     const key = parentsKey(ix, id);

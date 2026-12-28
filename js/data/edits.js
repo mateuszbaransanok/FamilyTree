@@ -23,7 +23,12 @@ function applyCard(work, { id, card }, force) {
   if (clash.length && !force)
     throw appError(tr`Someone has changed the same data in the meantime.`, { clash, now });
   const linked = link ? linkPeople(work, id, link.id, link.data, changes.files) : id;
-  const saved = saveCard(work, linked, changes);
+  const saved = saveCard(
+    work,
+    linked,
+    changes,
+    out.map((file) => work.fileIndex(file)),
+  );
   return (out.length && removePerson(work, saved, out)) || saved;
 }
 
@@ -35,6 +40,28 @@ export function applyStep(files, step) {
 }
 
 // ---- Repeating on other files ----
+/** The same changes made again, on these files. */
+export function repeatSteps(files, steps) {
+  const renamed = new Map();
+  let current = files;
+  const repeated = steps.map((step) => {
+    const { person, touched } = step.info;
+    const id = translate(step.id, renamed);
+    const card = translate(step.card, renamed);
+    const { files: after, saved, created } = applyStep(current, { id, card });
+    matchCreated(step.created, created, renamed);
+    const info = {
+      ...step.info,
+      person: { ...person, id: translate(person.id, renamed) },
+      touched: translate(touched, renamed),
+    };
+    const next = { id, card, info, created, saved, before: current };
+    current = after;
+    return next;
+  });
+  return { files: current, steps: repeated };
+}
+
 /** Puts new IDs wherever the change points to a person. */
 function translate(value, renamed) {
   if (typeof value === 'string') return renamed.get(value) ?? value;

@@ -1,4 +1,4 @@
-import { tr } from '../i18n/i18n.js';
+import { messageOf } from '../lib/errors.js';
 import { $, $$, html, put } from './dom.js';
 import { icon } from './icons.js';
 
@@ -36,8 +36,7 @@ export function toast(message, kind = 'done') {
 }
 
 export function showFailure(error) {
-  console.error(error);
-  toast(error?.message || tr`Something went wrong. Try again.`, 'bad');
+  toast(messageOf(error), 'bad');
 }
 
 /** Blocks the button and shows a spinner on it while saving and shows an error instead of losing it. */

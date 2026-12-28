@@ -191,7 +191,8 @@
   padding: 0 var(--space-3);
 }
 
-.menu .menu-items .me {
+/* The class twice, to weigh more than the rule above. */
+.menu .menu-items .me.me {
   height: auto;
   padding: var(--space-3);
   text-align: left;
@@ -249,19 +250,6 @@
 }
 
 .flag {
-  width: var(--icon);
-  height: var(--icon);
-}
-
-/* Inside the menu the languages unfold in place. */
-.top[data-fit^='menu'] .lang .dropdown {
-  position: static;
-  padding: 0 0 0 var(--space-5);
-  border: 0;
-  box-shadow: none;
-}
-
-.flag {
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -273,12 +261,8 @@
   position: relative;
 }
 
-.lang summary {
-  list-style: none;
-}
-
-.lang summary::-webkit-details-marker {
-  display: none;
+.lang summary::after {
+  content: none;
 }
 
 .lang .dropdown {

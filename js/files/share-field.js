@@ -1,9 +1,9 @@
 // The field for new people in the sharing window. It takes addresses or the name of a file, which stands for everyone with access to it.
 import { fold, matcher } from '../lib/text.js';
 import { tr } from '../i18n/i18n.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
+import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { connectList, hintList, showList } from '../ui/suggestions.js';
+import { connectHints, hintList } from '../ui/suggestions.js';
 
 const MAX_HINTS = 6;
 
@@ -34,39 +34,20 @@ export function shareHints({ files, contacts }, typed) {
   return [...files.filter(({ name }) => fits(name)), ...people].slice(0, MAX_HINTS);
 }
 
-const hintRow = ({ id, name, count, email }, i) =>
-  html`<li>
-    <button type="button" class="chip" data-hint="${i}">
-      ${
-        id
-          ? html`${icon('table')}<span
-                >${name}<small>${tr`people with access, to add: ${count}`}</small></span
-              >`
-          : html`<span>${email}${name && html`<small>${name}</small>`}</span>`
-      }
-    </button>
-  </li>`;
+const hintContent = ({ id, name, count, email }) =>
+  id
+    ? html`${icon('table')}<span>${name}<small>${tr`people with access, to add: ${count}`}</small></span>`
+    : html`<span>${email}${name && html`<small>${name}</small>`}</span>`;
 
 /** `sources`: gives what shareHints needs. `onPick` gets the chosen hint. */
 export function connectShareField(root, { sources, onPick }) {
-  const input = $('input', root);
-  const list = $('[data-hints]', root);
-  let hints = [];
-  const hide = connectList(root, input, list);
-  const show = () => {
-    hints = shareHints(sources(), input.value);
-    put(list, hints.map(hintRow));
-    if (hints.length) showList(list);
-    else hide();
-  };
-  input.addEventListener('input', show);
-  input.addEventListener('click', show);
-  onButtons(list, {
-    hint: (i) => {
+  const { input, show } = connectHints(root, {
+    find: (typed) => shareHints(sources(), typed),
+    contentOf: hintContent,
+    onPick: (hint) => {
       input.value = '';
-      input.focus(); // before hiding, because the focus may be in the list
-      hide();
-      onPick(hints[i]);
+      onPick(hint);
     },
   });
+  input.addEventListener('click', show);
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ourTree } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
-import { aboutPerson, findPeople, likelyFirst } from '../js/person/find-people.js';
+import { aboutPerson, findPeople, likelyFirst, reasonsFor } from '../js/person/find-people.js';
 
 const ix = buildIndex(ourTree());
 const everyone = [...ix.byId.values()];
@@ -16,6 +16,19 @@ test('people are found by name, birth surname, year, place and relatives', () =>
   assert.ok(found('helena').indexOf('helena') < found('helena').indexOf('stefan'));
   assert.deepEqual(found('zzzz'), []);
   assert.equal(found('').length, everyone.length);
+});
+
+test('someone found by a relative or a place says so, and on the map only names count', () => {
+  const reasons = (id, query) => reasonsFor(ix, ix.byId.get(id), query);
+  assert.deepEqual(reasons('helena', 'helena'), []);
+  assert.match(reasons('stefan', 'helena').join(), /parents: Jan, Helena/);
+  assert.deepEqual(reasons('jan', 'sandomierz'), ['Sandomierz']);
+  assert.match(reasons('helena', 'lipowska').join(), /born Lipowska/);
+  const byName = (query) => findPeople(ix, everyone, query, { isByName: true }).map(({ id }) => id);
+  assert.deepEqual(
+    [byName('sandomierz'), byName('helena'), byName('lipowska')],
+    [[], ['helena'], ['helena']],
+  );
 });
 
 test('those whose age fits the relation come first', () => {

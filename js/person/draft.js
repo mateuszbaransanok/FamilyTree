@@ -36,6 +36,29 @@ export function restoreEverywhere(draft) {
   draft.initialFiles.forEach((id) => draft.saveTo.add(id));
 }
 
+// ---- What a draft is made of ----
+/** Changes in relations. They stay also when the entry is linked with another one or that is undone. */
+const RELATION_CHOICES = {
+  removedRelations: Set,
+  /** Relations removed earlier and now coming back: relation → kind. */
+  restoredRelations: Map,
+  changedKinds: Map,
+  /** Relations that only some files have, to be written to the others too. */
+  keptRelations: Set,
+};
+/** Everything chosen in the card besides its fields. All of it is empty at the start, and anything here is a change to save. A new kind of choice needs only a line here. */
+const CHOICES = {
+  removeFrom: Set,
+  /** Fields where one of the different values was chosen. */
+  resolved: Set,
+  ...RELATION_CHOICES,
+};
+const CHANGING_PARTS = ['values', 'newPhotos', 'saveTo', ...Object.keys(CHOICES)];
+
+const noChoices = () => Object.fromEntries(Object.entries(CHOICES).map(([key, Kind]) => [key, new Kind()]));
+const relationChoices = (draft) =>
+  Object.fromEntries(Object.keys(RELATION_CHOICES).map((key) => [key, draft[key]]));
+
 function formValues(p, account) {
   return {
     ...Object.fromEntries(TEXT_FIELDS.map((key) => [key, p[key] || ''])),
@@ -50,7 +73,7 @@ function formValues(p, account) {
   };
 }
 
-function createDraft(app, p, account = app.access.accounts[p.id] || '') {
+export function createDraft(app, p, account = app.access.accounts[p.id] || '') {
   const values = formValues(p, account);
   const defaults = ownFiles(app.data, p);
   return {
@@ -60,14 +83,8 @@ function createDraft(app, p, account = app.access.accounts[p.id] || '') {
     values,
     initialFiles: new Set(defaults),
     saveTo: new Set(defaults),
-    removeFrom: new Set(),
-    /** Fields where one of the different values was chosen. */
-    resolved: new Set(),
     newPhotos: {},
-    removedRelations: new Set(),
-    /** Relations removed earlier and now coming back: relation → kind. */
-    restoredRelations: new Map(),
-    changedKinds: new Map(),
+    ...noChoices(),
   };
 }
 
@@ -86,25 +103,6 @@ export function draftOf(app, id) {
 export const newTargets = (app, draft) =>
   saveTargets(app.data, draft.base).filter((target) => !target.hasPerson && draft.saveTo.has(target.id));
 
-export const isDirty = (app) => {
-  const { draft } = app;
-  if (!draft) return false;
-  const { values, initial, link, newPhotos } = draft;
-  return (
-    !!link ||
-    Object.keys(values).some((key) => values[key] !== initial[key]) ||
-    Object.keys(newPhotos).length > 0 ||
-    [
-      draft.removedRelations,
-      draft.restoredRelations,
-      draft.changedKinds,
-      draft.resolved,
-      draft.removeFrom,
-    ].some((x) => x.size > 0) ||
-    newTargets(app, draft).length > 0
-  );
-};
-
 // ---- Copies for undoing ----
 const entriesOf = (value) =>
   value instanceof Set || value instanceof Map ? [...value] : Object.entries(value);
@@ -114,16 +112,6 @@ const sameEntries = (a, b) => {
   );
   return x.size === y.size && [...x].every(([key, value]) => y.has(key) && y.get(key) === value);
 };
-const CHANGING_PARTS = [
-  'values',
-  'newPhotos',
-  'saveTo',
-  'removeFrom',
-  'resolved',
-  'removedRelations',
-  'restoredRelations',
-  'changedKinds',
-];
 const copyPart = (value) => {
   if (value instanceof Set) return new Set(value);
   return value instanceof Map ? new Map(value) : { ...value };
@@ -142,20 +130,20 @@ export const sameDraft = (a, b) =>
     a.link === b.link &&
     CHANGING_PARTS.every((key) => sameEntries(a[key], b[key])));
 
+// ---- Whether anything has changed ----
+const isChanged = ({ link, values, initial, newPhotos, ...draft }) =>
+  !!link ||
+  !sameEntries(values, initial) ||
+  Object.keys(newPhotos).length > 0 ||
+  Object.keys(CHOICES).some((key) => draft[key].size > 0);
+
+/** Whether there is something to save. */
+export const isDirty = (app) =>
+  !!app.draft && (isChanged(app.draft) || newTargets(app, app.draft).length > 0);
+
 /** Unlike isDirty, also counts choosing files, which alone gives nothing to save. */
 export const isTouched = (draft) =>
-  !!draft &&
-  (!!draft.link ||
-    !sameEntries(draft.values, draft.initial) ||
-    !sameEntries(draft.saveTo, draft.initialFiles) ||
-    [
-      draft.newPhotos,
-      draft.removeFrom,
-      draft.resolved,
-      draft.removedRelations,
-      draft.restoredRelations,
-      draft.changedKinds,
-    ].some((part) => entriesOf(part).length > 0));
+  !!draft && (isChanged(draft) || !sameEntries(draft.saveTo, draft.initialFiles));
 
 // ---- Relationships in the draft ----
 export const isRemoved = (draft, relation, other) =>
@@ -185,9 +173,7 @@ export function unlinkedDraft(draft) {
     ...before,
     values: { ...before.values, ...Object.fromEntries(typed) },
     newPhotos: draft.newPhotos,
-    removedRelations: draft.removedRelations,
-    restoredRelations: draft.restoredRelations,
-    changedKinds: draft.changedKinds,
+    ...relationChoices(draft),
   };
 }
 
@@ -203,9 +189,7 @@ export function linkedDraft(app, draft, twin) {
   return {
     ...next,
     newPhotos: before.newPhotos,
-    removedRelations: before.removedRelations,
-    restoredRelations: before.restoredRelations,
-    changedKinds: before.changedKinds,
+    ...relationChoices(before),
     beforeLink: before,
     linkedValues: { ...next.values },
     link: { id: twin.id, conflicts, sharedFiles },

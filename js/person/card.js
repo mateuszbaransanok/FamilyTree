@@ -9,20 +9,23 @@ import { mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
 import { shortPlace } from '../map/place-hints.js';
 import { avatar } from '../ui/avatar.js';
-import { html, onButtons, put } from '../ui/dom.js';
+import { html, onButtons, onDoubleClick, put } from '../ui/dom.js';
+import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
+import { ageWarnings } from './age-check.js';
 import {
   conflictsOf,
   differOnlyInDetail,
   fileNames,
   fromFiles,
+  missingIn,
   otherValues,
   warningLine,
 } from './conflicts.js';
-import { closeButton, personLine } from './entry.js';
+import { closeButton, relativeChip } from './entry.js';
 import { kindName, sourced } from './labels.js';
-import { RELATIONS, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
+import { RELATIONS, filesWithout, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
 
 const photoLink = (photo, content) =>
   html`<a href="${photoUrl(photo)}" target="_blank" rel="noopener">${content}</a>`;
@@ -49,23 +52,10 @@ const withButton = (value, button) => html`<span class="with-button"><span>${val
 const accountValue = (email, canShare) =>
   withButton(
     email,
-    html`<a
-        class="pill round plain"
-        href="${mailUrl(email)}"
-        aria-label="Write an e-mail: ${email}"
-        title="Write an e-mail"
-        >${icon('mail')}</a
-      >${
-        canShare &&
-        html`<button
-          class="pill round plain"
-          data-share-with
-          aria-label="Share the tree with this address"
-          title="Share the tree with this address"
-        >
-          ${icon('people')}
-        </button>`
-      }`,
+    html`${iconLink('mail', tr`Write an e-mail`, mailUrl(email), {
+      label: tr`Write an e-mail: ${email}`,
+      isOutside: false,
+    })}${canShare && iconButton('people', tr`Share the tree with this address`, html`data-share-with`)}`,
   );
 
 /** Only the name of the town. The full one shows on hover and on the map. `fallback`: what to show when there is no name. */
@@ -73,14 +63,9 @@ function placeFact(p, label, field, { fallback = '', extra, hasPin = true }) {
   if (!p[field]) return fact(label, fallback, extra);
   const name = shortPlace(p[field]);
   const value = html`<span title="${p[field]}">${name}</span>`;
-  const button = html`<button
-    class="pill round plain"
-    data-map="${field}"
-    aria-label="Show on the map: ${name}"
-    title="Show on the map"
-  >
-    ${icon('pin')}
-  </button>`;
+  const button = iconButton('pin', tr`Show on the map`, html`data-map="${field}"`, {
+    label: tr`Show on the map: ${name}`,
+  });
   return fact(label, hasPin ? withButton(value, button) : value, extra);
 }
 
@@ -99,7 +84,7 @@ const gravePhoto = (photo, others) =>
     html`<img src="${photoUrl(photo)}" alt="Photo of the grave" loading="lazy" />`,
   )}${others('grave_photo')}`;
 
-function facts(p, account, canShare, others) {
+function facts(ix, p, account, canShare, others) {
   const dead = isDead(p);
   const gravePin = gravePinOf(p);
   const buried = html`${others('cemetery', 'grave_pin')}
@@ -114,7 +99,7 @@ function facts(p, account, canShare, others) {
           <dd>${account ? accountValue(account, canShare) : html`<span class="none">none</span>`}</dd>
         </div>`
       }
-      ${fact(tr`Date of birth`, showDate(p.birth_date), others('birth_date'))}
+      ${fact(tr`Date of birth`, showDate(p.birth_date), [...others('birth_date'), ...ageWarnings(ix, p.id)])}
       ${placeFact(p, tr`Place of birth`, 'birth_place', { extra: others('birth_place') })}
       ${(!dead || p.address) && placeFact(p, tr`Place of residence`, 'address', { extra: others('address') })}
       ${dead && fact(tr`Date of death`, showDate(p.death_date), others('death'))}
@@ -145,11 +130,13 @@ function relativeRow({ ix, data }, id, relation, other) {
       ? coupleWord(ix, id, other)
       : relationWord(p.sex, relation, kindOf(ix, id, relation, other));
   const note = [word, lifespan(p)].filter(Boolean).join(' · ');
+  const without = filesWithout(data, id, relation, other);
   return html`<li>
-    <button class="chip" data-go="${other}">${personLine(p, note)}</button>
+    ${relativeChip(p, note)}
     ${kindDiffsOf(data, id, relation, other).map((diff) =>
       warningLine(sourced(fromFiles([data.files[diff.file].name]), kindName(relation, diff.kind))),
     )}
+    ${without.length > 0 && warningLine(missingIn(data, without))}
   </li>`;
 }
 
@@ -159,7 +146,7 @@ const skippedParent = ({ ix, data }, { parent, file }) =>
           >${data.files[file].name} lists this person as a parent, which does not fit the rest. If it is
           someone from the list, link them while editing.</small
         >`,
-    )}<button class="btn small" data-go="${parent}">Open</button>`;
+    )}<button class="btn small" data-open="${parent}">Open</button>`;
 
 function relationSection(app, id, relation) {
   const ids = relatives(app.ix, id, relation);
@@ -215,13 +202,14 @@ export function renderCard(el, app, id) {
         ${icon('warn')}${conflictText(app.conflictCounts.get(id), conflicts, canEdit)}
       </div>`
     }
-    ${facts(p, account, account && canShareWith(app, account), others)}
+    ${facts(ix, p, account, account && canShareWith(app, account), others)}
     ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,
   );
   el.onchange = el.oninput = null;
   onButtons(el, {
     close: () => app.closeCard(),
-    go: (other) => app.goTo(other),
+    go: onDoubleClick((other) => app.goTo(other)),
+    open: (other) => app.goTo(other),
     shareWith: () => shareWith(app, account),
     map: (field) => app.showWindow('map', { focusId: id, field }),
   });

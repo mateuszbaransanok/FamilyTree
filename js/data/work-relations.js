@@ -1,6 +1,14 @@
 import { buildIndex } from '../family/family-index.js';
 import { COUPLE_KINDS, PARENT_KINDS } from '../family/kinds.js';
-import { coupleLink, pairKey, parentKey, parentLink, relationKey } from '../family/links.js';
+import {
+  coupleLink,
+  linkKey,
+  pairKey,
+  parentKey,
+  parentLink,
+  relationKey,
+  renamedLink,
+} from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 
 function checkParentKind(work, ix, parent, child, kind) {
@@ -17,36 +25,27 @@ function checkHolders({ files }, holders) {
   );
 }
 
-const linkKey = (work, link) =>
-  'parent_id' in link
-    ? parentKey(work.canon(link.parent_id), work.canon(link.child_id))
-    : pairKey(work.canon(link.a_id), work.canon(link.b_id));
+const mergedKey = (work, link) => linkKey(renamedLink(link, (id) => work.canon(id)));
 
 const listOf = (tree, relation) => (relation === 'partner' ? tree.partnerships : tree.parentChild);
 
-const localLink = (work, i, link) =>
-  'parent_id' in link
-    ? parentLink(work.localId(i, link.parent_id), work.localId(i, link.child_id), link.kind)
-    : coupleLink(work.localId(i, link.a_id), work.localId(i, link.b_id), link.kind);
-
 function addLink(work, i, relation, link) {
-  const local = localLink(work, i, link);
+  const local = renamedLink(link, (id) => work.localId(i, id));
   listOf(work.edit(i), relation).push(local);
 }
 
 function changeKind(work, relation, link, skip) {
-  const key = linkKey(work, link);
+  const key = mergedKey(work, link);
   const holders = work.merged.holders.get(key) || [];
   checkHolders(work, holders);
   for (const i of holders) {
     if (skip.includes(i) || !work.files[i].canEdit) continue;
-    for (const old of listOf(work.edit(i), relation))
-      if (linkKey(work, old) === linkKey(work, link)) old.kind = link.kind;
+    for (const old of listOf(work.edit(i), relation)) if (mergedKey(work, old) === key) old.kind = link.kind;
   }
   work.sync();
 }
 
-export function addParent(work, i, parent, child, kind = 'biological') {
+function addParent(work, i, parent, child, kind = 'biological') {
   const [p, c] = [parent, child].map((id) => work.canon(id));
   if (work.merged.holders.has(parentKey(p, c))) return;
   const ix = buildIndex(work.merged);
@@ -80,7 +79,7 @@ export function removeRelation(work, relation, id, other, skip = []) {
   for (const i of work.merged.holders.get(key) || []) {
     if (skip.includes(i)) continue;
     const tree = work.edit(i);
-    const isOther = (link) => linkKey(work, link) !== key;
+    const isOther = (link) => mergedKey(work, link) !== key;
     if (relation === 'partner') tree.partnerships = tree.partnerships.filter(isOther);
     else tree.parentChild = tree.parentChild.filter(isOther);
   }

@@ -60,7 +60,7 @@ export function conflictCounts(data) {
     ...[...groupBy(data.differences, (d) => d.id)].flatMap(([id, list]) =>
       conflictFields(list).map(() => id),
     ),
-    ...data.kindDiffs.flatMap((diff) => [diff.a, diff.b]),
+    ...[...data.kindDiffs, ...data.relationGaps].flatMap(({ a, b }) => [a, b]),
     ...unique(data.skipped.map((s) => s.child)),
   ];
   return new Map([...groupBy(marked, (id) => id)].map(([id, list]) => [id, list.length]));
@@ -68,6 +68,10 @@ export function conflictCounts(data) {
 
 // ---- Appearance ----
 export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span>${content}</span></p>`;
+
+/** Only some of the files with both people have the relationship between them. */
+export const missingIn = (data, files) =>
+  files.length > 1 ? tr`Not in files ${fileNames(data, files)}` : tr`Not in file ${fileNames(data, files)}`;
 
 export const otherValues = (data, conflicts, fields) =>
   fields.flatMap((field) =>

@@ -5,14 +5,16 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
 import { selectOptions } from '../ui/form.js';
+import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fromFiles, namesOf } from './conflicts.js';
+import { fileNames, fromFiles, missingIn, namesOf, warningLine } from './conflicts.js';
 import { isRemoved } from './draft.js';
-import { personLine } from './entry.js';
+import { relativeChip } from './entry.js';
 import { kindName } from './labels.js';
 import {
   RELATIONS,
+  filesWithout,
   kindDiffsOf,
   kindOf,
   parentWords,
@@ -20,13 +22,8 @@ import {
   relationWord,
   relatives,
 } from './relations.js';
+import { removedRelatives } from './removed-people.js';
 import { removedSince, withRemoved } from './removed-relations.js';
-
-/** Two clicks, so that nobody leaves the card by accident. */
-const chip = (p, note) =>
-  html`<button type="button" class="chip" data-go="${p.id}" title="Double-click to go to this person">
-    ${personLine(p, note)}
-  </button>`;
 
 // ---- What can be disconnected ----
 /** A relationship stored in a view-only file cannot be removed. */
@@ -86,32 +83,55 @@ function kindConflict({ ix, data }, draft, relation, other) {
   );
 }
 
+/** Only some files have this relationship: write it to the ticked ones too, or remove it. */
+function gapChoice(app, draft, relation, other) {
+  const { ix, data } = app;
+  const without = filesWithout(data, draft.id, relation, other);
+  if (!without.length) return '';
+  const key = relationId(relation, other);
+  const toFill = without.filter((file) => draft.saveTo.has(data.files[file].id));
+  const canRemove = isRemovable(app, draft, relation, other);
+  if (!toFill.length && !canRemove) return warningLine(missingIn(data, without));
+  const holders = data.holders.get(relationKey(relation, draft.id, other));
+  const options = [
+    toFill.length > 0 && {
+      attributes: html`data-keep-relation="${key}"`,
+      content: tr`Keep the relation`,
+      note: tr`Add to: ${fileNames(data, toFill)}`,
+      isChosen: draft.keptRelations.has(key),
+    },
+    canRemove && {
+      attributes: html`data-toggle-relation="${key}"`,
+      content: tr`Remove relation`,
+      note: fromFiles(namesOf(data, holders)),
+    },
+  ].filter(Boolean);
+  return conflictChoice(fullName(ix.byId.get(other)), options, {
+    open: tr`${missingIn(data, without)}. Keep this relation or remove it?`,
+    done: tr`${missingIn(data, without)}. It will be added.`,
+  });
+}
+
 // ---- Rows ----
 function removedRow(p, key) {
   return html`<li class="out">
-    ${chip(p, tr`relation to be removed`)}
-    <button
-      type="button"
-      class="pill round plain"
-      data-toggle-relation="${key}"
-      aria-label="Restore: ${fullName(p)}"
-      title="Restore"
-    >
-      ${icon('undo')}
-    </button>
+    ${relativeChip(p, tr`relation to be removed`)}
+    ${iconButton('undo', tr`Restore`, html`data-toggle-relation="${key}"`, { label: tr`Restore: ${fullName(p)}` })}
   </li>`;
 }
 
+/** The whole person is to be removed, so they come back together with the relation. */
+const removedPersonRow = (p) =>
+  html`<li class="out">
+    ${relativeChip(p, tr`person to be removed`)}
+    ${iconButton('undo', tr`Restore the person`, html`data-restore-person="${p.id}"`, { label: tr`Restore: ${fullName(p)}` })}
+  </li>`;
+
 const removeButton = (p, key) =>
-  html`<button
-    type="button"
-    class="pill round plain delete"
-    data-toggle-relation="${key}"
-    aria-label="Remove relation: ${fullName(p)}"
-    title="Remove relation"
-  >
-    ${icon('close')}
-  </button>`;
+  iconButton('trash', tr`Remove relation`, html`data-toggle-relation="${key}"`, {
+    label: tr`Remove relation: ${fullName(p)}`,
+    className: 'delete',
+  });
 
 /** Removed earlier, before moving on from the card. */
 function earlierRow({ ix }, draft, relation, other) {
@@ -120,7 +140,7 @@ function earlierRow({ ix }, draft, relation, other) {
   const kind = draft.restoredRelations.get(key);
   if (!kind) return removedRow(p, key);
   return html`<li>
-    ${chip(p, [relationWord(p.sex, relation, kind), lifespan(p)].filter(Boolean).join(' · '))}
+    ${relativeChip(p, [relationWord(p.sex, relation, kind), lifespan(p)].filter(Boolean).join(' · '))}
     ${removeButton(p, key)}
   </li>`;
 }
@@ -137,10 +157,10 @@ function currentRow(app, draft, relation, other) {
     relation !== 'partner' &&
     relationWord(p.sex, relation, kindOf(ix, draft.id, relation, other));
   return html`<li>
-    ${chip(p, [word, lifespan(p)].filter(Boolean).join(' · '))}
+    ${relativeChip(p, [word, lifespan(p)].filter(Boolean).join(' · '))}
     ${isRemovable(app, draft, relation, other) && removeButton(p, key)}
     ${canChangeKind && kindSelect(app, draft, relation, other)}
-    ${canChangeKind && kindConflict(app, draft, relation, other)}
+    ${canChangeKind && kindConflict(app, draft, relation, other)} ${gapChoice(app, draft, relation, other)}
   </li>`;
 }
 
@@ -162,7 +182,8 @@ export function relationEditor(app, draft, relation) {
     <h3>${title}</h3>
     <ul class="rel">
       ${withRemoved(app, draft.id, relation, removed).map(rowOf)}
-      ${fromTwin.map((other) => html`<li>${chip(ix.byId.get(other), tr`will come from the other entry`)}</li>`)}
+      ${removedRelatives(app, draft.id, relation).map(removedPersonRow)}
+      ${fromTwin.map((other) => html`<li>${relativeChip(ix.byId.get(other), tr`will come from the other entry`)}</li>`)}
       <li>
         <button type="button" class="chip add" data-add="${relation}">
           <i>${icon('plus')}</i>Add ${whom}

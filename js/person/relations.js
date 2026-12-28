@@ -32,12 +32,19 @@ export function relationWord(sex, relation, kind) {
 export const parentWords = (sex) =>
   Object.fromEntries(Object.keys(PARENT_KINDS).map((kind) => [kind, parentWord(sex, kind)]));
 
-/** A different kind of the same relationship in a later file. */
-export function kindDiffsOf(data, id, relation, other) {
+/** Entries from the list about this relationship. */
+function about(list, id, relation, other) {
   const [a, b] = relation === 'parent' ? [other, id] : [id, other];
-  return data.kindDiffs.filter((diff) =>
+  return list.filter((diff) =>
     relation === 'partner'
       ? diff.relation === 'partner' && [diff.a, diff.b].includes(a) && [diff.a, diff.b].includes(b)
       : diff.relation === 'parent' && diff.a === a && diff.b === b,
   );
 }
+
+/** A different kind of the same relationship in a later file. */
+export const kindDiffsOf = (data, id, relation, other) => about(data.kindDiffs, id, relation, other);
+
+/** Files that have both people but not this relationship. */
+export const filesWithout = (data, id, relation, other) =>
+  about(data.relationGaps, id, relation, other).flatMap((gap) => gap.files);

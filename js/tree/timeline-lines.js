@@ -1,8 +1,8 @@
-// The lines of the timeline: dashed between partners, solid from parents to children.
+// The lines of the timeline: between the sides of partners, and from parents up to children.
 import { groupBy } from '../lib/collections.js';
 import { curve, roundedPath } from './timeline-curve.js';
 import { SNAP, middleOf } from './timeline-places.js';
-import { BELOW_CARD, laneNet } from './timeline-lanes.js';
+import { BELOW_CARD, closestLane, laneNet } from './timeline-lanes.js';
 import { router } from './timeline-routes.js';
 
 const SIDE = 14; // from a card to the nearest bend beside it
@@ -21,22 +21,38 @@ function coupleLine({ isFree, connect }, start, end, net, ceiling) {
   return { points: [start, ...connect(out, back, net, { axis: 0, ceiling, flatAt: x }), end] };
 }
 
-/** The point of the couple's line at a place, or as close to it as the horizontal pieces allow. */
-function knotOn({ points, heightAt }, wanted) {
+/** The horizontal pieces of a line. Those that go on in one another are one. */
+function flatPieces(points) {
+  const pieces = [];
+  points.slice(1).forEach(([x, y], i) => {
+    const [fromX, fromY] = points[i];
+    if (y !== fromY) return;
+    const ends = [fromX, x];
+    const before = i > 0 && points[i - 1][1] === y && pieces.pop();
+    if (before) ends.push(before.low, before.high);
+    pieces.push({ y, low: Math.min(...ends), high: Math.max(...ends) });
+  });
+  return pieces;
+}
+
+/**
+ * The point of the couple's line at a place, or as close to it as the horizontal pieces allow. It is on a lane, so that the lines come straight to it,
+ * and below the children (`bendAt`) when there is a choice.
+ */
+function knotOn({ points, heightAt }, wanted, { lanes: [columns], bendAt }) {
   if (heightAt) {
     const [from, to] = [points[0][0] + SIDE, points.at(-1)[0] - SIDE];
-    const x = Math.max(from, Math.min(to, wanted));
+    const x = closestLane(columns, wanted, from, to);
     return [x, heightAt(x)];
   }
-  const flat = points
-    .slice(1)
-    .map((b, i) => ({ y: b[1], isFlat: points[i][1] === b[1], ends: [points[i][0], b[0]] }))
-    .filter(({ isFlat }) => isFlat)
-    .map(({ y, ends }) => ({ y, low: Math.min(...ends), high: Math.max(...ends) }));
+  const isAbove = ({ y }) => y < bendAt;
   const distance = ({ low, high }) => Math.max(0, low + SIDE - wanted, wanted - high + SIDE);
-  const [{ y, low, high }] = flat.sort((a, b) => distance(a) - distance(b) || a.y - b.y);
+  const [{ y, low, high }] = flatPieces(points).sort(
+    (a, b) => isAbove(a) - isAbove(b) || distance(a) - distance(b) || a.y - b.y,
+  );
   const room = Math.min(SIDE, (high - low) / 2);
-  return [Math.max(low + room, Math.min(high - room, wanted)), y];
+  const inside = Math.max(low + room, Math.min(high - room, wanted));
+  return [closestLane(columns, inside, low + room, high - room), y];
 }
 
 /** How far a line from a knot runs close along the couple's line before it turns up to the child. */
@@ -59,7 +75,7 @@ function sidesOf(pairs) {
 }
 
 /** Where a line ends at a child: in the middle of the card, or a bit aside when that makes it straight. */
-function entryOf({ node, entry }, from) {
+function entryOf({ node, entry }, from = Infinity) {
   const x = node.x + (ENTRIES[entry] ?? 0);
   return Math.abs(x - from) < SNAP ? from : x;
 }
@@ -74,8 +90,7 @@ function homeOf(family, byId) {
   const middle = middleOf(parents.map(({ x }) => x));
   const kids = family.kids
     .map((kid) => ({ ...kid, node: byId.get(kid.id) }))
-    .map((kid) => ({ ...kid, x: entryOf(kid, middle) }))
-    .sort((a, b) => Math.abs(a.x - middle) - Math.abs(b.x - middle)); // the straight lines first
+    .sort((a, b) => Math.abs(entryOf(a, middle) - middle) - Math.abs(entryOf(b, middle) - middle)); // the straight lines first
   // The same bend for all of them, or half-way when they are right above the parents.
   const lowest = Math.max(...kids.map(({ node }) => node.y + node.h));
   const room = middleOf(parents.map(parents.length > 1 ? halfUp : ({ y }) => y)) - lowest;
@@ -94,7 +109,8 @@ function routesFor(nodes, pairs, sides, homes) {
   const xs = [
     ...cards.flatMap(({ left, right }) => [left - SIDE, right + SIDE]),
     ...pairs.map(({ all }) => middleOf(all.map(({ x }) => x))),
-    ...homes.flatMap(({ middle, kids }) => [middle, ...kids.map(({ x }) => x)]),
+    ...homes.flatMap(({ middle, kids }) => [middle, ...kids.map((kid) => entryOf(kid, middle))]),
+    ...homes.flatMap(({ kids }) => kids.map((kid) => entryOf(kid))),
   ];
   const ys = [
     ...sides.flatMap(([start, end]) => [start[1], end[1], (start[1] + end[1]) / 2]),
@@ -129,16 +145,16 @@ export function drawLines(nodes, couples, families) {
     const way = coupleLine(routes, ...sides[i], number, ceilings.get(net));
     routes.keep(way.points, number);
     ways.set(net, { ...way, number });
-    return { net, people: ids, look: 'mate', d: way.d ?? roundedPath(way.points), length: way.length };
+    return { net, people: ids, look: 'mate', d: way.d ?? roundedPath(way.points) };
   });
 
   // 2. Room for the knots in the middle of the couples, before any line to a child.
-  const starts = homes.map(({ net, middle, parents }, i) => {
+  const starts = homes.map(({ net, middle, parents, bendAt }, i) => {
     const way = ways.get(net);
     // These lines may touch the curve between the parents, but not run along a bent line.
     const number = way?.d ? way.number : pairs.length + i + 1;
     if (!way) return { number, point: [parents[0].x, parents[0].y] };
-    const point = knotOn(way, middle);
+    const point = knotOn(way, middle, { lanes: routes.lanes, bendAt });
     routes.leaveRoom(point, number);
     return { number, point, way };
   });
@@ -148,9 +164,11 @@ export function drawLines(nodes, couples, families) {
   const births = homes.flatMap(({ net, ids, isStep, kids, bendAt }, i) => {
     const { number, point, way } = starts[i];
     const linesTo = (knot) =>
-      kids.map(({ node, x }) => {
-        const bottom = node.y + node.h;
-        return routes.connect([x, bottom], knot, number, { axis: 1, ceiling: bottom, bendAt }).reverse();
+      kids.map((kid) => {
+        const bottom = kid.node.y + kid.node.h;
+        return routes
+          .connect([entryOf(kid, knot[0]), bottom], knot, number, { axis: 1, ceiling: bottom, bendAt })
+          .reverse();
       });
     const aside = (lines) => Math.max(...lines.map(alongCouple));
 
@@ -158,12 +176,13 @@ export function drawLines(nodes, couples, families) {
     // The knot leaves the middle only when a line would run along the couple's one: it goes to where that line turns up.
     if (way && aside(lines) > SIDE) {
       const turn = lines.find((points) => alongCouple(points) > SIDE)[2];
-      const moved = knotOn(way, turn[0]);
+      const moved = knotOn(way, turn[0], { lanes: routes.lanes, bendAt });
       const movedLines = linesTo(moved);
       if (aside(movedLines) < aside(lines)) [knot, lines] = [moved, movedLines];
     }
 
-    if (way) dots.push({ net, d: `M${knot.join(' ')}h0`, people: ids, look: 'knot' });
+    // Not quite of zero length, because a canvas leaves such lines out.
+    if (way) dots.push({ net, d: `M${knot.join(' ')}h0.01`, people: ids, look: 'knot' });
     return kids.map(({ id }, n) => {
       routes.keep(lines[n], number);
       return { net, people: [...ids, id], look: isStep ? 'step' : '', d: roundedPath(lines[n]) };

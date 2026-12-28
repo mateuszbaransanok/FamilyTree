@@ -1,8 +1,9 @@
 // Moving and copying people between the visible files, and removing them.
-import { isKnown } from '../data/match.js';
+import { earlierSurname, isKnown } from '../data/match.js';
 import { stuckMessage } from '../data/transfer.js';
-import { byName, fullName } from '../family/names.js';
+import { byName, fullName, knownName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { messageOf } from '../lib/errors.js';
 import { fileNames } from '../person/conflicts.js';
 import { confirmFinishing } from '../person/save.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
@@ -38,7 +39,10 @@ const content = (data, access) =>
   html`<h2>Move, copy or remove people</h2>
     <form>
       ${peoplePool([...data.people].sort(byName), {
-        noteOf: (p) => fileNames(data, p.sources),
+        noteOf: (p) =>
+          [earlierSurname(p) && knownName(p) && tr`born ${p.birth_name}`, fileNames(data, p.sources)]
+            .filter(Boolean)
+            .join(' · '),
         warningOf: (p) =>
           !isKnown(p) && !access.accounts[p.id] && tr`Incomplete data: can be moved, but not copied`,
       })}
@@ -212,7 +216,7 @@ export function modifyDialog({ data, ix, store, access }, onDone) {
           store.transfer({ ids, from: idsOf(from), to: idsOf(to), keeping: idsOf(keeping) }),
         );
       } catch (error) {
-        showError(form, error.message);
+        showError(form, messageOf(error));
         return;
       }
       el.close();

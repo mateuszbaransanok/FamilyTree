@@ -1,10 +1,17 @@
 // A field with a name: while typing, it suggests the names already in the family.
-import { surnameFor } from '../family/surnames.js';
+import { surnameKey } from '../data/match.js';
+import { surnameAfter, surnameFor } from '../family/surnames.js';
 import { clean, fold } from '../lib/text.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
-import { connectList, showList } from '../ui/suggestions.js';
+import { $ } from '../ui/dom.js';
+import { connectHints } from '../ui/suggestions.js';
 
 const MAX_HINTS = 5;
+
+/** A birth surname worth suggesting: that of the parent, when the usual surname is different. Kowalski and Kowalska are the same. Returns { surname, parent } or null. */
+export function birthSurnameHint({ last_name: surname, sex }, parents) {
+  const after = surnameAfter(parents, sex);
+  return clean(surname) && after && surnameKey(clean(surname)) !== surnameKey(after.surname) ? after : null;
+}
 
 function namesOf(p, field, sex) {
   if (field !== 'first_name') return [p.last_name, p.birth_name].map((name) => surnameFor(clean(name), sex));
@@ -28,27 +35,9 @@ export function nameHints(people, field, typed, sex = '') {
 }
 
 /** `root`: a field with a hintList next to it. `sexOf`: the sex entered so far. `onPick` gets the chosen name. */
-export function connectNameField(root, { people, sexOf, onPick }) {
-  const input = $('input', root);
-  const list = $('[data-hints]', root);
-  let hints = [];
-  const hide = connectList(root, input, list);
-  input.addEventListener('input', () => {
-    hints = nameHints(people(), input.name, input.value, sexOf());
-    put(
-      list,
-      hints.map(
-        (name, i) => html`<li><button type="button" class="chip" data-hint="${i}">${name}</button></li>`,
-      ),
-    );
-    if (hints.length) showList(list);
-    else hide();
+export const connectNameField = (root, { people, sexOf, onPick }) =>
+  connectHints(root, {
+    find: (typed) => nameHints(people(), $('input', root).name, typed, sexOf()),
+    contentOf: (name) => name,
+    onPick,
   });
-  onButtons(list, {
-    hint: (i) => {
-      onPick(hints[i]);
-      input.focus(); // before hiding, because the focus may be in the list
-      hide();
-    },
-  });
-}

@@ -1,6 +1,7 @@
 // Giving access to people by their addresses: what has to be sent to Google and how.
 import { changeRole, invite } from '../google/sharing.js';
 import { unique } from '../lib/collections.js';
+import { messageOf } from '../lib/errors.js';
 import { fullEmail, lower } from '../lib/text.js';
 
 /** Addresses from one field, with the ending when it was left out. */
@@ -48,7 +49,7 @@ export async function carryOut(drive, plan, message) {
       }
     } catch (error) {
       console.warn(error);
-      failed.push(`${email} (${file.name}): ${error.message}`);
+      failed.push(`${email} (${file.name}): ${messageOf(error)}`);
     }
   return failed;
 }

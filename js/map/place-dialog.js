@@ -86,10 +86,7 @@ export async function placeDialog({ name: typed, at, people, onDone }) {
   };
 
   const search = $('[data-town-search]', el);
-  $('input', search).onkeydown = ({ key }) => {
-    if (key === 'Enter') $('button', search)?.click();
-  };
-  connectPlaceField(search, { people, onPick: findTown });
+  connectPlaceField(search, { people, isEnterPicking: true, onPick: findTown });
 
   input.onchange = () => {
     const next = parsePin(clean(input.value));

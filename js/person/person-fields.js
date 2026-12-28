@@ -45,8 +45,7 @@ export const gravePhotoMark = (url) => (url ? html`<img src="${url}" alt="" />` 
 export const gravePinMark = (isSet) => (isSet ? html`<b>${icon('pinSet')}</b>` : icon('pin'));
 
 /** Fills an empty field with one click. person-form.js knows with what. */
-const insertButton = (field) =>
-  html`<button type="button" class="pill value" data-insert="${field}" hidden></button>`;
+const insertButton = html`<button type="button" class="pill value" data-insert hidden></button>`;
 
 /** A place with suggestions while typing. */
 const placeField = ({ values }, choice, field) =>
@@ -59,7 +58,7 @@ const placeField = ({ values }, choice, field) =>
 const nameField = ({ values }, choice, field) =>
   html`<div>
       <div class="hinted" data-family-name>${textField(field, LABELS[field], values[field])}${hintList}</div>
-      ${field === 'birth_name' && insertButton(field)}
+      ${field === 'birth_name' && insertButton}
     </div>
     ${choice(field)}`;
 
@@ -91,7 +90,6 @@ const accountField = ({ values }, choice) =>
   html`<div class="fields" data-account>
     <div>
       ${textField('account', LABELS.account, values.account, { hint: tr`e-mail address`, type: 'email' })}
-      ${insertButton('account')}
       <button type="button" class="pill insert" data-share-with hidden>
         Share the tree with this address
       </button>
@@ -106,6 +104,7 @@ export function personFields(app, state, { relatives = [], hasAccount = true, ch
     ${hasAccount && accountField(state, choice)} ${nameField(state, choice, 'first_name')}
     ${nameField(state, choice, 'last_name')} ${nameField(state, choice, 'birth_name')} ${sexField(values.sex)}
     ${choice('sex')} ${dateField(state, 'birth_date')} ${choice('birth_date')}
+    <div data-ages role="status" hidden></div>
     ${placeField(state, choice, 'birth_place')} ${placeField(state, choice, 'address')}
     <label class="switch"
       ><input type="checkbox" name="deceased" ${values.deceased && html`checked`} />Deceased</label

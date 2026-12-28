@@ -1,6 +1,6 @@
 // Moving and copying many people between files, and removing them.
 import { fullName } from '../family/names.js';
-import { pairKey, parentKey } from '../family/links.js';
+import { linkEnds, linkKey } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { isKnown, matchPeople } from './match.js';
@@ -8,8 +8,6 @@ import { fillGaps } from './merge.js';
 import { copyTo } from './work-copy.js';
 import { removeEntries } from './work-save.js';
 
-const pairOf = (link) => ('parent_id' in link ? [link.parent_id, link.child_id] : [link.a_id, link.b_id]);
-const linkKey = (link) => ('parent_id' in link ? parentKey : pairKey)(...pairOf(link));
 const namesOf = (people) => people.map(fullName).join(', ');
 
 export const stuckMessage = (people) =>
@@ -35,7 +33,7 @@ export function planTransfer(tree, ids, from, to, { keeping = from } = {}) {
   const plan = { keep: new Map(), bring: new Set(), lost: [], tied: new Set(), stuck: [], gone: new Set() };
 
   const cut = [...parentChild, ...partnerships]
-    .map((link) => ({ pair: pairOf(link), files: holders.get(linkKey(link)) }))
+    .map((link) => ({ pair: linkEnds(link), files: holders.get(linkKey(link)) }))
     .filter(({ pair, files }) => pair.some((id) => chosen.has(id)) && files.every((i) => from.includes(i)));
 
   if (!to.length) {
@@ -84,8 +82,8 @@ export function gains(tree, ids, i) {
   const lacksSomething = (id) =>
     (withEmail.has(id) && !tree.emailIn(id, i)) || completed(tree.copy(id, i), byId.get(id));
   const isMissing = (link) =>
-    pairOf(link).some((id) => chosen.has(id)) &&
-    pairOf(link).every(isIn) &&
+    linkEnds(link).some((id) => chosen.has(id)) &&
+    linkEnds(link).every(isIn) &&
     !holders.get(linkKey(link)).includes(i);
   return {
     updated: ids.filter((id) => isIn(id) && lacksSomething(id)).length,

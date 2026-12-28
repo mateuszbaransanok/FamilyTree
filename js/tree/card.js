@@ -6,6 +6,7 @@ import { icon } from '../ui/icons.js';
 
 const CHANGES = {
   new: { label: tr`new person, not saved yet`, icon: 'plus' },
+  removed: { label: tr`will be removed when you save`, icon: 'trash' },
   edited: { label: tr`unsaved changes`, icon: 'edit' },
 };
 
@@ -19,7 +20,7 @@ function hintOf({ isGhost, canMark }) {
 }
 
 const tile = (p, { isPartner, isGhost, canMark, hasConflict, change }) =>
-  html`<div class="tile${isPartner ? ' mate' : ''}">
+  html`<div class="tile${isPartner ? ' mate' : ''}${change === 'removed' ? ' removed' : ''}">
     <button
       class="who"
       data-person="${p.id}"

@@ -40,7 +40,8 @@ Object.assign(globalThis, {
       }),
   },
 });
-const { connectVisits, visit } = await import('../js/app/visits.js');
+const { connectVisits, endEditVisits, leaveCard, startEditVisits, visit } =
+  await import('../js/app/visits.js');
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 function fakeApp() {
@@ -69,6 +70,13 @@ function fakeApp() {
     store: { visibleIds: ['f'] },
     isEditing: false,
     left: 0,
+    removed: new Map(),
+    canCommit: true,
+    commit: async () => app.canCommit,
+    startEdit: () => {
+      app.isEditing = true;
+      startEditVisits();
+    },
     current: (id) => id,
     select: (id) => {
       tree.select(id);
@@ -83,6 +91,7 @@ function fakeApp() {
     leaveEdit: async () => {
       app.left += 1;
       app.isEditing = false;
+      await endEditVisits(app);
       return true;
     },
   };
@@ -97,11 +106,61 @@ test('going back shows the previous card and forward the next one, and editing i
   await visit(app, () => {}); // nothing new on the screen
   assert.equal(entries.length, 2, 'changes made together are one visit, and no change is none');
   await visit(app, () => app.select('b'));
-  app.isEditing = true;
+
+  app.startEdit();
   await visit(app, () => app.select('a'));
-  assert.equal(entries.length, 3, 'editing leaves no visits');
-  app.isEditing = false;
-  app.select('b');
+  history.go(-1);
+  await settle();
+  assert.deepEqual(
+    [app.tree.selected, app.isEditing],
+    ['b', true],
+    'back works from card to card in editing',
+  );
+  app.canCommit = false;
+  history.go(1);
+  await settle();
+  assert.deepEqual([app.tree.selected, at], ['b', 2], 'a card to correct stays open');
+  app.canCommit = true;
+  history.go(1);
+  await settle();
+  assert.equal(app.tree.selected, 'a');
+  await visit(app, () => app.select('b'));
+  await app.leaveEdit();
+  assert.equal(at, 2, 'the visits made while editing are gone');
+  history.go(1);
+  await settle();
+  assert.deepEqual([app.tree.selected, at], ['b', 2], 'going forward does not lead to them either');
+
+  app.startEdit();
+  await visit(app, () => app.select('a'));
+  await app.leaveEdit();
+  assert.deepEqual(
+    [at, entries.length],
+    [3, 4],
+    'the card left open after editing is a visit after the one before',
+  );
+  history.go(-1);
+  await settle();
+  assert.equal(app.tree.selected, 'b');
+
+  app.startEdit();
+  const { commit } = app;
+  app.commit = async () => {
+    app.select('a'); // the person was removed, so another card opens
+    app.commit = commit;
+    return true;
+  };
+  app.panel.scrollTop = 7;
+  await leaveCard(app, () => visit(app, () => app.select('a')));
+  history.go(-1);
+  await settle();
+  assert.deepEqual(
+    [app.tree.selected, app.panel.scrollTop],
+    ['b', 7],
+    'back leads to the card that was left',
+  );
+  await app.leaveEdit();
+  app.left = 0;
 
   history.go(-1);
   await settle();
@@ -110,7 +169,7 @@ test('going back shows the previous card and forward the next one, and editing i
   await settle();
   assert.deepEqual([app.tree.selected, at], ['b', 2]);
 
-  app.isEditing = true;
+  app.startEdit();
   history.go(-1);
   await settle();
   assert.deepEqual([app.left, app.tree.selected, at], [1, 'a', 1], 'editing ends first');

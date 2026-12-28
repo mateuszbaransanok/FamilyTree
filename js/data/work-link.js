@@ -2,17 +2,15 @@ import { buildIndex } from '../family/family-index.js';
 import { coupleLink, pairKey, parentKey } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
-import { FIELD_NAMES, copyField, equal, lacks, valueOf } from './fields.js';
+import { equal, fillFrom } from './fields.js';
 import { isKnown, matchPeople, samePerson, surnameOf } from './match.js';
 import { MAX_TEXT, cleanPerson, joinNotes } from './tree-format.js';
 
 // ---- Two entries in one file ----
 function mergedPerson(kept, gone) {
-  const next = { ...kept, bio: joinNotes(kept.bio, gone.bio) };
-  for (const field of FIELD_NAMES) {
-    const other = valueOf(gone, field);
-    if (field !== 'bio' && other && lacks(field, other, valueOf(kept, field))) copyField(next, gone, field);
-  }
+  const next = { ...kept };
+  fillFrom(next, kept, gone);
+  next.bio = joinNotes(kept.bio, gone.bio);
   if (next.bio.length > Math.max(MAX_TEXT, kept.bio.length, gone.bio.length))
     throw new Error(tr`The joined notes are too long. Shorten one of them first.`);
   return cleanPerson(next);

@@ -1,4 +1,4 @@
-import { coupleLink, pairKey, parentKey, parentLink } from '../family/links.js';
+import { coupleLink, linkEnds, linkKey, pairKey, parentKey, parentLink } from '../family/links.js';
 import { unique } from '../lib/collections.js';
 import {
   FIELD_NAMES,
@@ -121,6 +121,24 @@ function mergeAccounts(files, canon) {
     for (const { email, person } of tree.accounts)
       if (!accounts.has(email)) accounts.set(email, canon(person));
   return accounts;
+}
+
+/** Relationships that some file lacks although it has both people: [{ relation, a, b, files }]. The tree shows them anyway. */
+export function relationGaps({ parentChild, partnerships, holders, local, skipped }) {
+  const isSkipped = (file, { parent_id: parent, child_id: child }) =>
+    skipped.some((s) => s.file === file && s.parent === parent && s.child === child);
+  const gapOf = (relation, link) => {
+    const [a, b] = linkEnds(link);
+    const owners = holders.get(linkKey(link));
+    const files = local.flatMap((ids, file) =>
+      ids.has(a) && ids.has(b) && !owners.includes(file) && !isSkipped(file, link) ? [file] : [],
+    );
+    return files.length ? [{ relation, a, b, files }] : [];
+  };
+  return [
+    ...parentChild.flatMap((link) => gapOf('parent', link)),
+    ...partnerships.flatMap((link) => gapOf('partner', link)),
+  ];
 }
 
 /** Merges files into one tree. When they differ, the file higher on the list wins. `same`: groups of IDs of the same people. */

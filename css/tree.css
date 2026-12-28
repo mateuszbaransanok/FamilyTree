@@ -259,44 +259,39 @@ main:has(.panel[hidden]) {
   }
 }
 
+/* Removed, but not saved yet: still there to be opened and restored. */
+.removed .change-mark {
+  background: var(--red-bg);
+  color: var(--red-ink);
+}
+
 /* The highlighted name is visible even when the whole tree is zoomed out. */
-.conflict-mark {
-  position: absolute;
-  right: -7px;
-  top: -5px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--warn-bg);
-  color: var(--warn);
-  box-shadow: 0 0 0 2px var(--card);
-}
-
-.conflict-mark .i {
-  width: 15px;
-  height: 15px;
-  stroke-width: 2.5;
-}
-
+.conflict-mark,
 .change-mark {
   position: absolute;
   right: -7px;
-  bottom: -5px;
   z-index: 2;
   display: grid;
   place-items: center;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--b);
-  color: var(--on-b);
   box-shadow: 0 0 0 2px var(--card);
 }
 
-.change-mark .i {
+.conflict-mark {
+  top: -5px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.change-mark {
+  bottom: -5px;
+  background: var(--b);
+  color: var(--on-b);
+}
+
+:is(.conflict-mark, .change-mark) .i {
   width: 14px;
   height: 14px;
   stroke-width: 2.5;
@@ -359,6 +354,7 @@ main:has(.panel[hidden]) {
 
 .timeline .card {
   height: 186px;
+  cursor: pointer;
   padding: 0 8px;
 }
 
@@ -379,16 +375,6 @@ main:has(.panel[hidden]) {
   stroke: var(--bg);
   stroke-width: 11;
   stroke-linecap: butt;
-}
-
-/* The --step is also in js/tree/timeline-curve.js. The first dash is centred on the knot. */
-.timeline .links .mate {
-  --dash: 5;
-  --step: 14;
-  stroke: color-mix(in srgb, var(--trunk), var(--ink) 40%);
-  stroke-dasharray: var(--dash) calc(var(--step) - var(--dash));
-  stroke-dashoffset: calc(var(--dash) / 2);
-  stroke-width: 4;
 }
 
 .timeline .links .step {
@@ -414,19 +400,8 @@ main:has(.panel[hidden]) {
   stroke-width: 5;
 }
 
-.timeline.far .links path.mate {
-  --dash: 8;
-  --step: 21; /* so that a dash ends at the card also when the partners stand close */
-  stroke-width: 6;
-}
-
 .timeline.far .links .lit:not(.knot) {
-  --dash: 5;
   stroke-width: 9;
-}
-
-.timeline .card {
-  cursor: pointer;
 }
 
 @media (hover: hover) {
@@ -478,7 +453,7 @@ main:has(.panel[hidden]) {
   margin-left: auto;
 }
 
-/* ---- Bottom bar and map button. js/ui/fit-bar.js sets data-fit ---- */
+/* ---- Bottom bar. js/ui/fit-bar.js sets data-fit ---- */
 .overlay {
   position: absolute;
   left: 0;

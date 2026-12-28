@@ -1,9 +1,11 @@
 // Confirming a save: where the change goes, what it replaces and what will still not be visible.
 import { FIELDS, FIELD_NAMES, equal, shownValue, valueOf } from '../data/fields.js';
-import { IDENTITY, samePerson } from '../data/match.js';
+import { IDENTITY, isKnown, samePerson } from '../data/match.js';
 import { numberOf } from '../data/tree-format.js';
-import { nameWithYears } from '../family/names.js';
+import { linkEnds, linkKey } from '../family/links.js';
+import { fullName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { unique } from '../lib/collections.js';
 import { shorten } from '../lib/text.js';
 import { html } from '../ui/dom.js';
 import { copiesOf, fileNames, warningLine } from './conflicts.js';
@@ -56,6 +58,70 @@ function hiddenChanges(p, next, patch, copies, targets, fields) {
     .map(([field, value]) => quotedField(field, value));
 }
 
+/** Relationships of this person: [{ relative, files }], where `files` are those that have it. */
+const relationsOf = (data, p) =>
+  [...data.parentChild, ...data.partnerships]
+    .filter((link) => linkEnds(link).includes(p.id))
+    .map((link) => ({
+      relative: data.byId.get(linkEnds(link).find((id) => id !== p.id)),
+      files: data.holders.get(linkKey(link)),
+    }));
+
+/** Relatives who will stay with only one of the two, because the site could not recognise them in the files of the other. */
+function relativesLeft(data, p, sides) {
+  const isKnownSomewhere = (x) => isKnown(x) || x.sources.some((file) => data.emailIn(x.id, file));
+  const isAbsent = (x) => sides.some((side) => !side.some((file) => x.sources.includes(file)));
+  return unique(relationsOf(data, p).map(({ relative }) => relative)).filter(
+    (x) => !isKnownSomewhere(x) && isAbsent(x),
+  );
+}
+
+/** With all the files open they would have three biological parents, so the tree leaves one of the relations out. */
+function childrenOfTwo(data, p) {
+  const biological = data.parentChild.filter((link) => link.kind === 'biological');
+  return biological
+    .filter(
+      ({ parent_id: parent, child_id: child }) =>
+        parent === p.id && biological.filter((link) => link.child_id === child).length > 1,
+    )
+    .map((link) => data.byId.get(link.child_id));
+}
+
+/** `targets`: the changed files, or null when the entry joins someone else and leaves the family. */
+const separationNote = (data, p, separated, targets) => {
+  const sides = targets && [targets.map((target) => target.index), separated];
+  const left = targets ? relativesLeft(data, p, sides) : [];
+  const lacksRelations = (file) =>
+    relationsOf(data, p).some(({ relative, files }) => !left.includes(relative) && !files.includes(file));
+  const lacking = targets ? separated.filter(lacksRelations) : [];
+  const toFill = lacking.filter((file) => data.files[file].canEdit);
+  const locked = lacking.filter((file) => !data.files[file].canEdit);
+  const children = targets ? childrenOfTwo(data, p).filter((child) => !left.includes(child)) : [];
+  return html`${warningLine(
+    tr`They will be two separate people, because the current data stays in the ${separated.length > 1 ? tr`files|in files` : tr`file|in a file`} ${fileNames(data, separated)}.`,
+  )}
+  ${targets && !locked.length && html`<p>Both will have the same parents, partners and children.</p>`}
+  ${toFill.length > 0 && html`<p>${tr`Missing relations will also be added to: ${fileNames(data, toFill)}.`}</p>`}
+  ${
+    locked.length > 0 &&
+    warningLine(
+      tr`You can only view ${fileNames(data, locked)}, so the relations missing there cannot be added.`,
+    )
+  }
+  ${
+    children.length > 0 &&
+    warningLine(
+      tr`The tree will show only with one of them: ${children.map(fullName).join(', ')}. A person can have two biological parents, and these already have them. The file will keep the relation.`,
+    )
+  }
+  ${
+    left.length > 0 &&
+    warningLine(
+      tr`Only one of them will keep: ${left.map(fullName).join(', ')}. To keep them in both, first fill in their year of birth or e-mail address.`,
+    )
+  }`;
+};
+
 /** Whom the site will stop joining and whom it will start to, because the data it recognises people by has changed. */
 function identityEffects(app, p, patch, copies, targets, account) {
   const { data } = app;
@@ -95,12 +161,7 @@ export function saveNote(app, p, patch, { saveTo, removeFrom }, account) {
         ${replaced.map((text) => html`<li>${text}</li>`)}
       </ul>`
   }
-  ${
-    separated.length > 0 &&
-    warningLine(
-      tr`They will be two separate people, because the current data stays in the ${separated.length > 1 ? tr`files|in files` : tr`file|in a file`} ${fileNames(data, separated)}.`,
-    )
-  }
+  ${separated.length > 0 && separationNote(data, p, separated, joined.length ? null : targets)}
   ${joined.map(
     ({ person, byEmail }) =>
       html`<p>

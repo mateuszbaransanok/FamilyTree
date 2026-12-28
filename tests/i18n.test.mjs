@@ -11,8 +11,8 @@ const POLISH = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/;
 const ACCEPTED = {
   'picture/draw-picture.js': ["'Bricolage Grotesque', system-ui, sans-serif"],
   'app/preferences.js': ['Escape', '.lang summary'],
-  'person/search.js': ['Enter', 'Escape'],
   'app/shell.js': ['.toolbar output'],
+  'lib/errors.js': ['Error'],
   'files/people-pool.js': ['Enter'],
   'files/share-dialog.js': ['Enter'],
   'main.js': ['Escape', '.find input'],
@@ -21,7 +21,6 @@ const ACCEPTED = {
   'map/map-dialog.js': ['page map-dialog'],
   'map/pin-picker.js': ['pin town'],
   'person/person-picker.js': ['Enter'],
-  'map/place-dialog.js': ['Enter'],
   'tree/tree-view.js': ['card ghost'],
   'ui/form-keys.js': ['Enter', 'Tab'],
   'ui/progress.js': ['cover progress'],

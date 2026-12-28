@@ -273,3 +273,46 @@ test('the knot leaves the middle only when a line would run along the one of the
   assert.ok(x > 72 && x < 350 - 72, `the knot is at ${x}`);
   assert.ok(Math.abs(y - 393) < 1);
 });
+
+test('with one partner much higher, the lines to the children are straight and start in the middle', () => {
+  const card = (id, x, y) => ({ id, x, y, cw: 144, h: 186 });
+  const family = { net: 'a', ids: ['mother', 'father'] };
+  // The first child stands right above the middle, the others a bit aside of it.
+  for (const aside of [0, 4, 15]) {
+    const nodes = [
+      card('mother', 64, 228),
+      card('father', 256, -500),
+      card('child', 160 + aside, -69),
+      card('older', 0, -300),
+    ];
+    const kids = ['child', 'older'].map((id) => ({ id, entry: 0 }));
+    const links = drawLines(nodes, [family], [{ ...family, kids }]);
+    assertClear({ nodes, links });
+    const knot = pointsOf(links.find(({ look }) => look === 'knot').d)[0];
+    assert.equal(knot[0], 160);
+    const [child, older] = kids.map(({ id }) =>
+      pointsOf(links.find(({ people }) => people?.at(-1) === id).d),
+    );
+    assert.ok(
+      child.every(([x]) => x === 160),
+      `the line to the child: ${child}`,
+    );
+    assert.ok(older.slice(1).every(([x, y], i) => x === older[i][0] || y === older[i][1] || i > 0));
+    assert.equal(older[1][0], 160, 'straight up from the knot');
+  }
+});
+
+test('one wrong date does not move the relatives whose year is worked out', () => {
+  const child = (id, ...parents) => parents.map((parent) => ({ parent_id: parent, child_id: id }));
+  const ix = buildIndex({
+    people: [
+      { id: 'mother', birth_date: '1963' },
+      { id: 'father', birth_date: '2024' }, // a mistake
+      { id: 'daughter', birth_date: '' },
+      { id: 'grandchild', birth_date: '2022' },
+    ],
+    parentChild: [...child('daughter', 'mother', 'father'), ...child('grandchild', 'daughter')],
+    partnerships: [{ a_id: 'mother', b_id: 'father', kind: 'marriage' }],
+  });
+  assert.equal(birthYears(ix).get('daughter'), 1994);
+});

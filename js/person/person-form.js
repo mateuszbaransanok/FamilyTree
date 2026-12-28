@@ -3,7 +3,6 @@ import { gravePinOf, gravePinPatch } from '../data/fields.js';
 import { parseDate, showDate, yearOf } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName, knownName } from '../family/names.js';
-import { surnameAfter } from '../family/surnames.js';
 import { canShareWith, shareWith } from '../files/share-with.js';
 import { tr } from '../i18n/i18n.js';
 import { fullEmail, isEmail, lower } from '../lib/text.js';
@@ -16,7 +15,7 @@ import { busy } from '../ui/feedback.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
 import { connectDateField } from './date-field.js';
 import { fieldOf, sourced } from './labels.js';
-import { connectNameField } from './name-hints.js';
+import { birthSurnameHint, connectNameField } from './name-hints.js';
 import { gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const GRAVE_PHOTO_SIZE = 800;
@@ -25,18 +24,12 @@ const NAME_FIELDS = ['first_name', 'last_name'];
 
 const SURNAME_AFTER = { M: tr`Surname after the father`, F: tr`Surname after the mother` };
 
-/** What one click can put in an empty field: { value, source }. */
-const INSERTS = {
-  account: (app, { base }) => {
-    const { me } = app.access;
-    return (!me || me === base.id) && { value: app.store.email, source: tr`My e-mail address` };
-  },
-  birth_name: (_, { values }, parents) => {
-    const { surname, parent } = surnameAfter(parents, values.sex) || {};
-    if (!surname) return null;
-    return { value: surname, source: SURNAME_AFTER[parent.sex] || tr`Surname after the parent` };
-  },
-};
+/** What one click can put in the empty field with the birth surname: { value, source }. */
+function birthNameInsert({ values }, parents) {
+  if (values.birth_name) return null;
+  const { surname, parent } = birthSurnameHint(values, parents) || {};
+  return surname && { value: surname, source: SURNAME_AFTER[parent.sex] || tr`Surname after the parent` };
+}
 
 /** `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
 export function personForm(
@@ -70,13 +63,11 @@ export function personForm(
     $('[data-name]', el).textContent = isNew && !knownName(values) ? tr`New person` : fullName(values);
     if (!newPhotos.photo && !values.photo) drawFace();
   };
-  const insertOf = (field) => !values[field] && INSERTS[field](app, state, parents());
   const drawInserts = () => {
-    for (const button of $$('[data-insert]', el)) {
-      const insert = insertOf(button.dataset.insert);
-      button.hidden = !insert;
-      put(button, insert && sourced(insert.source, insert.value));
-    }
+    const button = $('[data-insert]', el);
+    const insert = birthNameInsert(state, parents());
+    button.hidden = !insert;
+    put(button, insert && sourced(insert.source, insert.value));
     const share = $('[data-share-with]', el);
     const email = lower(values.account);
     if (share) share.hidden = !isEmail(email) || !canShareWith(app, email);
@@ -196,9 +187,9 @@ export function personForm(
     drawInserts,
     setGravePin,
     setText,
-    insert: (field) => {
-      fill(field, insertOf(field).value);
-      focusWithMouse(inputs[field]);
+    insert: () => {
+      fill('birth_name', birthNameInsert(state, parents()).value);
+      focusWithMouse(inputs.birth_name);
     },
     shareWith: () => shareWith(app, lower(values.account)),
     openGraveMap: () =>

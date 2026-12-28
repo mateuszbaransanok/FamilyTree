@@ -1,6 +1,7 @@
 import { tr } from '../i18n/i18n.js';
 import { sheetUrl } from '../sheet/tabs.js';
 import { html } from '../ui/dom.js';
+import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 
 const PLURALS = new Intl.PluralRules('pl');
@@ -10,60 +11,35 @@ const PEOPLE_WORDS = {
   many: tr`people|five or more`,
   other: tr`people|five or more`,
 };
-export const peopleCount = (n) => `${n} ${PEOPLE_WORDS[PLURALS.select(n)]}`;
+const peopleCount = (n) => `${n} ${PEOPLE_WORDS[PLURALS.select(n)]}`;
 
 const hasSharedPeople = (data, index) =>
   data.people.some((p) => p.sources.length > 1 && p.sources.includes(index));
 
 // ---- Icon-only buttons ----
-const tip = (text, file) => html`title="${text}" aria-label="${text}: ${file.name}"`;
+const about = (text, file) => ({ label: `${text}: ${file.name}` });
+const fileButton = (name, text, file, attributes) => iconButton(name, text, attributes, about(text, file));
 
-export const sheetLink = (file, label) =>
-  html`<a
-    class="pill round plain"
-    href="${sheetUrl(file.id)}"
-    target="_blank"
-    rel="noopener"
-    ${tip(label, file)}
-    >${icon('table')}</a
-  >`;
+export const sheetLink = (file, label) => iconLink('table', label, sheetUrl(file.id), about(label, file));
 
-const closeButton = (file) =>
-  html`<button
-    class="pill round plain"
-    data-off="${file.id}"
-    ${tip(tr`Remove from the list. The file stays on Drive`, file)}
-  >
-    ${icon('close')}
-  </button>`;
+const removeButton = (file) =>
+  fileButton('trash', tr`Remove from the list. The file stays on Drive`, file, html`data-off="${file.id}"`);
 
 const issuesButton = (file) =>
-  html`<button
-    class="pill round plain"
-    data-issues="${file.id}"
-    ${tip(tr`Sheet entries to fix (${file.issues.length})`, file)}
-  >
-    ${icon('warn')}
-  </button>`;
+  fileButton('warn', tr`Sheet entries to fix (${file.issues.length})`, file, html`data-issues="${file.id}"`);
 
-function hideButton(file, isOnly) {
-  const label = isOnly
-    ? tr`At least one file has to be visible`
-    : tr`Hide. The file stays on the list, but it is not in the tree`;
-  return html`<button
-    class="pill round plain"
-    data-hide="${file.id}"
-    ${isOnly && html`disabled`}
-    ${tip(label, file)}
-  >
-    ${icon('eye')}
-  </button>`;
-}
+const hideButton = (file, isOnly) =>
+  fileButton(
+    'eye',
+    isOnly
+      ? tr`At least one file has to be visible`
+      : tr`Hide. The file stays on the list, but it is not in the tree`,
+    file,
+    html`data-hide="${file.id}" ${isOnly && html`disabled`}`,
+  );
 
 const showButton = (file) =>
-  html`<button class="pill round plain" data-show="${file.id}" ${tip(tr`Show in the tree again`, file)}>
-    ${icon('eyeOff')}
-  </button>`;
+  fileButton('eyeOff', tr`Show in the tree again`, file, html`data-show="${file.id}"`);
 
 // ---- Rows ----
 const grip = (file) =>
@@ -80,16 +56,16 @@ function fileRow(data, file, isOnly) {
   const index = data.files.indexOf(file);
   const isInTree = index >= 0; // or it will be, once the window is closed
   const isMany = data.files.length > 1;
-  const about = [
+  const notes = [
     peopleCount(file.count),
     file.canEdit ? tr`you can edit` : tr`view only`,
     isMany && isInTree && file.count > 0 && !hasSharedPeople(data, index) && tr`no shared people`,
   ];
   return html`<li data-file="${file.id}">
     ${(isMany || data.hidden.length > 0) && grip(file)}
-    <div><b>${file.name}</b><small>${about.filter(Boolean).join(' · ')}</small></div>
+    <div><b>${file.name}</b><small>${notes.filter(Boolean).join(' · ')}</small></div>
     <span class="tools"
-      >${file.issues.length > 0 && issuesButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, isOnly)}${closeButton(file)}</span
+      >${file.issues.length > 0 && issuesButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, isOnly)}${removeButton(file)}</span
     >
   </li>`;
 }
@@ -99,7 +75,7 @@ const hiddenRow = (file) =>
     ${grip(file)}
     <div><b>${file.name}</b><small>${peopleCount(file.count)} · ${tr`hidden`}</small></div>
     <span class="tools"
-      >${sheetLink(file, tr`Open the Google Sheet`)}${showButton(file)}${closeButton(file)}</span
+      >${sheetLink(file, tr`Open the Google Sheet`)}${showButton(file)}${removeButton(file)}</span
     >
   </li>`;
 
@@ -115,6 +91,6 @@ export const lostRow = (file) =>
   html`<li>
     <div><b>${file.name}</b><small>${file.reason}</small></div>
     <span class="tools"
-      >${!file.invalid && html`<button class="btn small" data-join="${file.id}">Choose on Drive</button>`}${closeButton(file)}</span
+      >${!file.invalid && html`<button class="btn small" data-join="${file.id}">Choose on Drive</button>`}${removeButton(file)}</span
     >
   </li>`;

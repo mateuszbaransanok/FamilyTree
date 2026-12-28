@@ -4,11 +4,14 @@ import { buildIndex } from '../family/family-index.js';
 import { fullName } from '../family/names.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
-import { appError } from '../lib/errors.js';
+import { appError, messageOf } from '../lib/errors.js';
 import { foundPlaces, learnPlaces } from '../map/places.js';
 import { changeCount, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
+import { isDirty } from '../person/draft.js';
+import { drawCardTop } from '../person/entry.js';
 import { renderPanel } from '../person/panel.js';
+import { removedPeople } from '../person/removed-people.js';
 import { confirmSave, writeChanges } from '../person/save.js';
 import { backdrop } from '../tree/backdrop.js';
 import { avatar } from '../ui/avatar.js';
@@ -16,6 +19,7 @@ import { confirmDialog } from '../ui/dialog.js';
 import { $, html, put } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
+import { reach, restorePerson } from './bring-back.js';
 import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { drawLiveTree, homeOf } from './live-tree.js';
@@ -23,7 +27,8 @@ import { reopenWindow, restoreView } from './place.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
 import { recordChanges, startHistory } from './undo.js';
-import { visit } from './visits.js';
+import { endEditVisits, leaveCard, startEditVisits, visit } from './visits.js';
+import { whoAmIDialog } from './who-am-i.js';
 
 const withIndex = (data) => ({ data, ix: buildIndex(data) });
 
@@ -80,7 +85,6 @@ export class App {
       await this.store.init();
       await this.start();
     } catch (error) {
-      console.error(error);
       errorGate(this, error);
     }
   }
@@ -153,14 +157,16 @@ export class App {
   async askToSignOut() {
     const confirmed = await confirmDialog(
       tr`Sign out?`,
-      tr`Signed in as ${this.store.email}. The site will forget your open files and their order, so you will choose them again next time. The sheets stay on Drive.`,
+      tr`Signed in as ${this.store.email}. The site will forget your open files and their order, so you will choose them again next time. The files stay on Drive.`,
       tr`Sign out`,
+      { kind: 'primary' },
     );
     if (confirmed) this.signOut();
   }
 
   // ---- Refreshing ----
-  async reload() {
+  /** `onRead`: runs before anything is drawn. */
+  async reload({ onRead } = {}) {
     const data = await this.store.load();
     this.data = data;
     data.files.forEach(({ places }) => learnPlaces(places));
@@ -168,6 +174,8 @@ export class App {
     this.ix = buildIndex(data);
     this.conflictCounts = conflictCounts(data);
     this.before = this.store.steps.length ? withIndex(this.store.beforeEdits()) : null;
+    this.removed = removedPeople(this.store, data);
+    onRead?.();
     if (!data.people.length) {
       this.tree = this.draft = this.selected = null;
       emptyTreeGate(this);
@@ -190,7 +198,7 @@ export class App {
     const { me, email } = this.access;
     const person = this.ix.byId.get(me);
     const face = person ? avatar(person) : html`<span class="mono">${email[0].toUpperCase()}</span>`;
-    const action = person ? tr`Show me in the tree` : tr`Your account is not linked to anyone in the tree`;
+    const action = person ? tr`Show me in the tree` : tr`Point to yourself in the tree`;
     put($('.account .face', this.root), face);
     put(
       $('.me', this.root),
@@ -202,6 +210,10 @@ export class App {
   current(id) {
     const now = id && this.data.canon(id);
     return this.ix.byId.has(now) ? now : null;
+  }
+
+  restorePerson(id) {
+    return restorePerson(this, id);
   }
 
   refreshTree() {
@@ -241,9 +253,9 @@ export class App {
 
   /** A click on an avatar. A card that is only just appearing must not cover that person. */
   open(clicked) {
-    const id = this.current(clicked);
-    if (!id) return;
-    visit(this, () => {
+    return visit(this, async () => {
+      const id = await reach(this, clicked);
+      if (!id) return;
       const wasHidden = this.panel.hidden;
       this.select(id);
       if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
@@ -267,6 +279,7 @@ export class App {
   startEdit() {
     this.isEditing = true;
     startHistory(this);
+    startEditVisits();
     this.renderPanel();
     this.showChanges();
   }
@@ -279,6 +292,7 @@ export class App {
   drawChanges() {
     if (this.isEditing) recordChanges(this);
     drawEditBar(this.editBar, this);
+    drawCardTop(this.panel, this.isEditing && isDirty(this));
     drawLiveTree(this);
   }
 
@@ -294,13 +308,13 @@ export class App {
       }
       const { elements } = $('form', this.panel);
       const input = error.field === 'files' ? $('[data-files] input', this.panel) : elements[error.field];
-      showError(this.panel, error.message, input);
+      showError(this.panel, messageOf(error), input);
       return false;
     }
   }
 
   async leaving(fn) {
-    if (await this.commit()) await fn();
+    await leaveCard(this, fn);
   }
 
   /** Ends editing without saving. Returns false when the user wants to go back to the unsaved changes. */
@@ -343,14 +357,15 @@ export class App {
     this.draft = null;
     this.isEditing = false;
     await this.reload();
+    await endEditVisits(this);
   }
 
   // ---- Moving around the tree ----
   /** `isNext`: to another place of the same person. On a phone the card would cover it, so it stays closed. */
   goTo(person, options) {
-    const id = this.current(person);
-    if (!id) return;
-    visit(this, () => {
+    return visit(this, async () => {
+      const id = await reach(this, person);
+      if (!id) return;
       if (options?.isNext && !this.isWide) {
         this.closePanel();
         this.tree.select(id);
@@ -372,9 +387,11 @@ export class App {
 
   /** Changes the root and shows that person's card. On a phone the card stays closed. */
   climb(person) {
-    const id = this.current(person);
-    if (!id) return;
-    visit(this, () => {
+    return visit(this, async () => {
+      // Without a card on the screen the removal stays on the list to save.
+      const removed = this.removed.has(person) && person;
+      const id = this.isCardPinned ? await reach(this, person) : this.current(person) || removed;
+      if (!id) return;
       if (this.isCardPinned) this.select(id);
       else this.closePanel();
       this.tree.setFocus(id);
@@ -390,12 +407,8 @@ export class App {
   }
 
   showMe() {
-    const { me, email } = this.access;
+    const { me } = this.access;
     if (me) this.goTo(me, { isNext: true });
-    else
-      toast(
-        tr`No card has the account ${email} yet. Open your card, choose “Edit” and enter this address in the basic details.`,
-        'note',
-      );
+    else whoAmIDialog(this);
   }
 }

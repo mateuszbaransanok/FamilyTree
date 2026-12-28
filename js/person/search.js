@@ -1,8 +1,8 @@
 import { fullName, lifespan } from '../family/names.js';
-import { matcher } from '../lib/text.js';
-import { personLine } from './entry.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
-import { hideOnLeaving, showList } from '../ui/suggestions.js';
+import { personRow } from './entry.js';
+import { findPeople, reasonsFor } from './find-people.js';
+import { html } from '../ui/dom.js';
+import { connectHints } from '../ui/suggestions.js';
 
 const MAX_RESULTS = 8;
 
@@ -12,56 +12,33 @@ export const searchField = (icon, label) =>
     <ul class="dropdown" hidden></ul>
   </div>`;
 
-/** `more(text)`: an extra row below the people. `handlers`: its buttons, which also get the list and `clear`. */
-export function connectSearch(root, { people, onPick, more = () => '', handlers = {} }) {
-  const input = $('input', root);
-  const list = $('ul', root);
-  const hide = () => {
-    list.hidden = true;
+/** `people`: whom to search, `ix`: gives the present index of the family, `isByName`: relatives and places do not count, `more(text)`: an extra row below the people. `handlers`: its buttons, which also get the list and `clear`. */
+export function connectSearch(root, { ix, people, isByName, onPick, more = () => '', handlers = {} }) {
+  const find = (typed) => {
+    if (!typed.trim()) return [];
+    return findPeople(ix(), people(), typed, { isByName }).slice(0, MAX_RESULTS);
   };
+  /** Leaving the field also closes the keyboard on a phone. */
   const clear = () => {
     input.value = '';
     hide();
-  };
-  /** Leaving the field also closes the keyboard on a phone. */
-  const finish = () => {
-    clear();
     input.blur();
   };
-  input.oninput = () => {
-    const text = input.value.trim();
-    if (!text) {
-      hide();
-      return;
-    }
-    const matches = matcher(text);
-    const found = people()
-      .filter((p) => matches(`${fullName(p)} ${p.birth_name} ${lifespan(p)}`))
-      .slice(0, MAX_RESULTS);
-    const rows = found.map(
-      (p) => html`<li><button class="chip" data-id="${p.id}">${personLine(p, lifespan(p))}</button></li>`,
-    );
-    const extra = more(text);
-    const nobody = !extra && html`<li class="muted">No one like that in the tree.</li>`;
-    put(list, [rows.length ? rows : nobody, extra]);
-    showList(list);
-  };
-  input.onkeydown = (event) => {
-    if (event.key === 'Enter') $('button', list)?.click();
-    if (event.key === 'Escape') clear();
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      $('button', list)?.focus();
-    }
-  };
-  onButtons(list, {
-    id: (id) => {
-      finish();
+  const { input, list, hide } = connectHints(root, {
+    find,
+    contentOf: (p) => personRow(p, fullName(p), lifespan(p), ...reasonsFor(ix(), p, input.value)),
+    extra: (typed, found) => {
+      const text = typed.trim();
+      if (!text) return '';
+      return more(text) || (!found.length && html`<li class="muted">No one like that in the tree.</li>`);
+    },
+    isEnterPicking: true,
+    onPick: ({ id }) => {
+      clear();
       onPick(id);
     },
-    ...Object.fromEntries(
-      Object.entries(handlers).map(([name, run]) => [name, (value) => run(value, { list, clear: finish })]),
+    handlers: Object.fromEntries(
+      Object.entries(handlers).map(([name, run]) => [name, (value) => run(value, { list, clear })]),
     ),
   });
-  hideOnLeaving(root, list, hide);
 }

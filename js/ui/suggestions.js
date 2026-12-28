@@ -1,5 +1,5 @@
 // A list that drops down from a field while typing. Arrows go through it, Tab goes on to the next field.
-import { $$, html } from './dom.js';
+import { $, $$, html, onButtons, put } from './dom.js';
 
 const MARGIN = 12;
 const MIN_HEIGHT = 120;
@@ -13,7 +13,7 @@ function fitAboveKeyboard(list) {
   list.style.setProperty('--room', `${Math.max(room, MIN_HEIGHT)}px`);
 }
 
-export function showList(list) {
+function showList(list) {
   list.hidden = false;
   fitAboveKeyboard(list);
 }
@@ -30,14 +30,14 @@ export function hideOnLeaving(root, list, hide) {
 }
 
 /** Closes the list on leaving and lets the keyboard move in it. `onHide` runs when it closes. Returns a function that closes it. */
-export function connectList(root, input, list, onHide = () => {}) {
+function connectList(root, input, list, onHide = () => {}) {
   const hide = () => {
     onHide();
     list.hidden = true;
   };
   hideOnLeaving(root, list, hide);
   root.addEventListener('keydown', (event) => {
-    if (list.hidden) return;
+    if (list.hidden || event.defaultPrevented) return;
     const stops = [input, ...$$('button', list)];
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     const isEnterInField = event.key === 'Enter' && document.activeElement === input;
@@ -50,4 +50,48 @@ export function connectList(root, input, list, onHide = () => {}) {
     event.preventDefault(); // Escape would also close the dialog, and Enter send the form
   });
   return hide;
+}
+
+/**
+ * Suggestions in the list next to the field in `root`. `find(text)`: what to suggest, `contentOf(hint)`: how it looks,
+ * `extra(text, hints)`: something below them, `onPick`: gets the chosen one, `onHide`: runs when the list closes,
+ * `isEnterPicking`: Enter in the field chooses the first one, `handlers`: other buttons of the list.
+ * Returns the field, the list and functions that show and close the list.
+ */
+export function connectHints(root, options) {
+  const { find, contentOf, extra = () => '', onPick, onHide, isEnterPicking, handlers = {} } = options;
+  const input = $('input', root);
+  const list = $('.dropdown', root);
+  let hints = [];
+  const show = () => {
+    hints = find(input.value);
+    const below = extra(input.value, hints);
+    const row = (hint, i) =>
+      html`<li><button type="button" class="chip" data-hint="${i}">${contentOf(hint)}</button></li>`;
+    put(list, [hints.map(row), below]);
+    if (hints.length || below) showList(list);
+    else hide();
+  };
+  if (isEnterPicking)
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      if (list.hidden) show();
+      else $('button', list)?.click();
+    });
+  const hide = connectList(root, input, list, onHide);
+  input.addEventListener('input', show);
+  /** The clicked button may be about to go, and losing the focus closes the list. */
+  const fromField = (run) => (value) => {
+    input.focus();
+    run(value);
+  };
+  onButtons(list, {
+    hint: fromField((i) => {
+      hide();
+      onPick(hints[i]);
+    }),
+    ...Object.fromEntries(Object.entries(handlers).map(([name, run]) => [name, fromField(run)])),
+  });
+  return { input, list, show, hide };
 }

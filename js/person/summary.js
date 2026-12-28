@@ -1,10 +1,9 @@
 // The summary before saving: people one below another, each with what changes.
-import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
-import { avatar } from '../ui/avatar.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { personLine } from './entry.js';
 import { changeList } from './save-notes.js';
 
 /** With more lines than this the details start collapsed. */
@@ -53,7 +52,7 @@ function personSummary(summary, { isOpen, hasOnePlace }) {
   const { name, label } = stateOf(summary);
   return html`<details class="change" ${(isOpen || hasNotes) && html`open`}>
     <summary>
-      ${avatar(person)}<span>${fullName(person)}<small>${label}</small></span>
+      ${personLine(person, label)}
       <i class="state-mark ${isRemoved && 'removed'}">${icon(name)}</i>
     </summary>
     <div>

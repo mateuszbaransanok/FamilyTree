@@ -1,9 +1,9 @@
 // One tree made of the open files. `drive` knows where the files come from.
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
-import { appError } from '../lib/errors.js';
-import { applyStep, replay } from './edits.js';
-import { copyOf, differences, mergeTrees } from './merge.js';
+import { appError, messageOf } from '../lib/errors.js';
+import { applyStep, repeatSteps, replay } from './edits.js';
+import { copyOf, differences, mergeTrees, relationGaps } from './merge.js';
 import { cleanTree, emptyTree } from './tree-format.js';
 import { setAccount } from './work-account.js';
 import { Work } from './work.js';
@@ -117,7 +117,7 @@ export class Store {
         id,
         error,
         name: this.names.get(id) || tr`Chosen file`,
-        reason: error.message,
+        reason: messageOf(error),
         invalid: !!error.invalid,
       }));
     return { files: results.filter((r) => !r.error), failed };
@@ -166,6 +166,7 @@ export class Store {
       hidden: this.resting.map(withoutTree),
       lost: this.lost,
       differences: differences(files, merged),
+      relationGaps: relationGaps(merged),
       copy: (id, i) => copyOf(files, merged, i, id),
       emailIn: (id, i) =>
         files[i].tree.accounts.find((a) => a.person === merged.local[i].get(id))?.email || '',
@@ -249,6 +250,23 @@ export class Store {
     return saved;
   }
 
+  /** The changes that took someone out of the tree, each with the people from just before it. */
+  removals() {
+    return this.steps
+      .filter((step) => step.card.onlyRemove && step.saved === undefined && !this.done.has(step))
+      .map((step) => {
+        step.peopleBefore ??= this.describe(step.before);
+        return { step, before: step.peopleBefore };
+      });
+  }
+
+  /** Takes back one change and leaves the later ones. Throws when they do not fit without it. */
+  takeBack(step) {
+    const at = this.steps.indexOf(step);
+    const { files, steps } = repeatSteps(step.before, this.steps.slice(at + 1));
+    this.restore([...this.steps.slice(0, at), ...steps], files);
+  }
+
   /** Goes back or forward to another moment of editing. */
   restore(steps, files) {
     this.steps = [...steps];
@@ -302,7 +320,7 @@ export class Store {
         if (!saved.size || error.isOutdated) throw error;
         const done = changed.filter(({ id }) => saved.has(id));
         throw appError(
-          tr`Saved only to: ${quoted(done)}. Failed for: ${quoted(waiting.slice(n))}. ${error.message}`,
+          tr`Saved only to: ${quoted(done)}. Failed for: ${quoted(waiting.slice(n))}. ${messageOf(error)}`,
           { isPartial: true },
         );
       }

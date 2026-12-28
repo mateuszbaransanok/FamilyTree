@@ -2,6 +2,7 @@
 import { parseDate, showDate, yearOf } from '../family/dates.js';
 import { lang, tr } from '../i18n/i18n.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
+import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { hideOnLeaving } from '../ui/suggestions.js';
 
@@ -74,12 +75,7 @@ function content(step, state) {
   const chosen = step === 'decades' && date ? `${decadeOf(yearOf(date))}` : date;
   const isChosen = (value) => (step === 'decades' ? value === chosen : !!value && chosen.startsWith(value));
   return html`<div class="calendar-head">
-      ${
-        step !== 'decades' &&
-        html`<button type="button" class="pill round plain" data-earlier aria-label="Back" title="Back">
-          ${icon('back')}
-        </button>`
-      }
+      ${step !== 'decades' && iconButton('back', tr`Back`, html`data-earlier`)}
       <b>${titleOf(step, state)}</b>
     </div>
     <div class="calendar-grid ${step}">
@@ -157,9 +153,7 @@ export function connectDateField(root, { firstYear = () => '', onPick }) {
     },
     pick: (value, _, { detail }) => {
       if (step === 'decades') state.decade = +value;
-      else {
-        take(value);
-      }
+      else take(value);
       step = NEXT[step];
       if (step) draw(detail === 0);
       else finish();

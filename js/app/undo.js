@@ -1,6 +1,7 @@
 // Connects the history of changes with the tree and the card.
-import { copyDraft, isTouched } from '../person/draft.js';
-import { EditHistory } from './edit-history.js';
+import { copyDraft } from '../person/draft.js';
+import { reach } from './bring-back.js';
+import { EditHistory, stateOf } from './edit-history.js';
 import { changedPlaces, showChange } from './show-change.js';
 
 export function startHistory(app) {
@@ -20,16 +21,7 @@ export function followActions(el, app) {
   }
 }
 
-export function recordChanges(app) {
-  const { store, draft, selected } = app;
-  const state = {
-    steps: [...store.steps],
-    files: store.shown,
-    draft: isTouched(draft) ? copyDraft(draft) : null,
-    about: [draft?.id ?? selected].filter(Boolean),
-  };
-  app.history.record(state, app.action);
-}
+export const recordChanges = (app) => app.history.record(stateOf(app), app.action);
 
 /** Shows the state with the person it is about. On a phone the card would cover the tree, so it stays closed. */
 async function show(app, { steps, files, draft, about, between }) {
@@ -40,6 +32,10 @@ async function show(app, { steps, files, draft, about, between }) {
   app.selected = draft?.id ?? about.find(hasPerson) ?? null;
   if (app.isWide) app.panel.hidden = app.isCardClosed = false;
   await app.reload();
+  if (!draft && !app.panel.hidden && app.removed.has(about[0])) {
+    const id = await reach(app, about[0]);
+    if (id) app.select(id);
+  }
   if (app.selected !== before) app.panel.scrollTop = 0;
   if (app.selected) app.bringIntoView(app.selected);
   showChange(app.panel, changedPlaces(between, app.data.canon));

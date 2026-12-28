@@ -1,6 +1,7 @@
 import { numberOf } from '../data/tree-format.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
+import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { isLeaving, saveTargets } from './draft.js';
 
@@ -21,25 +22,14 @@ function targetNote(data, draft, { index, canEdit, hasPerson, id }) {
 function targetAction(data, draft, { id, name, canEdit, hasPerson }) {
   if (data.files.length === 1) return ''; // the button at the end of the card does it
   if (draft.removeFrom.has(id))
-    return html`<button
-      type="button"
-      class="pill round plain"
-      data-restore-file="${id}"
-      aria-label="Restore the person in the file ${name}"
-      title="Restore"
-    >
-      ${icon('undo')}
-    </button>`;
+    return iconButton('undo', tr`Restore`, html`data-restore-file="${id}"`, {
+      label: tr`Restore the person in the file ${name}`,
+    });
   if (draft.link || !hasPerson || !canEdit) return '';
-  return html`<button
-    type="button"
-    class="pill round plain delete"
-    data-remove-file="${id}"
-    aria-label="Remove the person from file ${name}"
-    title="Remove the person from this file"
-  >
-    ${icon('trash')}
-  </button>`;
+  return iconButton('trash', tr`Remove the person from this file`, html`data-remove-file="${id}"`, {
+    label: tr`Remove the person from file ${name}`,
+    className: 'delete',
+  });
 }
 
 function targetMark(data, draft, { id, index, canEdit }) {
@@ -77,7 +67,7 @@ const targetGroup = (data, draft, title, targets) =>
   </div>`;
 
 const sameEntryHelp = html`<details>
-  <summary>How does the site know it is the same person?</summary>
+  <summary>How do we know it is the same person?</summary>
   <p class="hint">It joins entries from different files when they have:</p>
   <ul class="plain hint">
     <li>the same e-mail address, or</li>
@@ -106,8 +96,7 @@ export function filesSection(data, draft) {
     ${
       canLink &&
       html`<button type="button" class="chip add" data-link>
-        <i>${icon('link')}</i
-        ><span
+        <span
           >Link to another entry of this person<small>When the same person is in the tree twice</small></span
         >
       </button>`
@@ -119,7 +108,7 @@ export function filesSection(data, draft) {
 export function removalSection(data, draft) {
   if (draft.link) return '';
   if (!isLeaving(data, draft))
-    return html`<button type="button" class="btn danger" data-remove-person>
+    return html`<button type="button" class="btn danger" data-remove-everywhere>
       ${icon('trash')}<span>Remove person</span>
     </button>`;
   const staysIn = saveTargets(data, draft.base).filter((target) => target.hasPerson && !target.canEdit);
@@ -130,7 +119,7 @@ export function removalSection(data, draft) {
           : tr`After saving, this person will disappear from the tree together with their relations.`
       }
     </p>
-    <button type="button" class="btn" data-restore-person>
-      ${icon('undo')}<span>Restore person</span>
+    <button type="button" class="btn" data-restore-everywhere>
+      ${icon('undo')}<span>Restore the person</span>
     </button>`;
 }

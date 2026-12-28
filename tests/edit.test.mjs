@@ -73,8 +73,9 @@ test('a person only in a view-only file cannot be changed, but a relative from t
     [[`n3-${mine}`], [0, 1, 2]],
   );
   assert.deepEqual([tab(cousin, 'people'), tab(wife, 'people')], before);
+  const ewa = await who(s, 'Ewa');
   await assert.rejects(
-    save(s, `n3-${mine}`, { ops: [{ op: 'parentKind', relation: 'parent', x: `n2-${mine}`, kind: 'step' }] }),
+    save(s, `n3-${mine}`, { ops: [{ op: 'parentKind', relation: 'parent', x: ewa, kind: 'step' }] }),
     /Ask its owner/,
   );
 });

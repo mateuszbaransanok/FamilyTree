@@ -1,4 +1,4 @@
-/* Screens before the tree: sign-in, choosing files, "Who are you". */
+/* Screens before the tree: sign-in, choosing files and an empty tree. */
 .gate {
   display: grid;
   gap: 20px;

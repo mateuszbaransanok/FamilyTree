@@ -189,6 +189,7 @@ export function renderShell(app) {
   // Never settles, because the page is about to go away.
   refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));
   connectSearch($('.find'), {
+    ix: () => app.ix,
     people: () => [...app.ix.byId.values()],
     onPick: (id) => app.leaving(() => app.goTo(id)),
   });

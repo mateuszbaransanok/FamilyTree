@@ -1,4 +1,4 @@
-import { FIELD_NAMES, copyField, equal, isMoreExact, lacks, valueOf } from '../data/fields.js';
+import { FIELD_NAMES, copyField, equal, fillFrom, isMoreExact } from '../data/fields.js';
 import { surnameOf } from '../data/match.js';
 import { joinNotes } from '../data/tree-format.js';
 import { unique } from '../lib/collections.js';
@@ -17,10 +17,7 @@ function mergedCard(data, p, q, hasSharedFile) {
     sources: unique([...p.sources, ...q.sources]).sort((a, b) => a - b),
     home: Math.min(p.home, q.home),
   };
-  for (const field of FIELD_NAMES) {
-    const other = valueOf(q, field);
-    if (other && lacks(field, other, valueOf(p, field))) copyField(card, q, field);
-  }
+  fillFrom(card, p, q);
   if (hasSharedFile) card.bio = joinNotes(p.bio, q.bio);
   const fixed = [p, q].find((x) => x.sources.some((i) => !data.files[i].canEdit));
   const hadBirthName = !!card.birth_name;

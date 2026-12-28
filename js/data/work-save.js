@@ -1,8 +1,11 @@
+import { pairKey, parentKey, relationKey } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { isEmail, lower } from '../lib/text.js';
+import { numberOf } from './tree-format.js';
 import { setAccount } from './work-account.js';
 import { copyTo } from './work-copy.js';
 import { addRelative, copyRelations, removeRelation, setParentKind, setPartner } from './work-relations.js';
+import { keepFamily } from './work-separate.js';
 
 /** `at`: files with this person to save in, `add`: files to add them to, `skip`: files to leave unchanged. */
 function chooseFiles(work, id, fileIds) {
@@ -50,7 +53,25 @@ function saveRelations(work, id, ops, at, skip) {
       const [parent, child] = op.relation === 'parent' ? [op.x, id] : [id, op.x];
       setParentKind(work, parent, child, op.kind, skip);
     } else if (op.op === 'unlink') removeRelation(work, op.relation, id, op.x, skip);
+    else if (op.op === 'keep') keepRelation(work, id, op, at);
     else saveNewRelative(work, id, op, at);
+  }
+}
+
+/** The relationship as the tree shows it, also in the chosen files that lack it. */
+const keepRelation = (work, id, { relation, x }, at) => {
+  const key = relationKey(relation, work.canon(id), work.canon(x));
+  const isIt = (a, b) => (relation === 'partner' ? pairKey(a, b) : parentKey(a, b)) === key;
+  at.filter((i) => work.isIn(i, id) && work.isIn(i, x)).forEach((i) => copyRelations(work, i, isIt));
+};
+
+/** People written into a file for the sake of one relationship get the others they have with those already there, so that the files agree. Those of `id`, whose card it is, are already settled. */
+function connectPlaced(work, id, placed) {
+  for (const { id: added, file } of placed) {
+    const i = work.fileIndex(file);
+    const person = work.canon(added);
+    const isOther = (x) => x !== work.canon(id) && work.isIn(i, x);
+    copyRelations(work, i, (a, b) => [a, b].includes(person) && isOther(a) && isOther(b));
   }
 }
 
@@ -62,8 +83,8 @@ export function createPerson(work, { create: person, file }) {
   return work.canon(id);
 }
 
-/** Saves the card in `files`, or without them in the file the person lives in. */
-export function saveCard(work, personId, card) {
+/** Saves the card in `files`, or without them in the file the person lives in. `leaving`: files they will be removed from next. */
+export function saveCard(work, personId, card, leaving = []) {
   const { patch = {}, account, ops = [], files } = card;
   const chosen = chooseFiles(work, personId, files);
   const { add, skip } = chosen;
@@ -75,10 +96,17 @@ export function saveCard(work, personId, card) {
     id = work.canon(id);
     if (hasPatch) work.patch(i, id, patch);
   }
+  const createdBefore = work.created.length;
   const at = [...chosen.at, ...add].sort((a, b) => a - b);
   if (account != null) saveAccount(work, id, account, at, skip);
+  const separated = hasPatch || account != null ? keepFamily(work, id, at, leaving) : undefined;
   saveRelations(work, id, ops, at, skip);
-  return work.canon(id);
+  connectPlaced(
+    work,
+    id,
+    work.created.slice(createdBefore).filter((entry) => entry.source),
+  );
+  return separated ?? work.canon(id);
 }
 
 /** Removes people from one file together with their relationships there. */
@@ -86,6 +114,7 @@ export function removeEntries(work, i, ids) {
   const gone = new Set(ids.map((id) => work.copy(i, id)?.id).filter(Boolean));
   if (!gone.size) return;
   const tree = work.edit(i);
+  tree.last = Math.max(tree.last, ...[...gone].map((id) => numberOf(id) || 0)); // the next new person must not get their ID
   tree.people = tree.people.filter((p) => !gone.has(p.id));
   tree.parentChild = tree.parentChild.filter((l) => !gone.has(l.parent_id) && !gone.has(l.child_id));
   tree.partnerships = tree.partnerships.filter((l) => !gone.has(l.a_id) && !gone.has(l.b_id));

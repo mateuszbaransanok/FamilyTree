@@ -1,7 +1,7 @@
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
+import { iconButton } from '../ui/icon-button.js';
 import { conflictChoice } from './conflict-choice.js';
 import { fromFiles, namesOf } from './conflicts.js';
 import { closeButton, entryLine } from './entry.js';
@@ -39,12 +39,10 @@ function linkSection(app, { link }) {
       <li>
         <span class="chip">${entryLine(app, app.ix.byId.get(link.id))}</span>
         <button type="button" class="pill" data-link>Change</button>
-        <button type="button" class="pill round plain" data-unlink aria-label="Undo link" title="Undo link">
-          ${icon('close')}
-        </button>
+        ${iconButton('close', tr`Undo link`, html`data-unlink`)}
       </li>
     </ul>
-    <p class="hint">${hint} They will be joined when you close this card or click someone else.</p>
+    <p class="hint">${hint} They will be joined when you accept the changes or click someone else.</p>
   </section>`;
 }
 

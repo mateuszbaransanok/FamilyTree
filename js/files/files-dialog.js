@@ -29,11 +29,10 @@ const content = (data, ids, hidden) =>
       ${fileRows(data, ids, hidden)} ${data.lost.map(lostRow)}
     </ul>
     <div class="actions">
-      <button class="btn" data-pick>Add from Drive</button>
-      <button class="btn" data-new>Create a new file</button>
       <button class="btn" data-share>Share</button>
-      ${canModify(data, hidden) && html`<button class="btn" data-modify>Modify</button>`}
-      <button class="btn primary" data-close>Done</button>
+      ${canModify(data, hidden) && html`<button class="btn" data-modify>Move people</button>`}
+      <button class="btn" data-new>Create a new file</button>
+      <button class="btn" data-pick>Add from Drive</button>
     </div>`;
 
 /** The file may have been shared in the meantime. Being offline or signed out is not the same as having no access. */
@@ -132,9 +131,12 @@ export function filesDialog(app) {
           );
       }),
     new: () =>
-      newFileDialog(async (name) => {
-        await during(tr`Creating the file…`, async () => add([await store.create(name)]));
-        toast(tr`Created. Add people with “Modify” or while editing a card.`);
+      newFileDialog({
+        create: (name) => during(tr`Creating the file…`, () => store.create(name)),
+        onCreated: async (id) => {
+          await adding([id]);
+          toast(tr`Created. Add people with “Move people” or while editing a card.`);
+        },
       }),
   });
   el.addEventListener('close', () => {

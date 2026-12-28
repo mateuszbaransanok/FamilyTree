@@ -5,10 +5,10 @@ import { showDate } from '../family/dates.js';
 import { COUPLE_KINDS, kindsOf } from '../family/kinds.js';
 import { fullName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { spotsOf } from './conflicts.js';
+import { fileNames, spotsOf } from './conflicts.js';
 import { newTargets, saveTargets } from './draft.js';
 import { LABELS, SEX_WORDS, showValue } from './labels.js';
-import { RELATIONS, kindOf, relationWord, splitRelationId } from './relations.js';
+import { RELATIONS, filesWithout, kindOf, relationWord, splitRelationId } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 const COMPARED = [
@@ -135,6 +135,26 @@ function changedKinds({ ix }, draft) {
     });
 }
 
+/** Written to the ticked files that lack them. */
+const keptRelations = ({ ix, data }, draft) =>
+  [...draft.keptRelations]
+    .filter((key) => !draft.removedRelations.has(key))
+    .flatMap((key) => {
+      const [relation, x] = splitRelationId(key);
+      const files = filesWithout(data, draft.id, relation, x).filter((file) =>
+        draft.saveTo.has(data.files[file].id),
+      );
+      const { word } = RELATIONS[relation];
+      return files.length
+        ? {
+            op: { op: 'keep', relation, x },
+            line: added(
+              tr`Relation added to: ${fileNames(data, files)} (${word}): ${fullName(ix.byId.get(x))}`,
+            ),
+          }
+        : [];
+    });
+
 /** What was entered about a new person. */
 export function newPersonLines(person) {
   const isListed = (key) => person[key] && !(key === 'deceased' && person.death_date);
@@ -189,6 +209,7 @@ export function collectChanges(app, draft) {
     ...removedRelations(app, draft),
     ...restoredRelations(app, draft),
     ...changedKinds(app, draft),
+    ...keptRelations(app, draft),
   ];
   return {
     card: {

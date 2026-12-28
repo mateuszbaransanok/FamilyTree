@@ -4,6 +4,7 @@ import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
 import { isDirty } from './draft.js';
+import { LABELS } from './labels.js';
 import { linkNote, saveNote, savedIn } from './save-notes.js';
 
 function removal(app, draft) {
@@ -63,6 +64,19 @@ export function commitRelative(app, id, relative, saveTo) {
   };
   app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files: [...saveTo] }, info);
   if (!existing) nameCreated(store, info);
+}
+
+/** Writes the account on this card, in every file of theirs that may be edited. */
+export function commitAccount(app, p, account) {
+  const { store, data } = app;
+  const saveTo = new Set(p.sources.filter((i) => data.files[i].canEdit).map((i) => data.files[i].id));
+  const info = {
+    person: p,
+    lines: [{ label: LABELS.account, from: app.access.accounts[p.id] || '', to: account }],
+    note: saveNote(app, p, {}, { saveTo, removeFrom: new Set() }, account),
+    files: savedIn(data, p, saveTo),
+  };
+  return store.edit(p.id, { base: p, account, files: [...saveTo] }, info);
 }
 
 export function commitNewPerson({ store, data }, person, file) {

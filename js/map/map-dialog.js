@@ -176,7 +176,9 @@ export async function mapDialog(ix, { onPerson, state = {} }) {
   });
   let towns = [];
   connectSearch($('.map-box > .find', el), {
+    ix: () => ix,
     people: () => visible().map(({ p }) => p),
+    isByName: true, // the name of a place means the place itself, which the row below looks for
     onPick: showPerson,
     more: (text) =>
       !!townQuery(text) &&

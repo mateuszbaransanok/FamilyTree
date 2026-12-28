@@ -49,7 +49,7 @@ export class DriveFiles extends GoogleClient {
     const url = `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=name,trashed,mimeType,capabilities(canEdit,canShare)`;
     const about = await this.call(url);
     const { name, trashed, mimeType, capabilities } = about;
-    if (trashed) throw appError(tr`This file is in the Google Drive bin.`, { missing: true, trashed: true });
+    if (trashed) throw appError(tr`This file is in the Google Drive bin.`, { missing: true });
     if (mimeType !== SHEET_MIME)
       throw appError(
         tr`This file is not a Google Sheet. Open the Excel file in Google Sheets and choose File > Save as Google Sheets.`,

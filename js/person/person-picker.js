@@ -1,9 +1,9 @@
 // Choosing a person already in the tree: a search field with a list below it. The chosen person takes the place of both.
 import { nameWithYears } from '../family/names.js';
-import { avatar } from '../ui/avatar.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { aboutPerson, findPeople } from './find-people.js';
+import { personRow } from './entry.js';
+import { aboutPerson, findPeople, reasonsFor } from './find-people.js';
 
 const MAX_RESULTS = 60;
 
@@ -27,12 +27,11 @@ export function connectPicker(root, { ix, people, extraOf = () => '', onPick }) 
   const [input, list, search, chosen] = ['[data-query]', '.people', '[data-search]', '[data-chosen]'].map(
     (selector) => $(selector, root),
   );
-  const line = (p) =>
-    html`${avatar(p)}<span
-        >${nameWithYears(p)}<small>${aboutPerson(ix, p)}</small>${
-          extraOf(p) && html`<small>${extraOf(p)}</small>`
-        }</span
-      >`;
+  const line = (p) => {
+    const about = aboutPerson(ix, p);
+    const places = reasonsFor(ix, p, input.value).filter((reason) => reason !== about);
+    return personRow(p, nameWithYears(p), about, ...places, extraOf(p));
+  };
   const row = (p) => html`<li><button type="button" class="chip" data-id="${p.id}">${line(p)}</button></li>`;
 
   const draw = () => {

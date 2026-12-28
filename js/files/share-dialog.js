@@ -32,7 +32,7 @@ const content = (files, ticked) =>
     <div data-public hidden></div>
     <form novalidate>
       <fieldset class="box">
-        <legend>Sheets</legend>
+        <legend>Files</legend>
         ${files.map((file) => fileCheck(file, ticked.includes(file)))}
       </fieldset>
       <div class="add-person">
@@ -45,7 +45,6 @@ const content = (files, ticked) =>
         <textarea name="message" rows="16" maxlength="1500" aria-label="Text of the invitation"></textarea>
       </details>
       <div class="actions">
-        <button type="button" class="btn" data-close>Close</button>
         <button class="btn primary" data-send>Share</button>
       </div>
     </form>`;
@@ -74,6 +73,7 @@ const confirmClosing = (file) =>
     tr`Turn off link access?`,
     tr`Only people with access will open the file “${file.name}”.`,
     tr`Turn off`,
+    { kind: 'primary' },
   );
 
 const confirmSending = (people, files) =>
@@ -158,12 +158,16 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
 
   // ---- New people ----
   let suggested = '';
+  /** There has to be a file and someone to share it with. */
+  const drawSend = () => {
+    const isAnyone = people.pending().length > 0 || !!field.value.trim();
+    $('[data-send]', form).disabled = !ticked().length || !isAnyone;
+  };
   /** The letter follows the choices until someone writes their own text. */
   function drawForm() {
     const pending = people.pending();
     const count = pending.length;
-    $('[data-send]', form).disabled = !ticked().length;
-    $('[data-close]', form).textContent = count ? tr`Cancel` : tr`Close`;
+    drawSend();
     $('[data-send]', form).textContent = tr`Share` + (count ? ` (${count})` : '');
     if (!ticked().length || (message.value.trim() && message.value !== suggested)) return;
     const roles = count ? pending.map(({ role }) => role) : [newRole.value];
@@ -173,7 +177,7 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
     if (people.peopleOf(id).length) people.addPeopleOf(id);
     else
       toast(
-        tr`Everyone from “${name}” already has access to the ticked sheets or is waiting on the list.`,
+        tr`Everyone from “${name}” already has access to the ticked files or is waiting on the list.`,
         'note',
       );
   };
@@ -204,14 +208,20 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
         .filter((address) => people.canAdd(address))
         .map((address) => ({ email: address, name: nameOf(data.accounts.get(address)) })),
     }),
-    onPick: (hint) => (hint.id ? addFile(hint) : people.add([hint.email], newRole.value)),
+    onPick: (hint) => {
+      if (hint.id) addFile(hint);
+      else people.add([hint.email], newRole.value);
+      drawSend();
+    },
   });
+  field.addEventListener('input', drawSend);
   form.onchange = ({ target }) => (target.name === 'file' ? people.update() : drawForm());
   form.onkeydown = (event) => {
     const isTyping = event.target.matches('input:not([type=radio], [type=checkbox])');
     if (event.key !== 'Enter' || event.isComposing || !isTyping) return;
     event.preventDefault(); // Enter only puts the person on the list
     if (event.target === field) addTyped();
+    drawSend();
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -219,6 +229,7 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
     const pending = people.pending();
     const chosen = ticked();
     if (!pending.length) {
+      drawSend();
       toast(tr`Add someone’s address first.`, 'note');
       return;
     }
@@ -234,6 +245,7 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
         await refresh();
       }
     });
+    drawSend(); // `busy` has turned the button on
   };
 
   onButtons(publicFiles, {

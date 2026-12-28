@@ -15,8 +15,8 @@ export const peoplePool = (people, { noteOf, warningOf }) =>
         name="find"
         type="search"
         autocomplete="off"
-        placeholder="Surname or file"
-        aria-label="Surname or file"
+        placeholder="Name, year or file"
+        aria-label="Name, year or file"
       />
       <label class="switch branch-switch"><input type="checkbox" name="branch" />Together with family</label>
     </div>
@@ -62,6 +62,7 @@ export function connectPool(form, { branchOf, nameOf, onChange }) {
     onChange(chosen());
   };
 
+  /** Only what the list shows counts, unlike in other searches: everyone found can be ticked at once, and then removed. */
   find.oninput = () => {
     const matches = matcher(find.value);
     boxes.forEach((box) => {

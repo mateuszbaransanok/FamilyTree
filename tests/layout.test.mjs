@@ -2,6 +2,7 @@ import test from 'node:test';
 import { nextPlace } from '../js/tree/places.js';
 import assert from 'node:assert/strict';
 import { ourTree } from './helpers/families.js';
+import { assertNoOverlap } from './helpers/layout.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { relations } from '../js/family/kin.js';
 import { lastOpen, nextClosed } from '../js/tree/folding.js';
@@ -9,16 +10,6 @@ import { PAD, TILE, layout, personX } from '../js/tree/layout.js';
 
 const data = ourTree();
 const ix = buildIndex(data);
-function assertNoOverlap(L) {
-  for (const a of L.nodes)
-    for (const b of L.nodes)
-      if (a !== b)
-        assert.ok(
-          Math.abs(a.x - b.x) >= (a.cw + b.cw) / 2 || a.y + a.h <= b.y || b.y + b.h <= a.y,
-          `${a.key} overlaps ${b.key}`,
-        );
-  assert.equal(new Set(L.nodes.map((n) => n.key)).size, L.nodes.length, 'unique keys');
-}
 
 test('cards do not overlap, for every person and every level of expanding', () => {
   for (const id of ix.byId.keys())

@@ -3,10 +3,13 @@ import { earlierSurname } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { unique } from '../lib/collections.js';
 import { fold, matcher } from '../lib/text.js';
 
 /** How many years younger than the first person the other one usually is: [least, most]. */
 const AGE_GAPS = { child: [12, 75], partner: [-30, 30], parent: [-75, -12] };
+
+const wordsOf = (query) => fold(query).split(' ').filter(Boolean);
 
 const firstNames = (ix, ids) =>
   ids.map((id) => ix.byId.get(id).first_name || fullName(ix.byId.get(id))).join(', ');
@@ -40,9 +43,21 @@ export function likelyFirst(people, anchor, relation) {
   return [...people].sort((a, b) => rank.get(a) - rank.get(b) || byName(a, b));
 }
 
-/** Names that start with the typed words go first, then other matches, then matches by relatives and places. */
-export function findPeople(ix, people, query) {
-  const words = fold(query).split(' ').filter(Boolean);
+const placesOf = (p) => unique([p.birth_place, p.address].filter(Boolean)).join(' · ');
+
+/** The relatives and places that make this person fit the query, when the name and years on the list do not show it by themselves. */
+export function reasonsFor(ix, p, query) {
+  if (matcher(query)(nameWithYears(p))) return [];
+  const words = wordsOf(query);
+  return [aboutPerson(ix, p), placesOf(p)].filter((text) => words.some((word) => fold(text).includes(word)));
+}
+
+/**
+ * Names that start with the typed words go first, then other matches, then matches by relatives and places.
+ * `isByName`: only the name and years count.
+ */
+export function findPeople(ix, people, query, { isByName = false } = {}) {
+  const words = wordsOf(query);
   if (!words.length) return people;
   const matches = matcher(query);
   const rankOf = (p) => {
@@ -51,7 +66,7 @@ export function findPeople(ix, people, query) {
       const parts = fold(names).split(/[ (]/);
       return words.every((word) => parts.some((part) => part.startsWith(word))) ? 0 : 1;
     }
-    return matches(`${names} ${aboutPerson(ix, p)} ${p.birth_place} ${p.address}`) ? 2 : 3;
+    return !isByName && matches(`${names} ${aboutPerson(ix, p)} ${placesOf(p)}`) ? 2 : 3;
   };
   return people
     .map((p) => ({ p, rank: rankOf(p) }))

@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { newFileDialog } from '../files/new-file-dialog.js';
 import { pickFiles } from '../files/pick-files.js';
 import { tr } from '../i18n/i18n.js';
+import { messageOf } from '../lib/errors.js';
 import { relativeDialog } from '../person/relative-dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
@@ -63,9 +64,9 @@ const pickAndOpen = (app, button) =>
 
 /** Where to take the tree from. */
 export function filesGate(app) {
-  const create = async (name) => {
-    const id = await during(tr`Creating the file…`, () => app.store.create(name), { isWhole: true });
-    await app.openTree([id]);
+  const newFile = {
+    create: (name) => during(tr`Creating the file…`, () => app.store.create(name), { isWhole: true }),
+    onCreated: (id) => app.openTree([id]),
   };
   showGate(
     app,
@@ -82,7 +83,7 @@ export function filesGate(app) {
       </div>`,
     {
       pick: (_, button) => pickAndOpen(app, button),
-      new: () => newFileDialog(create),
+      new: () => newFileDialog(newFile),
       out: () => app.signOut(),
     },
   );
@@ -125,7 +126,7 @@ export function errorGate(app, error) {
   showGate(
     app,
     tr`The tree could not be loaded`,
-    html`<p>${error.message}</p>
+    html`<p>${messageOf(error)}</p>
       <button class="btn primary" data-again>Try again</button>`,
     { again: () => location.reload() },
   );

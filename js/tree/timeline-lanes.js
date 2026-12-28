@@ -29,6 +29,13 @@ export function laneFrom(lanes, place) {
   return low;
 }
 
+/** The lane closest to a place, among those between two others. Without any, the place itself. */
+export function closestLane(lanes, place, low, high) {
+  const inside = lanes.filter((lane) => lane >= low - 0.01 && lane <= high + 0.01);
+  if (!inside.length) return place;
+  return inside.reduce((best, lane) => (Math.abs(lane - place) < Math.abs(best - place) ? lane : best));
+}
+
 /** The straight pieces of a line. Axis 0 is horizontal, 1 is vertical, and `at` is the place on the other one. */
 const piecesOf = (points) =>
   points.slice(1).map((b, i) => {

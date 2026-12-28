@@ -3,6 +3,7 @@ import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, onDoubleClick, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
+import { ageWarnings } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
 import {
@@ -38,11 +39,19 @@ export function renderEdit(el, app) {
     redraw($('[data-files]', el), filesSection(app.data, draft));
     redraw($('[data-removal]', el), removalSection(app.data, draft));
   };
-  const drawRelations = () =>
+  const drawAges = () => {
+    const warnings = ageWarnings(ix, id, draft);
+    const box = $('[data-ages]', el);
+    box.hidden = !warnings.length;
+    put(box, warnings);
+  };
+  const drawRelations = () => {
     redraw(
       $('[data-relations]', el),
       Object.keys(RELATIONS).map((relation) => relationEditor(app, draft, relation)),
     );
+    drawAges();
+  };
   const isTaken = (field, value) => {
     if (field !== 'account' && !resolved.has(field)) return false;
     const now = field === 'grave_pin' ? valueOf(values, field) : values[inputOf(field)];
@@ -72,6 +81,7 @@ export function renderEdit(el, app) {
     onChange: (field) => {
       hideError();
       unresolve(field);
+      drawAges();
       app.showChanges();
     },
     onSelect: ({ value, checked, dataset: { saveTo, kind } }) => {
@@ -80,6 +90,7 @@ export function renderEdit(el, app) {
       if (checked) draft.saveTo.add(saveTo);
       else draft.saveTo.delete(saveTo);
       drawFiles();
+      drawRelations();
     },
   });
   const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = fields;
@@ -102,6 +113,7 @@ export function renderEdit(el, app) {
     fields.drawInserts();
     if (field !== 'account') resolved.add(field);
     drawChoices();
+    drawAges();
   };
 
   // ---- Relationships ----
@@ -146,6 +158,7 @@ export function renderEdit(el, app) {
       );
     else {
       removedRelations.add(key);
+      draft.keptRelations.delete(key);
       drawRelations();
     }
   };
@@ -173,35 +186,47 @@ export function renderEdit(el, app) {
   // ---- Events ----
   onButtons(el, {
     close: () => app.leaving(() => app.closeCard()),
+    accept: async () => {
+      if (await app.commit()) $('.card-top > button', app.panel)?.focus();
+    },
     take: takeValue,
     takeKind: (value) => {
       const [relation, other, kind] = value.split(' ');
       draft.changedKinds.set(`${relation} ${other}`, kind);
       drawRelations();
     },
+    keepRelation: (key) => {
+      if (!draft.keptRelations.delete(key)) draft.keptRelations.add(key);
+      drawRelations();
+    },
     removeFile: (file) => {
       draft.removeFrom.add(file);
       draft.saveTo.delete(file);
       drawFiles();
+      drawRelations();
     },
     restoreFile: (file) => {
       draft.removeFrom.delete(file);
       draft.saveTo.add(file);
       drawFiles();
+      drawRelations();
     },
-    removePerson: () => {
+    removeEverywhere: () => {
       removeEverywhere(app.data, draft);
       drawFiles();
+      drawRelations();
     },
-    restorePerson: () => {
+    restoreEverywhere: () => {
       restoreEverywhere(draft);
       drawFiles();
+      drawRelations();
     },
     add: addRelative,
     go: onDoubleClick((other) => app.leaving(() => app.goTo(other))),
     insert: fields.insert,
     shareWith: fields.shareWith,
     toggleRelation,
+    restorePerson: (other) => app.leaving(() => app.restorePerson(other)),
     gravePin: openGraveMap,
     link: () => linkDialog(app, ix.byId.get(id), (twin) => replaceDraft(linkedDraft(app, draft, twin))),
     unlink: () => replaceDraft(unlinkedDraft(draft)),

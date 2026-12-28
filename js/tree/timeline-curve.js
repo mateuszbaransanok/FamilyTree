@@ -1,6 +1,4 @@
 // The shapes of the lines on the timeline: a soft curve between two partners, and rounded corners for all the rest.
-const DASH = 14; // from one dash to the next, as in css/tree.css
-const STEPS = 24;
 const HALVINGS = 50; // enough for an exact place on the curve
 
 const at = ([p0, p1, p2, p3], t) => {
@@ -13,24 +11,10 @@ export function curve(start, end) {
   const middle = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
   const xs = [start[0], middle[0], middle[0], end[0]];
   const ys = [start[1], start[1], end[1], end[1]];
-
-  // Drawn from the middle to both sides, so that the dashes are the same distance from both cards.
-  const half = ([x, y]) => {
-    const near = [(3 * middle[0] + x) / 4, (middle[1] + y) / 2];
-    return `M${middle.join(' ')}C${near.join(' ')} ${(middle[0] + x) / 2} ${y} ${x} ${y}`;
-  };
-  let length = 0;
-  for (let i = 1; i <= STEPS; i++) {
-    const [a, b] = [(i - 1) / STEPS, i / STEPS];
-    length += Math.hypot(at(xs, b) - at(xs, a), at(ys, b) - at(ys, a));
-  }
-  const dashes = Math.max(1, Math.round(length / 2 / DASH - 0.5));
   return {
     /** The corners the curve cuts. */
     points: [start, [middle[0], start[1]], [middle[0], end[1]], end],
-    d: half(start) + half(end),
-    /** For the `pathLength` attribute: whole dashes, and half a space at each card. */
-    length: 2 * DASH * (dashes + 0.5),
+    d: `M${start.join(' ')}C${middle[0]} ${start[1]} ${middle[0]} ${end[1]} ${end.join(' ')}`,
     middle: { x: middle[0], y: middle[1] },
     /** The height of the curve at a place between the cards. */
     heightAt(x) {

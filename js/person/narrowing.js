@@ -69,6 +69,7 @@ export function connectNarrowing(root, ix, choice, { onChange, options = {} }) {
     },
   });
   connectSearch($('.find', root), {
+    ix: () => ix,
     people: () => [...ix.byId.values()].filter(({ id }) => !choice.chosen.includes(id)),
     onPick: (id) => {
       choice.chosen = [...choice.chosen, id];

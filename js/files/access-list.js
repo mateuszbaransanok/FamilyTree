@@ -5,6 +5,7 @@ import { lower, matcher } from '../lib/text.js';
 import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
 import { smallSwitch } from '../ui/form.js';
+import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { ACCESS_OPTIONS, ROLE_OPTIONS } from './roles.js';
 
@@ -27,7 +28,7 @@ export function peopleWithAccess(list) {
 }
 
 /** People who cannot open some of the files `ids` yet. */
-export const withoutAccess = (people, ids) =>
+const withoutAccess = (people, ids) =>
   people.filter(({ files }) => files.some(({ file, role }) => !role && ids.includes(file.id)));
 
 /** Everyone with access to the file `from` who lacks some of the files `ids`, with what they can do in that file. */
@@ -56,17 +57,9 @@ const fileRow = (email, { file, role }) =>
 /** Someone who gets the invitation together with the others. `isKnown`: they already have access to another file. */
 const pendingRow = ({ email, role, isKnown }) =>
   html`<div class="pending" data-pending="${email}">
-    <span><b>${email}</b><small>${isKnown ? tr`more sheets, to be sent` : tr`to be sent`}</small></span>
+    <span><b>${email}</b><small>${isKnown ? tr`more files, to be sent` : tr`to be sent`}</small></span>
     ${smallSwitch(`pending ${email}`, tr`They can`, ROLE_OPTIONS, role)}
-    <button
-      type="button"
-      class="pill round plain"
-      data-drop="${email}"
-      aria-label="Remove from the list: ${email}"
-      title="Remove from the list"
-    >
-      ${icon('close')}
-    </button>
+    ${iconButton('trash', tr`Remove from the list`, html`data-drop="${email}"`, { label: tr`Remove from the list: ${email}` })}
   </div>`;
 
 const personRow = ({ email, files }, isOpen) =>

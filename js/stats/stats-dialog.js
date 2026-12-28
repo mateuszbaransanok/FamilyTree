@@ -1,10 +1,9 @@
 // Family statistics: whom they are about, what is compared, and the charts below. Everything is counted in the browser.
-import { fullName } from '../family/names.js';
 import { lang, tr } from '../i18n/i18n.js';
 import { number, years } from '../i18n/years.js';
+import { personLine } from '../person/entry.js';
 import { connectNarrowing, narrowingFields, segments, startingChoice } from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
-import { avatar } from '../ui/avatar.js';
 import { dialog } from '../ui/dialog.js';
 import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -97,16 +96,16 @@ const drawCard = ({ title, about, figures, chart }, i) =>
   </section>`;
 
 const personButton = (p) =>
-  html`<button type="button" class="chip" data-person="${p.id}">
-    ${avatar(p)}<span>${fullName(p)}</span>
-  </button>`;
+  html`<button type="button" class="chip" data-person="${p.id}">${personLine(p)}</button>`;
 
 function listOf(ix, { name, entries }, measure) {
   const textOf = ({ value, text }) => (measure ? valueText(measure, value) : text);
   const sorted = [...entries].sort((a, b) => b.value - a.value || 0).slice(0, MAX_LISTED);
   return html`<header>
+      <button type="button" class="icon" data-back aria-label="Back to the chart" title="Back to the chart">
+        ${icon('back')}
+      </button>
       <h4>${name}</h4>
-      <button type="button" class="icon" data-back title="Back to the chart">${icon('close')}</button>
     </header>
     <ul class="list">
       ${sorted.map(
@@ -118,7 +117,7 @@ function listOf(ix, { name, entries }, measure) {
       )}
     </ul>
     ${entries.length > MAX_LISTED && html`<p class="hint">And others: ${entries.length - MAX_LISTED}</p>`}
-    <p class="hint">Double click a person to find them in the tree.</p>`;
+    <p class="hint">Double-click a person to find them in the tree.</p>`;
 }
 
 /**

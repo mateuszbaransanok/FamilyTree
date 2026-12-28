@@ -44,9 +44,12 @@ export class TreeView {
     );
     this.links = $('.links', el);
     this.box = $('.nodes', el);
-    this.view = new Viewport(el, $('.world', el), (view) => {
-      onZoom(view.scale);
-      drawYears(el, this.layout?.years, view);
+    this.view = new Viewport(el, $('.world', el), {
+      onChange: (view) => {
+        onZoom(view.scale);
+        drawYears(el, this.layout?.years, view);
+      },
+      boundsOf: () => this.layout?.bounds,
     });
     this.presses = pressHandler({
       onSingle: (id) => this.ix.byId.has(id) && onPerson(id),
@@ -186,8 +189,7 @@ export class TreeView {
     put(
       this.links,
       this.layout.links.map(
-        ({ d, ghost, look, length }) =>
-          html`<path d="${d}" class="${ghost ? 'ghost' : look}" ${length && html`pathLength="${length}"`} />`,
+        ({ d, ghost, look }) => html`<path d="${d}" class="${ghost ? 'ghost' : look}" />`,
       ),
     );
     this.paths = $$('path', this.links);

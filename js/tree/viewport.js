@@ -1,8 +1,9 @@
 import { followGestures } from './gestures.js';
 
 export const EDGE = 16;
-const MIN_SCALE = 0.12;
 const MAX_SCALE = 2;
+/** How much smaller than the window the whole chart can get, for those who like some room around it. */
+const SPARE_ZOOM = 0.7;
 const READABLE_SCALE = 0.75;
 const FAR_SCALE = 0.45;
 const MARGIN = 48;
@@ -15,10 +16,10 @@ export function shiftInto(from, to, size) {
   return from < EDGE ? EDGE - from : 0;
 }
 
-/** Panning and scale. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
+/** Panning and scale. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
-  constructor(el, world, onChange) {
-    Object.assign(this, { el, world, onChange, x: 0, y: 0, scale: 1, fitted: false });
+  constructor(el, world, { onChange, boundsOf }) {
+    Object.assign(this, { el, world, onChange, boundsOf, x: 0, y: 0, scale: 1, fitted: false });
     this.gestures = followGestures(el, this);
   }
 
@@ -44,9 +45,23 @@ export class Viewport {
     this.apply(isSmooth);
   }
 
-  /** The screen point (cx, cy) stays in place. */
+  /** At this scale the whole chart is on the screen. */
+  scaleOfWhole({ x0, x1, y0, y1 }) {
+    const { w, h } = this.size();
+    return Math.min((w - MARGIN * 2) / (x1 - x0), (h - MARGIN * 2 - TOOLBAR - EDIT_BAR) / (y1 - y0), 1);
+  }
+
+  /** The screen point (cx, cy) stays in place. Once the whole chart is on the screen, it stands in the middle and can get only a little smaller. */
   zoom(factor, { x: cx, y: cy } = { x: this.size().w / 2, y: this.size().h / 2 }, isSmooth = true) {
-    const scale = Math.min(MAX_SCALE, Math.max(Math.min(MIN_SCALE, this.scale), this.scale * factor));
+    const bounds = this.boundsOf();
+    const whole = bounds ? this.scaleOfWhole(bounds) : 0;
+    if (factor < 1 && this.scale * factor <= whole) {
+      const smallest = Math.min(whole * SPARE_ZOOM, this.scale);
+      this.fit(bounds, null, 0, Math.max(smallest, this.scale * factor));
+      this.fitted = false;
+      return;
+    }
+    const scale = Math.min(MAX_SCALE, this.scale * factor);
     const ratio = scale / this.scale;
     this.fitted = false;
     this.scale = scale;
@@ -72,9 +87,9 @@ export class Viewport {
   }
 
   /** When the whole does not fit at the smallest scale, the `anchor` card goes in the middle, and the oldest generation stays visible at the bottom. */
-  fit({ x0, x1, y0, y1 }, anchor, minScale) {
+  fit({ x0, x1, y0, y1 }, anchor, minScale, maxScale = 1) {
     const { w, h } = this.size();
-    const full = Math.min((w - MARGIN * 2) / (x1 - x0), (h - MARGIN * 2 - TOOLBAR - EDIT_BAR) / (y1 - y0), 1);
+    const full = Math.min(this.scaleOfWhole({ x0, x1, y0, y1 }), maxScale);
     const scale = Math.max(full, minScale);
     const isTooWide = full < scale && (x1 - x0) * scale > w;
     const isTooHigh = (y1 - y0) * scale > h - MARGIN * 2 - TOOLBAR - EDIT_BAR;

@@ -72,8 +72,15 @@ export const isMoreExact = (field, value, other) =>
   (field === 'first_name' && !!other && continues(value, other, ' '));
 
 const addsNothing = (field, mine, other) => !other || (field === 'death' && other === '?' && mine !== '?');
-export const lacks = (field, mine, other) =>
-  addsNothing(field, mine, other) || isMoreExact(field, mine, other);
+const lacks = (field, mine, other) => addsNothing(field, mine, other) || isMoreExact(field, mine, other);
+
+/** `card` starts as `mine`. Adds to it what only `other` knows, or knows more exactly. */
+export function fillFrom(card, mine, other) {
+  for (const field of FIELD_NAMES) {
+    const value = valueOf(other, field);
+    if (value && lacks(field, value, valueOf(mine, field))) copyField(card, other, field);
+  }
+}
 
 /** A birth surname in place of the married one is an outdated entry, not a conflicting one. */
 export const isBehind = (p, field, other) =>

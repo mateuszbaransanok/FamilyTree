@@ -29,7 +29,6 @@ const MAX_AREA = { phone: 16e6, computer: 60e6 };
 
 const TIMELINE_LINES = {
   halo: { color: 'bg', width: 11, cap: 'butt' },
-  mate: { color: 'ink', width: 4, dash: [5, 9], offset: 2.5, alpha: 0.75 },
   step: { width: 3, alpha: 0.5 },
   knot: { width: 12 },
 };
@@ -86,30 +85,21 @@ function box(context, x, y, width, height, radius) {
   context.roundRect(x, y, width, height, radius);
 }
 
-function drawLink(context, colors, { d, ghost, look, length }, isTimeline) {
+function drawLink(context, colors, { d, ghost, look }, isTimeline) {
   const usual = { width: isTimeline ? 3 : 2 };
   const {
     color = 'trunk',
     width,
     cap = 'round',
     dash = [],
-    offset = 0,
     alpha = 1,
   } = ghost ? { width: 2, dash: [5, 6], alpha: 0.7 } : TIMELINE_LINES[look] || usual;
-  let unit = 1;
-  if (length) {
-    // The dashes are counted in parts of the line, as `pathLength` does.
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', d);
-    unit = path.getTotalLength() / length;
-  }
   context.save();
   context.strokeStyle = colors[color];
   context.lineWidth = width;
   context.lineCap = cap;
   context.globalAlpha = alpha;
-  context.setLineDash(dash.map((x) => x * unit));
-  context.lineDashOffset = offset * unit;
+  context.setLineDash(dash);
   context.stroke(new Path2D(d));
   context.restore();
 }
@@ -194,7 +184,11 @@ function drawCard(context, colors, node, { ix, photos, selected, captions, isTim
   const padding = isTimeline ? (node.cw - TILE) / 2 : PAD;
   node.rows.forEach(({ id, mate }, i) => {
     const p = ix.byId.get(id);
-    const place = { x: left + padding + TILE * (i + 0.5), isGhost: node.ghost, isTimeline };
+    const place = {
+      x: left + padding + TILE * (i + 0.5),
+      isGhost: node.ghost,
+      isTimeline,
+    };
     const isSelected = id === selected;
     drawFace(context, colors, p, {
       ...place,

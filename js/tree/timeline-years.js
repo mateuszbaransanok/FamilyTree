@@ -10,14 +10,19 @@ function knownYear(p) {
   return year ? year + (month - 1) / 12 : null;
 }
 
-const average = (numbers) => numbers.reduce((sum, x) => sum + x, 0) / numbers.length;
+/** The middle one, so that a single wrong date in the family does not move the others. */
+function median(numbers) {
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const half = (sorted.length - 1) / 2;
+  return (sorted[Math.floor(half)] + sorted[Math.ceil(half)]) / 2;
+}
 
 function guess(ix, id, years) {
   const from = (ids, shift) => ids.filter((x) => years.has(x)).map((x) => years.get(x) + shift);
   const line = [...from(ix.parents(id), GENERATION), ...from(ix.children(id), -GENERATION)];
-  if (line.length) return average(line);
+  if (line.length) return median(line);
   const beside = from([...ix.partners(id), ...ix.siblings(id)], 0);
-  return beside.length ? average(beside) : null;
+  return beside.length ? median(beside) : null;
 }
 
 /** Person → year. Spreads from people with a date, one step of kinship at a time. */

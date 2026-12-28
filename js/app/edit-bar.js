@@ -33,7 +33,7 @@ const editingBar = (count, canUndo, canRedo) =>
       ${icon('addPerson')}
     </button>
     ${historyButton('undo', tr`Undo last change`, canUndo)} ${historyButton('redo', tr`Redo`, canRedo)}
-    <button data-cancel>${count ? tr`Cancel` : tr`Done`}</button>
+    <button data-cancel>Cancel</button>
     <button class="primary" data-save title="Save all changes" ${!count && html`disabled`}>
       Save${count > 0 && ` (${count})`}
     </button>

@@ -1,8 +1,9 @@
 import { fullName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { personRow } from '../person/entry.js';
 import { avatar } from '../ui/avatar.js';
 import { html, put } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
+import { iconLink } from '../ui/icon-button.js';
 import { directionsUrl } from './links.js';
 import { PIN_OF, placeMark } from './place-kinds.js';
 
@@ -32,28 +33,13 @@ function groupIcon(group) {
   });
 }
 
-const directions = (at) => {
-  const label = tr`Directions to the grave`;
-  return html`<a
-    class="pill round plain"
-    href="${directionsUrl(at)}"
-    target="_blank"
-    rel="noopener"
-    title="${label}"
-    aria-label="${label}"
-    >${icon('directions')}</a
-  >`;
-};
-
 /** The same row as on other lists: a double click on the person finds them in the tree. */
 const popupEntry = ({ p, at, field, text, exact }) =>
   html`<li>
     <button type="button" class="chip" data-person="${p.id}">
-      ${avatar(p)}<span
-        ><b>${fullName(p)}</b><small>${lifespan(p)}</small><small>${placeMark(field, text)}</small></span
-      >
+      ${personRow(p, html`<b>${fullName(p)}</b>`, lifespan(p), placeMark(field, text))}
     </button>
-    ${exact && directions(at)}
+    ${exact && iconLink('directions', tr`Directions to the grave`, directionsUrl(at))}
   </li>`;
 
 export function faceMarker(group) {
@@ -64,7 +50,7 @@ export function faceMarker(group) {
       html`<ul class="popup">
           ${group.map(popupEntry)}
         </ul>
-        <p class="hint">Double click a person to find them in the tree.</p>`,
+        <p class="hint">Double-click a person to find them in the tree.</p>`,
     ),
     { maxHeight: 260, minWidth: 260, closeButton: false, autoPanPaddingTopLeft: [8, 64] },
   );

@@ -32,10 +32,10 @@ dialog form section {
   border-top: 1px solid var(--line);
 }
 
-/* Always in sight, however long the window is, because one of these buttons closes it. */
+/* Always in sight, however long the window is. */
 .form-end,
-.dialog-body > .actions:has([data-close]),
-.dialog-body > form > .actions:has([data-close]) {
+.dialog-body > .actions,
+.dialog-body > form > .actions {
   position: sticky;
   bottom: calc(-1 * var(--pad));
   z-index: 2;
@@ -72,6 +72,10 @@ dialog > h2 {
   border-bottom: 1px solid var(--line);
   font-size: 20px;
   overflow-wrap: anywhere;
+}
+
+/* It gets the focus when the window opens, but there is nothing to do with it. */
+dialog > h2:focus-visible {
   outline: none;
 }
 
@@ -81,7 +85,7 @@ dialog > .close {
   right: calc(var(--pad) - 10px);
 }
 
-/* One way to close: “Cancel”, “Done” or “Close” below, or the cross where there is no such button. */
+/* One way to close: “Cancel” where something is to be confirmed, and the cross in all the other windows. */
 dialog:has(.actions [data-close]) > .close {
   display: none;
 }
@@ -101,13 +105,6 @@ dialog:has(.actions [data-close]) > h2 {
 
 .dialog-body > * {
   flex: none;
-}
-
-.part {
-  display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
 }
 
 /* The list scrolls by itself, so the form above stays within reach. */
@@ -354,17 +351,10 @@ dialog.progress {
 }
 
 .change summary {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: inherit;
   font-size: var(--text-l);
-  list-style: none;
-}
-
-.change summary::-webkit-details-marker {
-  display: none;
 }
 
 .change summary:hover {
@@ -380,18 +370,6 @@ dialog.progress {
 .change summary small {
   display: block;
   font-weight: 400;
-}
-
-.change summary::after {
-  content: '';
-  width: 16px;
-  height: 16px;
-  background: var(--arrow) center / contain no-repeat;
-  transition: rotate 0.15s;
-}
-
-.change[open] summary::after {
-  rotate: 180deg;
 }
 
 .change > div {
@@ -532,18 +510,17 @@ dialog.progress {
   color: var(--b);
 }
 
-.help {
-  display: grid;
-  gap: 2px;
-  margin: 0;
+.help dl {
+  margin: 0 0 var(--space-5);
 }
 
 .help dt {
-  font: 700 17px var(--head);
+  margin-top: var(--space-4);
+  font-weight: 700;
 }
 
 .help dd {
-  margin: 0 0 var(--space-4);
+  margin: var(--space-1) 0 0;
 }
 
 /* The Google file picker stays above the top bar. */

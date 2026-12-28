@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Viewport } from '../js/tree/viewport.js';
+
+globalThis.addEventListener ??= () => {};
+const element = () => ({
+  clientWidth: 1000,
+  clientHeight: 800,
+  style: {},
+  classList: { toggle() {} },
+  addEventListener() {},
+});
+const viewOf = (bounds) => new Viewport(element(), element(), { onChange() {}, boundsOf: () => bounds });
+const zoomOut = (view, times = 40) => {
+  for (let i = 0; i < times; i++) view.zoom(0.8, { x: 10, y: 10 });
+};
+
+test('zooming out ends a little below the whole chart on the screen, in the middle', () => {
+  const view = viewOf({ x0: 0, x1: 9040, y0: 0, y1: 1000 });
+  zoomOut(view);
+  assert.ok(Math.abs(view.scale - 0.07) < 1e-9, 'the whole fits at 0.1');
+  assert.ok(Math.abs(view.x + 4520 * view.scale - 500) < 1e-9);
+  view.zoom(2);
+  assert.ok(Math.abs(view.scale - 0.14) < 1e-9, 'and back in from there');
+});
+
+test('zooming out never enlarges a small chart', () => {
+  const view = viewOf({ x0: 0, x1: 100, y0: 0, y1: 100 });
+  view.place(50, 50, 0.6);
+  zoomOut(view, 3);
+  assert.equal(view.scale, 0.6);
+});
