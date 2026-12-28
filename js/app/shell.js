@@ -145,7 +145,7 @@ export function renderShell(app) {
   const main = $('main');
   followActions(main, app);
   const tree = createTree(app);
-  const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'tight', 'compact']);
+  const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'compact']);
   app.drawViewControls = () => {
     drawBarButtons(tree);
     for (const [name, hint] of Object.entries(HINTS[tree.mode])) $(`.toolbar [data-${name}]`).title = hint;
