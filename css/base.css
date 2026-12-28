@@ -1,6 +1,7 @@
 /* Palette: one hue, spruce green, in several shades. --b is the accent: circles, counters, pins.
    Red means only removal and errors, amber means conflicting data. tests/colors.test.mjs guards the contrast. */
-:root {
+:root,
+.light-palette {
   color-scheme: light;
   --bg: #edf2ef;
   --card: #ffffff;

@@ -1,0 +1,42 @@
+/* Printing the picture of the tree, js/picture/picture-dialog.js adds it to the page */
+.picture {
+  display: block;
+  width: 100%;
+  height: min(50dvh, 420px);
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@page across {
+  size: landscape;
+}
+
+@media print {
+  html:has(.print-sheet),
+  body:has(> .print-sheet) {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    max-width: 100%;
+    max-height: 96vh;
+    margin: 0 auto;
+  }
+
+  .print-sheet.across {
+    page: across;
+  }
+}

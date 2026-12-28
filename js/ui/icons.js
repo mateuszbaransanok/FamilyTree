@@ -34,6 +34,7 @@ const PATHS = {
   info: 'M12 11v6.5M12 6.7v.1',
   alert: 'M12 6v7.5M12 17.4v.1',
   menu: 'M4 6.5h16M4 12h16M4 17.5h16',
+  save: 'M12 3.5V15M7.5 10.5L12 15l4.5-4.5M4.5 16v4.5h15V16',
   branch: 'M12 20v-7M12 13L6 6M12 13l6-7M6 9.5V6h3.5M18 9.5V6h-3.5',
   treeView: 'M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3',
   timeline: 'M5 3v18M5 7h3M5 12h3M5 17h3M12 5h8v4h-8zM12 15h8v4h-8z',
@@ -44,6 +45,8 @@ const PATHS = {
   fold: 'M7 4l5 5 5-5M7 20l5-5 5 5',
   unfold: 'M7 9l5-5 5 5M7 15l5 5 5-5',
 };
+
+export const iconPath = (name) => PATHS[name];
 
 export const icon = (name) =>
   new Raw(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`);

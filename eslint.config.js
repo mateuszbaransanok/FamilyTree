@@ -1,4 +1,8 @@
 const browser = [
+  'File',
+  'Image',
+  'Path2D',
+  'print',
   'window',
   'document',
   'location',

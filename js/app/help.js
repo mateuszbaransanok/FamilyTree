@@ -86,6 +86,11 @@ export const helpText = () =>
       you will see the relatives of all of them. An ordinary click only opens the card and leaves the scope as
       it is.
     </dd>
+    <dt>Picture to save or print</dt>
+    <dd>
+      The last button at the bottom makes a picture of everyone who is in the chart now, also beyond the edges
+      of the screen. You can save it, print it or send it. It is made on your device.
+    </dd>
     <dt>Files</dt>
     <dd>
       A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them

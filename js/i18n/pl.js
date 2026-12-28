@@ -146,6 +146,19 @@ export const PL = {
   'Show one more generation for everyone': 'Pokaż wszystkim o jedno pokolenie więcej',
   Expand: 'Rozwiń',
   Everyone: 'Wszyscy',
+  'Picture to save or print': 'Obrazek do zapisania albo wydruku',
+  'The last button at the bottom makes a picture of everyone who is in the chart now, also beyond the edges of the screen. You can save it, print it or send it. It is made on your device.':
+    'Ostatni przycisk na dole robi obrazek ze wszystkimi, którzy są teraz na grafie, także poza krawędzią ekranu. Można go zapisać, wydrukować albo wysłać. Powstaje na Twoim urządzeniu.',
+  'Save a picture': 'Zapisz obrazek',
+  'Save or print a picture of the chart': 'Zapisz albo wydrukuj obrazek grafu',
+  'Everyone who is in the chart now. To change that, collapse branches or choose others.':
+    'Są na nim wszyscy, którzy są teraz na grafie. Aby to zmienić, zwiń gałęzie albo wybierz inne osoby.',
+  'Picture of the tree': 'Obrazek drzewa',
+  Print: 'Drukuj',
+  Send: 'Wyślij',
+  'family-tree': 'drzewo-rodziny',
+  'The picture could not be made. Collapse some branches and try again.':
+    'Nie udało się zrobić obrazka. Zwiń część gałęzi i spróbuj ponownie.',
   'All families in the open files': 'Wszystkie rodziny z otwartych plików',
   'Choose which relatives of the selected people to show':
     'Wybierz, których krewnych zaznaczonych osób pokazać',

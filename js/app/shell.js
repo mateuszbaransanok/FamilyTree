@@ -1,6 +1,7 @@
 import { config } from '../config.js';
 import { tr } from '../i18n/i18n.js';
 import { loadLeaflet } from '../map/leaflet.js';
+import { pictureDialog } from '../picture/picture-dialog.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { TreeView } from '../tree/tree-view.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
@@ -79,6 +80,15 @@ const toolbar = () =>
       ${icon('unfold')}<span class="label">Expand</span>
     </button>
     ${scopeButton()}
+    <hr />
+    <button
+      class="icon"
+      data-picture
+      aria-label="Save a picture"
+      title="Save or print a picture of the chart"
+    >
+      ${icon('save')}
+    </button>
   </div>`;
 
 function createTree(app) {
@@ -145,7 +155,7 @@ export function renderShell(app) {
   const main = $('main');
   followActions(main, app);
   const tree = createTree(app);
-  const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'compact']);
+  const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'tight', 'compact']);
   app.drawViewControls = () => {
     drawBarButtons(tree);
     for (const [name, hint] of Object.entries(HINTS[tree.mode])) $(`.toolbar [data-${name}]`).title = hint;
@@ -157,6 +167,7 @@ export function renderShell(app) {
     fit: () => tree.fit(),
     fold: () => tree.foldLast(),
     unfold: () => tree.unfoldNext(),
+    picture: (_, button) => tree.layout?.nodes.length && busy(button, () => pictureDialog(tree)),
   });
   onButtons($('.marked-bar'), { unmark: () => visit(app, () => tree.changeGroup([])) });
   const changeView = (change) =>

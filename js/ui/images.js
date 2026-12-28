@@ -28,7 +28,8 @@ export const openImage = (file) =>
     throw new Error(tr`This photo cannot be opened. Save it as JPG or PNG.`);
   });
 
-export const toJpeg = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+export const toJpeg = (canvas, quality = 0.82) =>
+  new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
 
 /** A white background, because JPEG has no transparency. */
 export function whiteCanvas(width, height) {

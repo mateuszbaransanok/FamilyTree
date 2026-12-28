@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../css/base.css', import.meta.url), 'utf8');
 const vars = (block) =>
   Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
-const light = vars(css.match(/:root \{([^}]*)\}/)[1]);
+const light = vars(css.match(/\.light-palette \{([^}]*)\}/)[1]);
 const dark = vars(css.match(/:root\[data-theme='dark'\] \{([^}]*)\}/)[1]);
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const lum = (h) =>

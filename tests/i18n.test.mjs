@@ -9,6 +9,7 @@ import { PL } from '../js/i18n/pl.js';
 const POLISH = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/;
 // Names of keys and selectors.
 const ACCEPTED = {
+  'picture/draw-picture.js': ["'Bricolage Grotesque', system-ui, sans-serif"],
   'app/preferences.js': ['Escape', '.lang summary'],
   'person/search.js': ['Enter', 'Escape'],
   'app/shell.js': ['.toolbar output'],
