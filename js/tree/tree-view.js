@@ -376,6 +376,12 @@ export class TreeView {
     this.view.fit(bounds, nodes.find(hasPerson(this.focus || this.home)) || nodes[0], minScale);
   }
 
+  /** The whole chart on screen, however small. That small, it is not the usual size, so the window does not go back to it by itself. */
+  fitAll() {
+    this.fit(0);
+    if (this.view.scale < this.minFit()) this.view.fitted = false;
+  }
+
   refit() {
     if (this.view.fitted) this.fit(this.minFit());
   }

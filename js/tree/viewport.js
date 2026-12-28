@@ -46,7 +46,7 @@ export class Viewport {
 
   /** The screen point (cx, cy) stays in place. */
   zoom(factor, { x: cx, y: cy } = { x: this.size().w / 2, y: this.size().h / 2 }, isSmooth = true) {
-    const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, this.scale * factor));
+    const scale = Math.min(MAX_SCALE, Math.max(Math.min(MIN_SCALE, this.scale), this.scale * factor));
     const ratio = scale / this.scale;
     this.fitted = false;
     this.scale = scale;

@@ -71,7 +71,7 @@ const toolbar = () =>
       <output data-percent aria-label="Zoom level">100%</output>
       <button class="icon" data-zoom-in aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
     </div>
-    <button class="icon" data-fit aria-label="Fit to screen" title="Fit to screen">${icon('fit')}</button>
+    <button class="icon" data-fit aria-label="Show everything" title="Show everything">${icon('fit')}</button>
     <hr />
     <button data-fold aria-label="Collapse" title="${HINTS.tree.fold}">
       ${icon('fold')}<span class="label">Collapse</span>
@@ -154,7 +154,7 @@ export function renderShell(app) {
   onButtons($('.toolbar'), {
     zoomOut: () => tree.zoom(0.8),
     zoomIn: () => tree.zoom(1.25),
-    fit: () => tree.fit(),
+    fit: () => tree.fitAll(),
     fold: () => tree.foldLast(),
     unfold: () => tree.unfoldNext(),
     unmark: () => visit(app, () => tree.changeGroup([])),

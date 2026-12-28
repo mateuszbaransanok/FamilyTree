@@ -19,7 +19,7 @@ export const PL = {
     'Ta relacja jest w pliku „{0}”, który możesz tylko oglądać. Poproś jego właściciela o tę zmianę.',
   'You can only view this person. Their data can be corrected by someone who may edit the file.':
     'Tę osobę możesz tylko oglądać. Jej dane poprawi ktoś, kto może edytować plik.',
-  'Show me in the tree': 'Pokaż mnie w drzewie',
+  'Show me in the tree': 'Pokaż mnie w grafie',
   'Discard changes?': 'Porzucić zmiany?',
   'Unsaved changes will be lost. Changes: {0}.': 'Niezapisane zmiany przepadną. Liczba zmian: {0}.',
   'Discard changes': 'Porzuć zmiany',
@@ -82,8 +82,8 @@ export const PL = {
   'They say who someone is to the selected person, e.g. wife, father-in-law or nephew. Click someone else and they all change. When no one is selected, there are no labels.':
     'Mówią, kim ktoś jest dla zaznaczonej osoby, np. żona, teść albo bratanek. Kliknij kogoś innego, a zmienią się wszystkie. Gdy nikt nie jest zaznaczony, podpisów nie ma.',
   'The whole tree and one person’s tree': 'Całe drzewo i drzewo jednej osoby',
-  'In the tree view parents are at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar in the tree to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and refreshes the files. Double-click the background to zoom in there.':
-    'W widoku drzewa rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar w drzewie pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości i odświeża pliki. Dwa kliknięcia w tło przybliżają to miejsce.',
+  'In the tree view parents are at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar in the tree to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and refreshes the files. Double-click the background to zoom in there, and the button with a frame at the bottom shows everyone at once.':
+    'W widoku drzewa rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar w drzewie pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości i odświeża pliki. Dwa kliknięcia w tło przybliżają to miejsce, a przycisk z ramką na dole pokazuje wszystkich naraz.',
   Map: 'Mapa',
   'Someone unknown': 'Ktoś nieznany',
   'You can add a person without the first name or the surname. One thing is enough, for example the sex or a note. The tree shows what is known, or “Unknown”. “What is missing” in the statistics lists such people.':
@@ -125,7 +125,7 @@ export const PL = {
   'Zoom out': 'Oddal',
   'Zoom level': 'Powiększenie',
   'Zoom in': 'Przybliż',
-  'Fit to screen': 'Dopasuj do ekranu',
+  'Show everything': 'Pokaż całość',
   'Hide the last visible generation': 'Schowaj ostatnie widoczne pokolenie',
   Collapse: 'Zwiń',
   View: 'Widok',

@@ -41,7 +41,8 @@ export const helpText = () =>
       In the tree view parents are at the bottom and their children above them. Families with no link yet
       stand side by side. Double-click an avatar in the tree to show only that person and their descendants; a
       click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree
-      and refreshes the files. Double-click the background to zoom in there.
+      and refreshes the files. Double-click the background to zoom in there, and the button with a frame at
+      the bottom shows everyone at once.
     </dd>
     <dt>Going back</dt>
     <dd>
