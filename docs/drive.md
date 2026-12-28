@@ -19,7 +19,7 @@ Status: built and checked by tests with a fake Google.
 - `relationships`: `person_id`, `relation`, `related_person_id`, `type`. It reads from the left: `5 parent 1` = person 5 is a parent of person 1.
   - `relation`: `parent` or `couple`. A child is the same relationship seen from the other side, so it has no name of its own.
   - `type` for `parent`: `biological` (default), `adoptive`, `foster`, `step`.
-  - `type` for `couple`: `marriage` (default), `partner`, `divorced`, `separated`.
+  - `type` for `couple`: `marriage` (default), `partner`, `divorced`, `separated`, `widowed`.
 - There are at most two biological parents and any number of others. In the tree a child stands above the biological ones, and is a stepchild next to a stepparent.
 - A sheet knows nothing about other sheets: it holds neither their names, nor addresses, nor numbers of people from other files.
 - A person's ID is their number and the sheet. There is no second, hidden ID. The site does not reuse the number of a removed person.

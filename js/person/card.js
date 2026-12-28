@@ -1,5 +1,6 @@
 import { gravePinOf } from '../data/fields.js';
 import { showDate } from '../family/dates.js';
+import { coupleWord } from '../family/kin.js';
 import { fullName, isDead, knownName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { mailUrl } from '../lib/text.js';
@@ -120,7 +121,10 @@ function facts(p, account, others) {
 // ---- Family ----
 function relativeRow({ ix, data }, id, relation, other) {
   const p = ix.byId.get(other);
-  const word = relationWord(p.sex, relation, kindOf(ix, id, relation, other));
+  const word =
+    relation === 'partner'
+      ? coupleWord(ix, id, other)
+      : relationWord(p.sex, relation, kindOf(ix, id, relation, other));
   const note = [word, lifespan(p)].filter(Boolean).join(' · ');
   return html`<li>
     <button class="chip" data-go="${other}">${personLine(p, note)}</button>

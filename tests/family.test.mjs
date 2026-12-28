@@ -124,3 +124,29 @@ test('someone without a name is shown by what is known, and only a completely em
     readPersonForm({ ...values, ...known });
   readPersonForm(values, { newPhotos: { photo: 'data:image/png;base64,AAAA' } });
 });
+
+test('after a death the one who lived longer is a widow or widower, and in-laws stay in-laws', () => {
+  const words = (jan, ewa) => {
+    const pair = buildIndex({
+      people: [
+        { id: 'jan', sex: 'M', ...jan },
+        { id: 'ewa', sex: 'F', ...ewa },
+        { id: 'mother', sex: 'F' },
+      ],
+      parentChild: [{ parent_id: 'mother', child_id: 'jan' }],
+      partnerships: [{ a_id: 'ewa', b_id: 'jan', kind: 'widowed' }],
+    });
+    assert.equal(relations(pair, 'ewa').get('mother'), 'mother-in-law');
+    return [relations(pair, 'ewa').get('jan'), relations(pair, 'jan').get('ewa')];
+  };
+  const died = (death_date) => ({ death_date });
+  assert.deepEqual(words(died('?'), {}), ['late husband', 'widow']);
+  assert.deepEqual(words({}, died('1950')), ['widower', 'late wife']);
+  assert.deepEqual(words(died('1950-05'), died('1971')), ['late husband', 'widow']);
+  for (const [jan, ewa] of [
+    [died('1950'), died('1950-05')],
+    [died('?'), died('1950')],
+    [{}, {}],
+  ])
+    assert.deepEqual(words(jan, ewa), ['husband', 'wife'], 'it is not known who died first');
+});

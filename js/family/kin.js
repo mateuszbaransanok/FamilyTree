@@ -1,6 +1,8 @@
 import { tr } from '../i18n/i18n.js';
 import { kinOf } from '../i18n/kin-of.js';
+import { parseDate } from './dates.js';
 import { bySex, childWord, parentWord, partnerWord } from './kinds.js';
+import { isDead } from './names.js';
 
 const great = (times, word) => tr`great-`.repeat(Math.max(0, times)) + word;
 
@@ -85,20 +87,39 @@ const RELATIVE_OF_SPOUSE = {
 };
 const inLawWord = (words, { up, down }, ...sexes) => words[`${up},${down}`]?.(...sexes);
 
+/** Certain only when the known parts of both dates differ: 1950 and 1950-05 do not tell. */
+function diedBefore(p, q) {
+  if (!isDead(p) || !isDead(q)) return isDead(p);
+  const [a, b] = [p, q].map((x) => parseDate(x.death_date) || '');
+  const known = Math.min(a.length, b.length);
+  return a.slice(0, known) < b.slice(0, known);
+}
+
+/** What `other` is to `id`. After a death the one who lived longer is the widow or widower. */
+export function coupleWord(ix, id, other) {
+  const [me, p] = [ix.byId.get(id), ix.byId.get(other)];
+  const kind = ix.kind(id, other);
+  if (kind === 'widowed' && diedBefore(me, p))
+    return bySex(p.sex, tr`widower`, tr`widow`, tr`widowed spouse`);
+  if (kind === 'widowed' && diedBefore(p, me))
+    return bySex(p.sex, tr`late husband`, tr`late wife`, tr`late spouse`);
+  return partnerWord(p.sex, kind);
+}
+
 // ---- Captions ----
 /** Captions relative to `me`: id → word. The closest tie wins, and people with no close tie are left out. */
 export function relations(ix, me) {
   const out = new Map();
   if (!ix.byId.has(me)) return out;
   const sex = (id) => ix.byId.get(id).sex;
-  const isMarried = (a, b) => ix.kind(a, b) === 'marriage';
+  const isMarried = (a, b) => ['marriage', 'widowed'].includes(ix.kind(a, b));
   const add = (id, word) => {
     if (id !== me && word && !out.has(id)) out.set(id, word);
   };
 
   const partners = ix.partners(me);
   const relatives = bloodRelatives(ix, me);
-  for (const id of partners) add(id, partnerWord(sex(id), ix.kind(me, id)));
+  for (const id of partners) add(id, coupleWord(ix, me, id));
   for (const [id, at] of relatives) add(id, bloodWord(ix, me, id, at));
   for (const id of ix.parents(me)) add(id, parentWord(sex(id), ix.parentKind(id, me)));
   for (const id of ix.children(me)) add(id, childWord(sex(id), 1, ix.parentKind(me, id)));
@@ -112,11 +133,13 @@ export function relations(ix, me) {
       spouses.push(spouse);
     }
 
-  for (const partner of partners)
+  for (const partner of partners) {
+    const whose = partnerWord(sex(partner), ix.kind(me, partner));
     for (const [id, at] of bloodRelatives(ix, partner)) {
       const own = isMarried(me, partner) && inLawWord(RELATIVE_OF_SPOUSE, at, sex(id));
-      add(id, own || kinOf(bloodWord(ix, partner, id, at), out.get(partner)));
+      add(id, own || kinOf(bloodWord(ix, partner, id, at), whose));
     }
+  }
 
   for (const spouse of spouses) {
     const whose = out.get(spouse);

@@ -5,6 +5,7 @@ export const COUPLE_KINDS = {
   partner: tr`Partnership`,
   divorced: tr`Divorced`,
   separated: tr`Separated`,
+  widowed: tr`After a death (widow or widower)`,
 };
 export const PARENT_KINDS = {
   biological: tr`Biological`,
@@ -16,9 +17,12 @@ export const kindsOf = (relation) => (relation === 'partner' ? COUPLE_KINDS : PA
 
 export const bySex = (sex, male, female, unknown) => ({ M: male, F: female })[sex] ?? unknown;
 
+const spouseWord = (sex) => bySex(sex, tr`husband`, tr`wife`, tr`spouse`);
+
 export const partnerWord = (sex, kind = 'partner') =>
   ({
-    marriage: bySex(sex, tr`husband`, tr`wife`, tr`spouse`),
+    marriage: spouseWord(sex),
+    widowed: spouseWord(sex),
     partner: bySex(sex, tr`partner`, tr`partner|female`, tr`partner|any sex`),
     divorced: bySex(sex, tr`ex-husband`, tr`ex-wife`, tr`ex-spouse`),
     separated: bySex(sex, tr`ex-partner`, tr`ex-partner|female`, tr`ex-partner|any sex`),

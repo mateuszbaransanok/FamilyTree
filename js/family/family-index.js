@@ -3,7 +3,7 @@ import { PARENT_KINDS } from './kinds.js';
 import { pairKey, parentKey } from './links.js';
 import { byName } from './names.js';
 
-const FORMER = ['divorced', 'separated'];
+const FORMER = ['divorced', 'separated', 'widowed'];
 const SEX_ORDER = { M: 0, F: 1 };
 const PARENT_ORDER = Object.keys(PARENT_KINDS);
 
