@@ -73,8 +73,13 @@
 /* ---- Map dialog ---- */
 .map-box {
   position: relative;
-  display: grid;
   flex: 1 0 280px;
+}
+
+/* Not a stretched item of a grid or a flex box: Safari makes it 0 px high when the filters above it grow. */
+.map-box > .map {
+  position: absolute;
+  inset: 0;
 }
 
 /* Next to it, on the right, is the button with the kinds of map. */
