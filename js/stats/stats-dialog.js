@@ -2,13 +2,7 @@
 import { fullName } from '../family/names.js';
 import { lang, tr } from '../i18n/i18n.js';
 import { number, years } from '../i18n/years.js';
-import {
-  DEFAULT_SCOPE,
-  connectNarrowing,
-  narrowingFields,
-  segments,
-  takeSelected,
-} from '../person/narrowing.js';
+import { connectNarrowing, narrowingFields, segments, startingChoice } from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
 import { avatar } from '../ui/avatar.js';
 import { dialog } from '../ui/dialog.js';
@@ -127,22 +121,26 @@ function listOf(ix, { name, entries }, measure) {
     <p class="hint">Double click a person to find them in the tree.</p>`;
 }
 
-const DEFAULTS = { compare: 'none' };
-
-/** What was chosen last time, until the page is closed. `selected`: the people that were selected in the tree then. */
-const last = { chosen: [], scope: DEFAULT_SCOPE, ...DEFAULTS, selected: '' };
-
-/** `selected`: people selected in the tree. With nobody chosen the statistics are about everyone. */
-export function statsDialog(ix, { selected = [], onPerson }) {
-  const choice = last;
-  if (takeSelected(choice, ix, selected)) choice.compare = selected.length > 1 ? 'chosen' : 'none';
+/**
+ * With nobody chosen the statistics are about everyone. `state`: what they showed before, `onStep` runs a change that the
+ * back button of the browser undoes.
+ */
+export function statsDialog(ix, { state, onPerson, onStep }) {
+  const choice = startingChoice(ix, { compare: 'none' }, state?.choice);
+  let list = null; // the open list of people: { card, row }, or { card, edge }
   const measured = Object.fromEntries(Object.entries(MEASURES).map(([key, { read }]) => [key, read(ix)]));
   const el = dialog(
     html`<h2>Family statistics</h2>
       ${narrowingFields(html`<div class="option extra"></div>`)}
       <div class="stats"></div>`,
-    { className: 'page', name: 'stats' },
+    {
+      className: 'page',
+      name: 'stats',
+      stateOf: () => ({ choice, list, scroll: body.scrollTop, listScroll: openList()?.scrollTop }),
+    },
   );
+  const body = $('.dialog-body', el);
+  const openList = () => $('.behind:not([hidden])', el);
   let cards = [];
 
   const measureCards = (ids, groups) =>
@@ -201,6 +199,7 @@ export function statsDialog(ix, { selected = [], onPerson }) {
   };
 
   const drawStats = () => {
+    list = null;
     const ids = peopleIn(ix, choice.chosen, choice.scope);
     const people = [...ids].map((id) => ix.byId.get(id));
     cards = cardsOf(ids, people);
@@ -220,32 +219,39 @@ export function statsDialog(ix, { selected = [], onPerson }) {
     put($('.extra', el), segments('compare', tr`Compare`, possible, choice.compare));
   };
 
+  const hideList = () => {
+    list = null;
+    const behind = openList();
+    if (behind) behind.hidden = true;
+  };
   /** The people behind a bar, or with the lowest or the highest value, cover the chart. */
-  const showBehind = (button, rowOf) => {
-    const section = button.closest('[data-card]');
-    const card = cards[section.dataset.card];
-    const behind = $('.behind', section);
-    put(behind, listOf(ix, rowOf(card), card.measure));
+  const showList = (wanted) => {
+    hideList();
+    const card = cards.find(({ title }) => title === wanted.card);
+    const row = wanted.row ? card?.rows.find(({ name }) => name === wanted.row) : card?.edges[wanted.edge];
+    if (!row?.entries.length) return; // the data has changed since then
+    list = wanted;
+    const behind = $(`[data-card="${cards.indexOf(card)}"] .behind`, el);
+    put(behind, listOf(ix, row, card.measure));
     behind.hidden = false;
     $('[data-back]', behind).focus();
   };
+  const cardOf = (button) => cards[button.closest('[data-card]').dataset.card];
 
   onButtons($('.stats', el), {
-    row: (i, button) => showBehind(button, (card) => card.rows[i]),
-    edge: (i, button) => showBehind(button, (card) => card.edges[i]),
-    back: (_, button) => {
-      const section = button.closest('[data-card]');
-      $('.behind', section).hidden = true;
-      $('[data-row]:not(:disabled)', section).focus();
+    row: (i, button) => {
+      const { title, rows } = cardOf(button);
+      onStep(() => showList({ card: title, row: rows[i].name }));
     },
-    person: onDoubleClick((id) => {
-      el.close();
-      onPerson(id);
-    }),
+    edge: (i, button) => onStep(() => showList({ card: cardOf(button).title, edge: i })),
+    back: (_, button) => {
+      onStep(hideList);
+      $('[data-row]:not(:disabled)', button.closest('[data-card]')).focus();
+    },
+    person: onDoubleClick(onPerson),
   });
-  connectNarrowing($('.choice', el), ix, choice, {
-    onChange: drawStats,
-    options: { compare: drawCompare },
-    defaults: DEFAULTS,
-  });
+  connectNarrowing($('.choice', el), ix, choice, { onChange: drawStats, options: { compare: drawCompare } });
+  if (state?.list) showList(state.list);
+  if (state) body.scrollTop = state.scroll;
+  if (list) openList().scrollTop = state.listScroll;
 }

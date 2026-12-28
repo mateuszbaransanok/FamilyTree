@@ -5,13 +5,11 @@ import { fullName } from '../family/names.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
-import { mapDialog } from '../map/map-dialog.js';
 import { foundPlaces, learnPlaces } from '../map/places.js';
 import { changeCount, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { renderPanel } from '../person/panel.js';
 import { confirmSave, writeChanges } from '../person/save.js';
-import { statsDialog } from '../stats/stats-dialog.js';
 import { backdrop } from '../tree/backdrop.js';
 import { groupWith } from '../tree/picking.js';
 import { avatar } from '../ui/avatar.js';
@@ -22,10 +20,11 @@ import { during } from '../ui/progress.js';
 import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { drawLiveTree, homeOf } from './live-tree.js';
-import { reopenWindow, restoreView } from './remembered-view.js';
+import { reopenWindow, restoreView } from './place.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
 import { recordChanges, startHistory } from './undo.js';
+import { visit } from './visits.js';
 
 const withIndex = (data) => ({ data, ix: buildIndex(data) });
 
@@ -245,9 +244,11 @@ export class App {
   open(clicked) {
     const id = this.current(clicked);
     if (!id) return;
-    const wasHidden = this.panel.hidden;
-    this.select(id);
-    if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
+    visit(this, () => {
+      const wasHidden = this.panel.hidden;
+      this.select(id);
+      if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
+    });
   }
 
   /**
@@ -270,6 +271,10 @@ export class App {
     this.panel.hidden = true;
     this.draft = this.selected = null;
     this.tree.select(null);
+  }
+
+  closeCard() {
+    visit(this, () => this.closePanel({ force: true }));
   }
 
   // ---- Edit mode ----
@@ -360,11 +365,13 @@ export class App {
   goTo(person, options) {
     const id = this.current(person);
     if (!id) return;
-    if (options?.isNext && !this.isWide) {
-      this.closePanel();
-      this.tree.select(id);
-    } else this.select(id);
-    this.reveal(id, options);
+    visit(this, () => {
+      if (options?.isNext && !this.isWide) {
+        this.closePanel();
+        this.tree.select(id);
+      } else this.select(id);
+      this.reveal(id, options);
+    });
   }
 
   reveal(id, options) {
@@ -382,9 +389,11 @@ export class App {
   climb(person) {
     const id = this.current(person);
     if (!id) return;
-    if (this.isCardPinned) this.select(id);
-    else this.closePanel();
-    this.tree.setFocus(id);
+    visit(this, () => {
+      if (this.isCardPinned) this.select(id);
+      else this.closePanel();
+      this.tree.setFocus(id);
+    });
   }
 
   /** Everyone at once, with nobody selected: after signing in and after a click on the logo. */
@@ -403,23 +412,5 @@ export class App {
         tr`No card has the account ${email} yet. Open your card, choose “Edit” and enter this address in the basic details.`,
         'note',
       );
-  }
-
-  showStats() {
-    statsDialog(this.ix, {
-      selected: this.tree.group,
-      onPerson: (id) => this.goTo(id),
-    });
-  }
-
-  /** `id`: whom to start with, `field`: at which of their places. */
-  showMap(id, field) {
-    mapDialog(this.ix, {
-      files: this.store.ids,
-      selected: this.tree.group,
-      focusId: id,
-      field,
-      onPerson: (x) => this.leaving(() => this.goTo(x)),
-    });
   }
 }

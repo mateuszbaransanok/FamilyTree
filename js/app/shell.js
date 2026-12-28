@@ -1,5 +1,4 @@
 import { config } from '../config.js';
-import { filesDialog } from '../files/files-dialog.js';
 import { tr } from '../i18n/i18n.js';
 import { loadLeaflet } from '../map/leaflet.js';
 import { connectSearch, searchField } from '../person/search.js';
@@ -11,9 +10,10 @@ import { busy } from '../ui/feedback.js';
 import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
-import { infoDialog } from './info-dialog.js';
 import { preferenceButtons } from './preferences.js';
 import { followActions } from './undo.js';
+import { visit } from './visits.js';
+import { connectWindows } from './windows.js';
 import { connectViewMenu, drawViewButton, viewButton, viewMenu } from './view-menu.js';
 
 const menuButton = (name, iconName, label) =>
@@ -142,7 +142,7 @@ export function renderShell(app) {
   closeBySwipe(app.panel, {
     handle: '.card-top',
     isActive: () => !app.isWide,
-    onClose: () => app.leaving(() => app.closePanel({ force: true })),
+    onClose: () => app.leaving(() => app.closeCard()),
   });
   const main = $('main');
   followActions(main, app);
@@ -165,25 +165,23 @@ export function renderShell(app) {
   });
   onButtons($('.picking-bar'), { unpick: () => tree.select(null) });
   connectViewMenu(tree, (mode) => {
-    tree.setMode(mode);
-    app.drawViewControls();
+    visit(app, () => {
+      tree.setMode(mode);
+      app.drawViewControls();
+    });
   });
-  const windows = {
-    files: () => app.outsideEdit(() => filesDialog(app)),
-    map: () => app.leaving(() => app.showMap()),
-    stats: () => app.leaving(() => app.showStats()),
-    help: () => infoDialog(),
-  };
-  app.showWindow = (name) => (windows[name] ? windows[name]() : infoDialog(name));
+  connectWindows(app);
   const topBar = $('.top');
   const items = $('.menu-items');
   onButtons(topBar, {
     whole: () =>
       app.leaving(() => {
-        app.showEveryone();
+        visit(app, () => app.showEveryone());
         return busy(null, () => app.refreshFiles());
       }),
-    ...windows,
+    ...Object.fromEntries(
+      ['files', 'map', 'stats', 'help'].map((name) => [name, () => app.showWindow(name)]),
+    ),
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });

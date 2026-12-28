@@ -1,6 +1,6 @@
 import { fullName, isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { connectNarrowing, narrowingFields, segments } from '../person/narrowing.js';
+import { connectNarrowing, narrowingFields, segments, startingChoice } from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { dialog } from '../ui/dialog.js';
@@ -9,7 +9,6 @@ import { icon } from '../ui/icons.js';
 import { createMap, showPoland } from './base-map.js';
 import { faceMarker } from './face-markers.js';
 import { loadLeaflet } from './leaflet.js';
-import { DEFAULTS, saveChoice, startingChoice } from './map-choice.js';
 import { addFitButton, showFoundTown } from './map-controls.js';
 import { PLACES } from './place-kinds.js';
 import { TOWN_ZOOM } from './pin-picker.js';
@@ -47,10 +46,14 @@ function mapInfo(spots, { isSeeking, error, focusId }) {
 }
 
 // ---- Dialog ----
-/** `files`: IDs of the files on the list, `selected`: people selected in the tree, `focusId`: whom to show right away, `field`: at which of their places. With nobody chosen the map shows everyone. */
-export async function mapDialog(ix, { files, selected = [], onPerson, focusId, field }) {
+/**
+ * With nobody chosen the map shows everyone. `state`: whom to show right away (`focusId`) and at which of their places
+ * (`field`), or everything that the map showed before.
+ */
+export async function mapDialog(ix, { onPerson, state = {} }) {
+  const { focusId, field } = state;
   await loadLeaflet();
-  const choice = startingChoice(ix, { files, selected, focusId });
+  const choice = startingChoice(ix, { place: 'last' }, state.choice);
   const el = dialog(
     html`<h2>Map</h2>
       ${narrowingFields(html`<div class="option extra"></div>`)}
@@ -59,14 +62,14 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
         ${searchField(icon('search'), tr`Person or town`)}
       </div>
       <div class="map-info"></div>`,
-    { className: 'page map-dialog', name: 'map' },
+    { className: 'page map-dialog', name: 'map', stateOf },
   );
   const box = $('.map', el);
   const map = createMap(box);
   if (!map) return;
   const layer = L.layerGroup().addTo(map);
-  let toOpen = focusId;
-  let wasMoved = false;
+  let toOpen = state.view ? state.person : focusId;
+  let wasMoved = !!state.view;
   let isSeeking = false;
   let round = 0; // a new choice of people starts a new search for places
   let people = [];
@@ -106,8 +109,10 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
     else showPoland(map);
     draw();
   };
+  /** Every move loads the map again, so it waits until something is found outside the visible part. */
   const onFound = () => {
-    if (wasMoved) draw();
+    const isOnScreen = visible().every(({ at }) => map.getBounds().contains(at));
+    if (wasMoved || isOnScreen) draw();
     else fit();
     showInfo();
     return true;
@@ -130,8 +135,16 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
     }
     if (!isCurrent()) return;
     isSeeking = false;
+    if (!wasMoved) fit();
     showInfo(error);
   };
+
+  /** `person`: one of those in the open bubble. */
+  function stateOf() {
+    const person = $('.leaflet-popup [data-person]', el)?.dataset.person;
+    const view = map && wasMoved && { at: Object.values(map.getCenter()), zoom: map.getZoom() };
+    return { choice, focusId, field, person, view };
+  }
 
   // ---- Moving the map ----
   const showAll = () => {
@@ -159,10 +172,7 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
       { passive: true },
     );
   onButtons(el, {
-    person: onDoubleClick((id) => {
-      el.close();
-      onPerson(id);
-    }),
+    person: onDoubleClick(onPerson),
   });
   let towns = [];
   connectSearch($('.map-box > .find', el), {
@@ -190,21 +200,22 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
   el.addEventListener('close', () => map.remove());
   map.on('zoomend', draw);
   map.invalidateSize();
-  let isDrawn = false;
+  let isFirst = true;
   connectNarrowing($('.choice', el), ix, choice, {
-    defaults: DEFAULTS,
     options: {
       place: () => put($('.extra', el), segments('place', tr`Place`, Object.entries(PLACES), choice.place)),
     },
     onChange: () => {
-      if (isDrawn) saveChoice(choice);
-      isDrawn = true;
       people = [...peopleIn(ix, choice.chosen, choice.scope)]
         .map((id) => ix.byId.get(id))
         .filter((p) => choice.place !== 'cemetery' || isDead(p));
       map.invalidateSize(); // the chosen people take some of its height
-      if (people.some(({ id }) => id === toOpen)) fit();
-      else showAll();
+      if (!isFirst) showAll();
+      else if (state.view) {
+        map.setView(state.view.at, state.view.zoom, { animate: false });
+        draw();
+      } else fit();
+      isFirst = false;
       seekPlaces();
     },
   });

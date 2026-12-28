@@ -37,6 +37,11 @@ export const helpText = () =>
       on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and
       refreshes the files. Double-click the background to zoom in there.
     </dd>
+    <dt>Going back</dt>
+    <dd>
+      The back button of the browser returns to where you were: the same part of the tree, the open card, or
+      the window with its choice and list. It skips editing.
+    </dd>
     <dt>Map</dt>
     <dd>
       “Map” at the top shows everyone, or only the chosen people and their relatives, each at the last known

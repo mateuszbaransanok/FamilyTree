@@ -2,11 +2,12 @@ import { tr } from '../i18n/i18n.js';
 import { $, $$, html, put } from './dom.js';
 import { icon } from './icons.js';
 
-/** `name`: a window that opens again after the page is refreshed. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. */
-export function dialog(content, { className = '', name = '' } = {}) {
+/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. */
+export function dialog(content, { className = '', name = '', stateOf } = {}) {
   const el = document.createElement('dialog');
   el.className = className;
   el.dataset.window = name;
+  el.stateOf = stateOf;
   put(el, html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>${content}`);
   const [, , ...rest] = el.children;
   const body = document.createElement('div');
@@ -20,8 +21,14 @@ export function dialog(content, { className = '', name = '' } = {}) {
   return el;
 }
 
-/** The name of the open window, if it has one. */
-export const openWindow = () => $('dialog[open]:not([data-window=""])')?.dataset.window;
+const namedWindow = () => $('dialog[open]:not([data-window=""])');
+
+/** The name of the open window and what it shows: { name, state }. */
+export function openWindow() {
+  const el = namedWindow();
+  return el && { name: el.dataset.window, state: el.stateOf?.() };
+}
+export const closeWindow = () => namedWindow()?.close();
 
 /** Hides open dialogs while `fn` runs, because they lie above the whole page and would cover the Google window. */
 export async function withoutDialogs(fn) {

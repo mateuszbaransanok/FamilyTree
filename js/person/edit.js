@@ -162,7 +162,7 @@ export function renderEdit(el, app) {
 
   // ---- Events ----
   onButtons(el, {
-    close: () => app.leaving(() => app.closePanel({ force: true })),
+    close: () => app.leaving(() => app.closeCard()),
     take: takeValue,
     takeKind: (value) => {
       const [relation, other, kind] = value.split(' ');

@@ -85,6 +85,9 @@ export const PL = {
   'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and refreshes the files. Double-click the background to zoom in there.':
     'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości i odświeża pliki. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
+  'Going back': 'Powrót',
+  'The back button of the browser returns to where you were: the same part of the tree, the open card, or the window with its choice and list. It skips editing.':
+    'Przycisk wstecz w przeglądarce wraca tam, gdzie się było: do tego samego miejsca drzewa, otwartej karty albo okna z jego wyborem i listą. Pomija edycję.',
   Statistics: 'Statystyki',
   Windows: 'Okna',
   'Family statistics': 'Statystyki rodziny',
@@ -813,7 +816,6 @@ export const PL = {
   Families: 'Rody',
   People: 'Osoby',
   'Narrow down to a person': 'Zawęź do wybranej osoby',
-  'Clear filters': 'Wyczyść filtry',
   'Back to the chart': 'Wróć do wykresu',
   '“Statistics” at the top shows charts: length of life, age differences in couples and between siblings, number of children and grandchildren, names and places. Choose one or more people to count only their relatives, ancestors or descendants, and compare women and men, generations or families. Click a bar, or “Least” and “Most”, to see who is behind it, and double click a person to find them in the tree. Everything is counted in your browser.':
     '„Statystyki” na górze pokazują wykresy: długość życia, różnice wieku w parach i między rodzeństwem, liczbę dzieci i wnuków, imiona i miejsca. Wybierz jedną lub kilka osób, żeby liczyć tylko ich krewnych, przodków albo potomków, i porównaj kobiety i mężczyzn, pokolenia albo rody. Kliknij słupek albo „Najmniej” i „Najwięcej”, żeby zobaczyć, kogo dotyczy, a osobę dwa razy, żeby znaleźć ją w drzewie. Wszystko liczy Twoja przeglądarka.',

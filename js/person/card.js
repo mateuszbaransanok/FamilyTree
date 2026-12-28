@@ -197,8 +197,8 @@ export function renderCard(el, app, id) {
   );
   el.onchange = el.oninput = null;
   onButtons(el, {
-    close: () => app.closePanel({ force: true }),
+    close: () => app.closeCard(),
     go: (other) => app.goTo(other),
-    map: (field) => app.showMap(id, field),
+    map: (field) => app.showWindow('map', { focusId: id, field }),
   });
 }
