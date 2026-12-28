@@ -33,6 +33,9 @@ function findTabs(sheets) {
 export class DriveFiles extends GoogleClient {
   lastRead = new Map();
 
+  /** Which places of these people have been found on the map, besides those already in the sheet. */
+  foundPlaces = (people, saved) => saved;
+
   /** Name and permissions, without the content. `isPublic`: read as anyone with the link, so without editing. */
   async peek(id) {
     const url = `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=name,trashed,mimeType,capabilities(canEdit,canShare)`;
@@ -74,7 +77,7 @@ export class DriveFiles extends GoogleClient {
     const grids = await this.readGrids(id, tabs, { isPublic });
     const { data, issues, keep } = fromGrids(grids, id, properties.title);
     this.lastRead.set(id, { grids, keep, tabs });
-    return { data, issues, canEdit, canShare, isPublic, saves: keep.saves };
+    return { data, issues, canEdit, canShare, isPublic, saves: keep.saves, places: keep.places };
   }
 
   /** What the tabs contain: { people: rows, … }. */
@@ -106,9 +109,10 @@ export class DriveFiles extends GoogleClient {
    */
   async write(id, tree) {
     if (!this.lastRead.has(id)) await this.read(id);
-    const read = this.lastRead.get(id);
+    const { keep, ...read } = this.lastRead.get(id);
+    const places = this.foundPlaces(tree.people, keep.places);
     const mark = newMark();
-    const requests = writeRequests(tree, read, mark);
+    const requests = writeRequests(tree, { ...read, keep: { ...keep, places } }, mark);
     this.lastRead.delete(id); // the next save starts with a fresh read anyway
     if (!requests.length) return;
     if (!read.isNew) await this.checkUnchanged(id, read);

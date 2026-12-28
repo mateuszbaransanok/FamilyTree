@@ -24,6 +24,14 @@ export function readSettings(grid = [], note) {
   }
 }
 
+/** Text → [latitude, longitude], without anything else that the sheet may hold. */
+const readPlaces = (places) =>
+  Object.fromEntries(
+    Object.entries(places || {}).filter(
+      ([, at]) => Array.isArray(at) && at.length === 2 && at.every(Number.isFinite),
+    ),
+  );
+
 function photoProblem({ number, kind, field, person, data }) {
   if (!person) return tr`there is no person with the id ${number || tr`(empty)`}.`;
   if (!field) return tr`unknown kind of photo “${kind}”. Possible: ${Object.values(PHOTO_KINDS).join(', ')}.`;
@@ -76,7 +84,7 @@ export function fromGrids(grids, file, name) {
 
   return {
     issues,
-    keep: { ...keep, ...relations.keep, ...photos, saves },
+    keep: { ...keep, ...relations.keep, ...photos, saves, places: readPlaces(info.places) },
     data: { name, last, people, parentChild, partnerships, accounts },
   };
 }

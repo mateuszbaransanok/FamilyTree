@@ -101,9 +101,17 @@ function photosGrid(tree, keep, numbers) {
   return [HEAD.photos, ...rows, ...(keep.badPhotos || []).filter(isKept).map(({ cells }) => cells)];
 }
 
-/** `saves`: marks of the latest saves, by which the site knows a save that went through although no answer came. */
-function siteGrid(last, saves) {
-  const settings = { format: VERSION, last, ...(saves?.length && { saves }) };
+/**
+ * `saves`: marks of the latest saves, by which the site knows a save that went through although no answer came.
+ * `places`: where the towns are, so that nobody has to look them up again.
+ */
+function siteGrid(last, { saves = [], places = {} }) {
+  const settings = {
+    format: VERSION,
+    last,
+    ...(saves.length > 0 && { saves }),
+    ...(Object.keys(places).length > 0 && { places }),
+  };
   return [HEAD.site, ...chunks(JSON.stringify(settings)).map((data, i) => ['settings', i + 1, data])];
 }
 
@@ -114,6 +122,6 @@ export function toGrids(tree, keep = {}) {
     people: trimGrid(peopleGrid(tree, keep, numbers)),
     rels: trimGrid(relationsGrid(tree, keep, numbers)),
     photos: trimGrid(photosGrid(tree, keep, numbers)),
-    site: trimGrid(siteGrid(last, keep.saves)),
+    site: trimGrid(siteGrid(last, keep)),
   };
 }

@@ -6,6 +6,7 @@ import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { mapDialog } from '../map/map-dialog.js';
+import { foundPlaces, learnPlaces } from '../map/places.js';
 import { changeCount, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { renderPanel } from '../person/panel.js';
@@ -34,7 +35,9 @@ export class App {
 
   constructor(root) {
     this.root = root;
-    this.store = new Store(new DriveFiles(config, (signIn) => this.askToSignIn(signIn)));
+    const drive = new DriveFiles(config, (signIn) => this.askToSignIn(signIn));
+    drive.foundPlaces = foundPlaces;
+    this.store = new Store(drive);
     this.placeBackdrop = backdrop();
     this.reset();
     this.wideScreen.onchange = () => this.onWidthChange();
@@ -162,6 +165,7 @@ export class App {
   async reload() {
     const data = await this.store.load();
     this.data = data;
+    data.files.forEach(({ places }) => learnPlaces(places));
     this.access = data.access;
     this.ix = buildIndex(data);
     this.conflictCounts = conflictCounts(data);

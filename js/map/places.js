@@ -5,6 +5,7 @@ import { unique } from '../lib/collections.js';
 import { readJson, writeJson } from '../lib/storage.js';
 import { clean, fold } from '../lib/text.js';
 
+const PLACE_FIELDS = ['cemetery', 'address', 'birth_place'];
 const PLACES_KEY = 'familytree-places';
 const RECENT_KEY = 'familytree-recent-places';
 const MAX_RECENT = 5;
@@ -30,6 +31,17 @@ export function townQuery(text) {
 export const recall = () => readJson(localStorage, PLACES_KEY) || {};
 export const remember = (text, at) => writeJson(localStorage, PLACES_KEY, { ...recall(), [text]: at });
 
+/** Without those looked up in vain. */
+const withFound = (places) => Object.fromEntries(Object.entries(places).filter(([, at]) => at));
+
+/** Places found by others, from the sheets. What this browser has found itself stays. */
+export function learnPlaces(found) {
+  const known = recall();
+  const isNew = (text) => !known[text];
+  if (Object.keys(found).some(isNew))
+    writeJson(localStorage, PLACES_KEY, { ...known, ...found, ...withFound(known) });
+}
+
 /** Places chosen lately from the suggestions, the newest first. */
 export const recentPlaces = () => readJson(localStorage, RECENT_KEY) || [];
 export const noteRecent = (text) =>
@@ -40,17 +52,24 @@ export function forgetPlaces() {
   localStorage.removeItem(RECENT_KEY);
 }
 
+/** What is looked up on the map: for a residence only the town. */
+const queryOf = (p, field) => (field === 'address' ? townQuery(clean(p[field])) : clean(p[field]));
+
+/** The places of these people that have been found, to be saved in their sheet: { text: [latitude, longitude] }. */
+export function foundPlaces(people, saved = {}) {
+  const known = { ...saved, ...withFound(recall()) };
+  const queries = people.flatMap((p) => PLACE_FIELDS.map((field) => queryOf(p, field)));
+  const found = unique(queries).filter((query) => query && known[query]);
+  return Object.fromEntries(found.map((query) => [query, known[query]]));
+}
+
 /** The grave of someone deceased, then where they lived, then where they were born: the first place that is on the map. `query`: what to look up, for a residence only the town. `wait`: it has not been looked up yet, `wanted`: the only field to look at. */
 export function placeOf(p, known = {}, wanted = null) {
   const dead = isDead(p);
   const pin = dead && (!wanted || wanted === 'cemetery') && gravePinOf(p);
   if (pin) return { field: 'cemetery', text: clean(p.cemetery), at: pin, exact: true, dead };
-  const places = [dead && 'cemetery', 'address', 'birth_place']
-    .filter(Boolean)
-    .map((field) => {
-      const text = clean(p[field]);
-      return { field, text, query: field === 'address' ? townQuery(text) : text, dead };
-    })
+  const places = PLACE_FIELDS.filter((field) => dead || field !== 'cemetery')
+    .map((field) => ({ field, text: clean(p[field]), query: queryOf(p, field), dead }))
     .filter(({ field, text }) => text && (!wanted || field === wanted));
   const place = places.find(({ query }) => query && known[query] !== null) || places[0];
   if (!place) return { dead, at: null };

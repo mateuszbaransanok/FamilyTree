@@ -140,3 +140,33 @@ test('towns with the same name are told apart, and the street or the cemetery st
     assert.deepEqual(await textsFor(typed), []);
   globalThis.fetch = old;
 });
+
+test('found towns go to the sheet and come back from it, without rubbish and without house numbers', async () => {
+  const { foundPlaces, learnPlaces, recall } = await import('../js/map/places.js');
+  const { toGrids } = await import('../js/sheet/write.js');
+  const { fromGrids } = await import('../js/sheet/read.js');
+  const { emptyTree } = await import('../js/data/tree-format.js');
+  const box = {};
+  const old = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => (box[k] = v) };
+  try {
+    learnPlaces({ Sanok: [49.5, 22.2], Krosno: [49.7, 21.8] });
+    const people = [{ address: 'Leśna 3, Sanok', birth_place: 'Nowhere' }];
+    const places = foundPlaces(people, { Nowhere: [1, 2], Lesko: [3, 4] });
+    assert.deepEqual(places, { Sanok: [49.5, 22.2], Nowhere: [1, 2] }, 'only the places of these people');
+    const read = (kept) => fromGrids(toGrids(emptyTree('T'), { places: kept }), 'f', 'T').keep.places;
+    assert.deepEqual(read(places), places);
+    assert.deepEqual(read({ Sanok: 'x', Lesko: [1], Krosno: [1, 2] }), { Krosno: [1, 2] });
+    learnPlaces({ Sanok: [0, 0], Lesko: [3, 4] });
+    assert.deepEqual(
+      [recall().Sanok, recall().Lesko],
+      [
+        [49.5, 22.2],
+        [3, 4],
+      ],
+      'its own findings stay',
+    );
+  } finally {
+    globalThis.localStorage = old;
+  }
+});
