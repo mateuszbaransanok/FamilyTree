@@ -137,10 +137,12 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
       }
       ${files.length > 1 && fileField(files)}
       <div data-part="new">${personFields(app, state, { relatives, hasAccount: !isMe })}</div>
-      <p class="err" role="alert" hidden></p>
-      <div class="actions">
-        <button type="button" class="btn" data-close>Cancel</button>
-        <button class="btn primary">Add</button>
+      <div class="form-end">
+        <p class="err" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" class="btn" data-close>Cancel</button>
+          <button class="btn primary">Add</button>
+        </div>
       </div>
     </form>`;
 }
@@ -173,6 +175,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
   });
   const el = dialog(content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state), {
     className: 'wide',
+    hasCross: false,
   });
   const form = $('form', el);
   const inputs = form.elements;

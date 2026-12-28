@@ -32,6 +32,19 @@ dialog form section {
   border-top: 1px solid var(--line);
 }
 
+/* Always in sight, however long the form is. */
+.form-end {
+  position: sticky;
+  bottom: calc(-1 * var(--pad));
+  z-index: 2;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  padding: var(--space-3) var(--pad);
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
 dialog::backdrop {
   background: #0b1a1999;
 }

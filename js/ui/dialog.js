@@ -2,18 +2,25 @@ import { tr } from '../i18n/i18n.js';
 import { $, $$, html, put } from './dom.js';
 import { icon } from './icons.js';
 
-/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. */
-export function dialog(content, { className = '', name = '', stateOf } = {}) {
+const crossButton = html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>`;
+
+/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. `hasCross`: off in a long form, where the cross looks like the way to finish and loses what was typed. */
+export function dialog(content, { className = '', name = '', stateOf, hasCross = true } = {}) {
   const el = document.createElement('dialog');
   el.className = className;
   el.dataset.window = name;
   el.stateOf = stateOf;
-  put(el, html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>${content}`);
-  const [, , ...rest] = el.children;
+  put(el, content);
+  const [, ...rest] = el.children;
   const body = document.createElement('div');
   body.className = 'dialog-body';
   body.append(...rest);
   el.append(body);
+  if (hasCross) {
+    const cross = document.createElement('template');
+    put(cross, crossButton);
+    el.prepend(cross.content);
+  }
   el.addEventListener('click', (event) => event.target.closest('[data-close]') && el.close());
   el.addEventListener('close', () => el.remove());
   document.body.append(el);
