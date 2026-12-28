@@ -13,7 +13,14 @@ export const helpText = () =>
       The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many
       people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new
       ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the
-      files until you save.
+      files until you save. Double-click a parent, partner or child on the card to move on to them.
+    </dd>
+    <dt>Quicker filling in</dt>
+    <dd>
+      Names already in the family are suggested while you type. A new child gets the surname and the birth
+      surname after the father, or after the mother when there is no father. The calendar next to a date lets
+      you choose the year alone, the year and the month, or the exact day. Below an address on the card you
+      can share the tree with that person right away.
     </dd>
     <dt>Your avatar at the top</dt>
     <dd>

@@ -1,7 +1,9 @@
 import { gravePinOf } from '../data/fields.js';
+import { earlierSurname } from '../data/match.js';
 import { showDate } from '../family/dates.js';
 import { coupleWord } from '../family/kin.js';
 import { fullName, isDead, knownName, lifespan } from '../family/names.js';
+import { canShareWith, shareWith } from '../files/share-with.js';
 import { tr } from '../i18n/i18n.js';
 import { mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
@@ -10,9 +12,16 @@ import { avatar } from '../ui/avatar.js';
 import { html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
-import { conflictsOf, differOnlyInDetail, fileNames, otherValues, warningLine } from './conflicts.js';
+import {
+  conflictsOf,
+  differOnlyInDetail,
+  fileNames,
+  fromFiles,
+  otherValues,
+  warningLine,
+} from './conflicts.js';
 import { closeButton, personLine } from './entry.js';
-import { kindName } from './labels.js';
+import { kindName, sourced } from './labels.js';
 import { RELATIONS, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
 
 const photoLink = (photo, content) =>
@@ -23,7 +32,7 @@ const header = (p, others) =>
     ${p.photo ? photoLink(p.photo, avatar(p)) : avatar(p)}
     <div>
       <h2>${fullName(p)}</h2>
-      ${p.birth_name && knownName(p) && html`<p>born ${p.birth_name}</p>`}
+      ${earlierSurname(p) && knownName(p) && html`<p>born ${p.birth_name}</p>`}
       ${others('first_name', 'last_name', 'birth_name', 'sex', 'photo')}
     </div>
   </header>`;
@@ -37,16 +46,26 @@ const fact = (label, value, extra = '') =>
 
 const withButton = (value, button) => html`<span class="with-button"><span>${value}</span>${button}</span>`;
 
-const accountValue = (email) =>
+const accountValue = (email, canShare) =>
   withButton(
     email,
     html`<a
-      class="pill round plain"
-      href="${mailUrl(email)}"
-      aria-label="Write an e-mail: ${email}"
-      title="Write an e-mail"
-      >${icon('mail')}</a
-    >`,
+        class="pill round plain"
+        href="${mailUrl(email)}"
+        aria-label="Write an e-mail: ${email}"
+        title="Write an e-mail"
+        >${icon('mail')}</a
+      >${
+        canShare &&
+        html`<button
+          class="pill round plain"
+          data-share-with
+          aria-label="Share the tree with this address"
+          title="Share the tree with this address"
+        >
+          ${icon('people')}
+        </button>`
+      }`,
   );
 
 /** Only the name of the town. The full one shows on hover and on the map. `fallback`: what to show when there is no name. */
@@ -80,7 +99,7 @@ const gravePhoto = (photo, others) =>
     html`<img src="${photoUrl(photo)}" alt="Photo of the grave" loading="lazy" />`,
   )}${others('grave_photo')}`;
 
-function facts(p, account, others) {
+function facts(p, account, canShare, others) {
   const dead = isDead(p);
   const gravePin = gravePinOf(p);
   const buried = html`${others('cemetery', 'grave_pin')}
@@ -92,7 +111,7 @@ function facts(p, account, others) {
         (!dead || account) &&
         html`<div>
           <dt>Linked Google account</dt>
-          <dd>${account ? accountValue(account) : html`<span class="none">none</span>`}</dd>
+          <dd>${account ? accountValue(account, canShare) : html`<span class="none">none</span>`}</dd>
         </div>`
       }
       ${fact(tr`Date of birth`, showDate(p.birth_date), others('birth_date'))}
@@ -129,7 +148,7 @@ function relativeRow({ ix, data }, id, relation, other) {
   return html`<li>
     <button class="chip" data-go="${other}">${personLine(p, note)}</button>
     ${kindDiffsOf(data, id, relation, other).map((diff) =>
-      warningLine(html`${kindName(relation, diff.kind)}<small>${data.files[diff.file].name}</small>`),
+      warningLine(sourced(fromFiles([data.files[diff.file].name]), kindName(relation, diff.kind))),
     )}
   </li>`;
 }
@@ -196,13 +215,14 @@ export function renderCard(el, app, id) {
         ${icon('warn')}${conflictText(app.conflictCounts.get(id), conflicts, canEdit)}
       </div>`
     }
-    ${facts(p, account, others)}
+    ${facts(p, account, account && canShareWith(app, account), others)}
     ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,
   );
   el.onchange = el.oninput = null;
   onButtons(el, {
     close: () => app.closeCard(),
     go: (other) => app.goTo(other),
+    shareWith: () => shareWith(app, account),
     map: (field) => app.showWindow('map', { focusId: id, field }),
   });
 }

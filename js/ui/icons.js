@@ -6,6 +6,8 @@ const PATHS = {
   directions: 'M20.5 3.5l-17 7 7.2 2.8 2.8 7.2z',
   locate: 'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5M12 12v.1',
   close: 'M6 6l12 12M18 6L6 18',
+  back: 'M14.5 5.5L8 12l6.5 6.5',
+  calendar: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',

@@ -1,6 +1,7 @@
-// The box under a field whose value differs between files: a warning together with the values to choose from.
+// Under a field whose value differs between files: a warning together with the values to choose from.
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { sourced } from './labels.js';
 
 /** `options`: [{ attributes, content, note, isChosen }]. It stays a warning after choosing, until the change is saved. */
 export const conflictChoice = (label, options) =>
@@ -11,8 +12,8 @@ export const conflictChoice = (label, options) =>
     </p>
     ${options.map(
       ({ attributes, content, note, isChosen = false }) =>
-        html`<button type="button" ${attributes} aria-pressed="${String(isChosen)}">
-          <i>${icon('check')}</i><span>${content}<small>${note}</small></span>
+        html`<button type="button" class="pill value" ${attributes} aria-pressed="${String(isChosen)}">
+          ${icon('check')}<span>${sourced(note, content)}</span>
         </button>`,
     )}
   </div>`;

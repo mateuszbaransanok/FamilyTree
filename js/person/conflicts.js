@@ -1,12 +1,17 @@
 import { equal, isBehind, isMoreExact, valueOf } from '../data/fields.js';
 import { numberOf } from '../data/tree-format.js';
+import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { showSample } from './labels.js';
+import { showSample, sourced } from './labels.js';
 
 // ---- Where an entry comes from ----
-export const fileNames = (data, files) => files.map((i) => data.files[i].name).join(', ');
+export const namesOf = (data, files) => files.map((i) => data.files[i].name);
+export const fileNames = (data, files) => namesOf(data, files).join(', ');
+/** `names`: of files, each may be followed by the number of an entry. */
+export const fromFiles = (names) =>
+  names.length > 1 ? tr`From files ${names.join(', ')}` : tr`From file ${names[0]}`;
 /** The file and the number from the `id` column, to tell apart two entries with the same data. */
 const spotOf = (data, file, copy) => `${data.files[file].name}, id ${numberOf(copy.id) ?? '?'}`;
 export const copiesOf = (data, p) => p.sources.map((file) => ({ file, copy: data.copy(p.id, file) }));
@@ -69,6 +74,6 @@ export const otherValues = (data, conflicts, fields) =>
     (conflicts.get(field) || [])
       .slice(1)
       .map((group) =>
-        warningLine(html`${showSample(field, group.value)}<small>${fileNames(data, group.files)}</small>`),
+        warningLine(sourced(fromFiles(namesOf(data, group.files)), showSample(field, group.value))),
       ),
   );

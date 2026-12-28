@@ -7,7 +7,7 @@ import { html } from '../ui/dom.js';
 import { selectOptions } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fileNames } from './conflicts.js';
+import { fromFiles, namesOf } from './conflicts.js';
 import { isRemoved } from './draft.js';
 import { personLine } from './entry.js';
 import { kindName } from './labels.js';
@@ -22,7 +22,11 @@ import {
 } from './relations.js';
 import { removedSince, withRemoved } from './removed-relations.js';
 
-const chip = (p, note) => html`<span class="chip">${personLine(p, note)}</span>`;
+/** Two clicks, so that nobody leaves the card by accident. */
+const chip = (p, note) =>
+  html`<button type="button" class="chip" data-go="${p.id}" title="Double-click to go to this person">
+    ${personLine(p, note)}
+  </button>`;
 
 // ---- What can be disconnected ----
 /** A relationship stored in a view-only file cannot be removed. */
@@ -60,12 +64,14 @@ function kindConflict({ ix, data }, draft, relation, other) {
   if (!diffs.length) return '';
   const key = relationId(relation, other);
   const options = [
-    [kindOf(ix, draft.id, relation, other), tr`shown now`],
+    [kindOf(ix, draft.id, relation, other), tr`Shown now`],
     ...[...groupBy(diffs, (diff) => diff.kind)].map(([kind, list]) => [
       kind,
-      fileNames(
-        data,
-        list.map((diff) => diff.file),
+      fromFiles(
+        namesOf(
+          data,
+          list.map((diff) => diff.file),
+        ),
       ),
     ]),
   ];

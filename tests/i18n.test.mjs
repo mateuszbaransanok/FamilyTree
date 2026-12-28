@@ -17,6 +17,7 @@ const ACCEPTED = {
   'files/share-dialog.js': ['Enter'],
   'main.js': ['Escape', '.find input'],
   'ui/suggestions.js': ['Enter', 'Escape', 'Tab'],
+  'person/date-field.js': ['Escape'],
   'map/map-dialog.js': ['page map-dialog'],
   'map/pin-picker.js': ['pin town'],
   'person/person-picker.js': ['Enter'],

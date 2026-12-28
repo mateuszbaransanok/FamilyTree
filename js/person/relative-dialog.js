@@ -2,6 +2,7 @@ import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
 import { fullName, knownName } from '../family/names.js';
+import { surnameAfter } from '../family/surnames.js';
 import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
@@ -170,7 +171,6 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
   const people = existingPeople(app, anchor, relation);
   const isFull = relation === 'parent' && app.ix.biological(anchor.id).length >= 2;
   const state = blankPerson({
-    last_name: relation === 'child' ? anchor.last_name : '',
     sex: spouse ? bySex(spouse.sex, 'F', 'M', '') : '',
   });
   const el = dialog(content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state), {
@@ -192,11 +192,30 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     if (couple) couple.hidden = !isBiological || areCouple;
     if (children) children.hidden = !isBiological;
   };
-  const { openGraveMap } = personForm(el, app, state, {
-    isNew: true,
-    onChange: drawParent,
-    onSelect: drawParent,
-  });
+  /** The biological parents of a child being added, as chosen in the form. */
+  const parents = () => {
+    if (relation !== 'child') return [];
+    const other = app.ix.byId.get(inputs.other?.value);
+    return [inputs.parentKind.value === 'biological' && anchor, other].filter(Boolean);
+  };
+  /** Surnames follow the parents and the sex until someone types their own. */
+  const fillSurnames = () => {
+    if (relation !== 'child') return;
+    const after = (list) => surnameAfter(list, state.values.sex)?.surname || '';
+    const birthName = after(parents());
+    const surnames = { last_name: birthName || after([anchor]), birth_name: birthName };
+    for (const [field, surname] of Object.entries(surnames)) {
+      if (state.values[field] !== state.filled[field] || surname === state.filled[field]) continue;
+      state.filled[field] = surname;
+      fields.setText(field, surname);
+    }
+  };
+  state.filled = { last_name: '', birth_name: '' };
+  const update = () => {
+    drawParent();
+    fillSurnames();
+  };
+  const fields = personForm(el, app, state, { isNew: true, parents, onChange: update, onSelect: update });
   const kin = anchor ? relations(app.ix, anchor.id) : new Map();
   const finder = connectPicker($('.picker', el), {
     ix: app.ix,
@@ -208,7 +227,9 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     },
   });
   onButtons(el, {
-    gravePin: openGraveMap,
+    gravePin: fields.openGraveMap,
+    insert: fields.insert,
+    shareWith: fields.shareWith,
     mode: (next) => {
       mode = next;
       $$('[data-mode]', el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
@@ -219,7 +240,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
       if (mode === 'old') focusWithMouse(finder);
     },
   });
-  drawParent();
+  update();
   form.onsubmit = (event) => {
     event.preventDefault();
     if (mode === 'old' && !inputs.existing.value) {

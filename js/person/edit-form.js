@@ -3,7 +3,7 @@ import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fileNames } from './conflicts.js';
+import { fromFiles, namesOf } from './conflicts.js';
 import { closeButton, entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
 import { personFields, personHeader } from './person-fields.js';
@@ -11,8 +11,8 @@ import { closeRelatives } from './relations.js';
 
 // ---- Different values from files ----
 function groupNote({ data }, { link }, group) {
-  if (link?.sharedFiles.length) return group.spots.join(', ');
-  return group.files.length ? fileNames(data, group.files) : tr`from several files`;
+  if (link?.sharedFiles.length) return fromFiles(group.spots);
+  return group.files.length ? fromFiles(namesOf(data, group.files)) : tr`From several files`;
 }
 
 /** The first value is the one the site shows. */

@@ -8,6 +8,9 @@ export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 
 
 /** The same for a man and a woman: Kowalski and Kowalska. */
 export const surnameKey = (surname) => fold(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
+/** The birth surname when it differs from the usual one: there is no point in repeating it next to the name. */
+export const earlierSurname = (p) =>
+  surnameKey(p.birth_name) !== surnameKey(p.last_name) ? p.birth_name : '';
 export const surnameOf = (p) => surnameKey(p.birth_name || p.last_name);
 
 /** What has to be the same. The rest only must not contradict: see detailsAgree. */

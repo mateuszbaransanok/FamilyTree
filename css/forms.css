@@ -164,6 +164,110 @@ input:placeholder-shown {
   white-space: normal;
 }
 
+/* The button lies on the field, at its right end. */
+.hinted > .icon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--mute);
+}
+
+.hinted[data-date] input {
+  padding-right: calc(var(--control) + var(--space-1));
+}
+
+/* A value to enter with one click, below where it comes from. */
+.value {
+  display: inline-flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border-radius: calc(var(--control) / 2);
+}
+
+.value[data-insert] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.value small {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+:is(.insert, .value) {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--control-s);
+  margin-top: var(--space-2);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* ---- The calendar ---- */
+.hinted .calendar {
+  width: min(320px, 100%);
+  min-width: 0;
+  max-height: none;
+  padding: var(--space-2);
+  scroll-margin-block: 90px;
+  outline: none;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-s);
+  padding-left: var(--space-1);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-block: var(--space-1);
+  text-align: center;
+}
+
+.calendar-grid.years {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.calendar-grid.days {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-grid button {
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: var(--text-m);
+}
+
+.calendar-grid button:hover {
+  background: var(--soft);
+}
+
+.calendar-grid button[aria-pressed='true'] {
+  background: var(--btn);
+  color: var(--on-btn);
+}
+
+.calendar-grid button:disabled {
+  background: none;
+  opacity: 0.35;
+}
+
+.calendar .btn {
+  width: 100%;
+}
+
 /* A message in place of the list, in line with the text in the field. */
 .hinted .dropdown li:is(.muted, .err) {
   padding: var(--space-2);

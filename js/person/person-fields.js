@@ -6,6 +6,7 @@ import { html } from '../ui/dom.js';
 import { sexField, textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { hintList } from '../ui/suggestions.js';
+import { calendar } from './date-field.js';
 import { LABELS } from './labels.js';
 
 /** `title`: the heading with the name, marked with data-name. */
@@ -43,12 +44,30 @@ export const gravePhotoMark = (url) => (url ? html`<img src="${url}" alt="" />` 
 /** Shows whether the grave is already marked on the map. */
 export const gravePinMark = (isSet) => (isSet ? html`<b>${icon('pinSet')}</b>` : icon('pin'));
 
+/** Fills an empty field with one click. person-form.js knows with what. */
+const insertButton = (field) =>
+  html`<button type="button" class="pill value" data-insert="${field}" hidden></button>`;
+
 /** A place with suggestions while typing. */
 const placeField = ({ values }, choice, field) =>
   html`<div class="hinted" data-place>
       ${textField(field, LABELS[field], values[field], { hint: tr`town` })}${hintList}
     </div>
     ${choice(field)}`;
+
+/** A name with suggestions from the family. */
+const nameField = ({ values }, choice, field) =>
+  html`<div>
+      <div class="hinted" data-family-name>${textField(field, LABELS[field], values[field])}${hintList}</div>
+      ${field === 'birth_name' && insertButton(field)}
+    </div>
+    ${choice(field)}`;
+
+/** A date to type or to choose from the calendar. */
+const dateField = ({ values }, field) =>
+  html`<div class="hinted" data-date>
+    ${textField(field, LABELS[field], values[field], { hint: tr`date or year` })}${calendar}
+  </div>`;
 
 /** Only a grave can also have a photo and an exact spot on the map. */
 const graveButtons = (choice) =>
@@ -64,14 +83,19 @@ const graveButtons = (choice) =>
 
 const deathFields = (app, state, choice, relatives) =>
   html`<div class="fields" data-dead hidden>
-    ${textField('death_date', LABELS.death_date, state.values.death_date, { hint: tr`date or year` })}
-    ${choice('death')} ${placeField(state, choice, 'cemetery')} ${graveButtons(choice)}
-    ${sameGraveField(app, relatives)}
+    ${dateField(state, 'death_date')} ${choice('death')} ${placeField(state, choice, 'cemetery')}
+    ${graveButtons(choice)} ${sameGraveField(app, relatives)}
   </div>`;
 
 const accountField = ({ values }, choice) =>
   html`<div class="fields" data-account>
-    ${textField('account', LABELS.account, values.account, { hint: tr`e-mail address`, type: 'email' })}
+    <div>
+      ${textField('account', LABELS.account, values.account, { hint: tr`e-mail address`, type: 'email' })}
+      ${insertButton('account')}
+      <button type="button" class="pill insert" data-share-with hidden>
+        Share the tree with this address
+      </button>
+    </div>
     ${choice('account')}
   </div>`;
 
@@ -79,14 +103,10 @@ export function personFields(app, state, { relatives = [], hasAccount = true, ch
   const { values } = state;
   return html`<section>
     <h3>Basic details</h3>
-    ${hasAccount && accountField(state, choice)}
-    ${textField('first_name', LABELS.first_name, values.first_name)} ${choice('first_name')}
-    ${textField('last_name', LABELS.last_name, values.last_name)} ${choice('last_name')}
-    ${textField('birth_name', LABELS.birth_name, values.birth_name)} ${choice('birth_name')}
-    ${sexField(values.sex)} ${choice('sex')}
-    ${textField('birth_date', LABELS.birth_date, values.birth_date, { hint: tr`date or year` })}
-    ${choice('birth_date')} ${placeField(state, choice, 'birth_place')}
-    ${placeField(state, choice, 'address')}
+    ${hasAccount && accountField(state, choice)} ${nameField(state, choice, 'first_name')}
+    ${nameField(state, choice, 'last_name')} ${nameField(state, choice, 'birth_name')} ${sexField(values.sex)}
+    ${choice('sex')} ${dateField(state, 'birth_date')} ${choice('birth_date')}
+    ${placeField(state, choice, 'birth_place')} ${placeField(state, choice, 'address')}
     <label class="switch"
       ><input type="checkbox" name="deceased" ${values.deceased && html`checked`} />Deceased</label
     >

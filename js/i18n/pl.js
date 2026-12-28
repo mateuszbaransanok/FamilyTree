@@ -55,6 +55,11 @@ export const PL = {
   'Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with the X or by pulling it down.':
     'Kliknij awatar. Karta pokazuje dane osoby i jej najbliższych. Na telefonie zamkniesz ją krzyżykiem albo przeciągnięciem w dół.',
   Editing: 'Edycja',
+  'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the files until you save. Double-click a parent, partner or child on the card to move on to them.':
+    'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i przywracają po jednym kroku i pokazują osobę, której dotyczył. Do zapisu nic nie trafia do plików. Dwa kliknięcia w rodzica, partnera lub dziecko na karcie przenoszą do tej osoby.',
+  'Quicker filling in': 'Szybsze uzupełnianie',
+  'Names already in the family are suggested while you type. A new child gets the surname and the birth surname after the father, or after the mother when there is no father. The calendar next to a date lets you choose the year alone, the year and the month, or the exact day. Below an address on the card you can share the tree with that person right away.':
+    'Podczas pisania pojawiają się imiona i nazwiska, które już są w rodzinie. Nowe dziecko dostaje nazwisko i nazwisko rodowe po ojcu, a gdy go nie ma, po matce. Kalendarz obok daty pozwala wybrać sam rok, rok i miesiąc albo dokładny dzień. Pod adresem na karcie można od razu udostępnić tej osobie drzewo.',
   'Your avatar at the top': 'Twój awatar na górze',
   'Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in the tree in several places, each click moves on to the next one.':
     'Przesuwa drzewo do Ciebie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz. Gdy jesteś w drzewie w kilku miejscach, każde kliknięcie przenosi do następnego.',
@@ -558,6 +563,7 @@ export const PL = {
   'This is the last person in the tree, so they cannot be removed.':
     'To ostatnia osoba w drzewie, więc nie da się jej usunąć.',
   'Tick at least one file to save to.': 'Zaznacz co najmniej jeden plik do zapisu.',
+  'From several files': 'Z kilku plików',
   '{0}: values from files': '{0}: wartości z plików',
   'Change photo': 'Zmień zdjęcie',
   'Add photo': 'Dodaj zdjęcie',
@@ -576,10 +582,24 @@ export const PL = {
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
   'e-mail address': 'adres e-mail',
+  'My e-mail address': 'Mój adres e-mail',
+  'Share the tree with this address': 'Udostępnij drzewo temu adresowi',
+  'Surname after the father': 'Nazwisko po ojcu',
+  'Surname after the mother': 'Nazwisko po matce',
+  'Surname after the parent': 'Nazwisko po rodzicu',
+  'Choose from the calendar': 'Wybierz z kalendarza',
+  Back: 'Wstecz',
+  'Which years?': 'Które lata?',
+  'Only the year {0}': 'Tylko rok {0}',
+  'Only {0}': 'Tylko {0}',
+  'Double-click to go to this person': 'Kliknij dwa razy, aby przejść do tej osoby',
   Deceased: 'Osoba nie żyje',
   'Type of relationship': 'Rodzaj związku',
   'Type of relation': 'Rodzaj relacji',
   'shown now': 'teraz na ekranie',
+  'Shown now': 'Teraz na ekranie',
+  'From file {0}': 'Z pliku {0}',
+  'From files {0}': 'Z plików {0}',
   'The data differs. Choose the correct value.': 'Dane się różnią. Wybierz właściwe.',
   'The data differs. The ticked value will be saved.': 'Dane się różnią. Zapisze się zaznaczone.',
   'relation to be removed': 'relacja do usunięcia',
@@ -896,7 +916,4 @@ export const PL = {
   Update: 'Zaktualizuj',
   'People updated.': 'Osoby zaktualizowane.',
   'Changes will be saved here': 'Tu zapiszą się zmiany',
-  'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the files until you save.':
-    'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i przywracają po jednym kroku i pokazują osobę, której dotyczył. Do zapisu nic nie trafia do plików.',
-  'from several files': 'z kilku plików',
 };

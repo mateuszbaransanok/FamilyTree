@@ -208,85 +208,45 @@
 }
 
 .choose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-top: calc(-1 * var(--space-2));
-  border: 1px solid var(--warn);
-  border-radius: var(--radius);
-  background: var(--card);
-  overflow: hidden;
 }
 
 .choose p {
   display: flex;
+  flex: 1 0 100%;
   gap: var(--space-2);
   align-items: center;
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--warn-bg);
   color: var(--warn);
   font-size: var(--text-s);
   font-weight: 600;
 }
 
 .choose:has([aria-pressed='true']) .open,
-.choose:not(:has([aria-pressed='true'])) .done {
+.choose:not(:has([aria-pressed='true'])) .done,
+.choose [aria-pressed='false'] > .i {
   display: none;
 }
 
-.choose button {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  font-size: var(--text-m);
-  font-weight: 600;
-  text-align: left;
-  overflow-wrap: anywhere;
+.choose .value {
+  margin: 0;
+  background: var(--warn-bg);
 }
 
-.choose button:hover {
-  background: var(--soft);
+.choose .value:hover {
+  background: var(--hover);
 }
 
-.choose button > i {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--icon);
-  height: var(--icon);
-  border: 2px solid var(--field);
-  border-radius: 50%;
-  color: transparent;
-}
-
-.choose button .i {
-  width: 12px;
-  height: 12px;
-  stroke-width: 3.5;
-}
-
-.choose button > span {
+.choose .value > span {
   min-width: 0;
-}
-
-.choose small {
-  display: block;
-  color: var(--mute);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 .choose [aria-pressed='true'] {
   background: var(--tint);
-}
-
-.choose [aria-pressed='true'] > i {
-  border-color: var(--b);
-  background: var(--b);
-  color: var(--on-b);
+  box-shadow: inset 0 0 0 2px var(--b);
 }
 
 :is(.choose, .alt) img {

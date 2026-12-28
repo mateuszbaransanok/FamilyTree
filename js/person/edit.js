@@ -1,7 +1,7 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
 import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
-import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
+import { $, $$, onButtons, onDoubleClick, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
@@ -58,7 +58,8 @@ export function renderEdit(el, app) {
   };
 
   // ---- Fields ----
-  const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = personForm(el, app, draft, {
+  const fields = personForm(el, app, draft, {
+    parents: () => ix.biological(id).map((parent) => ix.byId.get(parent)),
     onChange: (field) => {
       hideError();
       unresolve(field);
@@ -72,6 +73,7 @@ export function renderEdit(el, app) {
       drawFiles();
     },
   });
+  const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = fields;
   const takeValue = (field, button) => {
     const { value } = conflicts.get(field)[button.dataset.index];
     const input = inputOf(field);
@@ -88,6 +90,7 @@ export function renderEdit(el, app) {
       values.deceased = inputs.deceased.checked = true;
       drawDeath();
     }
+    fields.drawInserts();
     if (field !== 'account') resolved.add(field);
     drawChoices();
   };
@@ -178,6 +181,9 @@ export function renderEdit(el, app) {
       drawFiles();
     },
     add: addRelative,
+    go: onDoubleClick((other) => app.leaving(() => app.goTo(other))),
+    insert: fields.insert,
+    shareWith: fields.shareWith,
     toggleRelation,
     gravePin: openGraveMap,
     link: () => linkDialog(app, ix.byId.get(id), (twin) => replaceDraft(linkedDraft(app, draft, twin))),
