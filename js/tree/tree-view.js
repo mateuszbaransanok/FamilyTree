@@ -5,7 +5,7 @@ import { toast } from '../ui/feedback.js';
 import { treeCard } from './card.js';
 import { branchesBeside, closedOf, lastOpen, nextClosed } from './folding.js';
 import { ALL, narrower, wider } from './generations.js';
-import { H, foldKey, layout } from './layout.js';
+import { H, foldKey, layout, personX } from './layout.js';
 import { MAX_CARDS, plan } from './plan.js';
 import { hasPerson, nextPlace, pathTo } from './places.js';
 import { pickByHolding } from './picking.js';
@@ -381,7 +381,7 @@ export class TreeView {
     const node = isNext ? nextPlace(this.layout.nodes, id, this.lastPlace) : find();
     if (!node) return false;
     this.lastPlace = node.key;
-    this.view.center(node);
+    this.view.center({ ...node, x: personX(node, id) });
     return true;
   }
 

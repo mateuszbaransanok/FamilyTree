@@ -19,6 +19,10 @@ export const foldKey = (ix, id, child) => `d:${id}|${ix.otherParent(id, child) ?
 
 const cardWidth = (count) => count * TILE + 2 * PAD;
 
+/** The middle of a person on a card, which may also have their partners. */
+export const personX = ({ x, rows }, person) =>
+  x + (rows.findIndex(({ id }) => id === person) + 0.5 - rows.length / 2) * TILE;
+
 export function boundsOf(nodes) {
   return {
     x0: Math.min(...nodes.map((n) => n.x - n.cw / 2)),

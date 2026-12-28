@@ -5,7 +5,7 @@ import { ourTree } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { relations } from '../js/family/kin.js';
 import { lastOpen, nextClosed } from '../js/tree/folding.js';
-import { PAD, TILE, layout } from '../js/tree/layout.js';
+import { PAD, TILE, layout, personX } from '../js/tree/layout.js';
 
 const data = ourTree();
 const ix = buildIndex(data);
@@ -233,4 +233,10 @@ test('moving on to the next place of a person goes from left to right and starts
   assert.deepEqual(visited, ['left', 'right', 'left']);
   assert.equal(nextPlace(nodes, 'me', 'other').key, 'left');
   assert.equal(nextPlace(nodes, 'nobody'), undefined);
+});
+
+test('the person found is in the middle, not their whole card', () => {
+  const node = { x: 100, rows: [{ id: 'a' }, { id: 'b' }] };
+  assert.deepEqual([personX(node, 'a'), personX(node, 'b')], [36, 164]);
+  assert.equal(personX({ x: 100, rows: [{ id: 'a' }] }, 'a'), 100);
 });
