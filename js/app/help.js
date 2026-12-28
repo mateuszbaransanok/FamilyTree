@@ -83,9 +83,9 @@ export const helpText = () =>
     <dd>
       On the timeline, hold a finger on a card, or click it holding Ctrl, or Cmd on a Mac, to select a person
       for the scope. Circles then appear on the other cards, and a click on one selects that person too. Doing
-      it again deselects the person, and the cross next to the number deselects everyone. With a scope chosen,
-      you will see the relatives of all of them. An ordinary click only opens the card and leaves the scope as
-      it is.
+      it again deselects the person, and the number with a cross on the bottom bar deselects everyone. With a
+      scope chosen, you will see the relatives of all of them. An ordinary click only opens the card and
+      leaves the scope as it is.
     </dd>
     <dt>Picture to save or print</dt>
     <dd>

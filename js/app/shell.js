@@ -68,7 +68,7 @@ const toolbar = () =>
     <hr />
     <div class="zoom">
       <button class="icon" data-zoom-out aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
-      <output aria-label="Zoom level">100%</output>
+      <output data-percent aria-label="Zoom level">100%</output>
       <button class="icon" data-zoom-in aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
     </div>
     <button class="icon" data-fit aria-label="Fit to screen" title="Fit to screen">${icon('fit')}</button>
@@ -92,18 +92,16 @@ const toolbar = () =>
   </div>`;
 
 function createTree(app) {
-  let shownScope = null;
+  let shown = '';
   const tree = new TreeView($('.tree'), {
     onPerson: (id) => {
       if (id !== tree.selected || app.panel.hidden) app.leaving(() => app.open(id));
     },
     onRoot: (id) => app.leaving(() => app.climb(id)),
     onGroup: (count) => {
-      const bar = $('.marked-bar');
-      bar.hidden = !count;
-      $('output', bar).textContent = tr`Selected: ${count}`;
-      if (tree.scope === shownScope) return;
-      shownScope = tree.scope;
+      const now = [tree.scope, count].join();
+      if (now === shown) return;
+      shown = now;
       app.drawViewControls();
     },
     isCovered: () => !app.isWide || app.panel.hidden,
@@ -112,7 +110,7 @@ function createTree(app) {
       $('[data-unfold]').disabled = !canUnfold;
     },
     onZoom: (scale) => {
-      $('.toolbar output').textContent = `${Math.round(scale * 100)}%`;
+      $('[data-percent]').textContent = `${Math.round(scale * 100)}%`;
     },
     marksOf: (id) => ({ hasConflict: app.live.conflicts.has(id), change: app.live.marks.get(id) }),
   });
@@ -131,14 +129,6 @@ export function renderShell(app) {
           aria-label="Family tree. Arrow keys move it, plus and minus zoom."
         ></div>
         <div class="overlay">${toolbar()}</div>
-        <div class="marked-bar" hidden>
-          <div class="floating toolbar">
-            <output></output>
-            <button class="icon" data-unmark aria-label="Deselect everyone" title="Deselect everyone">
-              ${icon('close')}
-            </button>
-          </div>
-        </div>
         ${barMenus()}
         <div class="edit-bar" hidden></div>
         <aside class="panel" hidden aria-label="Person card"></aside>
@@ -167,9 +157,9 @@ export function renderShell(app) {
     fit: () => tree.fit(),
     fold: () => tree.foldLast(),
     unfold: () => tree.unfoldNext(),
+    unmark: () => visit(app, () => tree.changeGroup([])),
     picture: (_, button) => tree.layout?.nodes.length && busy(button, () => pictureDialog(tree)),
   });
-  onButtons($('.marked-bar'), { unmark: () => visit(app, () => tree.changeGroup([])) });
   const changeView = (change) =>
     visit(app, () => {
       change();

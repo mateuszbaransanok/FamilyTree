@@ -559,27 +559,6 @@ main:has(.panel[hidden]) {
   z-index: 1;
 }
 
-/* Above the bottom bar, while someone is marked on the timeline. */
-.marked-bar {
-  position: absolute;
-  left: 0;
-  right: var(--side);
-  bottom: calc(var(--safe-bottom) + var(--bar) + 2 * var(--space-2));
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.marked-bar .toolbar {
-  padding-left: var(--space-4);
-}
-
-.marked-bar output {
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-}
-
 .floating-button {
   justify-content: center;
   flex: none;
@@ -679,6 +658,50 @@ main:has(.panel[hidden]) {
 .overlay:not([data-fit='full']) ~ .edit-bar .floating-button {
   width: var(--bar);
   padding: 0;
+}
+
+/* How many people are marked on the timeline. One button on a common background: a click deselects them all. */
+.overlay .toolbar button.marked-count:not(.icon) {
+  position: relative;
+  gap: 3px;
+  width: auto;
+  height: var(--control-s);
+  margin: 0 6px;
+  padding: 0 9px 0 8px;
+  border-radius: calc(var(--control-s) / 2);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: var(--text-l);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.overlay .toolbar button.marked-count:hover {
+  background: var(--hover);
+}
+
+.toolbar button.marked-count[hidden]:not(.icon) {
+  display: none;
+}
+
+/* A larger area for a finger. */
+.marked-count::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
+.marked-count .i {
+  width: 17px;
+  height: 17px;
+  color: inherit;
+  stroke-width: 2.4;
+}
+
+.toolbar .marked-count .i:last-child {
+  width: 13px;
+  height: 13px;
+  margin-left: 4px;
 }
 
 .toolbar .on:not(.icon) {

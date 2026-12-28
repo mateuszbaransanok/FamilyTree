@@ -48,14 +48,17 @@ export const scopeButton = () =>
     >
       ${icon('branch')}<span class="label"></span>
     </button>
+    <button class="marked-count" data-unmark title="Deselect everyone" hidden>
+      ${icon('person')}<b></b>${icon('close')}
+    </button>
   </div>`;
 
 export const barMenus = () =>
   html`<ul class="bar-menu" id="view-menu" popover></ul>
     <ul class="bar-menu" id="scope-menu" popover></ul>`;
 
-/** Only the timeline has scopes. */
-export function drawBarButtons({ mode, isTimeline, scope }) {
+/** Only the timeline has scopes and marked people. */
+export function drawBarButtons({ mode, isTimeline, scope, group }) {
   put($('[data-views]'), html`${icon(VIEWS[mode].icon)}<span class="label">View</span>`);
   $('.scoping').hidden = !isTimeline;
   const button = $('[data-scopes]');
@@ -63,6 +66,10 @@ export function drawBarButtons({ mode, isTimeline, scope }) {
   button.classList.toggle('on', !!scope);
   button.setAttribute('aria-label', scope ? `${tr`Scope`}: ${name}` : name);
   $('.label', button).textContent = name;
+  const marked = $('.marked-count');
+  marked.hidden = !group.length;
+  marked.setAttribute('aria-label', tr`Selected: ${group.length}. Deselect everyone`);
+  $('b', marked).textContent = group.length;
 }
 
 /** `side`: the edge of the bar above which the menu stands. */
