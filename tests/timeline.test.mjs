@@ -5,6 +5,7 @@ import { buildIndex } from '../js/family/family-index.js';
 import { birthYears } from '../js/tree/timeline-years.js';
 import { ALL, narrower, wider } from '../js/tree/generations.js';
 import { timeline } from '../js/tree/timeline.js';
+import { scopeOf } from '../js/person/scope.js';
 import { drawLines } from '../js/tree/timeline-lines.js';
 
 /** Three generations or more of couples who marry across families. */
@@ -188,7 +189,7 @@ test('generations hide from the furthest one on both sides, and come back on bot
   assert.equal(wider(levels, ALL), null);
 });
 
-test('the timeline of some generations, or of the lines of some people', () => {
+test('the timeline of some generations, or of the relatives of some people', () => {
   const ix = buildIndex(ourTree());
   const idsOf = (options) => new Set(timeline(ix, 'jan', options).nodes.map((node) => node.id));
   const { generations, levels } = timeline(ix, 'jan');
@@ -197,13 +198,17 @@ test('the timeline of some generations, or of the lines of some people', () => {
   const oldest = idsOf({ range: { from: -Infinity, to: levels[0] } });
   assert.ok(oldest.has('jan') && !oldest.has('stefan'));
   assert.equal(idsOf({ range: { from: 999, to: 999 } }).size, ix.byId.size, 'never empty');
-  const line = idsOf({ only: ['andrzej'] });
+  const line = idsOf({ only: scopeOf(ix, ['andrzej'], 'line') });
   assert.ok(line.has('andrzej') && line.has('ewa'));
   for (const id of ix.ancestors('andrzej')) assert.ok(line.has(id));
   assert.ok(!line.has('danuta'));
-  const both = idsOf({ only: ['andrzej', 'danuta'] });
+  const both = idsOf({ only: scopeOf(ix, ['andrzej', 'danuta'], 'line') });
   assert.ok(both.has('danuta'));
   for (const id of line) assert.ok(both.has(id), 'the second person only adds');
+  for (const scope of ['descendants', 'ancestors', 'relatives']) {
+    const people = scopeOf(ix, ['andrzej'], scope);
+    assert.deepEqual(idsOf({ only: people }), people, scope);
+  }
 });
 
 test('the line to the children starts in the middle between their parents', () => {

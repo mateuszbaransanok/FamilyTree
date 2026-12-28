@@ -1,13 +1,8 @@
-// Selecting several people on the timeline.
+// Marking people on the timeline.
 const HOLD = 450;
 
-/** The selected people with one more, or without them when they were already selected, unless `isKept`. */
-export function groupWith({ group, selected, single, lines }, id, isKept) {
-  const shownLines = single ? lines : [];
-  const now = [group, [selected].filter(Boolean), shownLines].find((ids) => ids.length) || [];
-  const others = now.filter((x) => x !== id);
-  return others.length < now.length && !isKept ? others : [...others, id];
-}
+/** The list with one more person, or without them when they were already there. */
+export const toggled = (ids, id) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 
 /** A finger held still on something. `onHold` returns true when it used the hold, and then lifting the finger does nothing more. */
 function followHolds(el, { onHold, wasDragged }) {
@@ -31,14 +26,15 @@ function followHolds(el, { onHold, wasDragged }) {
   return state;
 }
 
-/** A finger held on an avatar of the timeline starts selecting. The next people need only a tap. */
-export function pickByHolding(tree) {
+/** The person whose card on the timeline this is, also when the click is beside the avatar. */
+export const markableAt = (target) => target.closest('.card')?.querySelector('[data-mark]')?.dataset.mark;
+
+/** A finger held on a card of the timeline marks that person. */
+export function markByHolding(tree) {
   const onHold = (target) => {
-    const face = target.closest('[data-person]');
-    if (!tree.isTimeline || !face || face.closest('.ghost')) return false;
-    const isUsed = tree.onGroup(face.dataset.person, { isHeld: true });
-    if (isUsed) tree.presses.cancel();
-    return isUsed;
+    const id = markableAt(target);
+    if (id) tree.mark(id);
+    return !!id;
   };
   return followHolds(tree.el, { onHold, wasDragged: () => tree.view.wasDragged });
 }

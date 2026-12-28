@@ -1,6 +1,6 @@
 // Everyone at once, each person in one place, at the height of the year of birth. The oldest are at the bottom.
 import { FACE, TILE, boundsOf } from './layout.js';
-import { ALL, generations, isWithin, linesOf, onlyPeople } from './generations.js';
+import { ALL, generations, isWithin, onlyPeople } from './generations.js';
 import { couplesOf, familiesOf } from './timeline-families.js';
 import { drawLines } from './timeline-lines.js';
 import { orderPeople } from './timeline-order.js';
@@ -41,17 +41,16 @@ function placeFamilies(ix, home, couples, families, years) {
 
 /**
  * The same shape as from layout(), plus `years`: the oldest and the youngest, and the `generations` of people with all their `levels`.
- * `range`: which generations to show, `only`: show only the lines of these people, if there are any.
+ * `range`: which generations to show, `only`: a set of the only people to show, if not everyone.
  */
-export function timeline(everyone, home, { range = ALL, only = [] } = {}) {
+export function timeline(everyone, home, { range = ALL, only = null } = {}) {
   const years = birthYears(everyone);
-  const line = only.length > 0 && linesOf(everyone, only);
   const numbers = generations(everyone, years, home);
-  const inLine = [...numbers].filter(([id]) => !line || line.has(id));
-  const levels = [...new Set(inLine.map(([, number]) => number))].sort((a, b) => a - b);
+  const chosen = [...numbers].filter(([id]) => !only || only.has(id));
+  const levels = [...new Set(chosen.map(([, number]) => number))].sort((a, b) => a - b);
   const hasAnyone = levels.some((level) => isWithin(range, level));
   const shown = new Set(
-    inLine.filter(([, number]) => !hasAnyone || isWithin(range, number)).map(([id]) => id),
+    chosen.filter(([, number]) => !hasAnyone || isWithin(range, number)).map(([id]) => id),
   );
   const ix = onlyPeople(everyone, (id) => shown.has(id));
 

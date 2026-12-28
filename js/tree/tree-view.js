@@ -1,14 +1,15 @@
 import { relations } from '../family/kin.js';
 import { tr } from '../i18n/i18n.js';
+import { scopeOf } from '../person/scope.js';
 import { $, $$, html, put } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
 import { treeCard } from './card.js';
-import { branchesBeside, closedOf, lastOpen, nextClosed } from './folding.js';
+import { closedOf, lastOpen, nextClosed } from './folding.js';
 import { ALL, narrower, wider } from './generations.js';
 import { H, foldKey, layout, personX } from './layout.js';
 import { MAX_CARDS, plan } from './plan.js';
 import { hasPerson, nextPlace, pathTo } from './places.js';
-import { pickByHolding } from './picking.js';
+import { markByHolding, markableAt, toggled } from './marking.js';
 import { pressHandler } from './presses.js';
 import { timeline } from './timeline.js';
 import { EDGE, Viewport, shiftInto } from './viewport.js';
@@ -21,15 +22,13 @@ const TOOLBAR = 84;
 const EDIT_BAR = 76;
 
 export class TreeView {
-  constructor(el, { onPerson, onRoot, onZoom, onFolds, onGroup, onPicking, isCovered, marksOf }) {
-    Object.assign(this, { el, onFolds, onRoot, onGroup, onPicking, marksOf });
+  constructor(el, { onPerson, onRoot, onZoom, onFolds, onGroup, isCovered, marksOf }) {
+    Object.assign(this, { el, onFolds, onRoot, onGroup, marksOf });
     this.open = new Map();
-    this.single = false;
     this.mode = 'tree';
     this.range = ALL; // generations on the timeline
-    this.group = []; // several people selected at once, only on the timeline
-    this.isPicking = false; // started by holding a finger: each tap adds or removes a person
-    this.lines = []; // whose lines the timeline shows with "Compact"
+    this.group = []; // the people marked on the timeline, whom the scope is about. Someone selected only has their card open
+    this.scope = null; // which relatives of the group the timeline shows, null: everyone
     this.cards = new Map();
     this.paths = [];
     this.markups = new WeakMap();
@@ -53,18 +52,13 @@ export class TreeView {
       onDouble: (id) => (id === this.focus || this.isTimeline ? onPerson(id) : onRoot(id)),
       isCovered,
     });
-    this.holds = pickByHolding(this);
+    this.holds = markByHolding(this);
     new ResizeObserver(() => el.isConnected && this.refit()).observe(el);
     el.addEventListener('click', (event) => this.click(event));
   }
 
   get isTimeline() {
     return this.mode === 'timeline';
-  }
-
-  /** The selected people: one, several or none. */
-  get marked() {
-    return this.group.length ? this.group : [this.selected].filter(Boolean);
   }
 
   isOpen = (key) => this.open.get(key) ?? !this.plan.shut.has(key);
@@ -81,7 +75,8 @@ export class TreeView {
   update(ix, { home, selected, focus }) {
     const place = () => this.layout?.nodes.find(hasPerson(selected));
     const before = place();
-    Object.assign(this, { selected, focus, group: this.group.filter((id) => ix.byId.has(id)) });
+    Object.assign(this, { selected, focus });
+    this.setGroup(this.group.filter((id) => ix.byId.has(id)));
     this.setData(ix, home);
     if (!this.layout) return;
     const { fitted, scale } = this.view;
@@ -91,48 +86,58 @@ export class TreeView {
     else if (after) this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale);
   }
 
+  /** The person whose card is open. The scope stays as it is. */
   select(id) {
-    this.group = [];
-    this.isPicking = false;
     this.selected = id;
     this.captions = relations(this.ix, id);
-    if (this.isTimeline && this.single && id && String(this.lines) !== id) this.showLines([id]);
-    else this.drawSelection();
+    this.drawSelection();
   }
 
-  /** Several people at once, without a card. "Compact" then shows the families of all of them. */
-  selectGroup(ids, isPicking = false) {
-    this.select(null);
+  /** With nobody marked there is no one the scope could be about. */
+  setGroup(ids) {
     this.group = ids;
-    this.isPicking = isPicking && ids.length > 0;
-    if (this.single && ids.length) this.showLines(ids);
-    else this.drawSelection();
+    if (!ids.length) this.scope = null;
   }
 
-  /** "Compact" on the timeline: only the ancestors and descendants of these people. */
-  showLines(ids) {
+  /** Marks one more person on the timeline, or removes the mark. */
+  mark(id) {
+    this.presses.cancel();
+    this.changeGroup(toggled(this.group, id), id);
+  }
+
+  /** `anchor`: who stays in the same place on screen. */
+  changeGroup(ids, anchor = null) {
     const { fitted } = this.view;
-    this.lines = ids;
+    const hadScope = this.scope;
+    this.setGroup(ids);
+    if (!hadScope) {
+      this.drawSelection();
+      return;
+    }
     this.range = ALL;
-    this.render({ anchor: `t:${ids.at(-1)}` });
+    this.render({ anchor: `t:${anchor}` });
     if (fitted) this.fit();
   }
 
-  /** The ring, and who someone is to the selected person. No captions without a selection. */
+  /** The ring of the selected person, who the others are to them, and the marks. */
   drawSelection() {
     if (this.isTimeline && this.layout?.levels) this.updateFolds();
-    const { marked } = this;
-    this.onPicking(this.isPicking ? marked.length : 0);
+    this.onGroup(this.group.length);
+    this.el.classList.toggle('marking', this.group.length > 0);
     for (const tile of $$('.tile', this.box)) {
       const face = $('.who', tile);
       const caption = $('.caption', tile);
       const { person } = face.dataset;
-      face.classList.toggle('sel', marked.includes(person));
+      face.classList.toggle('sel', person === this.selected);
+      const isMarked = this.group.includes(person);
+      tile.parentElement.classList.toggle('marked', isMarked);
+      $('.mark', tile.parentElement)?.setAttribute('aria-pressed', isMarked);
       const text = this.captions.get(person) || '';
       if (caption.textContent !== text) caption.textContent = caption.title = text;
     }
+    const lit = [this.selected, ...this.group];
     this.paths.forEach((path, i) => {
-      path.classList.toggle('lit', !!this.layout?.links[i]?.people?.some((id) => marked.includes(id)));
+      path.classList.toggle('lit', !!this.layout?.links[i]?.people?.some((id) => lit.includes(id)));
     });
     this.links.append(...this.paths, ...this.paths.filter((path) => path.classList.contains('lit'))); // on top
   }
@@ -142,13 +147,9 @@ export class TreeView {
     this.plan = plan(this.ix, this.focus, this.home);
   }
 
-  /** `mode`: tree or timeline. One selected person stays selected, several do not. */
+  /** `mode`: tree or timeline. The selected person stays selected. */
   setMode(mode) {
-    this.selected = this.marked.length === 1 ? this.marked[0] : null;
-    this.captions = relations(this.ix, this.selected);
-    this.group = [];
-    this.isPicking = false;
-    this.lines = [];
+    this.setGroup([]);
     this.mode = mode;
     this.el.classList.toggle('timeline', this.isTimeline);
     this.setFocus(null);
@@ -164,7 +165,6 @@ export class TreeView {
     this.open.clear();
     this.range = ALL;
     this.arrange();
-    if (this.single && !this.isTimeline) this.keepOneBranch();
     this.render();
     this.fit(this.minFit());
   }
@@ -175,7 +175,10 @@ export class TreeView {
     const byKey = (key) => key && this.layout?.nodes.find((node) => node.key === key);
     const before = byKey(anchor);
     this.layout = this.isTimeline
-      ? timeline(this.ix, this.home, { range: this.range, only: this.single ? this.lineRoots() : [] })
+      ? timeline(this.ix, this.home, {
+          range: this.range,
+          only: this.scope && scopeOf(this.ix, this.group, this.scope),
+        })
       : layout(this.ix, this.plan.roots, this.isOpen);
     put(
       this.links,
@@ -195,10 +198,10 @@ export class TreeView {
     } else this.view.apply(false);
   }
 
-  /** The generations shown after hiding or bringing one back, counted from the selected people. Null when that is not possible. */
+  /** The generations shown after hiding or bringing one back, counted from the marked people, or else from the selected one. Null when that is not possible. */
   nextRange(change) {
     const { generations, levels } = this.layout;
-    const centers = (this.group.length ? this.group : [this.selected || this.lines[0] || this.home])
+    const centers = (this.group.length ? this.group : [this.selected || this.home])
       .map((id) => generations.get(id))
       .filter((level) => level !== undefined);
     return change(levels, this.range, centers.length ? centers : [levels[0]]);
@@ -230,7 +233,7 @@ export class TreeView {
       }
       el.className = node.ghost ? 'card ghost' : 'card';
       el.style.transform = `translate(${node.x - node.cw / 2}px,${node.y}px)`;
-      const markup = String(treeCard(this.ix, node, this.marksOf));
+      const markup = String(treeCard(this.ix, node, { marksOf: this.marksOf, canMark: this.isTimeline }));
       if (this.markups.get(el) === markup) continue;
       this.markups.set(el, markup);
       el.innerHTML = markup;
@@ -245,9 +248,9 @@ export class TreeView {
     const fold = event.target.closest('[data-toggle]');
     const face = event.target.closest('[data-person]');
     const isGhost = face?.closest('.ghost');
-    const wantsMore =
-      this.isTimeline && (event.ctrlKey || event.metaKey || this.isPicking) && face && !isGhost;
-    if (wantsMore && this.onGroup(face.dataset.person)) this.presses.cancel();
+    const wantsMark = event.ctrlKey || event.metaKey || event.target.closest('[data-mark]');
+    const marked = wantsMark && markableAt(event.target);
+    if (marked) this.mark(marked);
     else if (face && !isGhost) this.presses.press(face.dataset.person);
     else this.presses.cancel();
     // Someone used to double clicks must not climb two generations at once.
@@ -261,10 +264,7 @@ export class TreeView {
     const node = this.layout.nodes.find((n) => n.key === card);
     const isClosing = node.folds.find((fold) => fold.key === key).open;
     if (isClosing) this.open.set(key, false);
-    else if (this.single) {
-      this.open.set(key, true);
-      this.keepOneBranch(node.id, key);
-    } else if (!this.unfold([key])) return;
+    else if (!this.unfold([key])) return;
     this.render({ anchor: card });
     if (!isClosing) this.showChildren(card);
     $(`[data-toggle="${CSS.escape(key)}"]`, this.cards.get(card))?.focus({ preventScroll: true });
@@ -318,40 +318,21 @@ export class TreeView {
 
   unfoldNext() {
     if (this.isTimeline) this.range = this.nextRange(wider);
-    // In a very large tree there may be room only for the selected people.
-    else if (!this.unfold(nextClosed(this.layout)) && !this.unfold(closedOf(this.layout, this.marked)))
+    // In a very large tree there may be room only for the selected person.
+    else if (!this.unfold(nextClosed(this.layout)) && !this.unfold(closedOf(this.layout, [this.selected])))
       return;
     this.render();
     this.fit();
   }
 
-  /** Whose lines the timeline shows when it does not show everyone. */
-  lineRoots() {
-    const isKnown = (id) => this.ix.byId.has(id);
-    const known = this.lines.filter(isKnown);
-    this.lines = known.length ? known : [this.selected, this.home].filter(isKnown).slice(0, 1);
-    return this.lines;
-  }
-
-  /** "Compact" immediately collapses everything except the path to the selected person and their children. */
-  setSingle(isOn) {
-    this.single = isOn;
-    if (this.isTimeline) {
-      this.lines = this.group.length ? this.group : [this.selected];
-      this.range = ALL;
-      this.render();
-      this.fit();
-      return;
-    }
-    if (!isOn) return;
-    this.keepOneBranch();
+  /** Which relatives of the marked people the timeline shows, null: everyone. With nobody marked, it marks the selected person, or the one from home. */
+  setScope(scope) {
+    this.scope = scope;
+    if (scope && !this.group.length)
+      this.setGroup([this.selected, this.home].filter((id) => this.ix.byId.has(id)).slice(0, 1));
+    this.range = ALL;
     this.render();
     this.fit();
-  }
-
-  keepOneBranch(id = this.selected || this.home, key = undefined) {
-    const now = layout(this.ix, this.plan.roots, this.isOpen);
-    branchesBeside(now, id, key).forEach((k) => this.open.set(k, false));
   }
 
   // ---- Searching and fitting ----
@@ -361,7 +342,7 @@ export class TreeView {
     const find = () => this.layout.nodes.find(hasPerson(id));
     if (!find() && this.isTimeline) {
       this.range = ALL;
-      this.lines = [id];
+      this.scope = null; // someone outside the scope is found by going back to everyone
       this.render();
     }
     if (!find()) {
@@ -370,8 +351,7 @@ export class TreeView {
       const openPath = () =>
         path.slice(1).forEach((child, i) => this.open.set(foldKey(this.ix, path[i], child), true));
       openPath();
-      if (this.single) this.keepOneBranch(id);
-      else if (this.hasTooManyCards()) {
+      if (this.hasTooManyCards()) {
         // Search must always work, so it collapses the rest.
         this.open.clear();
         openPath();

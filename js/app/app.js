@@ -11,7 +11,6 @@ import { conflictCounts } from '../person/conflicts.js';
 import { renderPanel } from '../person/panel.js';
 import { confirmSave, writeChanges } from '../person/save.js';
 import { backdrop } from '../tree/backdrop.js';
-import { groupWith } from '../tree/picking.js';
 import { avatar } from '../ui/avatar.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { $, html, put } from '../ui/dom.js';
@@ -251,19 +250,6 @@ export class App {
     });
   }
 
-  /**
-   * A click with Ctrl or Cmd, or a held finger, selects several people, without a card. Not while editing, which is
-   * about one person.
-   */
-  selectMore(id, { isHeld = false } = {}) {
-    if (this.isEditing) return false;
-    const group = groupWith(this.tree, id, isHeld);
-    const isPicking = isHeld || this.tree.isPicking;
-    this.closePanel({ force: true });
-    this.tree.selectGroup(group, isPicking);
-    return true;
-  }
-
   /** On a phone the card hides itself to reveal the tree. On a computer only the X button closes it (`force`). */
   closePanel({ force = false } = {}) {
     if (!this.panel || (this.isWide && !force)) return;
@@ -280,7 +266,6 @@ export class App {
   // ---- Edit mode ----
   startEdit() {
     this.isEditing = true;
-    if (this.tree.group.length) this.tree.select(null);
     startHistory(this);
     this.renderPanel();
     this.showChanges();
@@ -399,7 +384,7 @@ export class App {
   /** Everyone at once, with nobody selected: after signing in and after a click on the logo. */
   showEveryone() {
     this.closePanel({ force: true });
-    this.tree.single = false;
+    this.tree.setGroup([]);
     this.tree.setFocus(null);
     this.drawViewControls();
   }

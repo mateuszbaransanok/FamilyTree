@@ -30,14 +30,6 @@ export function generations(ix, years, home) {
   return numbers;
 }
 
-/** Ancestors and descendants of a person, with the partners of the person and of the descendants. */
-function lineOf(ix, id) {
-  const younger = [id, ...ix.descendants(id)];
-  return [...ix.ancestors(id), ...younger, ...younger.flatMap((x) => ix.partners(x))];
-}
-
-export const linesOf = (ix, ids) => new Set(ids.flatMap((id) => lineOf(ix, id)));
-
 /** The same family index, limited to some people. */
 export function onlyPeople(ix, isShown) {
   const limited = (list) => (id) => list(id).filter(isShown);

@@ -42,7 +42,20 @@ function foldButton(ix, node, { key, open, hidden, mate, port }) {
   </button>`;
 }
 
-/** Without what depends on the selected person: the tree adds that itself. */
-export const treeCard = (ix, node, marksOf) =>
-  html`${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, isGhost: node.ghost, ...marksOf(id) }))}
+/** A circle in the corner of a card on the timeline, with a tick when the person is marked. */
+const markButton = (p) =>
+  html`<button
+    class="mark"
+    data-mark="${p.id}"
+    aria-pressed="false"
+    aria-label="${tr`Select for the scope: ${fullName(p)}`}"
+    title="Select for the scope"
+  >
+    ${icon('check')}
+  </button>`;
+
+/** Without what depends on the selected and marked people: the tree adds that itself. */
+export const treeCard = (ix, node, { marksOf, canMark }) =>
+  html`${canMark && markButton(ix.byId.get(node.id))}
+  ${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, isGhost: node.ghost, ...marksOf(id) }))}
   ${node.folds.map((fold) => foldButton(ix, node, fold))}`;

@@ -97,8 +97,8 @@ export const PL = {
   'The text could not be loaded.': 'Nie udało się wczytać tekstu.',
   'Open it on a separate page': 'Otwórz go na osobnej stronie',
   'Minus and plus': 'Minus i plus',
-  'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. With “Compact” on, opening one couple’s children collapses all other couples at the same level, also in the families next to it. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
-    'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Przy włączonym „Kompaktowo” otwarcie dzieci jednej pary zwija wszystkie inne pary na tym samym poziomie, także w rodzinach obok. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
+  'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
+    'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
   'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The eye hides a file: it stays on the list, but the site works as if it was not there. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
     'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Oko ukrywa plik: zostaje na liście, ale strona działa tak, jakby go nie było. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
@@ -131,11 +131,13 @@ export const PL = {
   View: 'Widok',
   'Several people at once': 'Kilka osób naraz',
   'Selected: {0}': 'Zaznaczono: {0}',
+  'Select for the scope': 'Zaznacz do zakresu',
+  'Select for the scope: {0}': 'Zaznacz do zakresu: {0}',
   'Deselect everyone': 'Odznacz wszystkich',
-  '“View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and descendants, and “Expand” brings back one generation on both sides. “Compact” leaves only the ancestors and descendants of the selected people.':
-    '„Widok” na dole zmienia drzewo w oś czasu: każdy stoi raz, na wysokości roku urodzenia. „Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, i wśród przodków, i wśród potomków, a „Rozwiń” przywraca po jednym pokoleniu z obu stron. „Kompaktowo” zostawia tylko przodków i potomków zaznaczonych osób.',
-  'On the timeline on a phone, hold a finger on an avatar, then tap other people. On a computer, click avatars holding Ctrl, or Cmd on a Mac. Doing it again removes a person. With “Compact” on, you will see the families of all of them. This does not work while editing.':
-    'Na osi czasu na telefonie przytrzymaj palec na awatarze, a potem stukaj kolejne osoby. Na komputerze klikaj awatary, trzymając Ctrl, a na Macu Cmd. Zrobienie tego ponownie odznacza osobę. Przy włączonym „Kompaktowo” zobaczysz rodziny ich wszystkich. W trybie edycji to nie działa.',
+  '“View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and descendants, and “Expand” brings back one generation on both sides. “Scope” leaves only some relatives of the selected people: their line, descendants, ancestors or the whole kin.':
+    '„Widok” na dole zmienia drzewo w oś czasu: każdy stoi raz, na wysokości roku urodzenia. „Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, i wśród przodków, i wśród potomków, a „Rozwiń” przywraca po jednym pokoleniu z obu stron. „Zakres” zostawia tylko część rodziny zaznaczonych osób: linię, potomków, przodków albo wszystkich krewnych.',
+  'On the timeline, hold a finger on a card, or click it holding Ctrl, or Cmd on a Mac, to select a person for the scope. Circles then appear on the other cards, and a click on one selects that person too. Doing it again deselects the person, and the cross next to the number deselects everyone. With a scope chosen, you will see the relatives of all of them. An ordinary click only opens the card and leaves the scope as it is.':
+    'Na osi czasu przytrzymaj palec na karcie albo kliknij ją, trzymając Ctrl, a na Macu Cmd, żeby zaznaczyć osobę do zakresu. Na innych kartach pojawią się wtedy kółka, a kliknięcie kółka zaznacza kolejną osobę. Zrobienie tego ponownie odznacza osobę, a krzyżyk przy liczbie odznacza wszystkich. Przy wybranym zakresie zobaczysz krewnych ich wszystkich. Zwykłe kliknięcie tylko otwiera kartę i nie zmienia zakresu.',
   'Choose the type of the chart': 'Wybierz rodzaj grafu',
   Tree: 'Drzewo',
   'Couples and their children': 'Pary i ich dzieci',
@@ -143,14 +145,13 @@ export const PL = {
   'Everyone by year of birth': 'Wszyscy według roku urodzenia',
   'Show one more generation for everyone': 'Pokaż wszystkim o jedno pokolenie więcej',
   Expand: 'Rozwiń',
-  'Only the ancestors and descendants of the selected people':
-    'Tylko przodkowie i potomkowie zaznaczonych osób',
+  Everyone: 'Wszyscy',
+  'All families in the open files': 'Wszystkie rodziny z otwartych plików',
+  'Choose which relatives of the selected people to show':
+    'Wybierz, których krewnych zaznaczonych osób pokazać',
   'Hide the generation furthest from the selected people': 'Schowaj pokolenie najdalsze od zaznaczonych osób',
   'Show one more generation of ancestors and descendants':
     'Pokaż o jedno pokolenie więcej przodków i potomków',
-  'Opening one branch collapses all others at the same level':
-    'Otwarcie jednej gałęzi zwija wszystkie inne na tym samym poziomie',
-  Compact: 'Kompaktowo',
   'Family tree. Arrow keys move it, plus and minus zoom.':
     'Drzewo genealogiczne. Strzałki przesuwają, plus i minus zmieniają skalę.',
 
@@ -769,15 +770,13 @@ export const PL = {
   Others: 'Pozostali',
   'Sex not given': 'Bez podanej płci',
   Scope: 'Zakres',
-  'The chosen person and the whole kin: ancestors, descendants, siblings, cousins, but no partners from other families':
-    'Wybrana osoba i cała rodzina po przodkach: rodzice, dziadkowie, rodzeństwo, kuzyni, dzieci, ale bez partnerów z innych rodzin',
+  'The whole kin, also siblings and cousins, but no partners from other families':
+    'Cała rodzina, też rodzeństwo i kuzyni, ale bez partnerów z innych rodzin',
   Line: 'Linia',
-  'Ancestors and descendants together, with the partners of the chosen person and of the descendants, like “Compact” on the timeline':
-    'Przodkowie i potomkowie razem, z partnerami wybranej osoby i potomków, tak jak „Kompaktowo” na osi czasu',
-  'The chosen person, their parents, grandparents and all the earlier generations':
-    'Wybrana osoba, jej rodzice, dziadkowie i wszystkie wcześniejsze pokolenia',
-  'The chosen person, their children, grandchildren and all the next generations':
-    'Wybrana osoba, jej dzieci, wnuki i wszystkie następne pokolenia',
+  'Ancestors and descendants, with their partners': 'Przodkowie i potomkowie razem z partnerami',
+  'Parents, grandparents and all the earlier generations':
+    'Rodzice, dziadkowie i wszystkie wcześniejsze pokolenia',
+  'Children, grandchildren and all the next generations': 'Dzieci, wnuki i wszystkie następne pokolenia',
   'Everyone counted together, without comparing': 'Wszyscy liczeni razem, bez porównywania',
   'Women next to men': 'Kobiety obok mężczyzn',
   'People with the same birth surname, the largest families first':

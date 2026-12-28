@@ -1,5 +1,6 @@
-// The choice of how the family is drawn, opened from the bottom bar.
+// The menus opened from the bottom bar: how the family is drawn, and whom the timeline shows.
 import { tr } from '../i18n/i18n.js';
+import { SCOPES } from '../person/scope.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 
@@ -16,12 +17,18 @@ const VIEWS = {
   },
 };
 
+const EVERYONE = 'everyone';
+const TIMELINE_SCOPES = {
+  [EVERYONE]: { name: tr`Everyone`, about: tr`All families in the open files` },
+  ...SCOPES,
+};
+
 const option =
-  (current) =>
-  ([key, view]) =>
+  (name, current) =>
+  ([key, choice]) =>
     html`<li>
-      <button class="chip" data-view="${key}" aria-current="${String(key === current)}">
-        ${icon(view.icon)}<span>${view.name}<small>${view.about}</small></span
+      <button class="chip" data-${name}="${key}" aria-current="${String(key === current)}">
+        ${choice.icon && icon(choice.icon)}<span>${choice.name}<small>${choice.about}</small></span
         >${key === current && icon('check')}
       </button>
     </li>`;
@@ -31,26 +38,58 @@ export const viewButton = () =>
     ${icon('treeView')}<span class="label">View</span>
   </button>`;
 
-export const viewMenu = () => html`<ul class="view-menu" id="view-menu" popover></ul>`;
+export const scopeButton = () =>
+  html`<div class="scoping" hidden>
+    <hr />
+    <button
+      data-scopes
+      popovertarget="scope-menu"
+      title="Choose which relatives of the selected people to show"
+    >
+      ${icon('branch')}<span class="label"></span>
+    </button>
+  </div>`;
 
-export const drawViewButton = (mode) =>
+export const barMenus = () =>
+  html`<ul class="bar-menu" id="view-menu" popover></ul>
+    <ul class="bar-menu" id="scope-menu" popover></ul>`;
+
+/** Only the timeline has scopes. */
+export function drawBarButtons({ mode, isTimeline, scope }) {
   put($('[data-views]'), html`${icon(VIEWS[mode].icon)}<span class="label">View</span>`);
+  $('.scoping').hidden = !isTimeline;
+  const button = $('[data-scopes]');
+  const name = scope ? SCOPES[scope].name : tr`Scope`;
+  button.classList.toggle('on', !!scope);
+  button.setAttribute('aria-label', scope ? `${tr`Scope`}: ${name}` : name);
+  $('.label', button).textContent = name;
+}
 
-/** `onPick` gets the key of the view. */
-export function connectViewMenu(tree, onPick) {
-  const button = $('[data-views]');
-  const menu = $('.view-menu');
+/** `side`: the edge of the bar above which the menu stands. */
+function connectMenu(name, options, { side, current, onPick }) {
+  const menu = $(`#${name}-menu`);
   menu.addEventListener('beforetoggle', ({ newState }) => {
     if (newState !== 'open') return;
-    put(menu, Object.entries(VIEWS).map(option(tree.mode)));
-    const { left, top } = button.closest('.toolbar').getBoundingClientRect();
-    menu.style.left = `${left}px`;
+    put(menu, Object.entries(options).map(option(name, current())));
+    const { left, right, top } = $(`[popovertarget="${menu.id}"]`)
+      .closest('.toolbar')
+      .getBoundingClientRect();
+    menu.style[side] = `${side === 'left' ? left : document.documentElement.clientWidth - right}px`;
     menu.style.bottom = `${innerHeight - top + 8}px`;
   });
   onButtons(menu, {
-    view: (mode) => {
+    [name]: (key) => {
       menu.hidePopover();
-      onPick(mode);
+      onPick(key);
     },
+  });
+}
+
+export function connectBarMenus(tree, { onView, onScope }) {
+  connectMenu('view', VIEWS, { side: 'left', current: () => tree.mode, onPick: onView });
+  connectMenu('scope', TIMELINE_SCOPES, {
+    side: 'right',
+    current: () => tree.scope || EVERYONE,
+    onPick: (key) => onScope(key === EVERYONE ? null : key),
   });
 }

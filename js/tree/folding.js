@@ -30,27 +30,3 @@ export const closedOf = ({ nodes }, ids) =>
     nodes.filter((n) => ids.some((id) => hasPerson(id)(n))),
     false,
   );
-
-/** "Compact": what to collapse so that each level, across all trees, keeps at most one open couple. */
-export function otherBranches({ nodes }, node, key) {
-  const parentOf = new Map(nodes.flatMap((n) => n.kids.map((kid) => [kid, n])));
-  const kept = new Set([key]);
-  let kid = node;
-  let parent = parentOf.get(kid);
-  while (parent) {
-    const { id } = kid;
-    kept.add(parent.folds.find((f) => f.kids.includes(id)).key);
-    kid = parent;
-    parent = parentOf.get(kid);
-  }
-  return foldKeys(nodes, true).filter((k) => !kept.has(k));
-}
-
-/** What to collapse so that only the path to a person stays open, or to the couple with this `key`. */
-export function branchesBeside(layout, id, key = undefined) {
-  const { nodes } = layout;
-  const isWanted = (node) =>
-    key ? node.folds.some((fold) => fold.key === key) : !node.ghost && hasPerson(id)(node);
-  const node = nodes.find((n) => n.id === id && isWanted(n)) || nodes.find(isWanted) || nodes[0];
-  return otherBranches(layout, node, key || node.folds.find((fold) => fold.open)?.key);
-}

@@ -14,7 +14,7 @@ import { preferenceButtons } from './preferences.js';
 import { followActions } from './undo.js';
 import { visit } from './visits.js';
 import { connectWindows } from './windows.js';
-import { connectViewMenu, drawViewButton, viewButton, viewMenu } from './view-menu.js';
+import { barMenus, connectBarMenus, drawBarButtons, scopeButton, viewButton } from './view-menu.js';
 
 const menuButton = (name, iconName, label) =>
   html`<button data-${name} title="${label}" aria-label="${label}">
@@ -54,12 +54,10 @@ const HINTS = {
   tree: {
     fold: tr`Hide the last visible generation`,
     unfold: tr`Show one more generation for everyone`,
-    single: tr`Opening one branch collapses all others at the same level`,
   },
   timeline: {
     fold: tr`Hide the generation furthest from the selected people`,
     unfold: tr`Show one more generation of ancestors and descendants`,
-    single: tr`Only the ancestors and descendants of the selected people`,
   },
 };
 
@@ -80,23 +78,23 @@ const toolbar = () =>
     <button data-unfold aria-label="Expand" title="${HINTS.tree.unfold}">
       ${icon('unfold')}<span class="label">Expand</span>
     </button>
-    <hr />
-    <button data-single role="switch" aria-checked="false" aria-label="Compact" title="${HINTS.tree.single}">
-      ${icon('branch')}<span class="label">Compact</span>
-    </button>
+    ${scopeButton()}
   </div>`;
 
 function createTree(app) {
+  let shownScope = null;
   const tree = new TreeView($('.tree'), {
     onPerson: (id) => {
       if (id !== tree.selected || app.panel.hidden) app.leaving(() => app.open(id));
     },
     onRoot: (id) => app.leaving(() => app.climb(id)),
-    onGroup: (id, options) => app.selectMore(id, options),
-    onPicking: (count) => {
-      const bar = $('.picking-bar');
+    onGroup: (count) => {
+      const bar = $('.marked-bar');
       bar.hidden = !count;
       $('output', bar).textContent = tr`Selected: ${count}`;
+      if (tree.scope === shownScope) return;
+      shownScope = tree.scope;
+      app.drawViewControls();
     },
     isCovered: () => !app.isWide || app.panel.hidden,
     onFolds: ({ canFold, canUnfold }) => {
@@ -123,15 +121,15 @@ export function renderShell(app) {
           aria-label="Family tree. Arrow keys move it, plus and minus zoom."
         ></div>
         <div class="overlay">${toolbar()}</div>
-        <div class="picking-bar" hidden>
+        <div class="marked-bar" hidden>
           <div class="floating toolbar">
             <output></output>
-            <button class="icon" data-unpick aria-label="Deselect everyone" title="Deselect everyone">
+            <button class="icon" data-unmark aria-label="Deselect everyone" title="Deselect everyone">
               ${icon('close')}
             </button>
           </div>
         </div>
-        ${viewMenu()}
+        ${barMenus()}
         <div class="edit-bar" hidden></div>
         <aside class="panel" hidden aria-label="Person card"></aside>
       </main>`,
@@ -147,10 +145,11 @@ export function renderShell(app) {
   const main = $('main');
   followActions(main, app);
   const tree = createTree(app);
+  const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'compact']);
   app.drawViewControls = () => {
-    drawViewButton(tree.mode);
+    drawBarButtons(tree);
     for (const [name, hint] of Object.entries(HINTS[tree.mode])) $(`.toolbar [data-${name}]`).title = hint;
-    $('.toolbar [data-single]').setAttribute('aria-checked', tree.single);
+    fitOverlay();
   };
   onButtons($('.toolbar'), {
     zoomOut: () => tree.zoom(0.8),
@@ -158,17 +157,16 @@ export function renderShell(app) {
     fit: () => tree.fit(),
     fold: () => tree.foldLast(),
     unfold: () => tree.unfoldNext(),
-    single: () => {
-      tree.setSingle(!tree.single);
-      app.drawViewControls();
-    },
   });
-  onButtons($('.picking-bar'), { unpick: () => tree.select(null) });
-  connectViewMenu(tree, (mode) => {
+  onButtons($('.marked-bar'), { unmark: () => visit(app, () => tree.changeGroup([])) });
+  const changeView = (change) =>
     visit(app, () => {
-      tree.setMode(mode);
+      change();
       app.drawViewControls();
     });
+  connectBarMenus(tree, {
+    onView: (mode) => changeView(() => tree.setMode(mode)),
+    onScope: (scope) => changeView(() => tree.setScope(scope)),
   });
   connectWindows(app);
   const topBar = $('.top');
@@ -187,7 +185,6 @@ export function renderShell(app) {
   });
   items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
   fitBar(topBar, ['full', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
-  fitBar($('.overlay'), ['full', 'icons', 'compact']);
   // Never settles, because the page is about to go away.
   refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));
   connectSearch($('.find'), {

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ourTree } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
-import { otherBranches } from '../js/tree/folding.js';
 import { layout } from '../js/tree/layout.js';
 import { plan } from '../js/tree/plan.js';
 
@@ -80,50 +79,5 @@ test('a tree that is too large starts with its youngest generations collapsed', 
   assert.equal(
     whole(i, 'x0', 30).L.nodes.some((n) => n.folds.some((f) => !f.open)),
     true,
-  );
-});
-
-test('"Compact" leaves at most one open couple on a level, also across unrelated families', () => {
-  const d = ourTree();
-  const kid = (p, c) => d.parentChild.push({ parent_id: p, child_id: c, kind: 'biological' });
-  d.people.push(...['o1', 'o2', 'o3'].map((id) => ({ id })));
-  kid('o1', 'o2');
-  kid('o2', 'o3');
-  const i = buildIndex(d);
-  const { roots } = plan(i, null, 'jozef');
-  const shut = new Set();
-  const open = (k) => !shut.has(k);
-  const draw = () => layout(i, roots, open);
-  const levels = (L) => {
-    const c = {};
-    L.nodes.forEach((n) =>
-      n.folds.forEach((f) => {
-        if (f.open) c[n.depth] = (c[n.depth] || 0) + 1;
-      }),
-    );
-    return Object.values(c);
-  };
-  assert.ok(roots.length > 1 && Math.max(...levels(draw())) > 1);
-  const keep = (id) => {
-    const L = draw();
-    const n = L.nodes.find((x) => x.id === id);
-    otherBranches(L, n, n.folds.find((f) => f.open)?.key).forEach((k) => shut.add(k));
-  };
-  keep('jozef');
-  const L = draw();
-  assert.ok(
-    levels(L).every((n) => n === 1) &&
-      L.nodes.some((n) => n.id === 'jozef' && n.open) &&
-      !L.nodes.some((n) => n.id === 'o2'),
-    'the other family collapses too',
-  );
-  [...shut].filter((k) => k.startsWith('d:o1|')).forEach((k) => shut.delete(k));
-  keep('o1');
-  assert.deepEqual(
-    draw()
-      .nodes.filter((n) => n.open)
-      .map((n) => n.id),
-    ['o1'],
-    'opening another family collapses mine',
   );
 });

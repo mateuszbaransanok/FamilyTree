@@ -67,23 +67,24 @@ export const helpText = () =>
     <dt>Minus and plus</dt>
     <dd>
       They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest
-      generation and “Expand” gives everyone one more. With “Compact” on, opening one couple’s children
-      collapses all other couples at the same level, also in the families next to it. At most ${MAX_CARDS}
-      cards are shown at once. A family member has a solid circle and their partners a dashed one. When a
-      marriage joins two families, the children appear in one of them and the couple has a plus in the other.
+      generation and “Expand” gives everyone one more. At most ${MAX_CARDS} cards are shown at once. A family
+      member has a solid circle and their partners a dashed one. When a marriage joins two families, the
+      children appear in one of them and the couple has a plus in the other.
     </dd>
     <dt>Timeline</dt>
     <dd>
       “View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of
       birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and
-      descendants, and “Expand” brings back one generation on both sides. “Compact” leaves only the ancestors
-      and descendants of the selected people.
+      descendants, and “Expand” brings back one generation on both sides. “Scope” leaves only some relatives
+      of the selected people: their line, descendants, ancestors or the whole kin.
     </dd>
     <dt>Several people at once</dt>
     <dd>
-      On the timeline on a phone, hold a finger on an avatar, then tap other people. On a computer, click
-      avatars holding Ctrl, or Cmd on a Mac. Doing it again removes a person. With “Compact” on, you will see
-      the families of all of them. This does not work while editing.
+      On the timeline, hold a finger on a card, or click it holding Ctrl, or Cmd on a Mac, to select a person
+      for the scope. Circles then appear on the other cards, and a click on one selects that person too. Doing
+      it again deselects the person, and the cross next to the number deselects everyone. With a scope chosen,
+      you will see the relatives of all of them. An ordinary click only opens the card and leaves the scope as
+      it is.
     </dd>
     <dt>Files</dt>
     <dd>

@@ -16,11 +16,13 @@ function fakeTree(nodes = NODES) {
     layout: { nodes },
     mode: 'timeline',
     focus: null,
-    single: true,
+    scope: 'ancestors',
     open: new Map([['d:1|', false]]),
     range: { from: -Infinity, to: 2 },
-    lines: ['1', '9'],
-    group: [],
+    group: ['1', '9'],
+    setGroup(ids) {
+      this.group = ids;
+    },
     view: {
       ...{ x: -800, y: 0, scale: 2, fitted: false },
       size: () => ({ w: 400, h: 400 }),
@@ -43,7 +45,7 @@ test('the view comes back the same, without people who are gone', () => {
   drawSavedView(tree, saved(fakeTree()));
   assert.deepEqual(tree.placed, [[500, 100, 2]]);
   assert.deepEqual(tree.range, { from: -Infinity, to: 2 });
-  assert.deepEqual([tree.lines, [...tree.open], tree.single], [['1'], [['d:1|', false]], true]);
+  assert.deepEqual([tree.group, [...tree.open], tree.scope], [['1'], [['d:1|', false]], 'ancestors']);
 });
 
 test('the position follows its card, and without the card the tree fits the window', () => {

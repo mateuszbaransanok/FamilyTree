@@ -425,8 +425,73 @@ main:has(.panel[hidden]) {
   stroke-width: 9;
 }
 
-/* ---- Choice of the view, js/app/view-menu.js places it above the bar ---- */
-.view-menu {
+/* Marked for the scope: an edge and a tick in the corner, so that it differs from the filled avatar of an open card. */
+.timeline .card.marked {
+  outline: 4px solid var(--b);
+}
+
+.timeline.far .card.marked {
+  outline-width: 8px;
+}
+
+.mark {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--field);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+/* The first person is marked with Cmd or a held finger, and then the others can be clicked. */
+.tree:not(.marking) .mark {
+  display: none;
+}
+
+.far .mark {
+  transform: scale(1.25);
+}
+
+/* A larger area for a finger. */
+.mark::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+}
+
+.mark .i {
+  width: 14px;
+  height: 14px;
+  color: transparent;
+  stroke-width: 3.5;
+}
+
+.mark:hover {
+  border-color: var(--b);
+}
+
+.mark:hover .i {
+  color: var(--field);
+}
+
+.mark[aria-pressed='true'] {
+  border-color: var(--b);
+  background: var(--b);
+}
+
+.mark[aria-pressed='true'] .i {
+  color: var(--on-b);
+}
+
+/* ---- Choice of the view and of the scope, js/app/view-menu.js places them above the bar ---- */
+.bar-menu {
   position: fixed;
   inset: auto;
   width: min(340px, calc(100vw - 16px));
@@ -440,22 +505,22 @@ main:has(.panel[hidden]) {
   list-style: none;
 }
 
-.view-menu .chip {
+.bar-menu .chip {
   width: 100%;
   min-height: 56px;
   font-weight: 600;
 }
 
-.view-menu .chip small {
+.bar-menu .chip small {
   color: var(--mute);
 }
 
-.view-menu .i {
+.bar-menu .i {
   color: var(--b);
   flex: none;
 }
 
-.view-menu .i:last-child {
+.bar-menu .i:last-child {
   margin-left: auto;
 }
 
@@ -494,8 +559,8 @@ main:has(.panel[hidden]) {
   z-index: 1;
 }
 
-/* Above the bottom bar, while a finger selects several people. */
-.picking-bar {
+/* Above the bottom bar, while someone is marked on the timeline. */
+.marked-bar {
   position: absolute;
   left: 0;
   right: var(--side);
@@ -505,11 +570,11 @@ main:has(.panel[hidden]) {
   pointer-events: none;
 }
 
-.picking-bar .toolbar {
+.marked-bar .toolbar {
   padding-left: var(--space-4);
 }
 
-.picking-bar output {
+.marked-bar output {
   color: var(--ink);
   font: inherit;
   font-weight: 600;
@@ -534,9 +599,13 @@ main:has(.panel[hidden]) {
   padding: 0 var(--space-1);
 }
 
-.toolbar .zoom {
+.toolbar :is(.zoom, .scoping) {
   display: flex;
   align-items: center;
+}
+
+.toolbar .scoping {
+  gap: 2px;
 }
 
 .toolbar output {
@@ -607,16 +676,16 @@ main:has(.panel[hidden]) {
   padding: 0;
 }
 
-.toolbar [aria-checked='true']:not(.icon) {
+.toolbar .on:not(.icon) {
   background: var(--b);
   color: var(--on-b);
 }
 
-.toolbar [aria-checked='true']:hover:not(:disabled) {
+.toolbar .on:hover:not(:disabled) {
   background: var(--b);
 }
 
-.toolbar [aria-checked='true'] .i {
+.toolbar .on .i {
   color: var(--on-b);
 }
 

@@ -21,8 +21,8 @@ function keep(place, { isLast = false } = {}) {
 }
 
 /** Whether there is a reason to go back: moving or zooming the tree is not one. */
-const whatIsShown = ({ selected, hasCard, mode, focus, window }) =>
-  JSON.stringify([selected, hasCard, mode, focus, window?.name, window?.state?.list]);
+const whatIsShown = ({ selected, hasCard, mode, scope, focus, window }) =>
+  JSON.stringify([selected, hasCard, mode, scope, focus, window?.name, window?.state?.list]);
 
 /** Runs a `change` of what is on the screen, so that the back button can undo it. */
 export async function visit(app, change) {
