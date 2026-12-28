@@ -56,6 +56,7 @@ export function editForm(app, draft, conflicts) {
     <section data-files></section>
     ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
     <div class="relations" data-relations></div>
+    <section class="removal" data-removal></section>
     <p class="err" role="alert" hidden></p>
   </form>`;
 }

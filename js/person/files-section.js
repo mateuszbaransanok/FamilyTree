@@ -2,7 +2,7 @@ import { numberOf } from '../data/tree-format.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { saveTargets } from './draft.js';
+import { isLeaving, saveTargets } from './draft.js';
 
 function sharedNote(data, draft, index) {
   const [first, second] = [draft.id, draft.link.id].map((id) => numberOf(data.copy(id, index).id));
@@ -15,10 +15,11 @@ function targetNote(data, draft, { index, canEdit, hasPerson, id }) {
   if (!canEdit) return tr`View only, you cannot change it`;
   if (draft.link?.sharedFiles.includes(index)) return sharedNote(data, draft, index);
   if (!hasPerson) return draft.saveTo.has(id) && tr`The person will be added here`;
-  return draft.saveTo.has(id) ? tr`Changes will be saved here` : tr`Stays unchanged`;
+  return !draft.saveTo.has(id) && tr`Stays unchanged`;
 }
 
-function targetAction(draft, { id, name, canEdit, hasPerson }) {
+function targetAction(data, draft, { id, name, canEdit, hasPerson }) {
+  if (data.files.length === 1) return ''; // the button at the end of the card does it
   if (draft.removeFrom.has(id))
     return html`<button
       type="button"
@@ -56,14 +57,13 @@ function targetMark(data, draft, { id, index, canEdit }) {
 function targetRow(data, draft, target) {
   const { id, name } = target;
   const note = targetNote(data, draft, target);
-  const state = draft.removeFrom.has(id) ? 'out' : draft.saveTo.has(id) && 'chosen';
-  return html`<li class="row ${state}">
+  return html`<li class="row ${draft.removeFrom.has(id) && 'out'}">
     <label class="check"
       >${targetMark(data, draft, target)}<span
         ><b>${name}</b>${note && html`<small>${note}</small>`}</span
       ></label
     >
-    ${targetAction(draft, target)}
+    ${targetAction(data, draft, target)}
   </li>`;
 }
 
@@ -113,4 +113,24 @@ export function filesSection(data, draft) {
       </button>`
     }
     ${isMany && sameEntryHelp}`;
+}
+
+/** The end of the card: removing the person from every file at once. */
+export function removalSection(data, draft) {
+  if (draft.link) return '';
+  if (!isLeaving(data, draft))
+    return html`<button type="button" class="btn danger" data-remove-person>
+      ${icon('trash')}<span>Remove person</span>
+    </button>`;
+  const staysIn = saveTargets(data, draft.base).filter((target) => target.hasPerson && !target.canEdit);
+  return html`<p class="hint">
+      ${
+        staysIn.length
+          ? tr`After saving, this person will stay only in the files you cannot change: ${staysIn.map(({ name }) => name).join(', ')}.`
+          : tr`After saving, this person will disappear from the tree together with their relations.`
+      }
+    </p>
+    <button type="button" class="btn" data-restore-person>
+      ${icon('undo')}<span>Restore person</span>
+    </button>`;
 }

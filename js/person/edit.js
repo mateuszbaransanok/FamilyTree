@@ -5,10 +5,16 @@ import { $, $$, onButtons, onDoubleClick, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
-import { biologicalParentCount, linkedDraft, unlinkedDraft } from './draft.js';
+import {
+  biologicalParentCount,
+  linkedDraft,
+  removeEverywhere,
+  restoreEverywhere,
+  unlinkedDraft,
+} from './draft.js';
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
-import { filesSection } from './files-section.js';
+import { filesSection, removalSection } from './files-section.js';
 import { inputOf, toInput } from './labels.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
@@ -28,7 +34,10 @@ export function renderEdit(el, app) {
   const inputs = form.elements;
 
   // ---- Refreshing parts ----
-  const drawFiles = () => redraw($('[data-files]', el), filesSection(app.data, draft));
+  const drawFiles = () => {
+    redraw($('[data-files]', el), filesSection(app.data, draft));
+    redraw($('[data-removal]', el), removalSection(app.data, draft));
+  };
   const drawRelations = () =>
     redraw(
       $('[data-relations]', el),
@@ -178,6 +187,14 @@ export function renderEdit(el, app) {
     restoreFile: (file) => {
       draft.removeFrom.delete(file);
       draft.saveTo.add(file);
+      drawFiles();
+    },
+    removePerson: () => {
+      removeEverywhere(app.data, draft);
+      drawFiles();
+    },
+    restorePerson: () => {
+      restoreEverywhere(draft);
       drawFiles();
     },
     add: addRelative,

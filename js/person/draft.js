@@ -17,6 +17,25 @@ export const saveTargets = (data, p) =>
     }))
     .filter((target) => target.canEdit || target.hasPerson);
 
+const ownFiles = (data, p) =>
+  saveTargets(data, p)
+    .filter((target) => target.canEdit && target.hasPerson)
+    .map((target) => target.id);
+
+/** The person is to be removed from every file that can be changed, and added to none. */
+export const isLeaving = (data, draft) =>
+  !draft.saveTo.size && ownFiles(data, draft.base).every((id) => draft.removeFrom.has(id));
+
+export function removeEverywhere(data, draft) {
+  draft.saveTo.clear();
+  ownFiles(data, draft.base).forEach((id) => draft.removeFrom.add(id));
+}
+
+export function restoreEverywhere(draft) {
+  draft.removeFrom.clear();
+  draft.initialFiles.forEach((id) => draft.saveTo.add(id));
+}
+
 function formValues(p, account) {
   return {
     ...Object.fromEntries(TEXT_FIELDS.map((key) => [key, p[key] || ''])),
@@ -33,14 +52,14 @@ function formValues(p, account) {
 
 function createDraft(app, p, account = app.access.accounts[p.id] || '') {
   const values = formValues(p, account);
-  const defaults = saveTargets(app.data, p).filter((target) => target.canEdit && target.hasPerson);
+  const defaults = ownFiles(app.data, p);
   return {
     id: p.id,
     base: p,
     initial: { ...values },
     values,
-    initialFiles: new Set(defaults.map((target) => target.id)),
-    saveTo: new Set(defaults.map((target) => target.id)),
+    initialFiles: new Set(defaults),
+    saveTo: new Set(defaults),
     removeFrom: new Set(),
     /** Fields where one of the different values was chosen. */
     resolved: new Set(),

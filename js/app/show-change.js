@@ -31,6 +31,7 @@ function draftPlaces(draft, earlier) {
       'remove-file',
       'restore-file',
     ),
+    ...(part('removeFrom').length ? ['[data-remove-person]', '[data-restore-person]'] : []),
     ...byKey(
       [...part('removedRelations'), ...part('restoredRelations'), ...part('changedKinds')],
       'toggle-relation',

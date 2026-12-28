@@ -899,6 +899,12 @@ export const PL = {
   'People removed.': 'Osoby usunięte.',
   'Will disappear from the tree together with their relations: {0}.':
     'Znikną z drzewa razem ze swoimi relacjami: {0}.',
+  'Remove person': 'Usuń osobę',
+  'Restore person': 'Przywróć osobę',
+  'After saving, this person will disappear from the tree together with their relations.':
+    'Po zapisaniu ta osoba zniknie z drzewa razem ze swoimi relacjami.',
+  'After saving, this person will stay only in the files you cannot change: {0}.':
+    'Po zapisaniu ta osoba zostanie tylko w plikach, których nie możesz zmieniać: {0}.',
   'people: {0}': 'osób: {0}',
   'people: {0} → {1}': 'osób: {0} → {1}',
   'ticked: {0}': 'zaznaczone: {0}',
@@ -915,5 +921,4 @@ export const PL = {
   'Update people?': 'Zaktualizować osoby?',
   Update: 'Zaktualizuj',
   'People updated.': 'Osoby zaktualizowane.',
-  'Changes will be saved here': 'Tu zapiszą się zmiany',
 };
