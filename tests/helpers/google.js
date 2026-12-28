@@ -69,8 +69,7 @@ export function fakeDrive() {
             properties: { title: f.name },
             sheets: f.sheets.map(({ cells, ...p }) => ({ properties: p })),
           };
-    const isAnyone = u.searchParams.has('key');
-    if (!isAnyone && o.headers.Authorization !== 'Bearer valid') return send({}, 401);
+    if (o.headers.Authorization !== 'Bearer valid') return send({}, 401);
     if (u.pathname.endsWith('/about')) return send({ user: { emailAddress: 'Me@X.pl' } });
     if (sheets && !id) {
       files.set(`GOOGLE-SHEET-NUMBER-${++n}`, {
@@ -79,8 +78,7 @@ export function fakeDrive() {
       });
       return send({ spreadsheetId: `GOOGLE-SHEET-NUMBER-${n}` });
     }
-    if (!f || (isAnyone ? !f.isPublic || o.method : f.foreign))
-      return send({ error: { errors: [{ reason: 'notFound' }] } }, 404);
+    if (!f) return send({ error: { errors: [{ reason: 'notFound' }] } }, 404);
     if (action === ':batchUpdate') {
       apply(f, body.requests);
       return send({});

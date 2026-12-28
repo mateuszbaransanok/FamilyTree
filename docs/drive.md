@@ -109,7 +109,7 @@ What is written about the person decides, compared each time the files are opene
 - A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.
 - Only the chosen files open.
 - Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Choose on Drive" button.
-- A file open to anyone with the link is read with the site key, so it opens without picking, for viewing only. To edit it, or to open a file shared by name, everyone picks it once, because the site gets access only to files chosen by the user.
+- Everyone picks a file shared with them once, because the site gets access only to files chosen by the user.
 
 ### The same person in several files
 
@@ -125,22 +125,18 @@ What is written about the person decides, compared each time the files are opene
 
 ## Signing in and starting
 
-- Signing in with Google is required, for viewing too. When Google's access has expired, the site opens on the sign-in screen and then goes on to the files from the link or the last ones. While working, it asks in a small dialog instead.
+- Signing in with Google is required, for viewing too. When Google's access has expired, the site opens on the sign-in screen and then goes on to the last opened files. While working, it asks in a small dialog instead.
 - After loading, the whole tree is visible and expanded (at most 400 cards). Parents stand at the bottom and children above them, and the card lists relatives in the same order. Families with no ties stand side by side on one line. The first one is the family of the person whose `email` matches the signed-in account, and their card opens. When nobody matches, the family with the most descendants comes first. The address is entered on the person's card, while editing.
 - One address can belong to one person only. Everyone with access to the sheet can see it.
 
 - While the site waits for Google, it says so: a screen of its own when opening or creating a file, a small dialog when saving, and a spinner on the button elsewhere (`js/ui/progress.js`). Files already on screen are not read again when the list changes. Every save reads fresh ones.
 - An empty tree has one button, "Add yourself". Someone who can only view it gets "Other files" instead.
 
-## Access by link
+## Sharing
 
-"Copy link" in the "Files" dialog makes a link to the ticked trees; it gives no access by itself. "Share" next to a file lets anyone with the link open the tree (`anyone` on Drive, without search). Such a person signs in with Google and sees the tree at once. The first click on "Edit" asks them to pick the files. A link can be passed on, so it is better not to use it for data about the living. It gives viewing only: editing by link is not offered, and where it was turned on earlier it can be turned off. Editors are invited by address.
+"Share" in the "Files" dialog gives access to the ticked sheets by e-mail address (`js/files/share-dialog.js`). The field takes addresses or the name of an open file, which stands for everyone with access to it, each with what they can do there. New people wait on the list, each with viewing or editing, until one click sends the invitations. The e-mail has the plain address of the site and the names of the files to choose. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
 
 In files created on the site only the owner can share (`writersCanShare: false`). In older files this is changed in Google: Share > the gear icon.
-
-## Requests for access
-
-Someone without access can press "Ask for access" on the screen shown when a tree from a link does not open, or next to a file that did not open. They choose viewing or editing, and the site copies a message and opens the sheet on Google's page, because the Drive API cannot create requests. The owner gets an e-mail from Google and can also answer in "Share" (`accessproposals` in the Drive API), choosing the role.
 
 ## Recommended split
 

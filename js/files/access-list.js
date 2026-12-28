@@ -1,79 +1,185 @@
-// People with access to a file: a part of the sharing dialog. A long list starts short and gets a search.
+// People with access to the files of the tree and those just added: a part of the sharing window. A click on a person shows their files.
 import { tr } from '../i18n/i18n.js';
-import { matcher } from '../lib/text.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
-import { selectOptions } from '../ui/form.js';
-import { ACCESS_OPTIONS } from './roles.js';
+import { unique } from '../lib/collections.js';
+import { lower, matcher } from '../lib/text.js';
+import { $, $$, html, onButtons, put } from '../ui/dom.js';
+import { toast } from '../ui/feedback.js';
+import { smallSwitch } from '../ui/form.js';
+import { icon } from '../ui/icons.js';
+import { ACCESS_OPTIONS, ROLE_OPTIONS } from './roles.js';
 
 const LONG = 8;
-const SHOWN_FIRST = 5;
+const ROLE_NAMES = { ...Object.fromEntries(ACCESS_OPTIONS), owner: tr`Owner` };
 
-const accessRow = ({ id, email, role }) =>
-  html`<li>
-    <div><b>${email}</b></div>
+/** `list`: [{ file, access }]. Returns [{ email, files: [{ file, id, role }] }] with every file, also those the person cannot open. Owners first, then by address. */
+export function peopleWithAccess(list) {
+  const entryOf = (access, email) => access.find((x) => !x.anyone && lower(x.email) === email);
+  const emails = unique(list.flatMap(({ access }) => access.map((x) => lower(x.email)))).filter(Boolean);
+  const people = emails.map((email) => ({
+    email,
+    files: list.map(({ file, access }) => {
+      const { id = '', role = '' } = entryOf(access, email) || {};
+      return { file, id, role };
+    }),
+  }));
+  const isOwner = ({ files }) => files.some(({ role }) => role === 'owner');
+  return people.sort((a, b) => isOwner(b) - isOwner(a) || a.email.localeCompare(b.email));
+}
+
+/** People who cannot open some of the files `ids` yet. */
+export const withoutAccess = (people, ids) =>
+  people.filter(({ files }) => files.some(({ file, role }) => !role && ids.includes(file.id)));
+
+/** Everyone with access to the file `from` who lacks some of the files `ids`, with what they can do in that file. */
+export const sameAsIn = (people, from, ids) =>
+  withoutAccess(people, ids).flatMap(({ email, files }) => {
+    const { role } = files.find(({ file }) => file.id === from);
+    return role ? [{ email, role: role === 'owner' ? 'writer' : role, isKnown: true }] : [];
+  });
+
+function aboutAccess(files) {
+  const open = files.filter(({ role }) => role);
+  const roles = unique(open.map(({ role }) => ROLE_NAMES[role])).join(', ');
+  return files.length > 1 ? [roles, tr`files: ${open.length} of ${files.length}`].join(' · ') : roles;
+}
+
+const fileRow = (email, { file, role }) =>
+  html`<li data-file="${file.id}">
+    <div>${file.name}</div>
     ${
       role === 'owner'
-        ? html`<span class="muted">owner</span>`
-        : html`<label
-            ><select data-role="${id}" aria-label="${tr`Access for ${email}`}">
-              ${selectOptions(ACCESS_OPTIONS, role)}
-            </select></label
-          >`
+        ? html`<span class="muted">${ROLE_NAMES.owner}</span>`
+        : smallSwitch(`role ${email} ${file.id}`, file.name, ACCESS_OPTIONS, role)
     }
   </li>`;
 
-/** The owner first, then by address. */
-const inOrder = (people) =>
-  [...people].sort((a, b) => (b.role === 'owner') - (a.role === 'owner') || a.email.localeCompare(b.email));
+/** Someone who gets the invitation together with the others. `isKnown`: they already have access to another file. */
+const pendingRow = ({ email, role, isKnown }) =>
+  html`<div class="pending" data-pending="${email}">
+    <span><b>${email}</b><small>${isKnown ? tr`more sheets, to be sent` : tr`to be sent`}</small></span>
+    ${smallSwitch(`pending ${email}`, tr`They can`, ROLE_OPTIONS, role)}
+    <button
+      type="button"
+      class="pill round plain"
+      data-drop="${email}"
+      aria-label="Remove from the list: ${email}"
+      title="Remove from the list"
+    >
+      ${icon('close')}
+    </button>
+  </div>`;
+
+const personRow = ({ email, files }, isOpen) =>
+  html`<details class="change" data-person="${email}" ${isOpen && html`open`}>
+    <summary>
+      <span><b>${email}</b><small>${aboutAccess(files)}</small></span>
+    </summary>
+    <div>
+      <ul class="list">
+        ${files.map((entry) => fileRow(email, entry))}
+      </ul>
+      ${
+        files.some(({ role }) => role && role !== 'owner') &&
+        html`<button type="button" class="btn small danger" data-remove="${email}">
+          ${icon('trash')}<span>Remove all access</span>
+        </button>`
+      }
+    </div>
+  </details>`;
 
 /**
- * Fills `el`. Returns a function that shows a new list, keeping the search text.
- * `onChange(person, role, select)`: someone chose another role, '' to remove access.
+ * Fills `el`. `onRole(person, entry, role, control)`: someone chose another access to a file, '' for none,
+ * `onRemove(person, button)`: to all of them, `onPending()`: the people to be sent have changed,
+ * `ticked()`: IDs of the files to share.
  */
-export function accessList(el, onChange) {
-  let people = [];
-  let isWhole = false;
+export function accessList(el, { onRole, onRemove, onPending, ticked }) {
+  let people = null; // until Google answers
+  let pending = [];
   put(
     el,
     html`<h3>People with access<span data-count></span></h3>
       <label data-search hidden
         >Search by address<input name="find" type="search" autocomplete="off"
       /></label>
-      <ul class="list">
-        <li><span class="muted">Checking who has access…</span></li>
-      </ul>
-      <button class="btn" data-all hidden>Show all</button>`,
+      <div class="changes" data-list></div>`,
   );
   const find = $('input', el);
-  const draw = () => {
-    const isLong = people.length > LONG;
-    const isSearching = isLong && find.value.trim() !== '';
-    const isShort = isLong && !isWhole && !isSearching;
-    const found = isSearching ? people.filter(({ email }) => matcher(find.value)(email)) : people;
-    const shown = isShort ? people.slice(0, SHOWN_FIRST) : found;
-    $('[data-count]', el).textContent = ` (${people.length})`;
-    $('[data-search]', el).hidden = !isLong;
-    $('[data-all]', el).hidden = !isShort;
-    put(
-      $('ul', el),
-      shown.length ? shown.map(accessRow) : html`<li><span class="muted">No such address.</span></li>`,
-    );
+  const list = $('[data-list]', el);
+  const byEmail = (wanted) => people?.find(({ email }) => email === wanted);
+  const isShown = ({ email }) => people.length <= LONG || matcher(find.value)(email);
+  const peopleRows = (open) => {
+    if (!people) return html`<p class="muted">Checking who has access…</p>`;
+    const rows = people.filter(isShown).map((person) => personRow(person, open.includes(person.email)));
+    return rows.length || !people.length ? rows : html`<p class="muted">No such address.</p>`;
   };
-  find.oninput = draw;
-  $('ul', el).onchange = async ({ target }) => {
-    const person = people.find(({ id }) => id === target.dataset.role);
-    await onChange(person, target.value, target);
-    draw(); // when nothing changed after all, the previous role comes back
+  const draw = (alsoOpen = []) => {
+    const open = $$('details[open]', list).map((row) => row.dataset.person);
+    $('[data-count]', el).textContent = people ? ` (${people.length})` : '';
+    $('[data-search]', el).hidden = !(people?.length > LONG);
+    put(list, html`${pending.map(pendingRow)}${peopleRows([...open, ...alsoOpen])}`);
   };
-  onButtons(el, {
-    all: () => {
-      isWhole = true;
-      draw();
-      find.focus({ preventScroll: true });
-    },
+  const missing = () => withoutAccess(people ?? [], ticked()).map(({ email }) => email);
+  const isWaiting = ({ email }) => pending.some((x) => x.email === email);
+  /** Those who can already open every ticked file have nothing to wait for. */
+  const setPending = (next, alsoOpen) => {
+    const lacking = missing();
+    pending = next.filter(({ email, isKnown }) => !isKnown || lacking.includes(email));
+    draw(alsoOpen);
+    onPending();
+  };
+
+  find.oninput = () => draw();
+  list.onchange = async ({ target }) => {
+    const { pending: added } = target.closest('[data-pending]')?.dataset ?? {};
+    if (added) {
+      pending.find(({ email }) => email === added).role = target.value;
+      return; // the change goes on to the form, which reads the list again
+    }
+    const person = byEmail(target.closest('[data-person]').dataset.person);
+    const entry = person.files.find(({ file }) => file.id === target.closest('[data-file]').dataset.file);
+    await onRole(person, entry, target.value, target.closest('fieldset'));
+    draw(); // when nothing changed after all, the previous access comes back
+  };
+  onButtons(list, {
+    remove: (email, button) => onRemove(byEmail(email), button),
+    drop: (dropped) => setPending(pending.filter(({ email }) => email !== dropped)),
   });
-  return (access) => {
-    people = inOrder(access);
-    draw();
+  draw();
+
+  return {
+    pending: () => pending,
+    /** Those who can open all the ticked files open on the list, because each of their files has its own switch there. */
+    add(emails, role) {
+      const lacking = missing();
+      const settled = emails.filter((email) => byEmail(email) && !lacking.includes(email));
+      const others = pending.filter(({ email }) => !emails.includes(email));
+      const added = emails
+        .filter((email) => !settled.includes(email))
+        .map((email) => ({ email, role, isKnown: !!byEmail(email) }));
+      if (settled.length) {
+        find.value = '';
+        toast(tr`Already on the list: ${settled.join(', ')}.`, 'note');
+      }
+      setPending([...added, ...others], settled);
+      const row = $$('[data-person]', list).find(({ dataset }) => dataset.person === settled[0]);
+      if (row) row.scrollIntoView({ block: 'nearest' });
+      else list.scrollTop = 0;
+    },
+    /** Everyone with access to the file `id` who lacks some of the ticked ones. */
+    peopleOf: (id) => sameAsIn(people ?? [], id, ticked()).filter((person) => !isWaiting(person)),
+    addPeopleOf(id) {
+      setPending([...this.peopleOf(id), ...pending]);
+      list.scrollTop = 0;
+    },
+    /** Whether it makes sense to suggest this address. */
+    canAdd: (email) => !isWaiting({ email }) && (!byEmail(email) || missing().includes(email)),
+    emails: () => (people ?? []).map(({ email }) => email),
+    /** `access`: [{ file, access }]. Those who have been invited are no longer waiting. */
+    show(access) {
+      people = peopleWithAccess(access);
+      setPending(pending.filter(({ email, isKnown }) => isKnown || !byEmail(email)));
+    },
+    /** Other files are ticked now. */
+    update: () => setPending(pending),
   };
 }

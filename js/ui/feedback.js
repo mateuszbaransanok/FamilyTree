@@ -57,7 +57,10 @@ export function showError(root, message, input) {
   const el = $('.err', root);
   el.textContent = message;
   el.hidden = !message;
-  if (!input) return;
+  if (!input) {
+    el.scrollIntoView({ block: 'nearest' });
+    return;
+  }
   input.focus({ preventScroll: true });
   input.scrollIntoView({ block: 'center' });
 }

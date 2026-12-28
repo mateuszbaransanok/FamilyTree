@@ -68,6 +68,20 @@ input:placeholder-shown {
   text-overflow: ellipsis;
 }
 
+/* The cross stays as long as there is some text. By default Chrome shows it only in the active field, and in blue. */
+::-webkit-search-cancel-button {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-left: var(--space-2);
+  background: var(--mute);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 /* ---- The photo and the name ---- */
 .person-head {
   display: flex;
@@ -124,8 +138,8 @@ input:placeholder-shown {
   color: var(--b);
 }
 
-/* ---- A place with its buttons ---- */
-.place {
+/* ---- A field with a list or a calendar below ---- */
+.hinted {
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -133,27 +147,27 @@ input:placeholder-shown {
   gap: var(--space-1);
 }
 
-.place label {
+.hinted label {
   flex: 1;
   min-width: 0;
 }
 
-.place .dropdown {
+.hinted .dropdown {
   z-index: 3;
   left: 0;
   max-height: min(300px, var(--room, 300px));
 }
 
-.place .dropdown .chip {
+.hinted .dropdown .chip {
   white-space: normal;
 }
 
 /* A message in place of the list, in line with the text in the field. */
-.place .dropdown li:is(.muted, .err) {
+.hinted .dropdown li:is(.muted, .err) {
   padding: var(--space-2);
 }
 
-.place .dropdown small {
+.hinted .dropdown small {
   color: var(--mute);
 }
 

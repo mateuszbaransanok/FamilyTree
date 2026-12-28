@@ -90,22 +90,22 @@ export class App {
       loginGate(this);
       return;
     }
-    const { ids, hidden, fromLink, keepOrder } = filesToOpen();
+    const { ids, hidden } = filesToOpen();
     this.isStarting = ids.length > 0;
     if (!this.isStarting) {
       filesGate(this);
       return;
     }
     try {
-      await this.openTree(ids, { keepOrder, hidden });
+      await this.openTree(ids, { keepOrder: ids.length > 1, hidden });
     } catch (error) {
       if (error.signedOut) {
         loginGate(this); // still starting, because replies about the other files may come later
         return;
       }
       if (!error.missing) throw error;
-      filesGate(this, error.trashed || error.invalid ? [] : fromLink);
-      if (error.invalid) toast(error.message, 'bad');
+      filesGate(this);
+      toast(error.message, 'bad');
     }
     this.isStarting = false;
     reopenWindow(this);

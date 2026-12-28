@@ -1,5 +1,4 @@
 // Top right corner of the tree: turns editing on and saves the changes to all people at once.
-import { lockedFiles, unlockEditing } from '../files/unlock-editing.js';
 import { tr } from '../i18n/i18n.js';
 import { changeCount } from '../person/commit.js';
 import { newPersonDialog } from '../person/new-person.js';
@@ -40,15 +39,9 @@ const editingBar = (count, canUndo, canRedo) =>
     </button>
   </div>`;
 
-const canEditAnyone = (app) => app.access.editable.size > 0;
-
-async function startEdit(app) {
-  if (canEditAnyone(app) || (await unlockEditing(app, lockedFiles(app.data)))) app.startEdit();
-}
-
 export function connectEditBar(el, app) {
   onButtons(el, {
-    start: () => busy(null, () => startEdit(app)),
+    start: () => app.startEdit(),
     addPerson: () => app.leaving(() => newPersonDialog(app)),
     undo: () => busy(null, () => undo(app)),
     redo: () => busy(null, () => redo(app)),
@@ -61,7 +54,7 @@ export function drawEditBar(el, app) {
   const count = changeCount(app);
   const [canUndo, canRedo] = [app.history?.past, app.history?.future].map((states) => states?.length > 0);
   const state = app.isEditing ? `${count} ${canUndo} ${canRedo}` : 'off';
-  el.hidden = !canEditAnyone(app) && !lockedFiles(app.data).length;
+  el.hidden = !app.access.editable.size;
   // The buttons stay in place while nothing changes, so that a click made while typing is not lost.
   if (el.dataset.state === state) return;
   el.dataset.state = state;

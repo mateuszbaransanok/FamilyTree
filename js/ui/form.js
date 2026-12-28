@@ -18,23 +18,34 @@ export const textField = (name, label, value = '', { hint = '', type = 'text' } 
       placeholder="${hint}"
   /></label>`;
 
-export const sexField = (selected = '') =>
+/** `entries`: pairs of [value, label]. */
+const switchOptions = (name, entries, selected) =>
+  entries.map(
+    ([value, text]) =>
+      html`<label
+        ><input
+          type="radio"
+          name="${name}"
+          value="${value}"
+          ${selected === value && html`checked`}
+        />${text}</label
+      >`,
+  );
+
+/** One of two or three options, all in sight. */
+export const switchField = (name, label, entries, selected) =>
   html`<fieldset>
-    <legend>Sex</legend>
-    <div class="seg pickone">
-      ${SEX_OPTIONS.map(
-        ([value, label]) =>
-          html`<label
-            ><input
-              type="radio"
-              name="sex"
-              value="${value}"
-              ${selected === value && html`checked`}
-            />${label}</label
-          >`,
-      )}
-    </div>
+    <legend>${label}</legend>
+    <div class="seg pickone">${switchOptions(name, entries, selected)}</div>
   </fieldset>`;
+
+/** The same in a line with something else, which says what it is about. */
+export const smallSwitch = (name, label, entries, selected) =>
+  html`<fieldset class="small-switch" aria-label="${label}">
+    <div class="seg pickone">${switchOptions(name, entries, selected)}</div>
+  </fieldset>`;
+
+export const sexField = (selected = '') => switchField('sex', tr`Sex`, SEX_OPTIONS, selected);
 
 /** `entries`: pairs of [value, label]. */
 export const selectOptions = (entries, selected) =>

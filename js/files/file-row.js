@@ -49,20 +49,10 @@ const issuesButton = (file) =>
     ${icon('warn')}
   </button>`;
 
-const shareButton = (file) =>
-  html`<button class="pill round plain" data-share="${file.id}" ${tip(tr`Share`, file)}>
-    ${icon('people')}
-  </button>`;
-
-const unlockButton = (file) =>
-  html`<button class="pill round plain" data-unlock="${file.id}" ${tip(tr`Turn on editing`, file)}>
-    ${icon('edit')}
-  </button>`;
-
 function hideButton(file, isOnly) {
   const label = isOnly
     ? tr`At least one file has to be visible`
-    : tr`Hide. The file stays on the list, but its people are not in the tree or in the statistics`;
+    : tr`Hide. The file stays on the list, but it is not in the tree`;
   return html`<button
     class="pill round plain"
     data-hide="${file.id}"
@@ -94,54 +84,55 @@ function copyButton(data, file, index) {
 }
 
 // ---- Rows ----
-const grip = (file, index) =>
+const grip = (file) =>
   html`<button
     class="grip"
     data-grip
     aria-label="Move: ${file.name}. Up and down arrows change the order."
     title="Drag to change the order"
   >
-    ${icon('grip')}<b>${index + 1}</b>
+    ${icon('grip')}
   </button>`;
 
-/** `place`: which one it is on the list. */
-function fileRow(data, file, place) {
+function fileRow(data, file, isOnly) {
   const index = data.files.indexOf(file);
+  const isInTree = index >= 0; // or it will be, once the window is closed
   const isMany = data.files.length > 1;
   const about = [
     peopleCount(file.count),
     file.canEdit ? tr`you can edit` : tr`view only`,
-    isMany && file.count > 0 && !hasSharedPeople(data, index) && tr`no shared people`,
+    isMany && isInTree && file.count > 0 && !hasSharedPeople(data, index) && tr`no shared people`,
   ];
   return html`<li data-file="${file.id}">
-    ${(isMany || data.hidden.length > 0) && grip(file, place)}
+    ${(isMany || data.hidden.length > 0) && grip(file)}
     <div><b>${file.name}</b><small>${about.filter(Boolean).join(' · ')}</small></div>
     <span class="tools"
-      >${file.issues.length > 0 && issuesButton(file)}${isMany && file.canEdit && copyButton(data, file, index)}${file.isPublic && unlockButton(file)}${file.canShare && shareButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, !isMany)}${closeButton(file)}</span
+      >${file.issues.length > 0 && issuesButton(file)}${isMany && isInTree && file.canEdit && copyButton(data, file, index)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, isOnly)}${closeButton(file)}</span
     >
   </li>`;
 }
 
-const hiddenRow = (file, place) =>
+const hiddenRow = (file) =>
   html`<li class="hidden-file" data-file="${file.id}">
-    ${grip(file, place)}
+    ${grip(file)}
     <div><b>${file.name}</b><small>${peopleCount(file.count)} · ${tr`hidden`}</small></div>
     <span class="tools"
       >${sheetLink(file, tr`Open the Google Sheet`)}${showButton(file)}${closeButton(file)}</span
     >
   </li>`;
 
-/** Visible and hidden files together, in the order of the list. */
-export function fileRows(data, ids) {
+/** Visible and hidden files together, in the order of the list. `hidden`: IDs of those with the eye off. */
+export function fileRows(data, ids, hidden) {
   const place = ({ id }) => ids.indexOf(id);
   const all = [...data.files, ...data.hidden].sort((a, b) => place(a) - place(b));
-  return all.map((file, i) => (data.hidden.includes(file) ? hiddenRow(file, i) : fileRow(data, file, i)));
+  const isOnly = all.filter(({ id }) => !hidden.has(id)).length === 1;
+  return all.map((file) => (hidden.has(file.id) ? hiddenRow(file) : fileRow(data, file, isOnly)));
 }
 
 export const lostRow = (file) =>
   html`<li>
     <div><b>${file.name}</b><small>${file.reason}</small></div>
     <span class="tools"
-      >${!file.invalid && html`<button class="btn small quiet" data-ask="${file.id}">Ask for access</button><button class="btn small" data-join="${file.id}">Choose on Drive</button>`}${closeButton(file)}</span
+      >${!file.invalid && html`<button class="btn small" data-join="${file.id}">Choose on Drive</button>`}${closeButton(file)}</span
     >
   </li>`;

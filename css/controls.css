@@ -204,6 +204,32 @@ button:disabled {
   outline-offset: 1px;
 }
 
+.small-switch {
+  flex: none;
+}
+
+.small-switch .seg > * {
+  min-height: calc(var(--control-s) - 6px);
+  padding: 0 var(--space-3);
+  font-size: var(--text-s);
+}
+
+fieldset:enabled .seg > :has(:disabled) {
+  opacity: 0.45;
+}
+
+.seg input:disabled {
+  cursor: default;
+}
+
+fieldset:disabled .seg {
+  opacity: 0.55;
+}
+
+fieldset:disabled .seg input {
+  cursor: progress;
+}
+
 /* ---- Person: a circle and two lines of text ---- */
 .av {
   display: grid;
@@ -300,6 +326,10 @@ button.chip:hover {
   gap: var(--space-3);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
+}
+
+.list li:last-child {
+  border-bottom: 0;
 }
 
 .list li > div {

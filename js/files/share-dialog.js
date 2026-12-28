@@ -1,160 +1,253 @@
-import { changeRole, invite, listAccess, revoke, setLinkAccess } from '../google/sharing.js';
+// Sharing the tree: choose the files, gather the new people on the list and send. The same list has everyone with access.
+import { listAccess, revoke } from '../google/sharing.js';
+import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { isEmail } from '../lib/text.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
-import { busy, toast } from '../ui/feedback.js';
-import { selectOptions } from '../ui/form.js';
+import { $, $$, html, onButtons, put } from '../ui/dom.js';
+import { busy, showFailure, toast } from '../ui/feedback.js';
+import { smallSwitch } from '../ui/form.js';
 import { accessList } from './access-list.js';
-import { showRequests } from './access-requests.js';
-import { copyLinkDialog } from './copy-link-dialog.js';
-import { fileChecks, tickedIds } from './file-checks.js';
-import { invitation } from './links.js';
-import { ROLE_OPTIONS } from './roles.js';
+import { carryOut, emailsIn, planInvites } from './invites.js';
+import { letter } from './letter.js';
+import { ROLE_OPTIONS, roleName } from './roles.js';
+import { connectShareField, fileNamed, shareField } from './share-field.js';
 
-/** Editing by link is no longer offered, because nobody would know who changes the tree. It shows only where it is already on. */
-const linkOptions = (current) => [
-  ['', tr`Nothing, only invited people`],
-  ...ROLE_OPTIONS.filter(([role]) => role === 'reader' || role === current),
-];
+const namesOf = (files) => files.map(({ name }) => name).join(', ');
 
-const content = (file, others) =>
-  html`<h2>Share: ${file.name}</h2>
-    <p class="muted">
-      Anyone with access sees everything in this file, including addresses and dates of living people.
-    </p>
-    <div data-requests></div>
-    <label>What anyone with the link can do<select data-anyone></select></label>
-    <form>
-      <h3>Invite</h3>
-      <label
-        >Google account addresses<input
-          name="email"
-          required
-          autocomplete="off"
-          placeholder="one or more, separated by commas"
-      /></label>
-      <label
-        >They can<select name="role">
-          ${selectOptions(ROLE_OPTIONS)}
-        </select></label
-      >
-      ${others.length > 0 && fileChecks(tr`Together with files`, others)}
-      <p class="hint">Google will e-mail these addresses a link to the tree.</p>
-      <div class="actions">
-        <button type="button" class="btn" data-link>Copy link</button>
-        <button class="btn primary">Invite</button>
+const fileCheck = ({ id, name, canShare }, isTicked) =>
+  html`<label class="check"
+    ><input
+      type="checkbox"
+      name="file"
+      value="${id}"
+      ${canShare && isTicked && html`checked`}
+      ${!canShare && html`disabled`}
+    /><span>${name}${!canShare && html`<small>Only its owner can share it</small>`}</span></label
+  >`;
+
+const content = (files, ticked) =>
+  html`<h2>Share the tree</h2>
+    <div data-public hidden></div>
+    <form novalidate>
+      <fieldset class="box">
+        <legend>Sheets</legend>
+        ${files.map((file) => fileCheck(file, ticked.includes(file)))}
+      </fieldset>
+      <div class="add-person">
+        <label for="share-email">Add people</label>
+        ${smallSwitch('role', tr`They can`, ROLE_OPTIONS, 'writer')} ${shareField}
       </div>
-    </form>
-    <section class="access" data-people></section>`;
+      <section class="access" data-people></section>
+      <details>
+        <summary>Text of the invitation</summary>
+        <textarea name="message" rows="16" maxlength="1500" aria-label="Text of the invitation"></textarea>
+      </details>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Close</button>
+        <button class="btn primary" data-send>Share</button>
+      </div>
+    </form>`;
 
-const confirmLinkAccess = (file) =>
+/** Link access cannot be turned on here, because a file opened that way cannot be chosen on Drive later. It can be turned off where someone did it on Google’s page. */
+const publicNotice = ({ file, id }) =>
+  html`<div class="warn">
+    <span>Anyone with the link can open: ${file.name}</span>
+    <button type="button" class="btn small" data-close-link="${file.id}" data-entry="${id}">Turn off</button>
+  </div>`;
+
+// ---- Questions before every change ----
+const confirmRole = (email, file, role) =>
   confirmDialog(
-    tr`Turn on link access?`,
-    tr`Anyone who gets the link can see everything in the file “${file.name}”, including data about living people. The link can be passed on.`,
-    tr`Turn on access`,
+    tr`Change access?`,
+    tr`${email} will have access to the file “${file.name}”: ${roleName(role)}.`,
+    tr`Yes, change`,
     { kind: 'primary' },
   );
 
-const confirmRevoke = (email, hasLinkAccess) =>
+const confirmRevoke = (email, files) =>
+  confirmDialog(tr`Remove access?`, tr`${email} will lose access to: ${namesOf(files)}.`, tr`Remove access`);
+
+const confirmClosing = (file) =>
   confirmDialog(
-    tr`Remove access?`,
-    tr`${email} will no longer be on the list of people with access to this file.${hasLinkAccess ? tr` They can still open it through the link while link access is on.` : ''}`,
-    tr`Remove access`,
+    tr`Turn off link access?`,
+    tr`Only people with access will open the file “${file.name}”.`,
+    tr`Turn off`,
   );
 
-/** Returns descriptions of the invitations that failed. */
-async function inviteAll(drive, files, emails, role) {
-  const message = invitation(files.map((f) => f.id));
-  const failed = [];
-  for (const file of files)
-    for (const email of emails)
-      try {
-        await invite(drive, file.id, email, role, message);
-      } catch (error) {
-        console.warn(error);
-        failed.push(`${email} (${file.name}): ${error.message}`);
-      }
-  return failed;
-}
+const confirmSending = (people, files) =>
+  confirmDialog(
+    tr`Share the tree?`,
+    html`<ul class="plain">
+        ${people.map(({ email, role }) => html`<li><b>${email}</b> – ${roleName(role)}</li>`)}
+      </ul>
+      <p>${tr`Files: ${namesOf(files)}`}</p>
+      <p class="muted">They will see everything in it, including addresses and dates of living people.</p>`,
+    tr`Share`,
+    { kind: 'primary' },
+  );
 
-export async function shareDialog({ store: { drive }, data }, file) {
-  const others = data.files.filter((f) => f.id !== file.id && f.canShare);
-  const el = dialog(content(file, others), { className: 'wide' });
-  const linkSelect = $('[data-anyone]', el);
-  let linkRole = '';
-  const changeAccess = async ({ id, email }, role, select) => {
-    if (!role && !(await confirmRevoke(email, !!linkRole))) return;
-    await busy(select, async () => {
-      if (role) await changeRole(drive, file.id, id, role);
-      else await revoke(drive, file.id, id);
-      const canStillEdit = role === 'reader' && linkRole === 'writer';
-      toast(
-        canStillEdit
-          ? tr`Access changed, but everyone with the link can still edit this file.`
-          : tr`Access changed.`,
-        canStillEdit ? 'note' : 'done',
-      );
-      await refresh();
-    });
+/** The files with the eye on are ticked at the start. `email`: whom to share with. */
+export async function shareDialog({ store: { drive, ids }, data }, email = '') {
+  const files = [...data.files, ...data.hidden].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  const shareable = files.filter((file) => file.canShare);
+  const el = dialog(content(files, data.files), { className: 'wide' });
+  const form = $('form', el);
+  const publicFiles = $('[data-public]', el);
+  const { email: field, message, role: newRole } = form.elements;
+  const nameOf = (id) => (id ? fullName(data.byId.get(id)) : '');
+  const ticked = () => {
+    const chosen = $$('[name=file]:checked', form).map((box) => box.value);
+    return shareable.filter(({ id }) => chosen.includes(id));
   };
-  const showPeople = accessList($('[data-people]', el), changeAccess);
-  const chosenFiles = () => {
-    const ids = tickedIds(el);
-    return [file, ...others.filter((f) => ids.includes(f.id))];
+
+  // ---- People ----
+  const send = async (plan, text) => {
+    const failed = await carryOut(drive, plan, text);
+    if (failed.length) throw new Error(tr`Failed: ${failed.join(' ')}`);
+  };
+  const people = accessList($('[data-people]', el), {
+    ticked: () => ticked().map(({ id }) => id),
+    onPending: () => drawForm(),
+    onRole: async (person, { file, id }, role, control) => {
+      const isSure = await (role
+        ? confirmRole(person.email, file, role)
+        : confirmRevoke(person.email, [file]));
+      if (!isSure) return;
+      await busy(control, async () => {
+        if (role) await send([{ file, email: person.email, role, id }], letter([file], [role]));
+        else await revoke(drive, file.id, id);
+        toast(tr`Access changed.`);
+        await refresh();
+      });
+    },
+    onRemove: async (person, button) => {
+      const entries = person.files.filter(({ role }) => role && role !== 'owner');
+      const lost = entries.map(({ file }) => file);
+      if (!(await confirmRevoke(person.email, lost))) return;
+      await busy(button, async () => {
+        try {
+          for (const { file, id } of entries) await revoke(drive, file.id, id);
+          toast(tr`Access removed.`);
+        } finally {
+          await refresh();
+        }
+      });
+    },
+  });
+
+  /** One file that Google does not describe must not hide the people of the others. */
+  const readAccess = async (file) => {
+    try {
+      return { file, access: await listAccess(drive, file.id) };
+    } catch (error) {
+      showFailure(error);
+      return { file, access: [] };
+    }
   };
   const refresh = async () => {
-    const access = await listAccess(drive, file.id);
-    linkRole = access.find((x) => x.anyone)?.role || '';
-    put(linkSelect, selectOptions(linkOptions(linkRole), linkRole));
-    showPeople(access.filter((x) => !x.anyone));
+    const list = await Promise.all(shareable.map(readAccess));
+    const open = list.flatMap(({ file, access }) =>
+      access.filter((x) => x.anyone).map(({ id }) => ({ file, id })),
+    );
+    publicFiles.hidden = !open.length;
+    put(publicFiles, open.map(publicNotice));
+    people.show(list);
   };
 
-  linkSelect.onchange = async () => {
-    const role = linkSelect.value;
-    if (role && !linkRole && !(await confirmLinkAccess(file))) {
-      linkSelect.value = linkRole;
-      return;
-    }
-    await busy(linkSelect, async () => {
-      await setLinkAccess(drive, file.id, role);
+  // ---- New people ----
+  let suggested = '';
+  /** The letter follows the choices until someone writes their own text. */
+  function drawForm() {
+    const pending = people.pending();
+    const count = pending.length;
+    $('[data-send]', form).disabled = !ticked().length;
+    $('[data-close]', form).textContent = count ? tr`Cancel` : tr`Close`;
+    $('[data-send]', form).textContent = tr`Share` + (count ? ` (${count})` : '');
+    if (!ticked().length || (message.value.trim() && message.value !== suggested)) return;
+    const roles = count ? pending.map(({ role }) => role) : [newRole.value];
+    suggested = message.value = letter(ticked(), roles);
+  }
+  const addFile = ({ id, name }) => {
+    if (people.peopleOf(id).length) people.addPeopleOf(id);
+    else
       toast(
-        role
-          ? tr`Anyone with the link can now open the file.`
-          : tr`Only invited people can now open the file.`,
+        tr`Everyone from “${name}” already has access to the ticked sheets or is waiting on the list.`,
+        'note',
       );
-    });
-    await busy(linkSelect, refresh);
   };
-  onButtons(el, {
-    link: () => copyLinkDialog(data.files, [file.id]),
-  });
-  $('form', el).onsubmit = (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const { email, role } = form.elements;
-    const emails = unique(
-      email.value
-        .toLowerCase()
-        .split(/[\s,;]+/)
-        .filter(Boolean),
-    );
+  /** Returns false when something typed is neither a file nor an address. */
+  const addTyped = () => {
+    const file = fileNamed(shareable, field.value);
+    if (file) {
+      field.value = '';
+      addFile(file);
+      return true;
+    }
+    const emails = emailsIn(field.value);
     const wrong = emails.find((x) => !isEmail(x));
     if (wrong) {
       toast(tr`“${wrong}” does not look like an e-mail address.`, 'bad');
+      return false;
+    }
+    field.value = '';
+    people.add(emails, newRole.value);
+    return true;
+  };
+  connectShareField($('[data-share-field]', form), {
+    sources: () => ({
+      files: shareable
+        .map(({ id, name }) => ({ id, name, count: people.peopleOf(id).length }))
+        .filter(({ count }) => count),
+      contacts: unique([...data.accounts.keys(), ...people.emails()])
+        .filter((address) => people.canAdd(address))
+        .map((address) => ({ email: address, name: nameOf(data.accounts.get(address)) })),
+    }),
+    onPick: (hint) => (hint.id ? addFile(hint) : people.add([hint.email], newRole.value)),
+  });
+  form.onchange = ({ target }) => (target.name === 'file' ? people.update() : drawForm());
+  form.onkeydown = (event) => {
+    const isTyping = event.target.matches('input:not([type=radio], [type=checkbox])');
+    if (event.key !== 'Enter' || event.isComposing || !isTyping) return;
+    event.preventDefault(); // Enter only puts the person on the list
+    if (event.target === field) addTyped();
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!addTyped()) return;
+    const pending = people.pending();
+    const chosen = ticked();
+    if (!pending.length) {
+      toast(tr`Add someone’s address first.`, 'note');
       return;
     }
-    busy(event.submitter, async () => {
-      const failed = await inviteAll(drive, chosenFiles(), emails, role.value);
-      await refresh();
-      if (failed.length) throw new Error(tr`Failed: ${failed.join(' ')}`);
-      form.reset();
-      toast(tr`Invited.`);
+    if (!(await confirmSending(pending, chosen))) return;
+    await busy(event.submitter, async () => {
+      try {
+        const list = await Promise.all(
+          chosen.map(async (file) => ({ file, access: await listAccess(drive, file.id) })),
+        );
+        await send(planInvites(list, pending), message.value);
+        toast(tr`Shared.`);
+      } finally {
+        await refresh();
+      }
     });
   };
-  await Promise.all([
-    busy(linkSelect, refresh),
-    showRequests($('[data-requests]', el), drive, file, refresh),
-  ]);
+
+  onButtons(publicFiles, {
+    closeLink: async (fileId, button) => {
+      const file = shareable.find(({ id }) => id === fileId);
+      if (!(await confirmClosing(file))) return;
+      await busy(button, async () => {
+        await revoke(drive, fileId, button.dataset.entry);
+        toast(tr`Only people with access can now open the file.`);
+        await refresh();
+      });
+    },
+  });
+  drawForm();
+  await refresh();
+  if (email) people.add([email], newRole.value);
 }

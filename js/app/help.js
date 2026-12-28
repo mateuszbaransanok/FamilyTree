@@ -123,8 +123,8 @@ export const helpText = () =>
     </dd>
     <dt>Sheet</dt>
     <dd>
-      You can also edit the data directly in Google Sheets. Then refresh this page. In the relationships tab,
-      “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In the sheet
-      you can also restore an earlier version (File > Version history), make a copy or download an Excel file.
+      All the data is in Google Sheets, but change it only on this site. In the relationships tab, “5, parent,
+      1” means that the person with the id 5 is a parent of the person with the id 1. In the sheet you can
+      also restore an earlier version (File > Version history), make a copy or download an Excel file.
     </dd>
   </dl>`;

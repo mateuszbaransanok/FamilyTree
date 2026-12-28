@@ -7,9 +7,10 @@ import { $, html, onButtons, put } from '../ui/dom.js';
 import { showError } from '../ui/feedback.js';
 import { textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
+import { hintList } from '../ui/suggestions.js';
 import { loadLeaflet } from './leaflet.js';
 import { pinPicker } from './pin-picker.js';
-import { connectPlaceField, hintList } from './place-field.js';
+import { connectPlaceField } from './place-field.js';
 import { recall, seek } from './places.js';
 
 const townSearch = html`<div class="find" data-town-search>

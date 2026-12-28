@@ -32,17 +32,27 @@ dialog form section {
   border-top: 1px solid var(--line);
 }
 
-/* Always in sight, however long the form is. */
-.form-end {
+/* Always in sight, however long the window is, because one of these buttons closes it. */
+.form-end,
+.dialog-body > .actions:has([data-close]),
+.dialog-body > form > .actions:has([data-close]) {
   position: sticky;
   bottom: calc(-1 * var(--pad));
   z-index: 2;
-  display: grid;
-  gap: var(--space-2);
   margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
   padding: var(--space-3) var(--pad);
   border-top: 1px solid var(--line);
   background: var(--card);
+}
+
+.form-end {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Not under the buttons. */
+.dialog-body .err {
+  scroll-margin-bottom: 90px;
 }
 
 dialog::backdrop {
@@ -62,12 +72,22 @@ dialog > h2 {
   border-bottom: 1px solid var(--line);
   font-size: 20px;
   overflow-wrap: anywhere;
+  outline: none;
 }
 
 dialog > .close {
   position: absolute;
   top: 8px;
   right: calc(var(--pad) - 10px);
+}
+
+/* One way to close: “Cancel”, “Done” or “Close” below, or the cross where there is no such button. */
+dialog:has(.actions [data-close]) > .close {
+  display: none;
+}
+
+dialog:has(.actions [data-close]) > h2 {
+  padding-right: var(--pad);
 }
 
 /* Only this part scrolls, so the title and the cross stay in place. */
@@ -83,23 +103,87 @@ dialog > .close {
   flex: none;
 }
 
-.access {
+.part {
   display: grid;
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
 }
 
-.access li {
-  min-height: calc(var(--control) + 2 * var(--space-2));
+/* The list scrolls by itself, so the form above stays within reach. */
+.access [data-list] {
+  max-height: min(420px, 50dvh);
+  overflow: auto;
 }
 
-.access li > label {
-  flex: 0 0 140px;
-}
-
-.access select {
+.access h3 {
   margin: 0;
+}
+
+/* The switch goes below a long name. */
+.access li {
+  flex-wrap: wrap;
+}
+
+.access li > div {
+  flex: 1 1 150px;
+}
+
+.pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--b);
+  border-radius: var(--radius);
+}
+
+.pending > span {
+  flex: 1 1 190px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pending > fieldset {
+  margin-right: auto;
+}
+
+.pending small {
+  display: block;
+  color: var(--mute);
+}
+
+/* The label and the switch in one line, the field below. */
+.add-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.add-person .hinted {
+  flex: 1 0 100%;
+}
+
+.add-person .hinted > input {
+  margin: 0;
+}
+
+.access .btn.danger {
+  justify-self: end;
+}
+
+[data-public] {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-public] span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ---- Waiting for Google ---- */
@@ -159,27 +243,22 @@ dialog.progress {
 }
 
 .grip {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 32px;
   height: var(--control);
-  padding: 0 var(--space-2);
+  margin-left: calc(-1 * var(--space-2)); /* the lines start where the text above does */
   border: 0;
   border-radius: var(--radius);
-  background: var(--soft);
+  background: none;
+  color: var(--mute);
   cursor: grab;
   touch-action: none;
   flex: none;
 }
 
 .grip:hover {
-  background: var(--tint);
-}
-
-.grip b {
-  min-width: 12px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  background: var(--soft);
 }
 
 .files .drag {
@@ -202,45 +281,46 @@ dialog.progress {
 
   /* The name gets the full width and the icons go below it. */
   .files li > div:not(.tools) {
-    flex-basis: calc(100% - 80px);
+    flex-basis: calc(100% - 60px);
   }
 
   .files .tools {
     flex: 1 0 100%;
   }
 
-  /* The main button in a line of its own, the others share the next one. */
   .files + .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
 
-  .files + .actions .primary {
+  .files + .actions > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
-    order: -1;
   }
 }
 
 /* ---- Requests for access ---- */
 .requests li {
   flex-wrap: wrap;
+  align-items: flex-start;
 }
 
-.requests li > div {
-  flex-basis: 100%;
+.targets li > :first-child {
+  flex: 1 1 150px;
 }
 
-.requests label {
-  flex: 1 0 210px;
-  margin: 0;
+/* The choice and the switch below it share one background. */
+.targets .target-choice {
+  flex: none;
+  border-radius: var(--radius);
+  background: var(--soft);
 }
 
-.requests .tools {
-  margin-left: auto;
+.target-choice .seg {
+  background: none;
 }
 
-.requests select {
-  margin: 0;
+.target-choice .switch {
+  padding: 0 calc(var(--space-3) + 3px) var(--space-1); /* in line with the texts above */
 }
 
 /* ---- List of changes ---- */
@@ -249,10 +329,6 @@ dialog.progress {
   grid-template-columns: minmax(110px, 1fr) 2fr;
   align-items: baseline;
   overflow-wrap: anywhere;
-}
-
-.diff li:last-child {
-  border-bottom: 0;
 }
 
 .diff li:not(:has(> small)) {

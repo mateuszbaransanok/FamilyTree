@@ -15,6 +15,12 @@ const MAX_EMAIL = 254;
 /** The length goes first: on a very long text from a sheet the pattern alone would freeze the page. */
 export const isEmail = (text) => text.length <= MAX_EMAIL && /^[^\s@]+@[^\s@?&=]+\.[^\s@?&=]+$/.test(text);
 
+/** Most people have an address in Gmail, so its ending may be left out: ola → ola@gmail.com. */
+export function fullEmail(text) {
+  const email = clean(text);
+  return !email || /[@\s]/.test(email) ? email : `${email}@gmail.com`;
+}
+
 /** Encoded, so that an address from a sheet cannot add recipients or a text to the message. */
 export const mailUrl = (email) => `mailto:${email.split('@').map(encodeURIComponent).join('@')}`;
 

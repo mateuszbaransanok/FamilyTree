@@ -28,44 +28,13 @@ export async function listAccess(drive, file) {
   }));
 }
 
-export const invite = (drive, file, email, role, message) =>
-  drive.send(
-    'POST',
-    permissionsUrl(file, `?sendNotificationEmail=true&emailMessage=${encodeURIComponent(message)}`),
-    { type: 'user', role, emailAddress: email },
-  );
+/** Without a `message` Google sends no e-mail, which it allows only for addresses with a Google account. */
+export function invite(drive, file, email, role, message = '') {
+  const query = new URLSearchParams({ sendNotificationEmail: !!message });
+  if (message) query.set('emailMessage', message);
+  return drive.send('POST', permissionsUrl(file, `?${query}`), { type: 'user', role, emailAddress: email });
+}
 
 export const changeRole = (drive, file, id, role) => drive.send('PATCH', permissionUrl(file, id), { role });
 
 export const revoke = (drive, file, id) => drive.call(permissionUrl(file, id), { method: 'DELETE' });
-
-// ---- Requests for access. Google lets people send them only on its own page, but the owner can answer here. ----
-const requestsUrl = (file, rest = '') => `${DRIVE_FILES}/${encodeURIComponent(file)}/accessproposals${rest}`;
-
-export async function listRequests(drive, file) {
-  const accessProposals = await listAll(drive, requestsUrl(file), 'accessProposals');
-  return accessProposals.map(({ proposalId, requesterEmailAddress, requestMessage, rolesAndViews = [] }) => ({
-    id: proposalId,
-    email: requesterEmailAddress,
-    message: requestMessage || '',
-    role: rolesAndViews.some(({ role }) => role === 'writer') ? 'writer' : 'reader',
-  }));
-}
-
-/** `role`: 'reader', 'writer' or '' to decline. */
-export const answerRequest = (drive, file, id, role) =>
-  drive.send(
-    'POST',
-    requestsUrl(file, `/${encodeURIComponent(id)}:resolve`),
-    role ? { action: 'ACCEPT', role: [role], sendNotification: true } : { action: 'DENY' },
-  );
-
-// ---- Everyone with the link ----
-/** `role`: 'reader', 'writer' or '' (link access off). */
-export async function setLinkAccess(drive, file, role) {
-  const current = (await listAccess(drive, file)).find((p) => p.anyone);
-  if (!role) {
-    if (current) await revoke(drive, file, current.id);
-  } else if (current) await changeRole(drive, file, current.id, role);
-  else await drive.send('POST', permissionsUrl(file), { type: 'anyone', role, allowFileDiscovery: false });
-}

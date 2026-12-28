@@ -41,21 +41,6 @@ export const PL = {
     'Strona zobaczy tylko pliki drzew, a nie resztę Twojego Dysku.',
   'About the app': 'O aplikacji',
   'Privacy policy': 'Polityka prywatności',
-  'This tree ({0} files) is not open to everyone with the link. If it was shared with you, choose all its files on Drive once. If not, ask for access.':
-    'To drzewo (pliki: {0}) nie jest otwarte dla każdego, kto ma link. Jeśli ktoś Ci je udostępnił, wskaż raz wszystkie jego pliki na Dysku. Jeśli nie, poproś o dostęp.',
-  'This tree is not open to everyone with the link. If it was shared with you, choose its file on Drive once. If not, ask for access.':
-    'To drzewo nie jest otwarte dla każdego, kto ma link. Jeśli ktoś Ci je udostępnił, wskaż raz jego plik na Dysku. Jeśli nie, poproś o dostęp.',
-  'Tree from the link': 'Drzewo z linku',
-  'Turn on editing?': 'Włączyć edycję?',
-  'Turn on editing': 'Włącz edycję',
-  'Google will ask you to choose the files of this tree once: tick them all. Later you will edit them straight away.':
-    'Google poprosi, żeby raz wskazać pliki tego drzewa: zaznacz wszystkie. Później edycja włączy się od razu.',
-  'Google will ask you to choose the file of this tree once. Later you will edit it straight away.':
-    'Google poprosi, żeby raz wskazać plik tego drzewa. Później edycja włączy się od razu.',
-  'You can only view this tree. Ask its owner for permission to edit.':
-    'To drzewo możesz tylko oglądać. Poproś właściciela o prawo do edycji.',
-  'You can edit this file now.': 'Możesz już edytować ten plik.',
-  'Open or create another tree': 'Otwórz lub utwórz inne drzewo',
   'Open files from Drive': 'Otwórz pliki z Dysku',
   'Create a new file': 'Utwórz nowy plik',
   'The tree is still empty. Start with yourself, then add your parents, partner and children.':
@@ -70,8 +55,6 @@ export const PL = {
   'Click an avatar. The card shows the person’s data and closest relatives. On a phone, close it with the X or by pulling it down.':
     'Kliknij awatar. Karta pokazuje dane osoby i jej najbliższych. Na telefonie zamkniesz ją krzyżykiem albo przeciągnięciem w dół.',
   Editing: 'Edycja',
-  'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the files until you save.':
-    'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i przywracają po jednym kroku i pokazują osobę, której dotyczył. Do zapisu nic nie trafia do plików.',
   'Your avatar at the top': 'Twój awatar na górze',
   'Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in the tree in several places, each click moves on to the next one.':
     'Przesuwa drzewo do Ciebie, jeśli przy Twojej osobie jest wpisane konto Google, którym się logujesz. Gdy jesteś w drzewie w kilku miejscach, każde kliknięcie przenosi do następnego.',
@@ -100,8 +83,6 @@ export const PL = {
   'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
     'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
-  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The eye hides a file: it stays on the list, but the site works as if it was not there. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
-    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Oko ukrywa plik: zostaje na liście, ale strona działa tak, jakby go nie było. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
   'The site joins entries that have the same e-mail address, or the same first name, birth surname (the usual one if it is missing), year or date of birth, and place of birth. A year matches a full date, one first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different people would fit.':
     'Strona sama łączy wpisy, które mają ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), rok lub datę urodzenia oraz miejsce urodzenia. Sam rok pasuje do pełnej daty, jedno imię do dwóch (Jan i Jan Adam), a puste miejsce do każdego, chyba że pasowałyby dwie różne osoby.',
@@ -112,8 +93,8 @@ export const PL = {
   'In the tree it marks people whose data differs between files, even if only in a note, a photo or how exact a date is. While editing, choose the correct value under the field and save. In “Files” it marks a sheet with entries to fix and opens their list.':
     'W drzewie oznacza osoby, których dane różnią się między plikami, choćby notatką, zdjęciem albo dokładnością daty. W edycji wybierz prawidłową wartość pod polem i zapisz. W oknie „Pliki” oznacza arkusz z wpisami do poprawy i otwiera ich listę.',
   Sheet: 'Arkusz',
-  'You can also edit the data directly in Google Sheets. Then refresh this page. In the relationships tab, “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In the sheet you can also restore an earlier version (File > Version history), make a copy or download an Excel file.':
-    'Dane można też poprawiać wprost w Arkuszu Google. Potem odśwież stronę. W zakładce relationships „5, parent, 1” znaczy, że osoba o id 5 jest rodzicem osoby o id 1. W arkuszu przywrócisz też wcześniejszą wersję (ikona zegara w prawym górnym rogu, czyli historia zmian), zrobisz kopię i pobierzesz plik Excela.',
+  'All the data is in Google Sheets, but change it only on this site. In the relationships tab, “5, parent, 1” means that the person with the id 5 is a parent of the person with the id 1. In the sheet you can also restore an earlier version (File > Version history), make a copy or download an Excel file.':
+    'Wszystkie dane są w arkuszu Google, ale zmieniaj je tylko na tej stronie. W zakładce relationships „5, parent, 1” znaczy, że osoba o id 5 jest rodzicem osoby o id 1. W arkuszu przywrócisz też wcześniejszą wersję (ikona zegara w prawym górnym rogu, czyli historia zmian), zrobisz kopię i pobierzesz plik Excela.',
   'Dark mode': 'Tryb ciemny',
   'Light mode': 'Tryb jasny',
   Language: 'Język',
@@ -175,8 +156,6 @@ export const PL = {
     'Adres {0} ma już {1} w pliku „{2}”. Jeśli to ta sama osoba, wybierz w edycji „Powiąż z drugim wpisem tej osoby”.',
   'The address {0} already belongs to {1}, who is an ancestor, descendant or partner of this person.':
     'Adres {0} ma już {1}, czyli przodek, potomek albo partner tej osoby.',
-  'Nothing was copied, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or link their entries first.':
-    'Nic nie skopiowano, bo ktoś inny ma takie same dane i strona nie wiedziałaby, kto jest kim: {0}. Odznacz te osoby albo najpierw powiąż ich wpisy.',
   'The joined notes are too long. Shorten one of them first.':
     'Połączone notatki są za długie. Najpierw skróć jedną z nich.',
   'After joining, this person would have more than two biological parents. If the parents are also entered twice, link them first.':
@@ -302,28 +281,17 @@ export const PL = {
   deceased: 'nie żyje',
 
   // Files and sharing
-  'fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files':
-    'uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail. Bez nich strona nie rozpozna tej osoby w dwóch plikach',
-  'Copy people to: {0}': 'Skopiuj osoby do: {0}',
-  'People stay unchanged in their current files. Their data is copied, along with relations to others who will also be in this file.':
-    'W dotychczasowych plikach osoby zostaną bez zmian. Skopiują się ich dane i relacje z tymi, którzy też będą w tym pliku.',
-  'Who to copy': 'Kogo skopiować',
   Copy: 'Kopiuj',
-  '({0} of {1})': '({0} z {1})',
-  'Tick at least one person.': 'Zaznacz co najmniej jedną osobę.',
-  'Copied to “{0}”: {1}.': 'Skopiowano do „{0}”: {1}.',
   person: 'osoba',
   people: 'osoby',
   'people|five or more': 'osób',
   'At least one file has to be visible': 'Co najmniej jeden plik musi być widoczny',
-  'Hide. The file stays on the list, but its people are not in the tree or in the statistics':
-    'Ukryj. Plik zostanie na liście, ale jego osób nie będzie w drzewie ani w statystykach',
+  'Hide. The file stays on the list, but it is not in the tree':
+    'Ukryj. Plik zostanie na liście, ale nie będzie go w drzewie',
   'Show in the tree again': 'Pokaż znowu w drzewie',
   hidden: 'ukryty',
   'Remove from the list. The file stays on Drive': 'Usuń z listy. Plik zostanie na Dysku',
   Share: 'Udostępnij',
-  'Copy people here from other files': 'Skopiuj tu osoby z innych plików',
-  'Everyone from the other files is already here': 'Są tu już wszystkie osoby z innych plików',
   'Move: {0}. Up and down arrows change the order.':
     'Przesuń: {0}. Strzałki w górę i w dół zmieniają kolejność.',
   'Drag to change the order': 'Przeciągnij, aby zmienić kolejność',
@@ -343,21 +311,24 @@ export const PL = {
   'Removed from the list. The file itself stays on Drive.': 'Usunięto z listy. Sam plik zostaje na Dysku.',
   'These files are already on the list.': 'Te pliki są już na liście.',
   'This file is already on the list.': 'Ten plik jest już na liście.',
-  'Created. Add people with the plus next to the file or while editing a card.':
-    'Utworzono. Osoby dodasz plusem przy pliku albo w edycji karty.',
-  'You are invited to our family tree. Open it here: {0}':
-    'Zapraszam do drzewa rodzinnego. Otwórz je tutaj: {0}',
+  'I invite you to our family tree – {0}:': 'Zapraszam do naszego drzewa genealogicznego – {0}:',
+  '“{0}”': '„{0}”',
+  'All the data is in a Google Sheets file that I am sharing with you now. The site shows it as a tree.':
+    'Wszystkie dane są w arkuszu Google, który właśnie Ci udostępniam. Strona pokazuje je jako drzewo.',
+  'All the data is in Google Sheets files that I am sharing with you now. The site shows them as one tree.':
+    'Wszystkie dane są w arkuszach Google, które właśnie Ci udostępniam. Strona pokazuje je jako jedno drzewo.',
+  'Please change the data only on the site, not in the sheet itself: click “Edit”, and then “Save”. Everyone with access will see the changes.':
+    'Dane zmieniaj tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Zmiany zobaczą wszyscy, którzy mają dostęp.',
+  'You can look through the whole tree. If you notice a mistake or know something that is missing, write to me and I will add it.':
+    'Możesz przeglądać całe drzewo. Jeśli zauważysz błąd albo wiesz coś, czego w nim brakuje, napisz do mnie, a ja to uzupełnię.',
+  'Text of the invitation': 'Treść zaproszenia',
   'New file': 'Nowy plik',
   Name: 'Nazwa',
   'e.g. The Smith family': 'np. Rodzina Kowalskich',
   'A sheet with this name will be created on your Drive.': 'Na Twoim Dysku powstanie arkusz o tej nazwie.',
   Create: 'Utwórz',
-  Search: 'Szukaj',
-  'Tick the branch of': 'Zaznacz gałąź osoby',
-  'Choose…': 'Wybierz…',
   'Tick everyone found': 'Zaznacz znalezionych',
   'Tick everyone': 'Zaznacz wszystkich',
-  'This person has no descendants in this file.': 'Ta osoba nie ma w tym pliku potomków.',
   'These files cannot be opened': 'Tych plików nie da się otworzyć',
   'This file cannot be opened': 'Tego pliku nie da się otworzyć',
   'Open on Drive': 'Otwórz na Dysku',
@@ -365,69 +336,37 @@ export const PL = {
   'Nothing was added.': 'Nic nie zostało dodane.',
   '{2} A tree sheet has a people tab with first_name and last_name columns. The easiest way to make one is the “Create a new file” button on this site.':
     '{2} Arkusz drzewa ma zakładkę people z kolumnami first_name i last_name. Najprościej założyć go na tej stronie, przyciskiem „Utwórz nowy plik”.',
-  owner: 'właściciel',
-  'Nothing, only invited people': 'Nic, tylko zaproszone osoby',
-  'View and edit': 'Oglądać i edytować',
-  'View only': 'Tylko oglądać',
-  'Together with files': 'Razem z plikami',
-  'Share: {0}': 'Udostępnij: {0}',
-  'Anyone with access sees everything in this file, including addresses and dates of living people.':
-    'Kto ma dostęp, widzi w tym pliku wszystko, także adresy i daty żyjących.',
-  'What anyone with the link can do': 'Co może każdy, kto ma link',
+  Owner: 'Właściciel',
+  'files: {0} of {1}': 'pliki: {0} z {1}',
+  'Remove all access': 'Odbierz cały dostęp',
+  'No access': 'Bez dostępu',
+  'View and edit': 'Edycja',
+  'View only': 'Podgląd',
   'People with access': 'Osoby z dostępem',
   'Search by address': 'Szukaj po adresie',
-  'Show all': 'Pokaż wszystkie',
   'No such address.': 'Nie ma takiego adresu.',
-  'Asking for access': 'Proszą o dostęp',
-  'Access for {3}': 'Dostęp dla {3}',
-  Decline: 'Odrzuć',
-  Accept: 'Zgódź się',
-  'Access for {0}': 'Dostęp dla {0}',
-  'Can edit': 'Edytuje',
-  'Can view': 'Ogląda',
   'Access changed.': 'Dostęp zmieniony.',
-  'Access changed, but everyone with the link can still edit this file.':
-    'Dostęp zmieniony, ale każdy, kto ma link, nadal może edytować ten plik.',
-  'Access given.': 'Dostęp przyznany.',
-  'Request declined.': 'Prośba odrzucona.',
-  'Ask for access': 'Poproś o dostęp',
-  'What would you like to do?': 'Co chcesz robić?',
-  'The file will open on Google’s page. Choose “Request access” there and paste the message, which will already be copied. The owner decides. If the sheet opens at once, you already have access.':
-    'Plik otworzy się na stronie Google. Wybierz tam „Poproś o dostęp” i wklej wiadomość, która będzie już skopiowana. Decyduje właściciel. Jeśli arkusz od razu się otworzy, masz już dostęp.',
-  'Ask from the account {1}. Once you get access, come back here.':
-    'Poproś z konta {1}. Gdy dostaniesz dostęp, wróć tutaj.',
-  'Go to file {0}': 'Przejdź do pliku {0}',
-  'Go to Google': 'Przejdź do Google',
-  'Please let me view and edit our family tree.':
-    'Proszę o dostęp do naszego drzewa: chcę oglądać i edytować.',
-  'Please let me view our family tree.': 'Proszę o dostęp do naszego drzewa: chcę tylko oglądać.',
-  'Message copied. Paste it on Google’s page.': 'Wiadomość skopiowana. Wklej ją na stronie Google.',
-  Invite: 'Zaproś',
-  'Google account addresses': 'Adresy kont Google',
-  'one or more, separated by commas': 'jeden albo kilka, po przecinku',
-  'They can': 'Co mogą',
-  'Google will e-mail these addresses a link to the tree.':
-    'Google wyśle na te adresy wiadomość z linkiem do drzewa.',
-  'Copy link': 'Kopiuj link',
-  'Turn on link access?': 'Włączyć dostęp przez link?',
-  'Anyone who gets the link can see everything in the file “{0}”, including data about living people. The link can be passed on.':
-    'Każdy, kto dostanie link, zobaczy wszystko w pliku „{0}”, także dane żyjących. Link można przesłać dalej.',
-  'Turn on access': 'Włącz dostęp',
+  'They can': 'Tryb',
+  'Turn off link access?': 'Wyłączyć dostęp przez link?',
+  'Only people with access will open the file “{0}”.': 'Plik „{0}” otworzą tylko osoby z dostępem.',
+  'Yes, change': 'Tak, zmień',
+  'Change access?': 'Zmienić dostęp?',
   'Remove access?': 'Odebrać dostęp?',
-  ' They can still open it through the link while link access is on.':
-    ' Nadal otworzy go przez link, dopóki taki dostęp jest włączony.',
-  '{0} will no longer be on the list of people with access to this file.{1}':
-    '{0} zniknie z listy osób z dostępem do tego pliku.{1}',
   'Remove access': 'Odbierz dostęp',
-  'Anyone with the link can now open the file.': 'Plik otworzy teraz każdy, kto ma link.',
-  'Only invited people can now open the file.': 'Plik otworzą teraz tylko zaproszone osoby.',
-  'Files in the link': 'Pliki w linku',
-  'The link alone gives no access to the files. You set that in “Share” next to each file.':
-    'Sam link nie daje dostępu do plików. Dostęp ustawisz w „Udostępnij” przy każdym pliku.',
-  'Link copied.': 'Link skopiowany.',
+  'Access removed.': 'Dostęp odebrany.',
+  'Only people with access can now open the file.': 'Plik otworzą teraz tylko osoby z dostępem.',
+  'Share the tree': 'Udostępnij drzewo',
+  Sheets: 'Arkusze',
+  'Anyone with the link can open: {0}': 'Każdy, kto ma link, może otworzyć: {0}',
+  'Turn off': 'Wyłącz',
+  '{0} will have access to the file “{1}”: {2}.': '{0} będzie mieć dostęp do pliku „{1}”: {2}.',
+  '{0} will lose access to: {1}.': '{0} straci dostęp do: {1}.',
+  'Share the tree?': 'Udostępnić drzewo?',
+  'They will see everything in it, including addresses and dates of living people.':
+    'Zobaczą tam wszystko, także adresy i daty żyjących.',
   '“{0}” does not look like an e-mail address.': '„{0}” nie wygląda na adres e-mail.',
   'Failed: {0}': 'Nie udało się: {0}',
-  'Invited.': 'Zaproszono.',
+  'Shared.': 'Udostępniono.',
 
   // Google
   'The Google Sheets API or Google Drive API is not enabled in the Google project, or the site key does not allow it.':
@@ -546,7 +485,6 @@ export const PL = {
   'The person will be removed from here': 'Osoba zostanie stąd usunięta',
   'View only, you cannot change it': 'Tylko do oglądania, nie możesz go zmienić',
   'The person will be added here': 'Osoba zostanie tu dopisana',
-  'Changes will be saved here': 'Tu zapiszą się zmiany',
   'Stays unchanged': 'Zostanie bez zmian',
   'How does the site know it is the same person?': 'Skąd strona wie, że to ta sama osoba?',
   'It joins entries from different files when they have:': 'Łączy wpisy z różnych plików, gdy mają:',
@@ -618,7 +556,6 @@ export const PL = {
   'This is the last person in the tree, so they cannot be removed.':
     'To ostatnia osoba w drzewie, więc nie da się jej usunąć.',
   'Tick at least one file to save to.': 'Zaznacz co najmniej jeden plik do zapisu.',
-  'from several files': 'z kilku plików',
   '{0}: values from files': '{0}: wartości z plików',
   'Change photo': 'Zmień zdjęcie',
   'Add photo': 'Dodaj zdjęcie',
@@ -886,4 +823,51 @@ export const PL = {
   'Not given': 'Nie podano',
   'This photo cannot be opened. Save it as JPG or PNG.':
     'Nie umiem otworzyć tego zdjęcia. Zapisz je jako JPG lub PNG.',
+  'If someone has shared a tree with you, click “Open files from Drive” and tick its files under “Shared with me”. You do it once, later the tree opens by itself.':
+    'Jeśli ktoś udostępnił Ci drzewo, kliknij „Otwórz pliki z Dysku” i zaznacz jego pliki w zakładce „Udostępnione mi”. Robisz to raz, potem drzewo otwiera się samo.',
+  'to be sent': 'czeka na wysłanie',
+  'Remove from the list: {5}': 'Usuń z listy: {5}',
+  'Remove from the list': 'Usuń z listy',
+  'Already on the list: {0}.': 'Już na liście: {0}.',
+  'The first time, sign in with the Google account this message came to, click “Open files from Drive” and tick these files under “Shared with me”.':
+    'Za pierwszym razem zaloguj się na konto Google, na które przyszła ta wiadomość, kliknij „Otwórz pliki z Dysku” i zaznacz te pliki w zakładce „Udostępnione mi”.',
+  'The first time, sign in with the Google account this message came to, click “Open files from Drive” and choose this file under “Shared with me”.':
+    'Za pierwszym razem zaloguj się na konto Google, na które przyszła ta wiadomość, kliknij „Otwórz pliki z Dysku” i wybierz ten plik w zakładce „Udostępnione mi”.',
+  'If you can edit, please change the data only on the site, not in the sheet itself: click “Edit”, and then “Save”. If you can only view and you notice a mistake, write to me and I will add it.':
+    'Jeśli możesz edytować, zmieniaj dane tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Jeśli możesz tylko oglądać i widzisz błąd, napisz do mnie, a ja to poprawię.',
+  'Only its owner can share it': 'Udostępnić może tylko właściciel',
+  'Add people': 'Dodaj osoby',
+  'Files: {0}': 'Pliki: {0}',
+  'Add someone’s address first.': 'Najpierw dodaj czyjś adres.',
+  'Shared with me': 'Udostępnione mi',
+  'more sheets, to be sent': 'kolejne arkusze, czeka na wysłanie',
+  'e-mail address or file name': 'adres e-mail lub nazwa pliku',
+  'people with access, to add: {0}': 'osoby z dostępem, do dodania: {0}',
+  'Everyone from “{0}” already has access to the ticked sheets or is waiting on the list.':
+    'Wszyscy z „{0}” mają już dostęp do zaznaczonych arkuszy albo czekają na liście.',
+  '({0} of {1})': '({0} z {1})',
+  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The eye hides a file: it stays on the list, but the site works as if it was not there. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
+    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Oko ukrywa plik: zostaje na liście, ale strona działa tak, jakby go nie było. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
+  'Changes will be saved here': 'Tu zapiszą się zmiany',
+  'Choose…': 'Wybierz…',
+  'Copied to “{0}”: {1}.': 'Skopiowano do „{0}”: {1}.',
+  'Copy people here from other files': 'Skopiuj tu osoby z innych plików',
+  'Copy people to: {0}': 'Skopiuj osoby do: {0}',
+  'Created. Add people with the plus next to the file or while editing a card.':
+    'Utworzono. Osoby dodasz plusem przy pliku albo w edycji karty.',
+  'Everyone from the other files is already here': 'Są tu już wszystkie osoby z innych plików',
+  'Nothing was copied, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or link their entries first.':
+    'Nic nie skopiowano, bo ktoś inny ma takie same dane i strona nie wiedziałaby, kto jest kim: {0}. Odznacz te osoby albo najpierw powiąż ich wpisy.',
+  'People stay unchanged in their current files. Their data is copied, along with relations to others who will also be in this file.':
+    'W dotychczasowych plikach osoby zostaną bez zmian. Skopiują się ich dane i relacje z tymi, którzy też będą w tym pliku.',
+  'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the files until you save.':
+    'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i przywracają po jednym kroku i pokazują osobę, której dotyczył. Do zapisu nic nie trafia do plików.',
+  'This person has no descendants in this file.': 'Ta osoba nie ma w tym pliku potomków.',
+  'Tick at least one person.': 'Zaznacz co najmniej jedną osobę.',
+  'Tick the branch of': 'Zaznacz gałąź osoby',
+  'Who to copy': 'Kogo skopiować',
+  'fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files':
+    'uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail. Bez nich strona nie rozpozna tej osoby w dwóch plikach',
+  'from several files': 'z kilku plików',
+  Search: 'Szukaj',
 };

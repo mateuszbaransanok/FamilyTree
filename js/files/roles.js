@@ -4,9 +4,7 @@ export const ROLE_OPTIONS = [
   ['writer', tr`View and edit`],
   ['reader', tr`View only`],
 ];
-/** Next to a person, where there is little room. */
-export const ACCESS_OPTIONS = [
-  ['writer', tr`Can edit`],
-  ['reader', tr`Can view`],
-  ['', tr`Remove access`],
-];
+/** Next to a file of one person. */
+export const ACCESS_OPTIONS = [...ROLE_OPTIONS, ['', tr`No access`]];
+/** In the middle of a sentence. */
+export const roleName = (role) => Object.fromEntries(ROLE_OPTIONS)[role].toLowerCase();

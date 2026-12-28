@@ -2,10 +2,10 @@
 // `state`: { base, values, newPhotos }, `choice(field)`: what to show below a field when files differ.
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { hintList } from '../map/place-field.js';
 import { html } from '../ui/dom.js';
 import { sexField, textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
+import { hintList } from '../ui/suggestions.js';
 import { LABELS } from './labels.js';
 
 /** `title`: the heading with the name, marked with data-name. */
@@ -45,7 +45,7 @@ export const gravePinMark = (isSet) => (isSet ? html`<b>${icon('pinSet')}</b>` :
 
 /** A place with suggestions while typing. */
 const placeField = ({ values }, choice, field) =>
-  html`<div class="place">
+  html`<div class="hinted" data-place>
       ${textField(field, LABELS[field], values[field], { hint: tr`town` })}${hintList}
     </div>
     ${choice(field)}`;

@@ -175,7 +175,6 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
   });
   const el = dialog(content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state), {
     className: 'wide',
-    hasCross: false,
   });
   const form = $('form', el);
   const inputs = form.elements;

@@ -63,11 +63,10 @@ export class Store {
     this.resting = [];
   }
 
-  /** A hidden file stays on the list, but the tree is made as if it was not there. */
+  /** A hidden file stays on the list, but the tree is made as if it was not there. It comes back as it was read, so at once. */
   setHidden(id, isHidden) {
     if (isHidden) this.hidden.add(id);
     else this.hidden.delete(id);
-    this.resting = this.resting.filter((file) => file.id !== id); // it may have changed since then, so it is read again
     if (this.mainFile === id) this.mainFile = null;
     this.useShown();
   }

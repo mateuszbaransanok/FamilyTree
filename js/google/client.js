@@ -28,7 +28,6 @@ function refusalError(status, { message, errors, details = [] }) {
   if (status === 404)
     return appError(tr`You do not have access to this file, or it has to be chosen first.`, {
       missing: true,
-      hidden: true,
     });
   if (status === 429 || status >= 500 || /rateLimit/i.test(reasons))
     return appError(tr`Google is not responding right now. Try again in a minute.`, { offline: true });
@@ -160,11 +159,6 @@ export class GoogleClient {
       return this.call(url, options, true);
     }
     return resultOf(response);
-  }
-
-  /** The site key reads files open to anyone with the link, even when nobody has picked them here. It cannot change them. */
-  async readPublic(url) {
-    return resultOf(await request(`${url}&key=${encodeURIComponent(this.config.googleApiKey)}`, {}));
   }
 
   send(method, url, body) {

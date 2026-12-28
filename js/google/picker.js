@@ -16,7 +16,9 @@ export async function pickSheets(config, token, only) {
     ? [new DocsView().setFileIds(only.join(','))]
     : [
         sheets().setOwnedByMe(true),
-        sheets().setOwnedByMe(false),
+        sheets()
+          .setOwnedByMe(false)
+          .setLabel(tr`Shared with me`),
         sheets()
           .setIncludeFolders(true)
           .setLabel(tr`Folders`),

@@ -38,6 +38,7 @@ export async function pictureDialog(tree) {
       </p>
       <img class="picture" src="${url}" alt="Picture of the tree" />
       <div class="actions">
+        <button type="button" class="btn" data-close>Close</button>
         <button type="button" class="btn" data-print>Print</button>
         ${canSend && html`<button type="button" class="btn" data-send>Send</button>`}
         <button type="button" class="btn primary" data-save>Save</button>

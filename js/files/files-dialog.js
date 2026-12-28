@@ -4,17 +4,14 @@ import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { sortable } from '../ui/sortable.js';
-import { askAccessDialog } from './ask-access-dialog.js';
 import { copyDialog } from './copy-dialog.js';
-import { copyLinkDialog } from './copy-link-dialog.js';
 import { fileRows, lostRow } from './file-row.js';
 import { issuesDialog } from './issues-dialog.js';
 import { newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
-import { unlockEditing } from './unlock-editing.js';
 
-const content = (data, ids) =>
+const content = (data, ids, hidden) =>
   html`<p class="muted">
       ${
         data.files.length + data.hidden.length > 1
@@ -23,12 +20,13 @@ const content = (data, ids) =>
       }
     </p>
     <ul class="list files">
-      ${fileRows(data, ids)} ${data.lost.map(lostRow)}
+      ${fileRows(data, ids, hidden)} ${data.lost.map(lostRow)}
     </ul>
     <div class="actions">
-      <button class="btn" data-link>Copy link</button>
+      <button class="btn" data-pick>Add from Drive</button>
       <button class="btn" data-new>Create a new file</button>
-      <button class="btn primary" data-pick>Add from Drive</button>
+      <button class="btn" data-share>Share</button>
+      <button class="btn primary" data-close>Done</button>
     </div>`;
 
 /** The file may have been shared in the meantime. Being offline or signed out is not the same as having no access. */
@@ -49,13 +47,19 @@ export function filesDialog(app) {
   const body = $('.dialog-body', el);
   const fileById = (id) => app.data.files.find((file) => file.id === id);
 
+  /** What the eyes show. The tree follows when the window is closed, so that every click works at once. */
+  let hidden = new Set(store.hidden);
+  const changedEyes = () => store.ids.filter((id) => hidden.has(id) !== store.hidden.has(id));
+
   const draw = () => {
-    put(body, content(app.data, store.ids));
+    put(body, content(app.data, store.ids, hidden));
     sortable($('.files', body), (movedId) => busy(null, () => saveOrder(movedId)));
   };
   const refresh = async () => {
+    changedEyes().forEach((id) => store.setHidden(id, hidden.has(id)));
     app.remember();
     await app.reload();
+    hidden = new Set(store.hidden);
     if (app.tree) draw();
     else el.close();
   };
@@ -69,9 +73,16 @@ export function filesDialog(app) {
     await refresh();
   };
 
-  const setHidden = async (id, isHidden) => {
-    store.setHidden(id, isHidden);
-    await refresh();
+  /** For windows that work on the files of the tree. */
+  const withEyes = (button, fn) =>
+    busy(button, async () => {
+      if (changedEyes().length) await refresh();
+      fn();
+    });
+  const setHidden = (id, isHidden) => {
+    if (isHidden) hidden.add(id);
+    else hidden.delete(id);
+    draw();
     $(`[data-file="${id}"] :is([data-hide], [data-show])`, body)?.focus();
   };
 
@@ -79,28 +90,25 @@ export function filesDialog(app) {
 
   onButtons(body, {
     issues: (id) => issuesDialog(fileById(id)),
-    copy: (id) => copyDialog(app, app.data.files.indexOf(fileById(id)), refresh),
-    share: (id) => shareDialog(app, fileById(id)),
-    unlock: (id, button) =>
-      busy(button, async () => {
-        if (await unlockEditing(app, [id])) toast(tr`You can edit this file now.`);
-        draw();
-      }),
-    hide: (id, button) => busy(button, () => setHidden(id, true)),
-    show: (id, button) => busy(button, () => setHidden(id, false)),
-    link: () => copyLinkDialog(app.data.files, store.ids),
+    copy: (id, button) =>
+      withEyes(button, () => copyDialog(app, app.data.files.indexOf(fileById(id)), refresh)),
+    share: (_, button) => withEyes(button, () => shareDialog(app)),
+    hide: (id) => setHidden(id, true),
+    show: (id) => setHidden(id, false),
     off: (id, button) =>
       busy(button, async () => {
         if ([...app.data.files, ...app.data.hidden].every((file) => file.id === id)) {
+          hidden = new Set(store.hidden);
           el.close();
           app.forget();
           return;
         }
+        hidden.delete(id);
+        if (store.ids.every((x) => x === id || hidden.has(x))) hidden.clear(); // something has to be in the tree
         store.close(id);
         await refresh();
         toast(tr`Removed from the list. The file itself stays on Drive.`);
       }),
-    ask: (id) => askAccessDialog([id], store.email),
     join: (id, button) =>
       busy(button, async () => {
         if ((await isReadable(store.drive, id)) || (await pickFiles(app, [id]))) await adding([id]);
@@ -122,6 +130,9 @@ export function filesDialog(app) {
         await during(tr`Creating the file…`, async () => add([await store.create(name)]));
         toast(tr`Created. Add people with the plus next to the file or while editing a card.`);
       }),
+  });
+  el.addEventListener('close', () => {
+    if (changedEyes().length) busy(null, refresh);
   });
   draw();
 }

@@ -98,7 +98,7 @@ export function personForm(el, { ix }, state, { isNew = false, onChange = () => 
     onSelect(target);
   };
 
-  for (const place of $$('.place', el)) {
+  for (const place of $$('[data-place]', el)) {
     const { name } = $('input', place);
     connectPlaceField(place, {
       people: () => ix.byId.values(),

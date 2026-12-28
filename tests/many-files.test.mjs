@@ -262,6 +262,8 @@ test('a hidden file stays on the list, but the tree is made without it', async (
   await s.open(all, { keepOrder: true, hidden: [wife] });
   assert.deepEqual(await seen(), [files, hidden, some], 'also when opened again');
   s.setHidden(wife, false);
+  s.setHidden(wife, true);
+  s.setHidden(wife, false);
   assert.deepEqual(await seen(), [all, [], everyone]);
 });
 

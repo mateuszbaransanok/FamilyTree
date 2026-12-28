@@ -4,8 +4,8 @@ import { icon } from './icons.js';
 
 const crossButton = html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>`;
 
-/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. `hasCross`: off in a long form, where the cross looks like the way to finish and loses what was typed. */
-export function dialog(content, { className = '', name = '', stateOf, hasCross = true } = {}) {
+/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. The cross hides by itself (css/dialogs.css) in a window with a button that closes it, such as “Cancel” or “Done”. */
+export function dialog(content, { className = '', name = '', stateOf } = {}) {
   const el = document.createElement('dialog');
   el.className = className;
   el.dataset.window = name;
@@ -16,15 +16,17 @@ export function dialog(content, { className = '', name = '', stateOf, hasCross =
   body.className = 'dialog-body';
   body.append(...rest);
   el.append(body);
-  if (hasCross) {
-    const cross = document.createElement('template');
-    put(cross, crossButton);
-    el.prepend(cross.content);
-  }
+  const cross = document.createElement('template');
+  put(cross, crossButton);
+  el.prepend(cross.content);
   el.addEventListener('click', (event) => event.target.closest('[data-close]') && el.close());
   el.addEventListener('close', () => el.remove());
   document.body.append(el);
   el.showModal();
+  // Not the first field, because on a phone that would open the keyboard at once.
+  const heading = $('h2', el);
+  heading.tabIndex = -1;
+  heading.focus();
   return el;
 }
 

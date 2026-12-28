@@ -44,17 +44,10 @@ export class DriveFiles extends GoogleClient {
   /** Which places of these people have been found on the map, besides those already in the sheet. */
   foundPlaces = (people, saved) => saved;
 
-  /** Name and permissions, without the content. `isPublic`: read as anyone with the link, so without editing. */
+  /** Name and permissions, without the content. */
   async peek(id) {
     const url = `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=name,trashed,mimeType,capabilities(canEdit,canShare)`;
-    let isPublic = false;
-    const about = await this.call(url).catch(async (error) => {
-      if (!error.hidden) throw error;
-      isPublic = true;
-      return this.readPublic(url).catch((publicError) => {
-        throw publicError.offline ? publicError : error;
-      });
-    });
+    const about = await this.call(url);
     const { name, trashed, mimeType, capabilities } = about;
     if (trashed) throw appError(tr`This file is in the Google Drive bin.`, { missing: true, trashed: true });
     if (mimeType !== SHEET_MIME)
@@ -65,9 +58,8 @@ export class DriveFiles extends GoogleClient {
     return {
       id,
       name,
-      isPublic,
-      canEdit: !isPublic && capabilities.canEdit,
-      canShare: !isPublic && capabilities.canShare,
+      canEdit: capabilities.canEdit,
+      canShare: capabilities.canShare,
     };
   }
 
@@ -79,36 +71,35 @@ export class DriveFiles extends GoogleClient {
     structure.catch(() => {}); // peek explains better what is wrong with the file, so its error goes first
     const about = await this.peek(id);
     onAbout(about);
-    const { canEdit, canShare, isPublic } = about;
-    const { properties, sheets } = await (isPublic ? this.readPublic(structureUrl) : structure);
+    const { canEdit, canShare } = about;
+    const { properties, sheets } = await structure;
     const tabs = findTabs(sheets.map((s) => s.properties));
-    const grids =
-      (await this.readChanged(id, tabs, isPublic)) || (await this.readGrids(id, tabs, { isPublic }));
+    const grids = (await this.readChanged(id, tabs)) || (await this.readGrids(id, tabs));
     const { data, issues, keep } = fromGrids(grids, id, properties.title);
     this.lastRead.set(id, { grids, keep, tabs });
     this.lastPhotos.set(id, { photos: grids.photos, saves: keep.saves });
-    return { data, issues, canEdit, canShare, isPublic, saves: keep.saves, places: keep.places };
+    return { data, issues, canEdit, canShare, saves: keep.saves, places: keep.places };
   }
 
   /**
    * Everything but the photos, which stay as they were read before. Null when they may have changed: every save from the
    * site leaves its mark, and photos added or removed by hand change the index.
    */
-  async readChanged(id, tabs, isPublic) {
+  async readChanged(id, tabs) {
     const known = this.lastPhotos.get(id);
     if (!known?.saves.length) return null;
-    const grids = await this.readGrids(id, tabs, { isPublic, isLight: true });
+    const grids = await this.readGrids(id, tabs, { isLight: true });
     const isSame = same(savesIn(grids), known.saves) && same(grids.photos, withoutPhotos(known).photos);
     return isSame ? { ...grids, photos: known.photos } : null;
   }
 
   /** What the tabs contain: { people: rows, … }. `isLight`: of the photos only the index. */
-  async readGrids(id, tabs, { isPublic = false, isLight = false } = {}) {
+  async readGrids(id, tabs, { isLight = false } = {}) {
     const rangeOf = ([key, { title }]) =>
       quotedTitle(title) + (isLight && key === 'photos' ? `!${PHOTO_INDEX.range}` : '');
     const ranges = Object.entries(tabs).map((tab) => `ranges=${encodeURIComponent(rangeOf(tab))}`);
     const url = `${spreadsheetUrl(id)}/values:batchGet?${ranges.join('&')}`;
-    const { valueRanges } = await (isPublic ? this.readPublic(url) : this.call(url));
+    const { valueRanges } = await this.call(url);
     return Object.fromEntries(
       Object.keys(tabs).map((key, i) => [key, trimGrid(valueRanges[i].values || [])]),
     );
