@@ -298,8 +298,8 @@ dialog.progress {
   }
 }
 
-/* ---- Requests for access ---- */
-.requests li {
+/* ---- Moving people between files ---- */
+.targets li {
   flex-wrap: wrap;
   align-items: flex-start;
 }

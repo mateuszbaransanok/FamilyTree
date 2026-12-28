@@ -23,7 +23,19 @@ export class Work {
     this.sync();
   }
 
+  /** For many different people at once: they are joined into one tree only at the end. */
+  atOnce(fn) {
+    this.isWaiting = true;
+    try {
+      fn();
+    } finally {
+      this.isWaiting = false;
+    }
+    this.sync();
+  }
+
   sync() {
+    if (this.isWaiting) return;
     this.merged = mergeTrees(this.files, this.same);
   }
 
@@ -90,11 +102,14 @@ export class Work {
     return id;
   }
 
-  /** Writes a person from another file into this one. Without `full` only the data the site recognises them by. */
-  place(i, id, { full = false } = {}) {
+  /**
+   * Writes a person from another file into this one. Without `full` only the data the site recognises them by.
+   * `isAlone`: they are leaving the other files, so nobody has to recognise them there.
+   */
+  place(i, id, { full = false, isAlone = false } = {}) {
     const p = this.person(id);
     const email = this.emailOf(id);
-    if (!this.isRecognizable(id))
+    if (!isAlone && !this.isRecognizable(id))
       throw new Error(
         tr`${fullName(p)}: fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files.`,
       );

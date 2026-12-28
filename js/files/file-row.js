@@ -12,9 +12,6 @@ const PEOPLE_WORDS = {
 };
 export const peopleCount = (n) => `${n} ${PEOPLE_WORDS[PLURALS.select(n)]}`;
 
-/** People from the other files who are not in this one yet. */
-export const peopleOutside = (data, index) => data.people.filter((p) => !p.sources.includes(index));
-
 const hasSharedPeople = (data, index) =>
   data.people.some((p) => p.sources.length > 1 && p.sources.includes(index));
 
@@ -68,21 +65,6 @@ const showButton = (file) =>
     ${icon('eyeOff')}
   </button>`;
 
-function copyButton(data, file, index) {
-  const canCopy = peopleOutside(data, index).length > 0;
-  const label = canCopy
-    ? tr`Copy people here from other files`
-    : tr`Everyone from the other files is already here`;
-  return html`<button
-    class="pill round plain"
-    data-copy="${file.id}"
-    ${!canCopy && html`disabled`}
-    ${tip(label, file)}
-  >
-    ${icon('plus')}
-  </button>`;
-}
-
 // ---- Rows ----
 const grip = (file) =>
   html`<button
@@ -107,7 +89,7 @@ function fileRow(data, file, isOnly) {
     ${(isMany || data.hidden.length > 0) && grip(file)}
     <div><b>${file.name}</b><small>${about.filter(Boolean).join(' · ')}</small></div>
     <span class="tools"
-      >${file.issues.length > 0 && issuesButton(file)}${isMany && isInTree && file.canEdit && copyButton(data, file, index)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, isOnly)}${closeButton(file)}</span
+      >${file.issues.length > 0 && issuesButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, isOnly)}${closeButton(file)}</span
     >
   </li>`;
 }

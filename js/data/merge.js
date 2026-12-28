@@ -30,7 +30,8 @@ function canonicalIds(files, same) {
   return (id) => first.get(id) ?? id;
 }
 
-function fillGaps(person, copy) {
+/** Adds to `person` what only `copy` knows. */
+export function fillGaps(person, copy) {
   for (const key of MERGED_KEYS)
     if (!person[key] || isMoreExact(key, copy[key], person[key])) person[key] = copy[key];
   person.deceased ||= copy.deceased;

@@ -1,17 +1,19 @@
 // Changes made in edit mode. They go to a copy of the files in the browser first, and on save all at once to freshly read ones.
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
+import { transferPeople } from './transfer.js';
 import { linkPeople } from './work-link.js';
 import { createPerson, removePerson, saveCard } from './work-save.js';
 import { Work } from './work.js';
 
 /**
- * `create`: a new person without relationships, for the file `file`.
+ * `transfer`: moving, copying or removing many people, `create`: a new person without relationships, for the file `file`.
  * `base` is the person as they were when edited: if someone else has changed the same fields since, we must ask.
  * `out`: files the person should disappear from, `onlyRemove`: nothing else changes, `link`: the person's other entry.
  * Returns the person's ID, or undefined when they are no longer in any file.
  */
 function applyCard(work, { id, card }, force) {
+  if (card.transfer) return transferPeople(work, card.transfer);
   if (card.create) return createPerson(work, card);
   const { base, out = [], link, onlyRemove, ...changes } = card;
   if (onlyRemove) return removePerson(work, id, out);
@@ -54,7 +56,7 @@ function matchCreated(before, after, renamed) {
 }
 
 /**
- * Returns the changed files, those to be written (`changed`) and the new IDs. An error points to the change it is about.
+ * Returns the changed files, those to be written (`changed`, in the order of the changes) and the new IDs. An error points to the change it is about.
  * `known`: new IDs from the changes saved earlier.
  */
 export function replay(files, steps, forced = new Set(), known = new Map()) {
@@ -76,5 +78,5 @@ export function replay(files, steps, forced = new Set(), known = new Map()) {
     work.touched.forEach((i) => touched.add(i));
     current = work.files;
   }
-  return { files: current, changed: current.filter((_, i) => touched.has(i)), renamed };
+  return { files: current, changed: [...touched].map((i) => current[i]), renamed };
 }

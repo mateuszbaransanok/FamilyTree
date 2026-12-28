@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { branchOf } from '../js/data/branch.js';
 import { isMoreExact } from '../js/data/fields.js';
 import { samePerson } from '../js/data/match.js';
 import { mergeTrees } from '../js/data/merge.js';
@@ -164,7 +163,7 @@ test('the same e-mail address joins a person despite different data', async () =
     return s.load();
   };
   await see();
-  await s.copyPeople([`n1-${a}`], b);
+  await s.transfer({ ids: [`n1-${a}`], from: [], to: [b] });
   let d = await see();
   assert.deepEqual(
     [d.byId.get(`n1-${a}`).sources, d.emailIn(`n1-${a}`, 1), d.people.length],
@@ -213,12 +212,6 @@ test('the family of a joined person adds up, but relatives join only by their ow
     [ix.children('m').sort(), ix.parents('m').sort(), m.people.length],
     [['O', 'e', 'p'], ['J', 'j'], 6],
   );
-});
-
-test('a branch takes along those who would lose their connection without it', () => {
-  const t = T(['g|G|G', 'd|D|D', 'z|Z|Z', 't|T|T', 'b|B|B', 'stranger|O|O'], 'g>d t>z t>b');
-  t.partnerships.push({ a_id: 'd', b_id: 'z', kind: 'marriage' });
-  assert.deepEqual([...branchOf(t, 'g')].sort(), ['b', 'd', 't', 'z']);
 });
 
 test('a town alone matches its full name, and the full one is shown', () => {

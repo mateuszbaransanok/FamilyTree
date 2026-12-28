@@ -6,7 +6,6 @@ import { applyStep, replay } from './edits.js';
 import { copyOf, differences, mergeTrees } from './merge.js';
 import { cleanTree, emptyTree } from './tree-format.js';
 import { setAccount } from './work-account.js';
-import { copyPeople } from './work-copy.js';
 import { Work } from './work.js';
 
 const MAX_TRIES = 3; // when others keep saving to the same file
@@ -213,8 +212,22 @@ export class Store {
     });
   }
 
-  copyPeople(ids, file) {
-    return this.change((work) => copyPeople(work, ids, file));
+  /** Moves, copies or removes people outside edit mode, see `transferPeople`. After an error with `isPartial`, `finishTransfer` tries again. */
+  async transfer(transfer) {
+    this.edit(undefined, { transfer }, {});
+    await this.finishTransfer();
+  }
+
+  async finishTransfer() {
+    try {
+      await this.saveEdits();
+    } catch (error) {
+      if (!error.isPartial) {
+        this.discardEdits();
+        this.shown = this.files ?? this.shown;
+      }
+      throw error;
+    }
   }
 
   // ---- Edit mode: changes wait in the browser for one shared save ----

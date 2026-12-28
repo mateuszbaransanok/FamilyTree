@@ -222,8 +222,9 @@ test('copying people to a file: together with relationships, and they stay in th
   const b = await make('B', T(['a|Jan|Lis|1950-01-01']));
   await s.open([a, b], { keepOrder: true });
   const was = JSON.stringify((await s.readFile(a)).tree);
-  await assert.rejects(s.copyPeople([`n4-${a}`], b), /year of birth/);
-  await s.copyPeople([`n2-${a}`, `n3-${a}`], b);
+  await s.load();
+  await assert.rejects(s.transfer({ ids: [`n4-${a}`], from: [], to: [b] }), /year of birth/);
+  await s.transfer({ ids: [`n2-${a}`, `n3-${a}`], from: [], to: [b] });
   await s.open([a, b], { keepOrder: true });
   const d = await s.load();
   assert.deepEqual(

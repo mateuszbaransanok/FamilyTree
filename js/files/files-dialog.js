@@ -4,12 +4,18 @@ import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { sortable } from '../ui/sortable.js';
-import { copyDialog } from './copy-dialog.js';
 import { fileRows, lostRow } from './file-row.js';
 import { issuesDialog } from './issues-dialog.js';
+import { modifyDialog } from './modify-dialog.js';
 import { newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
+
+/** People are moved between visible files. */
+const canModify = ({ files }, hidden) => {
+  const visible = files.filter(({ id }) => !hidden.has(id));
+  return visible.length > 1 && visible.some((file) => file.canEdit);
+};
 
 const content = (data, ids, hidden) =>
   html`<p class="muted">
@@ -26,6 +32,7 @@ const content = (data, ids, hidden) =>
       <button class="btn" data-pick>Add from Drive</button>
       <button class="btn" data-new>Create a new file</button>
       <button class="btn" data-share>Share</button>
+      ${canModify(data, hidden) && html`<button class="btn" data-modify>Modify</button>`}
       <button class="btn primary" data-close>Done</button>
     </div>`;
 
@@ -90,8 +97,7 @@ export function filesDialog(app) {
 
   onButtons(body, {
     issues: (id) => issuesDialog(fileById(id)),
-    copy: (id, button) =>
-      withEyes(button, () => copyDialog(app, app.data.files.indexOf(fileById(id)), refresh)),
+    modify: (_, button) => withEyes(button, () => modifyDialog(app, refresh)),
     share: (_, button) => withEyes(button, () => shareDialog(app)),
     hide: (id) => setHidden(id, true),
     show: (id) => setHidden(id, false),
@@ -128,7 +134,7 @@ export function filesDialog(app) {
     new: () =>
       newFileDialog(async (name) => {
         await during(tr`Creating the file…`, async () => add([await store.create(name)]));
-        toast(tr`Created. Add people with the plus next to the file or while editing a card.`);
+        toast(tr`Created. Add people with “Modify” or while editing a card.`);
       }),
   });
   el.addEventListener('close', () => {

@@ -95,11 +95,13 @@ export const helpText = () =>
     <dt>Files</dt>
     <dd>
       A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them
-      from the list and set their order. The eye hides a file: it stays on the list, but the site works as if
-      it was not there. The plus next to a file copies people into it from the others. When data differs, the
-      file higher on the list wins. While editing a card you tick the files to save to, and the bin removes
-      the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer
-      requests for access.
+      from the list and set their order. The eye hides a file: it stays on the list, but it is not in the
+      tree. “Modify” moves or copies people between files and removes them, also together with their
+      descendants. When data differs, the file higher on the list wins. While editing a card you tick the
+      files to save to, and the bin removes the person from a file. “Share” gives people access to the ticked
+      files: type an address or the name of a file, which adds everyone with access to it, press Enter, and at
+      the end send the invitations to everyone at once. Click a person with access to change what they can do
+      with each file.
     </dd>
     <dt>The same person in two files</dt>
     <dd>

@@ -83,6 +83,8 @@ export const PL = {
   'They collapse and expand a couple’s children. At the bottom, “Collapse” hides the whole youngest generation and “Expand” gives everyone one more. At most {0} cards are shown at once. A family member has a solid circle and their partners a dashed one. When a marriage joins two families, the children appear in one of them and the couple has a plus in the other.':
     'Zwijają i rozwijają dzieci pary. Na dole „Zwiń” chowa całe najmłodsze pokolenie, a „Rozwiń” dodaje każdemu jedno. Naraz widać najwyżej {0} kart. Osoba z rodu ma kółko ciągłe, a jej partnerzy przerywane. Gdy małżeństwo łączy dwa rody, dzieci widać w jednym, a w drugim para ma plus.',
   Files: 'Pliki',
+  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The eye hides a file: it stays on the list, but it is not in the tree. “Modify” moves or copies people between files and removes them, also together with their descendants. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. “Share” gives people access to the ticked files: type an address or the name of a file, which adds everyone with access to it, press Enter, and at the end send the invitations to everyone at once. Click a person with access to change what they can do with each file.':
+    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Oko ukrywa plik: zostaje na liście, ale nie ma go w drzewie. „Modyfikuj” przenosi lub kopiuje osoby między plikami i usuwa je, także razem z potomstwem. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. „Udostępnij” daje innym dostęp do zaznaczonych plików: wpisz adres albo nazwę pliku, która doda wszystkich z dostępem do niego, naciśnij Enter, a na końcu wyślij zaproszenia wszystkim naraz. Kliknij osobę z dostępem, aby zmienić, co może z każdym plikiem zrobić.',
   'The same person in two files': 'Ta sama osoba w dwóch plikach',
   'The site joins entries that have the same e-mail address, or the same first name, birth surname (the usual one if it is missing), year or date of birth, and place of birth. A year matches a full date, one first name matches two (Jan and Jan Adam) and an empty place matches any, unless two different people would fit.':
     'Strona sama łączy wpisy, które mają ten sam adres e-mail albo to samo imię, nazwisko rodowe (a bez niego zwykłe), rok lub datę urodzenia oraz miejsce urodzenia. Sam rok pasuje do pełnej daty, jedno imię do dwóch (Jan i Jan Adam), a puste miejsce do każdego, chyba że pasowałyby dwie różne osoby.',
@@ -840,34 +842,61 @@ export const PL = {
   'Files: {0}': 'Pliki: {0}',
   'Add someone’s address first.': 'Najpierw dodaj czyjś adres.',
   'Shared with me': 'Udostępnione mi',
+  'Nothing was changed, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or link their entries first.':
+    'Nic się nie zmieniło, bo ktoś inny ma takie same dane i strona nie odróżniłaby tych osób: {0}. Odznacz je albo najpierw połącz ich wpisy.',
+  '{0}: without a first name, surname and at least the year of birth, or an e-mail address, a person can only be in one file. Remove them from the files they are in now and add them to one.':
+    '{0}: bez imienia, nazwiska i co najmniej roku urodzenia albo adresu e-mail można być tylko w jednym pliku. Wybierz „Usuń stąd” przy obecnym pliku i „Dodaj tu” przy jednym nowym.',
+  Modify: 'Modyfikuj',
+  'Created. Add people with “Modify” or while editing a card.':
+    'Utworzono. Dodaj osoby przyciskiem „Modyfikuj” albo podczas edycji karty.',
+  'No change': 'Bez zmian',
+  'Remove from here': 'Usuń stąd',
+  'Add here': 'Dodaj tu',
+  'Incomplete data: can be moved, but not copied': 'Niepełne dane: można przenieść, ale nie skopiować',
+  'These relations will be lost, because both people have incomplete data: {0}. To keep them, move both people or fill in the year of birth of one of them.':
+    'Te relacje znikną, bo obie osoby mają niepełne dane: {0}. Aby je zachować, przenieś obie osoby albo uzupełnij rok urodzenia jednej z nich.',
+  Move: 'Przenieś',
+  'Move people?': 'Przenieść osoby?',
+  'Copy people?': 'Skopiować osoby?',
+  'People moved.': 'Osoby przeniesione.',
+  'People copied.': 'Osoby skopiowane.',
   'more sheets, to be sent': 'kolejne arkusze, czeka na wysłanie',
   'e-mail address or file name': 'adres e-mail lub nazwa pliku',
   'people with access, to add: {0}': 'osoby z dostępem, do dodania: {0}',
   'Everyone from “{0}” already has access to the ticked sheets or is waiting on the list.':
     'Wszyscy z „{0}” mają już dostęp do zaznaczonych arkuszy albo czekają na liście.',
-  '({0} of {1})': '({0} z {1})',
-  'A tree can be made of several sheets on Drive. In “Files” you add, create and share them, remove them from the list and set their order. The eye hides a file: it stays on the list, but the site works as if it was not there. The plus next to a file copies people into it from the others. When data differs, the file higher on the list wins. While editing a card you tick the files to save to, and the bin removes the person from a file. In “Share” you choose what anyone with the link can do, invite people and answer requests for access.':
-    'Drzewo może składać się z kilku arkuszy z Dysku. W oknie „Pliki” dodajesz je, tworzysz, udostępniasz, usuwasz z listy i ustawiasz ich kolejność. Oko ukrywa plik: zostaje na liście, ale strona działa tak, jakby go nie było. Plus przy pliku kopiuje do niego osoby z pozostałych. Gdy dane się różnią, widać te z pliku wyżej. W edycji karty zaznaczasz pliki do zapisu, a kosz usuwa osobę z danego pliku. W „Udostępnij” wybierasz, co może każdy, kto ma link, zapraszasz osoby i odpowiadasz na prośby o dostęp.',
+  'removed: {0}': 'usunięte: {0}',
+  'Will be in the new file and also stay in the old one, because they have relations with people who do not move: {0}.':
+    'Będą w nowym pliku i zostaną też w starym, bo mają relacje z osobami, które się nie przenoszą: {0}.',
+  'Will also be in the new file, because their relative with incomplete data moves there: {0}.':
+    'Będą też w nowym pliku, bo przenosi się tam ich krewny z niepełnymi danymi: {0}.',
+  'Ticked together with: {0}': 'Zaznaczono razem z: {0}',
+  'Together with family': 'Razem z rodziną',
+  'Move, copy or remove people': 'Przenieś, skopiuj lub usuń osoby',
+  'Surname or file': 'Nazwisko lub plik',
+  'Remove people?': 'Usunąć osoby?',
+  Remove: 'Usuń',
+  'People removed.': 'Osoby usunięte.',
+  'Will disappear from the tree together with their relations: {0}.':
+    'Znikną z drzewa razem ze swoimi relacjami: {0}.',
+  'people: {0}': 'osób: {0}',
+  'people: {0} → {1}': 'osób: {0} → {1}',
+  'ticked: {0}': 'zaznaczone: {0}',
+  'added: {0}': 'dodane: {0}',
+  'relatives among them: {0}': 'w tym krewni: {0}',
+  'staying because of relations: {0}': 'zostają przez relacje: {0}',
+  'Keep relations': 'Zachowaj relacje',
+  'relations to be lost: {0}': 'relacje, które znikną: {0}',
+  'These relations will be lost: {0}.': 'Znikną te relacje: {0}.',
+  'updated: {0}': 'zaktualizowane: {0}',
+  'added relations: {0}': 'dopisane relacje: {0}',
+  'An update fills in the data missing in the file. Where the files differ, it changes nothing.':
+    'Aktualizacja uzupełnia dane, których w pliku brakuje. Gdzie pliki się różnią, niczego nie zmienia.',
+  'Update people?': 'Zaktualizować osoby?',
+  Update: 'Zaktualizuj',
+  'People updated.': 'Osoby zaktualizowane.',
   'Changes will be saved here': 'Tu zapiszą się zmiany',
-  'Choose…': 'Wybierz…',
-  'Copied to “{0}”: {1}.': 'Skopiowano do „{0}”: {1}.',
-  'Copy people here from other files': 'Skopiuj tu osoby z innych plików',
-  'Copy people to: {0}': 'Skopiuj osoby do: {0}',
-  'Created. Add people with the plus next to the file or while editing a card.':
-    'Utworzono. Osoby dodasz plusem przy pliku albo w edycji karty.',
-  'Everyone from the other files is already here': 'Są tu już wszystkie osoby z innych plików',
-  'Nothing was copied, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or link their entries first.':
-    'Nic nie skopiowano, bo ktoś inny ma takie same dane i strona nie wiedziałaby, kto jest kim: {0}. Odznacz te osoby albo najpierw powiąż ich wpisy.',
-  'People stay unchanged in their current files. Their data is copied, along with relations to others who will also be in this file.':
-    'W dotychczasowych plikach osoby zostaną bez zmian. Skopiują się ich dane i relacje z tymi, którzy też będą w tym pliku.',
   'The “Edit” button in the top right corner of the tree turns on editing for every card. Change as many people as you like, then choose “Save”. A green pencil marks changed people and a green plus marks new ones. The arrows undo and redo one step at a time and show the person it was about. Nothing goes to the files until you save.':
     'Przycisk „Edytuj” w prawym górnym rogu drzewa włącza edycję wszystkich kart. Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Zmienione osoby mają zielony ołówek, a nowe zielony plus. Strzałki cofają i przywracają po jednym kroku i pokazują osobę, której dotyczył. Do zapisu nic nie trafia do plików.',
-  'This person has no descendants in this file.': 'Ta osoba nie ma w tym pliku potomków.',
-  'Tick at least one person.': 'Zaznacz co najmniej jedną osobę.',
-  'Tick the branch of': 'Zaznacz gałąź osoby',
-  'Who to copy': 'Kogo skopiować',
-  'fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files':
-    'uzupełnij imię, nazwisko i choćby rok urodzenia albo adres e-mail. Bez nich strona nie rozpozna tej osoby w dwóch plikach',
   'from several files': 'z kilku plików',
-  Search: 'Szukaj',
 };

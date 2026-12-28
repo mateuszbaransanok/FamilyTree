@@ -49,7 +49,7 @@ const confirmSkip = ({ step, message }) =>
   );
 
 /** Some files are already saved, so the rest just needs finishing. */
-const confirmFinishing = ({ message }) =>
+export const confirmFinishing = ({ message }) =>
   confirmDialog(tr`Saving is not finished`, message, tr`Try again`, {
     back: tr`Skip the rest`,
     kind: 'primary',

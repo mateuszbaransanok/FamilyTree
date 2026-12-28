@@ -81,21 +81,24 @@ export function saveCard(work, personId, card) {
   return work.canon(id);
 }
 
+/** Removes people from one file together with their relationships there. */
+export function removeEntries(work, i, ids) {
+  const gone = new Set(ids.map((id) => work.copy(i, id)?.id).filter(Boolean));
+  if (!gone.size) return;
+  const tree = work.edit(i);
+  tree.people = tree.people.filter((p) => !gone.has(p.id));
+  tree.parentChild = tree.parentChild.filter((l) => !gone.has(l.parent_id) && !gone.has(l.child_id));
+  tree.partnerships = tree.partnerships.filter((l) => !gone.has(l.a_id) && !gone.has(l.b_id));
+  tree.accounts = tree.accounts.filter((a) => !gone.has(a.person));
+  work.sync();
+}
+
 /** Returns the ID of the entry left in another file. */
 export function removePerson(work, id, fileIds) {
   const { home, sources } = work.person(id);
   const from = fileIds ? fileIds.map((file) => work.fileIndex(file)) : [home];
   const left = sources.find((i) => !from.includes(i));
   const remaining = left === undefined ? undefined : work.copy(left, id).id;
-  for (const i of from) {
-    const local = work.copy(i, id)?.id;
-    if (!local) continue;
-    const tree = work.edit(i);
-    tree.people = tree.people.filter((p) => p.id !== local);
-    tree.parentChild = tree.parentChild.filter((l) => l.parent_id !== local && l.child_id !== local);
-    tree.partnerships = tree.partnerships.filter((l) => l.a_id !== local && l.b_id !== local);
-    tree.accounts = tree.accounts.filter((a) => a.person !== local);
-  }
-  work.sync();
+  for (const i of from) removeEntries(work, i, [id]);
   return remaining;
 }
