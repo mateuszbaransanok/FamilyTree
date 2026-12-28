@@ -3,13 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cell, chain, who } from './helpers/google.js';
 
-/** Runs `action` right after the photos of a file are read, which is when a save is being prepared. */
+/** Runs `action` right after a file is read, which is when a save is being prepared. The check before it is a read too. */
 function afterReading(file, action, times = 1) {
   const real = globalThis.fetch;
   let left = times;
+  let isOpening = false;
   globalThis.fetch = async (url, options) => {
     const response = await real(url, options);
-    if (left && String(url).includes(`${file}/values`) && String(url).includes('photos')) {
+    if (String(url).includes(`${file}?fields=properties`)) isOpening = true;
+    if (left && isOpening && String(url).includes(`${file}/values`)) {
+      isOpening = false;
       left--;
       action();
     }

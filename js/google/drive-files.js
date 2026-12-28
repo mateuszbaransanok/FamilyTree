@@ -14,6 +14,12 @@ const TAB_FIELDS = 'sheetId,title,gridProperties(rowCount,columnCount)';
 const spreadsheetUrl = (id) => `${SPREADSHEETS}/${encodeURIComponent(id)}`;
 const newMark = () => Math.random().toString(36).slice(2, 12);
 const quotedTitle = (title) => `'${title.replace(/'/g, "''")}'`;
+const savesIn = ({ site }) => readSettings(site, () => {}).saves || [];
+
+// Whose photo is in a row, which one and which part of it. The photo itself comes next, and it is what weighs so much.
+const PHOTO_INDEX = { range: 'A:C', width: 3 };
+const withoutPhotos = ({ photos, ...grids }) =>
+  photos ? { ...grids, photos: trimGrid(photos.map((row) => row.slice(0, PHOTO_INDEX.width))) } : grids;
 
 /** Tabs are recognised by number, because someone may have renamed them. A sheet converted from Excel has other numbers but the same names. */
 function findTabs(sheets) {
@@ -32,6 +38,8 @@ function findTabs(sheets) {
 
 export class DriveFiles extends GoogleClient {
   lastRead = new Map();
+  /** The photos of each file, as they were after the last of these `saves`: { photos, saves }. */
+  lastPhotos = new Map();
 
   /** Which places of these people have been found on the map, besides those already in the sheet. */
   foundPlaces = (people, saved) => saved;
@@ -74,15 +82,31 @@ export class DriveFiles extends GoogleClient {
     const { canEdit, canShare, isPublic } = about;
     const { properties, sheets } = await (isPublic ? this.readPublic(structureUrl) : structure);
     const tabs = findTabs(sheets.map((s) => s.properties));
-    const grids = await this.readGrids(id, tabs, { isPublic });
+    const grids =
+      (await this.readChanged(id, tabs, isPublic)) || (await this.readGrids(id, tabs, { isPublic }));
     const { data, issues, keep } = fromGrids(grids, id, properties.title);
     this.lastRead.set(id, { grids, keep, tabs });
+    this.lastPhotos.set(id, { photos: grids.photos, saves: keep.saves });
     return { data, issues, canEdit, canShare, isPublic, saves: keep.saves, places: keep.places };
   }
 
-  /** What the tabs contain: { people: rows, … }. */
-  async readGrids(id, tabs, { isPublic = false } = {}) {
-    const ranges = Object.values(tabs).map((t) => `ranges=${encodeURIComponent(quotedTitle(t.title))}`);
+  /**
+   * Everything but the photos, which stay as they were read before. Null when they may have changed: every save from the
+   * site leaves its mark, and photos added or removed by hand change the index.
+   */
+  async readChanged(id, tabs, isPublic) {
+    const known = this.lastPhotos.get(id);
+    if (!known?.saves.length) return null;
+    const grids = await this.readGrids(id, tabs, { isPublic, isLight: true });
+    const isSame = same(savesIn(grids), known.saves) && same(grids.photos, withoutPhotos(known).photos);
+    return isSame ? { ...grids, photos: known.photos } : null;
+  }
+
+  /** What the tabs contain: { people: rows, … }. `isLight`: of the photos only the index. */
+  async readGrids(id, tabs, { isPublic = false, isLight = false } = {}) {
+    const rangeOf = ([key, { title }]) =>
+      quotedTitle(title) + (isLight && key === 'photos' ? `!${PHOTO_INDEX.range}` : '');
+    const ranges = Object.entries(tabs).map((tab) => `ranges=${encodeURIComponent(rangeOf(tab))}`);
     const url = `${spreadsheetUrl(id)}/values:batchGet?${ranges.join('&')}`;
     const { valueRanges } = await (isPublic ? this.readPublic(url) : this.call(url));
     return Object.fromEntries(
@@ -92,12 +116,12 @@ export class DriveFiles extends GoogleClient {
 
   /**
    * Stops a save when someone has changed the sheet since it was read. Photos are too heavy to read again, but a save
-   * from the site also leaves its mark in `app_data`.
+   * from the site also leaves its mark in `app_data`, and their index tells about most changes made by hand.
    */
   async checkUnchanged(id, { grids, tabs }) {
-    const light = Object.fromEntries(Object.entries(tabs).filter(([key]) => key !== 'photos'));
-    const now = await this.readGrids(id, light);
-    if (Object.keys(light).some((key) => !same(now[key], grids[key])))
+    const now = await this.readGrids(id, tabs, { isLight: true });
+    const before = withoutPhotos(grids);
+    if (Object.keys(tabs).some((key) => !same(now[key], before[key])))
       throw appError(tr`Someone else is saving to the same file right now. Try again in a moment.`, {
         isOutdated: true,
       });
@@ -112,7 +136,7 @@ export class DriveFiles extends GoogleClient {
     const { keep, ...read } = this.lastRead.get(id);
     const places = this.foundPlaces(tree.people, keep.places);
     const mark = newMark();
-    const requests = writeRequests(tree, { ...read, keep: { ...keep, places } }, mark);
+    const { requests, grids } = writeRequests(tree, { ...read, keep: { ...keep, places } }, mark);
     this.lastRead.delete(id); // the next save starts with a fresh read anyway
     if (!requests.length) return;
     if (!read.isNew) await this.checkUnchanged(id, read);
@@ -123,11 +147,11 @@ export class DriveFiles extends GoogleClient {
       const saves = await this.readSaves(id, read.tabs).catch(() => []);
       if (!saves.includes(mark)) throw Object.assign(error, { mark });
     }
+    this.lastPhotos.set(id, { photos: grids.photos, saves: savesIn(grids) });
   }
 
   async readSaves(id, tabs) {
-    const { site } = await this.readGrids(id, { site: tabs.site || TABS.site });
-    return readSettings(site, () => {}).saves || [];
+    return savesIn(await this.readGrids(id, { site: tabs.site || TABS.site }));
   }
 
   async create(tree) {

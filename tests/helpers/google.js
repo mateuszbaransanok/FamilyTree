@@ -54,13 +54,16 @@ export function fakeDrive() {
     const send = (x, status = 200) => new Response(JSON.stringify(x), { status });
     const body = o.body && JSON.parse(o.body);
     const f = files.get(id);
-    log.push({ method: o.method || 'GET', path: u.pathname, body });
+    log.push({ method: o.method || 'GET', path: u.pathname, ranges: u.searchParams.getAll('ranges'), body });
     const read = () =>
       action === '/values:batchGet'
         ? {
-            valueRanges: u.searchParams
-              .getAll('ranges')
-              .map((r) => ({ values: f.sheets.find((s) => `'${s.title}'` === r).cells })),
+            valueRanges: u.searchParams.getAll('ranges').map((range) => {
+              const [title, columns] = range.split('!');
+              const { cells } = f.sheets.find((s) => `'${s.title}'` === title);
+              assert.ok(!columns || columns === 'A:C', 'an unknown range');
+              return { values: columns ? cells.map((row) => row.slice(0, 3)) : cells };
+            }),
           }
         : {
             properties: { title: f.name },

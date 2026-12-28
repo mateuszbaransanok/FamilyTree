@@ -74,13 +74,16 @@ function cellsRequest(key, sheetId, rows, old, { rows: endRowIndex, columns: end
   };
 }
 
-/** Only the tabs that changed or have spare columns. `mark`: left in the sheet together with the changes, see siteGrid. */
+/**
+ * Only the tabs that changed or have spare columns. `mark`: left in the sheet together with the changes, see siteGrid.
+ * Returns also `grids`: what the tabs will contain then.
+ */
 export function writeRequests(tree, { grids, keep, tabs }, mark) {
   const plain = toGrids(tree, keep);
   const isChanged = Object.keys(TABS).some((key) => !same(plain[key], grids[key] || []));
   const saves = [...(keep.saves || []), mark].slice(-MAX_SAVES);
   const next = isChanged ? toGrids(tree, { ...keep, saves }) : plain;
-  return Object.keys(TABS).flatMap((key) => {
+  const requests = Object.keys(TABS).flatMap((key) => {
     const rows = next[key];
     const old = grids[key] || [];
     const tab = tabs[key];
@@ -97,4 +100,5 @@ export function writeRequests(tree, { grids, keep, tabs }, mark) {
       ...trimRequests(key, tab, rows, needed.columns),
     ];
   });
+  return { requests, grids: next };
 }
