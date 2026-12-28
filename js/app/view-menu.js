@@ -5,15 +5,15 @@ import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 
 const VIEWS = {
-  tree: {
-    icon: 'treeView',
-    name: tr`Tree`,
-    about: tr`Couples and their children`,
-  },
   timeline: {
     icon: 'timeline',
     name: tr`Timeline`,
     about: tr`Everyone by year of birth`,
+  },
+  tree: {
+    icon: 'treeView',
+    name: tr`Tree`,
+    about: tr`Couples and their children`,
   },
 };
 
@@ -35,7 +35,7 @@ const option =
 
 export const viewButton = () =>
   html`<button data-views popovertarget="view-menu" aria-label="View" title="Choose the type of the chart">
-    ${icon('treeView')}<span class="label">View</span>
+    ${icon('timeline')}<span class="label">View</span>
   </button>`;
 
 export const scopeButton = () =>

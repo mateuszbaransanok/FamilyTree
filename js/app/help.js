@@ -38,10 +38,10 @@ export const helpText = () =>
     </dd>
     <dt>The whole tree and one person’s tree</dt>
     <dd>
-      Everyone is shown at first: parents at the bottom and their children above them. Families with no link
-      yet stand side by side. Double-click an avatar to show only that person and their descendants; a click
-      on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and
-      refreshes the files. Double-click the background to zoom in there.
+      In the tree view parents are at the bottom and their children above them. Families with no link yet
+      stand side by side. Double-click an avatar in the tree to show only that person and their descendants; a
+      click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree
+      and refreshes the files. Double-click the background to zoom in there.
     </dd>
     <dt>Going back</dt>
     <dd>
@@ -73,10 +73,11 @@ export const helpText = () =>
     </dd>
     <dt>Timeline</dt>
     <dd>
-      “View” at the bottom changes the tree into a timeline: everyone once, at the height of the year of
-      birth. “Collapse” hides the generation furthest from the selected people, both among their ancestors and
-      descendants, and “Expand” brings back one generation on both sides. “Scope” leaves only some relatives
-      of the selected people: their line, descendants, ancestors or the whole kin.
+      The family is shown on a timeline at first: everyone once, at the height of the year of birth. “View” at
+      the bottom changes it into a tree. “Collapse” hides the generation furthest from the selected people,
+      both among their ancestors and descendants, and “Expand” brings back one generation on both sides.
+      “Scope” leaves only some relatives of the selected people: their line, descendants, ancestors or the
+      whole kin.
     </dd>
     <dt>Several people at once</dt>
     <dd>

@@ -25,7 +25,8 @@ export class TreeView {
   constructor(el, { onPerson, onRoot, onZoom, onFolds, onGroup, isCovered, marksOf }) {
     Object.assign(this, { el, onFolds, onRoot, onGroup, marksOf });
     this.open = new Map();
-    this.mode = 'tree';
+    this.mode = 'timeline'; // until someone chooses the tree
+    el.classList.add('timeline');
     this.range = ALL; // generations on the timeline
     this.group = []; // the people marked on the timeline, whom the scope is about. Someone selected only has their card open
     this.scope = null; // which relatives of the group the timeline shows, null: everyone
