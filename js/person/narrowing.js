@@ -6,7 +6,7 @@ import { icon } from '../ui/icons.js';
 import { SCOPES } from './scope.js';
 import { connectSearch, searchField } from './search.js';
 
-export const DEFAULT_SCOPE = 'descendants';
+export const DEFAULT_SCOPE = 'line';
 
 /** `more`: other options, next to the search. */
 export const narrowingFields = (more = '') =>

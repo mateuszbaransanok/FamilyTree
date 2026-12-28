@@ -116,10 +116,11 @@ test('ranges have round limits, no gaps, and hold every entry once', () => {
   assert.deepEqual(summary(entries), { count: 5, least: 3, most: 95, median: 18, average: 35.4 });
 });
 
-test('whom to count: ancestors, descendants, all relatives', () => {
+test('whom to count: ancestors, descendants, both, all relatives', () => {
   const ids = (chosen, scope) => [...peopleIn(ix, chosen, scope)].sort();
   assert.deepEqual(ids(['Leon'], 'ancestors'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon']);
   assert.deepEqual(ids(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
+  assert.deepEqual(ids(['Adam'], 'line'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina']); // with his wife
   assert.deepEqual(ids(['Ola'], 'relatives'), ['Adam', 'Ewa', 'Jan', 'Leon', 'Nina', 'Ola']);
   assert.equal(ids([], 'relatives').length, people.length);
 });

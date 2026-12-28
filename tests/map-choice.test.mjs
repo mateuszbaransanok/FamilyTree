@@ -21,10 +21,10 @@ const open = (options) => {
 };
 
 test('the filters of the map are remembered, but the people only for the same files', () => {
-  assert.deepEqual(open(), [[], 'descendants', 'last']);
+  assert.deepEqual(open(), [[], 'line', 'last']);
   saveChoice({ ...startingChoice(ix, { files: ['a', 'b'], selected: [] }), chosen: ['1'], place: 'address' });
-  assert.deepEqual(open({ files: ['b', 'a'] }), [['1'], 'descendants', 'address']);
-  assert.deepEqual(open({ files: ['c'] }), [[], 'descendants', 'address']);
+  assert.deepEqual(open({ files: ['b', 'a'] }), [['1'], 'line', 'address']);
+  assert.deepEqual(open({ files: ['c'] }), [[], 'line', 'address']);
 });
 
 test('opening the map from a card shows that person and does not change what is remembered', () => {
@@ -39,5 +39,5 @@ test('people selected in the tree replace the chosen ones once', () => {
   saveChoice({ tree: 'a,b', chosen: ['1'], scope: 'relatives', place: 'last', selected: '3' });
   assert.deepEqual(open({ selected: ['3'] })[0], ['1']);
   forgetChoice();
-  assert.deepEqual(open(), [[], 'descendants', 'last']);
+  assert.deepEqual(open(), [[], 'line', 'last']);
 });

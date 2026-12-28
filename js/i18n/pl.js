@@ -762,6 +762,9 @@ export const PL = {
   Scope: 'Zakres',
   'The chosen person and the whole kin: ancestors, descendants, siblings, cousins, but no partners from other families':
     'Wybrana osoba i cała rodzina po przodkach: rodzice, dziadkowie, rodzeństwo, kuzyni, dzieci, ale bez partnerów z innych rodzin',
+  Line: 'Linia',
+  'Ancestors and descendants together, with the partners of the chosen person and of the descendants, like “Compact” on the timeline':
+    'Przodkowie i potomkowie razem, z partnerami wybranej osoby i potomków, tak jak „Kompaktowo” na osi czasu',
   'The chosen person, their parents, grandparents and all the earlier generations':
     'Wybrana osoba, jej rodzice, dziadkowie i wszystkie wcześniejsze pokolenia',
   'The chosen person, their children, grandchildren and all the next generations':
