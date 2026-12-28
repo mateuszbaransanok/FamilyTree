@@ -6,6 +6,8 @@ import { icon } from '../ui/icons.js';
 import { SCOPES } from './scope.js';
 import { connectSearch, searchField } from './search.js';
 
+export const DEFAULT_SCOPE = 'descendants';
+
 /** `more`: other options, next to the search. */
 export const narrowingFields = (more = '') =>
   html`<div class="choice">
@@ -48,11 +50,19 @@ export function takeSelected(choice, ix, selected) {
   return isNew;
 }
 
-/** `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`. */
-export function connectNarrowing(root, ix, choice, { onChange, options = {} }) {
+const clearButton = html`<button type="button" class="pill plain" data-clear>
+  ${icon('close')}<span>Clear filters</span>
+</button>`;
+
+/**
+ * `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`,
+ * `defaults`: { name: value } of those options, to go back to.
+ */
+export function connectNarrowing(root, ix, choice, { onChange, options = {}, defaults = {} }) {
   const draw = () => {
     const isNarrowed = choice.chosen.length > 0;
-    put($('.chosen-people', root), chosenPills(ix, choice.chosen));
+    const isChanged = isNarrowed || Object.keys(defaults).some((name) => choice[name] !== defaults[name]);
+    put($('.chosen-people', root), [chosenPills(ix, choice.chosen), isChanged && clearButton]);
     put($('.scope', root), isNarrowed && segments('scope', tr`Scope`, Object.entries(SCOPES), choice.scope));
     for (const drawOption of Object.values(options)) drawOption();
     onChange();
@@ -69,6 +79,11 @@ export function connectNarrowing(root, ix, choice, { onChange, options = {} }) {
     drop: (id) => {
       choice.chosen = choice.chosen.filter((x) => x !== id);
       draw();
+    },
+    clear: () => {
+      Object.assign(choice, defaults, { chosen: [], scope: DEFAULT_SCOPE });
+      draw();
+      $('.option [aria-pressed="true"]', root)?.focus(); // the pressed button is gone
     },
   });
   connectSearch($('.find', root), {

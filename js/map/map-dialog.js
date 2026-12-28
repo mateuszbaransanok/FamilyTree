@@ -9,7 +9,7 @@ import { icon } from '../ui/icons.js';
 import { createMap, showPoland } from './base-map.js';
 import { faceMarker } from './face-markers.js';
 import { loadLeaflet } from './leaflet.js';
-import { saveChoice, startingChoice } from './map-choice.js';
+import { DEFAULTS, saveChoice, startingChoice } from './map-choice.js';
 import { addFitButton, showFoundTown } from './map-controls.js';
 import { PLACES } from './place-kinds.js';
 import { TOWN_ZOOM } from './pin-picker.js';
@@ -192,6 +192,7 @@ export async function mapDialog(ix, { files, selected = [], onPerson, focusId, f
   map.invalidateSize();
   let isDrawn = false;
   connectNarrowing($('.choice', el), ix, choice, {
+    defaults: DEFAULTS,
     options: {
       place: () => put($('.extra', el), segments('place', tr`Place`, Object.entries(PLACES), choice.place)),
     },

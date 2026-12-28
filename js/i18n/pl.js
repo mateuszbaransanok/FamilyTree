@@ -759,8 +759,6 @@ export const PL = {
   'Number of people': 'Liczba osób',
   Others: 'Pozostali',
   'Sex not given': 'Bez podanej płci',
-  average: 'średnia',
-  'from the lowest to the highest': 'od najmniejszej do największej wartości',
   Scope: 'Zakres',
   'The chosen person and the whole kin: ancestors, descendants, siblings, cousins, but no partners from other families':
     'Wybrana osoba i cała rodzina po przodkach: rodzice, dziadkowie, rodzeństwo, kuzyni, dzieci, ale bez partnerów z innych rodzin',
@@ -812,6 +810,7 @@ export const PL = {
   Families: 'Rody',
   People: 'Osoby',
   'Narrow down to a person': 'Zawęź do wybranej osoby',
+  'Clear filters': 'Wyczyść filtry',
   'Back to the chart': 'Wróć do wykresu',
   '“Statistics” at the top shows charts: length of life, age differences in couples and between siblings, number of children and grandchildren, names and places. Choose one or more people to count only their relatives, ancestors or descendants, and compare women and men, generations or families. Click a bar, or “Least” and “Most”, to see who is behind it, and double click a person to find them in the tree. Everything is counted in your browser.':
     '„Statystyki” na górze pokazują wykresy: długość życia, różnice wieku w parach i między rodzeństwem, liczbę dzieci i wnuków, imiona i miejsca. Wybierz jedną lub kilka osób, żeby liczyć tylko ich krewnych, przodków albo potomków, i porównaj kobiety i mężczyzn, pokolenia albo rody. Kliknij słupek albo „Najmniej” i „Najwięcej”, żeby zobaczyć, kogo dotyczy, a osobę dwa razy, żeby znaleźć ją w drzewie. Wszystko liczy Twoja przeglądarka.',

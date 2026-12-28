@@ -2,7 +2,13 @@
 import { fullName } from '../family/names.js';
 import { lang, tr } from '../i18n/i18n.js';
 import { number, years } from '../i18n/years.js';
-import { connectNarrowing, narrowingFields, segments, takeSelected } from '../person/narrowing.js';
+import {
+  DEFAULT_SCOPE,
+  connectNarrowing,
+  narrowingFields,
+  segments,
+  takeSelected,
+} from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
 import { avatar } from '../ui/avatar.js';
 import { dialog } from '../ui/dialog.js';
@@ -121,14 +127,10 @@ function listOf(ix, { name, entries }, measure) {
     <p class="hint">Double click a person to find them in the tree.</p>`;
 }
 
-/** What the marks mean when groups are compared. */
-const KEY = html`<p class="figures key">
-  <span><i class="dot"></i>average</span>
-  <span><i class="line"></i>from the lowest to the highest</span>
-</p>`;
+const DEFAULTS = { compare: 'none' };
 
 /** What was chosen last time, until the page is closed. `selected`: the people that were selected in the tree then. */
-const last = { chosen: [], scope: 'descendants', compare: 'none', selected: '' };
+const last = { chosen: [], scope: DEFAULT_SCOPE, ...DEFAULTS, selected: '' };
 
 /** `selected`: people selected in the tree. With nobody chosen the statistics are about everyone. */
 export function statsDialog(ix, { selected = [], onPerson }) {
@@ -204,8 +206,7 @@ export function statsDialog(ix, { selected = [], onPerson }) {
     cards = cardsOf(ids, people);
     put(
       $('.stats', el),
-      html`${choice.compare !== 'none' && KEY}
-        <div class="stat-cards">${cards.map(drawCard)}</div>
+      html`<div class="stat-cards">${cards.map(drawCard)}</div>
         ${!cards.length && html`<p>There is not enough data to show.</p>`}
         <p class="hint">
           Only people with the needed dates are counted, so the more complete the tree, the better the
@@ -242,5 +243,9 @@ export function statsDialog(ix, { selected = [], onPerson }) {
       onPerson(id);
     }),
   });
-  connectNarrowing($('.choice', el), ix, choice, { onChange: drawStats, options: { compare: drawCompare } });
+  connectNarrowing($('.choice', el), ix, choice, {
+    onChange: drawStats,
+    options: { compare: drawCompare },
+    defaults: DEFAULTS,
+  });
 }
