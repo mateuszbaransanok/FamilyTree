@@ -54,7 +54,7 @@ export function followGestures(el, view) {
   // Counted here, because not every phone reports a double tap as `dblclick`.
   let last = null;
   el.addEventListener('click', (event) => {
-    const isOnButton = event.target.closest('button');
+    const isOnButton = event.target.closest('button, .timeline .card');
     const click = { ...pointOf(event), time: event.timeStamp };
     const isDouble =
       last && click.time - last.time < DOUBLE_CLICK.time && distance(click, last) < DOUBLE_CLICK.distance;

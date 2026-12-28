@@ -7,21 +7,25 @@ const withDescendants = (ix, id) => [id, ...ix.descendants(id)];
 /** Which relatives of the chosen people count, together with them. `about`: shown after pointing at the name. */
 export const SCOPES = {
   line: {
+    icon: 'line',
     name: tr`Line`,
     about: tr`Ancestors and descendants, with their partners`,
     of: lineOf,
   },
   descendants: {
+    icon: 'descendants',
     name: tr`Descendants`,
     about: tr`Children, grandchildren and all the next generations`,
     of: withDescendants,
   },
   ancestors: {
+    icon: 'ancestors',
     name: tr`Ancestors`,
     about: tr`Parents, grandparents and all the earlier generations`,
     of: withAncestors,
   },
   relatives: {
+    icon: 'relatives',
     name: tr`Relatives`,
     about: tr`The whole kin, also siblings and cousins, but no partners from other families`,
     of: relativesOf,

@@ -11,13 +11,20 @@ const CHANGES = {
 
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 
-const tile = (p, { isPartner, isGhost, hasConflict, change }) =>
+function hintOf({ isGhost, canMark }) {
+  if (isGhost) return tr`Click: tree starting from this person`;
+  return canMark
+    ? tr`Click: person card. Double-click: select for the scope`
+    : tr`Click: person card. Double-click: tree starting from this person`;
+}
+
+const tile = (p, { isPartner, isGhost, canMark, hasConflict, change }) =>
   html`<div class="tile${isPartner ? ' mate' : ''}">
     <button
       class="who"
       data-person="${p.id}"
       aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}"
-      title="${isGhost ? tr`Click: tree starting from this person` : tr`Click: person card. Double-click: tree starting from this person`}"
+      title="${hintOf({ isGhost, canMark })}"
     >
       ${avatar(p)}${
         hasConflict &&
@@ -42,20 +49,7 @@ function foldButton(ix, node, { key, open, hidden, mate, port }) {
   </button>`;
 }
 
-/** A circle in the corner of a card on the timeline, with a tick when the person is marked. */
-const markButton = (p) =>
-  html`<button
-    class="mark"
-    data-mark="${p.id}"
-    aria-pressed="false"
-    aria-label="${tr`Select for the scope: ${fullName(p)}`}"
-    title="Select for the scope"
-  >
-    ${icon('check')}
-  </button>`;
-
-/** Without what depends on the selected and marked people: the tree adds that itself. */
+/** Without what depends on the selected and marked people: the tree adds that itself. `canMark`: on the timeline. */
 export const treeCard = (ix, node, { marksOf, canMark }) =>
-  html`${canMark && markButton(ix.byId.get(node.id))}
-  ${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, isGhost: node.ghost, ...marksOf(id) }))}
+  html`${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, isGhost: node.ghost, canMark, ...marksOf(id) }))}
   ${node.folds.map((fold) => foldButton(ix, node, fold))}`;

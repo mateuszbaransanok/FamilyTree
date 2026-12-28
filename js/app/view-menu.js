@@ -19,7 +19,7 @@ const VIEWS = {
 
 const EVERYONE = 'everyone';
 const TIMELINE_SCOPES = {
-  [EVERYONE]: { name: tr`Everyone`, about: tr`All families in the open files` },
+  [EVERYONE]: { icon: 'people', name: tr`Everyone`, about: tr`All families in the open files` },
   ...SCOPES,
 };
 
@@ -46,9 +46,9 @@ export const scopeButton = () =>
       popovertarget="scope-menu"
       title="Choose which relatives of the selected people to show"
     >
-      ${icon('branch')}<span class="label"></span>
+      ${icon('people')}<span class="label"></span>
     </button>
-    <button class="marked-count" data-unmark title="Deselect everyone" hidden>
+    <button class="marked-count" data-unmark title="Deselect everyone">
       ${icon('person')}<b></b>${icon('close')}
     </button>
   </div>`;
@@ -57,17 +57,16 @@ export const barMenus = () =>
   html`<ul class="bar-menu" id="view-menu" popover></ul>
     <ul class="bar-menu" id="scope-menu" popover></ul>`;
 
-/** Only the timeline has scopes and marked people. */
-export function drawBarButtons({ mode, isTimeline, scope, group }) {
+/** The scope and the count are there only while someone is marked, which is possible on the timeline. */
+export function drawBarButtons({ mode, scope, group }) {
   put($('[data-views]'), html`${icon(VIEWS[mode].icon)}<span class="label">View</span>`);
-  $('.scoping').hidden = !isTimeline;
+  $('.scoping').hidden = !group.length;
   const button = $('[data-scopes]');
   const name = scope ? SCOPES[scope].name : tr`Scope`;
   button.classList.toggle('on', !!scope);
   button.setAttribute('aria-label', scope ? `${tr`Scope`}: ${name}` : name);
-  $('.label', button).textContent = name;
+  put(button, html`${icon(TIMELINE_SCOPES[scope || EVERYONE].icon)}<span class="label">${name}</span>`);
   const marked = $('.marked-count');
-  marked.hidden = !group.length;
   marked.setAttribute('aria-label', tr`Selected: ${group.length}. Deselect everyone`);
   $('b', marked).textContent = group.length;
 }

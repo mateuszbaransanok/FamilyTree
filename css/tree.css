@@ -235,7 +235,7 @@ main:has(.panel[hidden]) {
   filter: none;
 }
 
-/* Holding a finger on a photo selects the person, so the browser must not offer to save or drag the photo. */
+/* A finger resting on a photo must not make the browser offer to save or drag it. */
 @media (pointer: coarse) {
   .who .av {
     pointer-events: none;
@@ -425,69 +425,23 @@ main:has(.panel[hidden]) {
   stroke-width: 9;
 }
 
-/* Marked for the scope: an edge and a tick in the corner, so that it differs from the filled avatar of an open card. */
+.timeline .card {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .timeline .card:not(.marked):hover {
+    outline: 4px solid var(--hover);
+  }
+}
+
+/* Marked for the scope: an edge, so that it differs from the filled avatar of an open card. */
 .timeline .card.marked {
   outline: 4px solid var(--b);
 }
 
 .timeline.far .card.marked {
   outline-width: 8px;
-}
-
-.mark {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 2px solid var(--field);
-  border-radius: 50%;
-  background: var(--card);
-}
-
-/* The first person is marked with Cmd or a held finger, and then the others can be clicked. */
-.tree:not(.marking) .mark {
-  display: none;
-}
-
-.far .mark {
-  transform: scale(1.25);
-}
-
-/* A larger area for a finger. */
-.mark::after {
-  content: '';
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-}
-
-.mark .i {
-  width: 14px;
-  height: 14px;
-  color: transparent;
-  stroke-width: 3.5;
-}
-
-.mark:hover {
-  border-color: var(--b);
-}
-
-.mark:hover .i {
-  color: var(--field);
-}
-
-.mark[aria-pressed='true'] {
-  border-color: var(--b);
-  background: var(--b);
-}
-
-.mark[aria-pressed='true'] .i {
-  color: var(--on-b);
 }
 
 /* ---- Choice of the view and of the scope, js/app/view-menu.js places them above the bar ---- */
@@ -656,7 +610,7 @@ main:has(.panel[hidden]) {
 }
 
 /* Buttons give way at the same width in every view, also before anyone is marked. */
-.overlay[data-measuring] .toolbar :is(.scoping, .marked-count)[hidden] {
+.overlay[data-measuring] .scoping[hidden] {
   display: flex !important;
 }
 
@@ -682,10 +636,6 @@ main:has(.panel[hidden]) {
 
 .overlay .toolbar button.marked-count:hover {
   background: var(--hover);
-}
-
-.toolbar button.marked-count[hidden]:not(.icon) {
-  display: none;
 }
 
 /* A larger area for a finger. */

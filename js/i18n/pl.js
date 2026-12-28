@@ -131,13 +131,11 @@ export const PL = {
   View: 'Widok',
   'Several people at once': 'Kilka osób naraz',
   'Selected: {0}. Deselect everyone': 'Zaznaczono: {0}. Odznacz wszystkich',
-  'Select for the scope': 'Zaznacz do zakresu',
-  'Select for the scope: {0}': 'Zaznacz do zakresu: {0}',
   'Deselect everyone': 'Odznacz wszystkich',
   'The family is shown on a timeline at first: everyone once, at the height of the year of birth. “View” at the bottom changes it into a tree. “Collapse” hides the generation furthest from the selected people, both among their ancestors and descendants, and “Expand” brings back one generation on both sides. “Scope” leaves only some relatives of the selected people: their line, descendants, ancestors or the whole kin.':
     'Na początku widać oś czasu: każdy stoi raz, na wysokości roku urodzenia. „Widok” na dole zmienia ją w drzewo. „Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, i wśród przodków, i wśród potomków, a „Rozwiń” przywraca po jednym pokoleniu z obu stron. „Zakres” zostawia tylko część rodziny zaznaczonych osób: linię, potomków, przodków albo wszystkich krewnych.',
-  'On the timeline, hold a finger on a card, or click it holding Ctrl, or Cmd on a Mac, to select a person for the scope. Circles then appear on the other cards, and a click on one selects that person too. Doing it again deselects the person, and the number with a cross on the bottom bar deselects everyone. With a scope chosen, you will see the relatives of all of them. An ordinary click only opens the card and leaves the scope as it is.':
-    'Na osi czasu przytrzymaj palec na karcie albo kliknij ją, trzymając Ctrl, a na Macu Cmd, żeby zaznaczyć osobę do zakresu. Na innych kartach pojawią się wtedy kółka, a kliknięcie kółka zaznacza kolejną osobę. Zrobienie tego ponownie odznacza osobę, a liczba z krzyżykiem na dolnym pasku odznacza wszystkich. Przy wybranym zakresie zobaczysz krewnych ich wszystkich. Zwykłe kliknięcie tylko otwiera kartę i nie zmienia zakresu.',
+  'On the timeline, click a card anywhere to open it, and double-click it to select the person for the scope. Selected cards have a green edge. Doing it again deselects the person, and the number with a cross on the bottom bar deselects everyone. With someone selected, “Scope” appears at the bottom and shows only the relatives of all of them.':
+    'Na osi czasu kliknij kartę w dowolnym miejscu, żeby ją otworzyć, a kliknij dwa razy, żeby zaznaczyć osobę do zakresu. Zaznaczone karty mają zieloną obwódkę. Zrobienie tego ponownie odznacza osobę, a liczba z krzyżykiem na dolnym pasku odznacza wszystkich. Gdy ktoś jest zaznaczony, na dole pojawia się „Zakres”, który pokazuje tylko krewnych wszystkich zaznaczonych.',
   'Choose the type of the chart': 'Wybierz rodzaj grafu',
   Tree: 'Drzewo',
   'Couples and their children': 'Pary i ich dzieci',
@@ -775,6 +773,8 @@ export const PL = {
   'new person, not saved yet': 'nowa osoba, jeszcze niezapisana',
   'Click: person card. Double-click: tree starting from this person':
     'Kliknij: karta osoby. Kliknij dwa razy: drzewo od tej osoby',
+  'Click: person card. Double-click: select for the scope':
+    'Kliknij: karta osoby. Kliknij dwa razy: zaznacz do zakresu',
   'Click: tree starting from this person': 'Kliknij: drzewo od tej osoby',
   'Collapse children': 'Zwiń dzieci',
   'Expand children, hidden people: {0}': 'Rozwiń dzieci, ukryte osoby: {0}',

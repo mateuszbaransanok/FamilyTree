@@ -9,7 +9,7 @@ import { ALL, narrower, wider } from './generations.js';
 import { H, foldKey, layout, personX } from './layout.js';
 import { MAX_CARDS, plan } from './plan.js';
 import { hasPerson, nextPlace, pathTo } from './places.js';
-import { markByHolding, markableAt, toggled } from './marking.js';
+import { markableAt, toggled } from './marking.js';
 import { pressHandler } from './presses.js';
 import { timeline } from './timeline.js';
 import { EDGE, Viewport, shiftInto } from './viewport.js';
@@ -50,10 +50,13 @@ export class TreeView {
     });
     this.presses = pressHandler({
       onSingle: (id) => this.ix.byId.has(id) && onPerson(id),
-      onDouble: (id) => (id === this.focus || this.isTimeline ? onPerson(id) : onRoot(id)),
+      onDouble: (id) => {
+        if (this.isTimeline) this.mark(id);
+        else if (id === this.focus) onPerson(id);
+        else onRoot(id);
+      },
       isCovered,
     });
-    this.holds = markByHolding(this);
     new ResizeObserver(() => el.isConnected && this.refit()).observe(el);
     el.addEventListener('click', (event) => this.click(event));
   }
@@ -124,7 +127,6 @@ export class TreeView {
   drawSelection() {
     if (this.isTimeline && this.layout?.levels) this.updateFolds();
     this.onGroup(this.group.length);
-    this.el.classList.toggle('marking', this.group.length > 0);
     for (const tile of $$('.tile', this.box)) {
       const face = $('.who', tile);
       const caption = $('.caption', tile);
@@ -132,7 +134,7 @@ export class TreeView {
       face.classList.toggle('sel', person === this.selected);
       const isMarked = this.group.includes(person);
       tile.parentElement.classList.toggle('marked', isMarked);
-      $('.mark', tile.parentElement)?.setAttribute('aria-pressed', isMarked);
+      if (this.isTimeline) face.setAttribute('aria-pressed', isMarked);
       const text = this.captions.get(person) || '';
       if (caption.textContent !== text) caption.textContent = caption.title = text;
     }
@@ -245,14 +247,12 @@ export class TreeView {
   // ---- Clicks ----
   click(event) {
     const isKeyboard = event.detail === 0;
-    if ((this.view.wasDragged || this.holds.wasHeld) && !isKeyboard) return;
+    if (this.view.wasDragged && !isKeyboard) return;
     const fold = event.target.closest('[data-toggle]');
     const face = event.target.closest('[data-person]');
     const isGhost = face?.closest('.ghost');
-    const wantsMark = event.ctrlKey || event.metaKey || event.target.closest('[data-mark]');
-    const marked = wantsMark && markableAt(event.target);
-    if (marked) this.mark(marked);
-    else if (face && !isGhost) this.presses.press(face.dataset.person);
+    const person = markableAt(event.target) || (!isGhost && face?.dataset.person);
+    if (person) this.presses.press(person);
     else this.presses.cancel();
     // Someone used to double clicks must not climb two generations at once.
     if (isGhost && event.detail < 2) this.onRoot(face.dataset.person);
@@ -326,11 +326,9 @@ export class TreeView {
     this.fit();
   }
 
-  /** Which relatives of the marked people the timeline shows, null: everyone. With nobody marked, it marks the selected person, or the one from home. */
+  /** Which relatives of the marked people the timeline shows, null: everyone. */
   setScope(scope) {
-    this.scope = scope;
-    if (scope && !this.group.length)
-      this.setGroup([this.selected, this.home].filter((id) => this.ix.byId.has(id)).slice(0, 1));
+    this.scope = this.group.length ? scope : null;
     this.range = ALL;
     this.render();
     this.fit();
