@@ -50,6 +50,9 @@ export function valueOf(p, field) {
   return p[field] || '';
 }
 
+/** Nothing at all is known about this person. */
+export const isBlank = (p) => !FIELD_NAMES.some((field) => valueOf(p, field));
+
 export const copyField = (target, source, field) =>
   FIELDS[field].forEach((key) => {
     target[key] = source[key];

@@ -24,7 +24,7 @@ const tile = (p, { isPartner, isGhost, hasConflict, change }) =>
         html`<i class="conflict-mark" title="The files have conflicting data">${icon('warn')}</i>`
       }${change && changeMark(CHANGES[change])}
     </button>
-    <b>${p.first_name || p.last_name}</b><span class="surname">${p.first_name && p.last_name}</span>
+    <b>${p.first_name || fullName(p)}</b><span class="surname">${p.first_name && p.last_name}</span>
     <small>${lifespan(p)}</small><small class="caption"></small>
   </div>`;
 

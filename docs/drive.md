@@ -43,7 +43,7 @@ Status: built and checked by tests with a fake Google.
 
 ## Manual changes in the sheet
 
-- A new person: `first_name` and `last_name` in a free row, and relationships by the numbers from `id`.
+- A new person: whatever is known in a free row, e.g. `first_name` and `last_name`, or just a `note` (the site shows someone without a name as unknown), and relationships by the numbers from `id`.
 - Do not change existing `id` values, because photos and relationships point to them. Sorting rows changes nothing.
 - An entry the site does not understand is not erased. It is shown in the "Files" dialog under that file, with the row number, and the rest of the tree works.
 - Your own columns (e.g. `job`, `since`) and tabs stay, but are not visible on the site. Formulas turn into plain text on save.

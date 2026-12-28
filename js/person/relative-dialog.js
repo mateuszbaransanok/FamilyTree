@@ -1,7 +1,7 @@
 import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
-import { fullName } from '../family/names.js';
+import { fullName, knownName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
@@ -123,7 +123,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
     <form novalidate>
       ${existingField()}
       <div class="fields" data-part="new">
-        ${personHeader(state, html`<h3 data-name>${fullName(state.values) || tr`New person`}</h3>`)}
+        ${personHeader(state, html`<h3 data-name>${knownName(state.values) || tr`New person`}</h3>`)}
       </div>
       ${
         relation &&
@@ -158,7 +158,7 @@ function readRelative(el, form, { relation, spouse }, mode, { values, newPhotos 
     children: $$('[data-children]:not([hidden]) :checked', el).map((input) => input.value),
   };
   if (mode === 'old') return { ...relative, existing: inputs.existing.value };
-  const person = readPersonForm(values);
+  const person = readPersonForm(values, { newPhotos });
   return { ...relative, person: { ...person, ...addedPhotos(newPhotos, person) } };
 }
 
@@ -191,7 +191,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     if (children) children.hidden = !isBiological;
   };
   const { openGraveMap } = personForm(el, app, state, {
-    namePlaceholder: tr`New person`,
+    isNew: true,
     onChange: drawParent,
     onSelect: drawParent,
   });

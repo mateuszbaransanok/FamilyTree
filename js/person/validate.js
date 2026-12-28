@@ -1,4 +1,4 @@
-import { gravePinPatch } from '../data/fields.js';
+import { gravePinPatch, isBlank } from '../data/fields.js';
 import { parseDate } from '../family/dates.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
@@ -18,19 +18,19 @@ function readDate(field, text, base) {
   );
 }
 
-/** Form values ready to save. `base`: the person before the changes. Throws an error with the name of the field to correct. */
-export function readPersonForm(values, base = {}) {
+/** Form values ready to save. Nothing is required, but at least one thing has to be known. `base`: the person before the changes. Throws an error with the name of the field to correct. */
+export function readPersonForm(values, { base = {}, newPhotos = {} } = {}) {
   const person = Object.fromEntries(
     Object.entries(values).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]),
   );
-  if (!person.first_name && !person.last_name)
-    throw formError(tr`Enter a first name or a surname.`, 'first_name');
   if (!person.deceased) person.death_date = '';
   for (const field of ['birth_date', 'death_date']) person[field] = readDate(field, person[field], base);
   if (person.account && !isEmail(person.account))
     throw formError(tr`This does not look like an e-mail address.`, 'account');
-  if (person.deceased) return person;
-  return { ...person, cemetery: '', ...gravePinPatch(null) };
+  const known = person.deceased ? person : { ...person, cemetery: '', ...gravePinPatch(null) };
+  if (isBlank({ ...known, ...addedPhotos(newPhotos, known) }) && !known.account)
+    throw formError(tr`Fill in at least one field, for example the note.`, 'first_name');
+  return known;
 }
 
 /** Photos added in the form. The living have no photo of a grave. */

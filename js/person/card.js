@@ -1,6 +1,6 @@
 import { gravePinOf } from '../data/fields.js';
 import { showDate } from '../family/dates.js';
-import { fullName, isDead, lifespan } from '../family/names.js';
+import { fullName, isDead, knownName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
@@ -22,7 +22,7 @@ const header = (p, others) =>
     ${p.photo ? photoLink(p.photo, avatar(p)) : avatar(p)}
     <div>
       <h2>${fullName(p)}</h2>
-      ${p.birth_name && html`<p>born ${p.birth_name}</p>`}
+      ${p.birth_name && knownName(p) && html`<p>born ${p.birth_name}</p>`}
       ${others('first_name', 'last_name', 'birth_name', 'sex', 'photo')}
     </div>
   </header>`;

@@ -61,8 +61,8 @@ test('an unclear date stays in the sheet and is reported, but joins nobody and b
   assert.match(d.files[0].issues[0].text, /“ca. 1950” in birth_date is not clear/);
 
   const base = d.byId.get(`n2-${mine}`);
-  assert.equal(readPersonForm({ ...base, bio: 'x' }, base).birth_date, 'ca. 1950');
-  assert.throws(() => readPersonForm({ ...base, birth_date: 'ca. 1951' }, base), /enter e\.g\./);
+  assert.equal(readPersonForm({ ...base, bio: 'x' }, { base }).birth_date, 'ca. 1950');
+  assert.throws(() => readPersonForm({ ...base, birth_date: 'ca. 1951' }, { base }), /enter e\.g\./);
   await save(s, base.id, { patch: { bio: 'x' }, files: [mine] });
   assert.deepEqual([cell(x, mine, 2, 'birth_date'), cell(x, mine, 2, 'note')], ['ca. 1950', 'x']);
 });

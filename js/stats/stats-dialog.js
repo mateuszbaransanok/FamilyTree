@@ -191,7 +191,7 @@ export function statsDialog(ix, { state, onPerson, onStep }) {
       countCard(ix, {
         title: tr`What is missing`,
         about: tr`Click a bar to see whose data can be filled in.`,
-        groups: missing(people, (id) => ix.parents(id).length > 0),
+        groups: missing(people, ix),
         chart: rowBars,
         detailOf: birthYear,
       }),

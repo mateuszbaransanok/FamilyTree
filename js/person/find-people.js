@@ -1,6 +1,6 @@
 // Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
 import { yearOf } from '../family/dates.js';
-import { byName, fullName, nameWithYears } from '../family/names.js';
+import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { fold, matcher } from '../lib/text.js';
 
@@ -20,7 +20,7 @@ export function aboutPerson(ix, p) {
     .filter(([, ids]) => ids.length)
     .slice(0, 2)
     .map(([title, ids]) => `${title}: ${firstNames(ix, ids)}`);
-  const birthName = p.birth_name && p.birth_name !== p.last_name && tr`born ${p.birth_name}`;
+  const birthName = knownName(p) && p.birth_name && p.birth_name !== p.last_name && tr`born ${p.birth_name}`;
   return [birthName, ...relatives].filter(Boolean).join(' · ');
 }
 

@@ -172,7 +172,7 @@ export function removalLines(app, draft) {
 // ---- Everything together ----
 export function collectChanges(app, draft) {
   const { base, initial } = draft;
-  const person = readPersonForm(draft.values, draft.base);
+  const person = readPersonForm(draft.values, draft);
   const twin = draft.link && app.ix.byId.get(draft.link.id);
   const own = [dataChanges(person, base, initial), pinChanges(person, initial), photoChanges(draft, person)];
   const patch = Object.assign({}, ...own.map((x) => x.patch));

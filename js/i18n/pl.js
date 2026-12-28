@@ -85,6 +85,9 @@ export const PL = {
   'Everyone is shown at first: parents at the bottom and their children above them. Families with no link yet stand side by side. Double-click an avatar to show only that person and their descendants; a click on the greyed-out parents goes one generation back. The logo at the top brings back the whole tree and refreshes the files. Double-click the background to zoom in there.':
     'Na start widać wszystkich: rodzice są na dole, a dzieci nad nimi. Rodziny, których nic jeszcze nie łączy, stoją obok siebie. Dwa kliknięcia w awatar pokazują tylko tę osobę z potomkami, a jedno kliknięcie w wyszarzonych rodziców pod nią cofa o pokolenie. Logo na górze wraca do całości i odświeża pliki. Dwa kliknięcia w tło przybliżają to miejsce.',
   Map: 'Mapa',
+  'Someone unknown': 'Ktoś nieznany',
+  'You can add a person without the first name or the surname. One thing is enough, for example the sex or a note. The tree shows what is known, or “Unknown”. “What is missing” in the statistics lists such people.':
+    'Można dodać osobę bez imienia lub nazwiska. Wystarczy jedna rzecz, na przykład płeć albo notatka. Drzewo pokazuje to, co wiadomo, albo „Nieznany” lub „Nieznana”. Takie osoby są w statystykach w „Czego brakuje”.',
   'Going back': 'Powrót',
   'The back button of the browser returns to where you were: the same part of the tree, the open card, or the window with its choice and list. It skips editing.':
     'Przycisk wstecz w przeglądarce wraca tam, gdzie się było: do tego samego miejsca drzewa, otwartej karty albo okna z jego wyborem i listą. Pomija edycję.',
@@ -710,7 +713,10 @@ export const PL = {
   'Saving is not finished': 'Zapis nie jest skończony',
   'Skip the rest': 'Pomiń resztę',
   'Changes saved.': 'Zapisano zmiany.',
-  'Enter a first name or a surname.': 'Wpisz imię lub nazwisko.',
+  'Fill in at least one field, for example the note.': 'Uzupełnij chociaż jedno pole, na przykład notatkę.',
+  'Unknown|male': 'Nieznany',
+  'Unknown|female': 'Nieznana',
+  'Unknown person': 'Nieznana osoba',
   'This sheet was saved by a newer version of the site. Refresh the page and try again.':
     'Ten arkusz zapisała nowsza wersja strony. Odśwież stronę i spróbuj ponownie.',
   '{0}: enter e.g. 1943-05-12, 1943-05 or 1943, or leave the field empty.':
@@ -731,7 +737,7 @@ export const PL = {
   'the location “{0}” is not clear. Enter e.g. 51.1079, 17.0385.':
     'nie rozumiem położenia „{0}”. Wpisz np. 51.1079, 17.0385.',
   'the address {0} already belongs to another person.': 'adres {0} jest już przy innej osobie.',
-  'the first name and surname are missing.': 'brakuje imienia i nazwiska.',
+  'nothing is known about this person.': 'o tej osobie nic nie wiadomo.',
   'unknown relation “{0}”. Possible: {1}.': 'nie znam relacji „{0}”. Możliwe: {1}.',
   '(empty)': '(puste)',
   'there is no person with the id {0}.': 'nie ma osoby o id {0}.',
@@ -782,6 +788,10 @@ export const PL = {
   'Years of birth': 'Lata urodzenia',
   'Months of birth': 'Miesiące urodzenia',
   'First names': 'Imiona',
+  'Month of birth': 'Miesiąc urodzenia',
+  'Day of birth': 'Dzień urodzenia',
+  'Month of death': 'Miesiąc śmierci',
+  'Day of death': 'Dzień śmierci',
   'Places of birth': 'Miejsca urodzenia',
   'Age at the first child': 'Wiek przy pierwszym dziecku',
   'How old the biological parents were when it was born.':

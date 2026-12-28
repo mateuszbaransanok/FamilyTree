@@ -1,7 +1,13 @@
 import { tr } from '../i18n/i18n.js';
 import { yearOf } from './dates.js';
 
-export const fullName = (p) => [p.first_name, p.last_name].filter(Boolean).join(' ');
+const UNKNOWN = { M: tr`Unknown|male`, F: tr`Unknown|female` };
+
+/** Empty when neither is known. */
+export const knownName = (p) => [p.first_name, p.last_name].filter(Boolean).join(' ');
+/** Of someone without a name: the birth surname, or that they are unknown. */
+export const fullName = (p) =>
+  knownName(p) || (p.birth_name ? tr`born ${p.birth_name}` : UNKNOWN[p.sex] || tr`Unknown person`);
 export const byName = (a, b) => fullName(a).localeCompare(fullName(b), 'pl');
 export const isDead = (p) => !!(p.deceased || p.death_date);
 

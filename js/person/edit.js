@@ -1,6 +1,5 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
 import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
-import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
@@ -21,7 +20,7 @@ const TOO_MANY_PARENTS = tr`There can be at most two biological parents. Change 
 
 export function renderEdit(el, app) {
   const { ix, draft } = app;
-  const { values, base, id, newPhotos, resolved } = draft;
+  const { values, id, newPhotos, resolved } = draft;
   const conflicts = draft.link?.conflicts || conflictsOf(app.data, id);
 
   put(el, editForm(app, draft, conflicts));
@@ -60,7 +59,6 @@ export function renderEdit(el, app) {
 
   // ---- Fields ----
   const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = personForm(el, app, draft, {
-    namePlaceholder: fullName(base),
     onChange: (field) => {
       hideError();
       unresolve(field);

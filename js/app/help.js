@@ -20,6 +20,12 @@ export const helpText = () =>
       Moves the tree to you, if the Google account you sign in with is entered on your card. When you are in
       the tree in several places, each click moves on to the next one.
     </dd>
+    <dt>Someone unknown</dt>
+    <dd>
+      You can add a person without the first name or the surname. One thing is enough, for example the sex or
+      a note. The tree shows what is known, or “Unknown”. “What is missing” in the statistics lists such
+      people.
+    </dd>
     <dt>Person’s photo</dt>
     <dd>
       While editing, click the photo circle and choose a file. Then move and zoom the photo to crop the face.

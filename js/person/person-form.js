@@ -2,7 +2,7 @@
 import { gravePinOf, gravePinPatch } from '../data/fields.js';
 import { parseDate, showDate } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
-import { fullName } from '../family/names.js';
+import { fullName, knownName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
@@ -16,18 +16,14 @@ import { gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const GRAVE_PHOTO_SIZE = 800;
 
-/** `namePlaceholder`: the heading while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
-export function personForm(el, { ix }, state, { namePlaceholder, onChange = () => {}, onSelect = () => {} }) {
-  const { base, values, newPhotos, initial } = state;
+/** `isNew`: the heading says so while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
+export function personForm(el, { ix }, state, { isNew = false, onChange = () => {}, onSelect = () => {} }) {
+  const { values, newPhotos, initial } = state;
   const inputs = $('form', el).elements;
   let canGuessSex = !values.sex;
 
   // ---- Refreshing parts ----
-  const drawFace = () =>
-    put(
-      $('[data-face]', el),
-      avatar(values.first_name ? values : base, photoUrl(newPhotos.photo || values.photo)),
-    );
+  const drawFace = () => put($('[data-face]', el), avatar(values, photoUrl(newPhotos.photo || values.photo)));
   const drawGravePhoto = () =>
     put($('[data-grave-photo]', el), gravePhotoMark(photoUrl(newPhotos.grave_photo || values.grave_photo)));
   const drawDeath = () => {
@@ -89,7 +85,7 @@ export function personForm(el, { ix }, state, { namePlaceholder, onChange = () =
     if (name === 'sex') canGuessSex = false;
     if (name === 'deceased') drawDeath();
     if (name === 'first_name' || name === 'last_name') {
-      $('[data-name]', el).textContent = fullName(values) || namePlaceholder;
+      $('[data-name]', el).textContent = isNew && !knownName(values) ? tr`New person` : fullName(values);
       if (!newPhotos.photo && !values.photo) drawFace();
     }
     onChange(fieldOf(name));

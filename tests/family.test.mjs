@@ -5,7 +5,10 @@ import { kinFamily } from './helpers/kin-family.js';
 import { buildIndex, defaultRoot } from '../js/family/family-index.js';
 import { parseDate, showDate } from '../js/family/dates.js';
 import { guessSex } from '../js/family/guess-sex.js';
+import { fullName } from '../js/family/names.js';
 import { relations } from '../js/family/kin.js';
+import { blankPerson } from '../js/person/draft.js';
+import { readPersonForm } from '../js/person/validate.js';
 import { childWord, parentWord, partnerWord } from '../js/family/kinds.js';
 
 const ix = buildIndex(ourTree());
@@ -103,4 +106,21 @@ test('captions say who everyone is to the selected person', () => {
   assert.equal(relations(family, null).size, 0);
   for (const id of ix.byId.keys())
     for (const word of relations(ix, id).values()) assert.ok(!/undefined|null/.test(word), word);
+});
+
+test('someone without a name is shown by what is known, and only a completely empty person is refused', () => {
+  assert.deepEqual(
+    [{ first_name: 'Anna' }, { last_name: 'Lis' }, { birth_name: 'Kot' }, { sex: 'F' }, {}].map(fullName),
+    ['Anna', 'Lis', 'born Kot', 'Unknown', 'Unknown person'],
+  );
+  const { values } = blankPerson({});
+  assert.throws(() => readPersonForm(values), /at least one field/);
+  assert.throws(
+    () => readPersonForm({ ...values, cemetery: 'Lesko' }),
+    /at least one/,
+    'hidden for the living',
+  );
+  for (const known of [{ bio: 'x' }, { sex: 'M' }, { deceased: true }, { account: 'a@example.com' }])
+    readPersonForm({ ...values, ...known });
+  readPersonForm(values, { newPhotos: { photo: 'data:image/png;base64,AAAA' } });
 });

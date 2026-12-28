@@ -1,5 +1,5 @@
 import { parseDate } from '../family/dates.js';
-import { gravePinPatch, parsePin } from '../data/fields.js';
+import { gravePinPatch, isBlank, parsePin } from '../data/fields.js';
 import { personId } from '../data/tree-format.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
@@ -111,11 +111,11 @@ export function readPeople(grid, file, lastKnown, note) {
       if (!isPeopleColumn(name) && row[i]) kept.set(i, row[i]);
     });
     for (const [field, column] of Object.entries(TEXT_COLUMNS)) person[field] = value(column);
-    if (!person.first_name && !person.last_name) note(line, tr`the first name and surname are missing.`);
     readSex(value, person, reject);
     readDates(value, person, (text) => note(line, text));
     readGravePin(value, person, reject);
     readAccount(value, person, accounts, reject);
+    if (isBlank(person) && !kept.size) note(line, tr`nothing is known about this person.`);
     if (kept.size) unread.set(person.id, kept);
     return person;
   });

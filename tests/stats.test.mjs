@@ -199,10 +199,30 @@ test('what is missing, without the things nobody lacks', () => {
   const list = [
     person('a', 'M', '1900', { deceased: true, photo: 'x', birth_place: 'Sanok', cemetery: 'Sanok' }),
     person('b', 'F', '', { photo: 'x', birth_place: 'Sanok' }),
+    person('c', '', '1950-03', { first_name: '', death_date: '1990-05-01', grave_lat: 1, grave_lng: 2 }),
   ];
+  const links = {
+    parents: (id) => (id === 'a' ? [] : ['a']),
+    partners: (id) => (id === 'b' ? ['a'] : []),
+  };
   assert.deepEqual(
-    missing(list, (id) => id === 'b').map(({ name, people: ids }) => [name, ids.join('')]),
-    [['Date of birth', 'b'], ['Parents', 'a'], ['Date of death', 'a']], // prettier-ignore
+    missing(list, links).map(({ name, people: ids }) => [name, ids.join('')]),
+    [
+      ['First name', 'c'],
+      ['Surname', 'abc'],
+      ['Birth surname', 'b'],
+      ['Sex', 'c'],
+      ['Date of birth', 'b'],
+      ['Month of birth', 'a'],
+      ['Day of birth', 'c'],
+      ['Place of birth', 'c'],
+      ['Parents', 'a'],
+      ['Photo', 'c'],
+      ['Place of residence', 'b'],
+      ['Date of death', 'a'],
+      ['Coordinates of the grave', 'a'],
+      ['Photo of the grave', 'ac'],
+    ],
   );
 });
 

@@ -218,6 +218,12 @@ button:disabled {
   flex: none;
 }
 
+/* Someone without a name. */
+.av > .i {
+  width: 56%;
+  height: 56%;
+}
+
 .chip {
   display: flex;
   align-items: center;

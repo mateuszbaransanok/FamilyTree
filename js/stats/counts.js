@@ -79,15 +79,29 @@ export function living(people, now = new Date().getFullYear()) {
 }
 
 /** What could still be filled in, without the things that nobody lacks. */
-export function missing(people, hasParents) {
+export function missing(people, ix) {
   const isBuried = (p) => p.cemetery || gravePinOf(p);
+  /** 0: nothing is known, 1: the year, 2: also the month, 3: the whole date. */
+  const exactness = (date) => (parseDate(date) || yearOf(date)).split('-').filter(Boolean).length;
+  const isMarriedWoman = (p) => p.sex === 'F' && ix.partners(p.id).length > 0;
   const lacking = [
-    [tr`Date of birth`, (p) => !yearOf(p.birth_date)],
+    [tr`First name`, (p) => !p.first_name],
+    [tr`Surname`, (p) => !p.last_name],
+    [tr`Birth surname`, (p) => isMarriedWoman(p) && !p.birth_name],
+    [tr`Sex`, (p) => !p.sex],
+    [tr`Date of birth`, (p) => exactness(p.birth_date) === 0],
+    [tr`Month of birth`, (p) => exactness(p.birth_date) === 1],
+    [tr`Day of birth`, (p) => exactness(p.birth_date) === 2],
     [tr`Place of birth`, (p) => !p.birth_place],
-    [tr`Parents`, (p) => !hasParents(p.id)],
+    [tr`Parents`, (p) => !ix.parents(p.id).length],
     [tr`Photo`, (p) => !p.photo],
-    [tr`Date of death`, (p) => isDead(p) && !yearOf(p.death_date)],
+    [tr`Place of residence`, (p) => !isDead(p) && !p.address],
+    [tr`Date of death`, (p) => isDead(p) && exactness(p.death_date) === 0],
+    [tr`Month of death`, (p) => exactness(p.death_date) === 1],
+    [tr`Day of death`, (p) => exactness(p.death_date) === 2],
     [tr`Place of burial`, (p) => isDead(p) && !isBuried(p)],
+    [tr`Coordinates of the grave`, (p) => isDead(p) && !!p.cemetery && !gravePinOf(p)],
+    [tr`Photo of the grave`, (p) => isDead(p) && !p.grave_photo],
   ];
   return lacking
     .map(([name, isLacking]) => ({ name, people: people.filter(isLacking).map(({ id }) => id) }))
