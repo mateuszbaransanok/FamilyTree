@@ -162,7 +162,7 @@ export function renderShell(app) {
     me: () => app.leaving(() => app.showMe()),
   });
   items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
-  fitBar(topBar, ['full', 'icons', 'menu', 'menu-logo'], () => items.hidePopover());
+  fitBar(topBar, ['full', 'icons', 'menu'], () => items.hidePopover());
   // Never settles, because the page is about to go away.
   refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));
   connectSearch($('.find'), {

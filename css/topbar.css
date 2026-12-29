@@ -286,11 +286,6 @@
   color: var(--b);
 }
 
-/* The name goes last, when even the menu under one button leaves too little room for the search. */
-.top[data-fit='menu-logo'] h1 {
-  display: none;
-}
-
 /* ---- Pulling the bar down. js/ui/pull-refresh.js moves the mark ---- */
 .refresh-mark {
   position: absolute;
@@ -322,8 +317,9 @@
     padding: var(--space-2) var(--space-3);
   }
 
+  /* The logo alone leaves more room for the search. */
   .top h1 {
-    font-size: 17px;
+    display: none;
   }
 
   .top .find {
