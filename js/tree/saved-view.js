@@ -23,6 +23,7 @@ export const viewOf = (tree) => ({
 export function drawSavedView(tree, { mode, scope, range, group, scale, anchor }) {
   const isKnown = (id) => tree.ix.byId.has(id);
   tree.showMode(mode);
+  tree.drawnFilter = null; // what follows draws everything
   Object.assign(tree, {
     scope: scope || null,
     range: { from: range.from ?? -Infinity, to: range.to ?? Infinity }, // JSON has no infinity

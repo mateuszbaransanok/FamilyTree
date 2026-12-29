@@ -2,6 +2,7 @@ import { App } from './app/app.js';
 import { connectPageLinks } from './app/info-dialog.js';
 import { connectPreferences } from './app/preferences.js';
 import { connectVisits } from './app/visits.js';
+import { followWindows } from './app/windows.js';
 import { saveLastPlace } from './app/place.js';
 import { changeCount } from './person/commit.js';
 import { $ } from './ui/dom.js';
@@ -16,6 +17,7 @@ const app = new App(root);
 connectPreferences(root, () => app.leaveEdit());
 connectPageLinks();
 connectVisits(app);
+followWindows(app);
 connectFormKeys();
 
 // Errors that nothing else has caught, so that no click fails without a word.

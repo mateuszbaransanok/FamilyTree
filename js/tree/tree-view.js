@@ -19,6 +19,10 @@ const SAME_SHAPE = 0.02;
 
 const isMarking = ({ ctrlKey, metaKey }) => ctrlKey || metaKey;
 
+const isSameRange = (a, b) => a.from === b.from && a.to === b.to;
+const isSameFilter = (a, b) =>
+  String(a.chosen) === String(b.chosen) && a.scope === b.scope && isSameRange(a.range, b.range);
+
 export class TreeView {
   constructor(el, { onPerson, onZoom, onRange, onGroup, marksOf }) {
     Object.assign(this, { el, onPerson, onRange, onGroup, marksOf });
@@ -107,16 +111,22 @@ export class TreeView {
     return { chosen: this.group, scope: this.scope, range: this.range };
   }
 
-  setFilter({ chosen, scope, range: wanted }) {
-    const range = rangeWith(this.ix, chosen, wanted);
-    const isSame =
-      !this.scope &&
-      !(chosen.length && scope) &&
-      String(Object.values(range)) === String(Object.values(this.range));
+  /** `isLater`: a window covers the tree, so it is drawn only by `showFilter`, once the window is closed. */
+  setFilter({ chosen, scope, range }, { isLater = false } = {}) {
+    this.drawnFilter ??= this.filter;
+    this.range = rangeWith(this.ix, chosen, range);
     this.setGroup(chosen);
     this.scope = chosen.length ? scope : null;
-    this.range = range;
-    if (isSame) this.drawSelection();
+    if (!isLater) this.showFilter();
+  }
+
+  /** Draws the filter when it is not the one on the screen. */
+  showFilter() {
+    const { drawnFilter: before, filter: now } = this;
+    this.drawnFilter = null;
+    if (!before || isSameFilter(before, now)) return;
+    const isEveryone = !before.scope && !now.scope && isSameRange(before.range, now.range);
+    if (isEveryone) this.drawSelection();
     else this.renderWhole();
   }
 

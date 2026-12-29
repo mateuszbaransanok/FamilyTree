@@ -4,6 +4,7 @@ import { mapDialog } from '../map/map-dialog.js';
 import { pictureDialog } from '../picture/picture-dialog.js';
 import { statsDialog } from '../stats/stats-dialog.js';
 import { closeWindow } from '../ui/dialog.js';
+import { $ } from '../ui/dom.js';
 import { infoDialog } from './info-dialog.js';
 import { visit } from './visits.js';
 
@@ -13,12 +14,13 @@ export function connectWindows(app) {
   const onPerson = (id) =>
     onStep(() => {
       closeWindow();
+      app.tree.showFilter(); // before moving to the person, while the window tells that it has closed only later
       return app.leaving(() => app.goTo(id));
     });
-  /** The map, the statistics and the picture are about the same people as the tree behind them. */
+  /** The map, the statistics and the picture are about the same people as the tree behind them, which follows once they are closed. */
   const about = () => ({
     filter: app.tree.filter,
-    onFilter: (filter) => app.tree.setFilter(filter),
+    onFilter: (filter) => app.tree.setFilter(filter, { isLater: true }),
     onPerson,
   });
   const windows = {
@@ -29,4 +31,9 @@ export function connectWindows(app) {
   };
   /** Any other name is a tab of the help window. */
   app.showWindow = (name, state) => (windows[name] ? windows[name](state) : onStep(() => infoDialog(name)));
+}
+
+/** The tree waits with a filter chosen in a window until nothing covers it any more. */
+export function followWindows(app) {
+  document.addEventListener('close', () => $('dialog[open]') || app.tree?.showFilter(), true); // it does not bubble
 }
