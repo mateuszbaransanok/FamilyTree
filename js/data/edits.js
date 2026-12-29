@@ -7,29 +7,37 @@ import { createPerson, removePerson, saveCard } from './work-save.js';
 import { Work } from './work.js';
 
 /**
- * `transfer`: moving, copying or removing many people, `create`: a new person without relationships, for the files `files`.
+ * `transfer`: copying or removing many people, `create`: a new person without relationships, for the files `files`.
  * `base` is the person as they were when edited: if someone else has changed the same fields since, we must ask.
- * `out`: files the person should disappear from, `onlyRemove`: nothing else changes, `link`: the person's other entry.
+ * `onlyRemove`: the person disappears from the files `out`, `link`: the person's other entry.
  * Returns the person's ID, or undefined when they are no longer in any file.
  */
-function applyCard(work, { id, card }, force) {
+function applyCard(work, step, force) {
+  const { card } = step;
+  const saved = applyChange(work, step, force);
+  // Copying many people checks this on its own.
+  const placed = card.transfer ? [] : work.created.filter((entry) => entry.source && work.has(entry.id));
+  work.checkRecognised(
+    placed.map((entry) => {
+      const person = work.person(entry.id);
+      return { person, entries: work.entriesOf(person).map((x) => x.id) };
+    }),
+  );
+  return saved;
+}
+
+function applyChange(work, { id, card }, force) {
   if (card.transfer) return transferPeople(work, card.transfer);
   if (card.create) return createPerson(work, card);
-  const { base, out = [], link, onlyRemove, ...changes } = card;
-  if (onlyRemove) return removePerson(work, id, out);
+  if (card.onlyRemove) return removePerson(work, id, card.out);
+  const { base, link, ...changes } = card;
   const now = work.person(id);
   const { patch = {} } = changes;
   const clash = Object.keys(patch).filter((k) => base && now[k] !== base[k] && now[k] !== patch[k]);
   if (clash.length && !force)
     throw appError(tr`Someone has changed the same data in the meantime.`, { clash, now });
   const linked = link ? linkPeople(work, id, link.id, link.data, changes.files) : id;
-  const saved = saveCard(
-    work,
-    linked,
-    changes,
-    out.map((file) => work.fileIndex(file)),
-  );
-  return (out.length && removePerson(work, saved, out)) || saved;
+  return saveCard(work, linked, changes);
 }
 
 /** The first run of a change, on the copy in the browser. */

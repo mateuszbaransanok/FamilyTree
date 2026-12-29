@@ -1,34 +1,40 @@
 // Files know nothing about each other. The same person is recognised by e-mail address, or by first name, birth surname
-// (the current one if missing), date and place of birth. The date needs at least the year, and the second name may be missing.
+// (the current one if missing) and at least the year of birth or of death. The second name may be missing.
+// Whoever that is not enough for may be told by their relatives: see match-family.js.
 import { parseDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
+import { agree, joinByFamily, nameKey, surnameKey } from './match-family.js';
 
-export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'birth_place'];
+export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'birth_place', 'death_date'];
 
-/** The same for a man and a woman: Kowalski and Kowalska. */
-export const surnameKey = (surname) => fold(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
 /** The birth surname when it differs from the usual one: there is no point in repeating it next to the name. */
 export const earlierSurname = (p) =>
   surnameKey(p.birth_name) !== surnameKey(p.last_name) ? p.birth_name : '';
 export const surnameOf = (p) => surnameKey(p.birth_name || p.last_name);
 
-/** What has to be the same. The rest only must not contradict: see detailsAgree. */
+/** What has to be the same, next to a year: see haveSameYear. The rest only must not contradict: see detailsAgree. */
 const identityKey = (p) => {
-  const year = parseDate(p.birth_date)?.slice(0, 4);
-  const parts = [fold(p.first_name).split(' ')[0], surnameOf(p), year];
+  const parts = [nameKey(p.first_name).split(' ')[0], surnameOf(p)];
   return parts.every(Boolean) ? parts.join('|') : '';
 };
-const agree = (a, b, separator) =>
-  !a || !b || a === b || a.startsWith(b + separator) || b.startsWith(a + separator);
+const datesOf = (p, q, field) => [p, q].map((x) => parseDate(x[field]));
+/** The date of death decides only when one of the two has no date of birth. */
+const datesToCompare = (p, q) => {
+  const births = datesOf(p, q, 'birth_date');
+  return births.every(Boolean) ? births : datesOf(p, q, 'death_date');
+};
+const haveSameYear = (p, q) => datesToCompare(p, q).every(Boolean);
 /** Jan agrees with Jan Adam, a year with any day of it, and a town with the same name followed by the county and region. */
 const detailsAgree = (p, q) =>
   agree(fold(p.first_name), fold(q.first_name), ' ') &&
-  agree(parseDate(p.birth_date), parseDate(q.birth_date), '-') &&
-  agree(fold(p.birth_place), fold(q.birth_place), ',');
+  agree(...datesToCompare(p, q), '-') &&
+  agree(nameKey(p.birth_place), nameKey(q.birth_place), ',');
+const isMatch = (p, q) => haveSameYear(p, q) && detailsAgree(p, q);
 
-export const isKnown = (p) => !!identityKey(p);
-export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && detailsAgree(a, b);
+export const isKnown = (p) =>
+  !!identityKey(p) && [p.birth_date, p.death_date].some((date) => parseDate(date));
+export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && isMatch(a, b);
 
 function groupsByEmail(files) {
   const accounts = files.flatMap(({ tree }) =>
@@ -47,33 +53,45 @@ function groupsByIdentity(files) {
   );
   return [...groupBy(entries, (x) => x.key).values()]
     .filter((list) => list.length > 1)
-    .flatMap(splitByDetails);
+    .flatMap(pairsByDetails);
 }
 
-/** Anyone who matches two people who do not match each other (e.g. Jan against Jan Adam and Jan Piotr) is joined with neither. */
-function splitByDetails(list) {
-  const matching = (x) => list.filter((y) => detailsAgree(x, y));
-  const clear = list.filter((x) => matching(x).every((a) => matching(x).every((b) => detailsAgree(a, b))));
-  const groups = [];
-  const done = new Set();
-  for (const x of clear) {
-    if (done.has(x)) continue;
-    const group = clear.filter((y) => detailsAgree(x, y));
-    group.forEach((y) => done.add(y));
-    const single = group.filter((a) => group.filter((b) => b.file === a.file).length === 1);
-    if (single.length > 1) groups.push(single.map((a) => a.id));
-  }
-  return groups;
+/**
+ * Pairs of the same people. Anyone who matches two people who contradict each other (e.g. Jan against Jan Adam and Jan Piotr) is joined
+ * with neither, and nobody is joined with one of two people from the same file.
+ */
+function pairsByDetails(list) {
+  const matches = new Map(list.map((x) => [x, list.filter((y) => y !== x && isMatch(x, y))]));
+  const isClear = (x) => matches.get(x).every((a) => matches.get(x).every((b) => detailsAgree(a, b)));
+  const isOnly = (x, y) =>
+    x.file !== y.file && matches.get(x).filter(({ file }) => file === y.file).length === 1;
+  const clear = list.filter(isClear);
+  return clear.flatMap((x, i) =>
+    clear
+      .slice(i + 1)
+      .filter((y) => matches.get(x).includes(y) && isOnly(x, y) && isOnly(y, x))
+      .map((y) => [x.id, y.id]),
+  );
 }
 
-/** Groups of IDs of the same people, at most one from each file. E-mail is more reliable than personal data, so it goes first. */
-export function matchPeople(files) {
+/** Collects the groups. `join` adds one and returns whether that was possible: a group has at most one entry from each file. */
+function grouping(files) {
   const fileOf = new Map(files.flatMap(({ tree }, i) => tree.people.map((p) => [p.id, i])));
   const groupOf = new Map();
-  for (const ids of [...groupsByEmail(files), ...groupsByIdentity(files)]) {
-    const group = unique(ids.flatMap((id) => groupOf.get(id) || [id]));
-    if (new Set(group.map((id) => fileOf.get(id))).size === group.length)
-      group.forEach((id) => groupOf.set(id, group));
-  }
-  return unique(groupOf.values());
+  const membersOf = (id) => groupOf.get(id) || [id];
+  const join = (ids) => {
+    const group = unique(ids.flatMap(membersOf));
+    if (new Set(group.map((id) => fileOf.get(id))).size < group.length) return false;
+    group.forEach((id) => groupOf.set(id, group));
+    return true;
+  };
+  return { membersOf, join, groups: () => unique(groupOf.values()) };
+}
+
+/** Groups of IDs of the same people, at most one from each file. The most reliable signs go first: e-mail, then personal data and relatives. */
+export function matchPeople(files) {
+  const found = grouping(files);
+  [...groupsByEmail(files), ...groupsByIdentity(files)].forEach(found.join);
+  joinByFamily(files, found);
+  return found.groups();
 }

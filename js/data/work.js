@@ -1,7 +1,7 @@
 // Changes to a copy of freshly read files. Files are referred to by their position on the list.
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { IDENTITY, isKnown, matchPeople } from './match.js';
+import { isKnown, matchPeople } from './match.js';
 import { copyOf, mergeTrees } from './merge.js';
 import { cleanPerson, numberOf, personId } from './tree-format.js';
 
@@ -63,6 +63,10 @@ export class Work {
     return this.merged.canon(id);
   }
 
+  has(id) {
+    return this.merged.byId.has(this.canon(id));
+  }
+
   person(id) {
     const p = this.merged.byId.get(this.canon(id));
     if (!p) throw new Error(tr`This person is no longer in the tree. Someone may have removed them.`);
@@ -82,10 +86,6 @@ export class Work {
     return [...this.merged.accounts].find(([, x]) => x === person)?.[0] || '';
   }
 
-  isRecognizable(id) {
-    return !!this.emailOf(id) || isKnown(this.person(id));
-  }
-
   /** The person's ID in a given file. Anyone missing is added, so that a relationship has someone to point to. */
   localId(i, id) {
     return this.merged.local[i].get(this.canon(id)) || this.place(i, id);
@@ -102,24 +102,38 @@ export class Work {
     return id;
   }
 
-  /**
-   * Writes a person from another file into this one. Without `full` only the data the site recognises them by.
-   * `isAlone`: they are leaving the other files, so nobody has to recognise them there.
-   */
-  place(i, id, { full = false, isAlone = false } = {}) {
+  /** Writes a person from another file into this one. Whether the site will recognise them there is checked once their relatives are there too: see checkRecognised. */
+  place(i, id) {
     const p = this.person(id);
     const email = this.emailOf(id);
-    if (!isAlone && !this.isRecognizable(id))
-      throw new Error(
-        tr`${fullName(p)}: fill in the first name, surname and at least the year of birth, or the e-mail address. Without them the site cannot recognise this person in two files.`,
-      );
-    const identity = Object.fromEntries([...IDENTITY, 'sex'].map((k) => [k, p[k]]));
-    const local = this.create(i, full ? p : identity, p.id);
+    const local = this.create(i, p, p.id);
     const { accounts } = this.edit(i);
     if (email && !accounts.some((a) => a.email === email)) accounts.push({ email, person: local });
     this.same.push([id, local]);
     this.sync();
     return local;
+  }
+
+  /** The entries of a person: [{ i, id }], one for each of their files. */
+  entriesOf({ id, sources }) {
+    return sources.map((i) => ({ i, id: this.merged.local[i].get(id) }));
+  }
+
+  /** `people`: [{ person, entries }] with IDs of the entries. Files keep nothing that would join these, so the data or the relatives have to tell that they are one person. */
+  checkRecognised(people) {
+    const groupOf = new Map(matchPeople(this.files).flatMap((group) => group.map((id) => [id, group])));
+    const lost = people
+      .filter(({ entries: [first, ...others] }) => others.some((id) => !groupOf.get(first)?.includes(id)))
+      .map(({ person }) => person);
+    if (!lost.length) return;
+    const emails = new Set(this.files.flatMap(({ tree }) => tree.accounts.map((a) => this.canon(a.person))));
+    const unknown = lost.filter((p) => !isKnown(p) && !emails.has(this.canon(p.id)));
+    const names = (unknown.length ? unknown : lost).map(fullName).join(', ');
+    throw new Error(
+      unknown.length
+        ? tr`${names}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.`
+        : tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${names}. Untick these people or link their entries first.`,
+    );
   }
 
   patch(i, id, patch) {

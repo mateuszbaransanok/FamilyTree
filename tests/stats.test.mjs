@@ -122,6 +122,8 @@ test('whom to count: ancestors, descendants, both, all relatives', () => {
   assert.deepEqual(ids(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
   assert.deepEqual(ids(['Adam'], 'line'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina']); // with his wife
   assert.deepEqual(ids(['Ola'], 'relatives'), ['Adam', 'Ewa', 'Jan', 'Leon', 'Nina', 'Ola']);
+  assert.deepEqual(ids(['Ola'], 'closest'), ['Ewa', 'Jan', 'Ola'], 'no siblings, as on the card');
+  assert.deepEqual(ids(['Adam'], 'closest'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon']);
   assert.deepEqual(ids(['Ola'], 'family'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina', 'Ola']); // with the wife of Adam
   assert.ok(!ids(['Iga'], 'family').includes('Jan'), 'no family of a partner');
   assert.equal(ids([], 'relatives').length, people.length);

@@ -87,7 +87,6 @@ test('a removed person opens again taken out of its files, and the later changes
   assert.deepEqual([app.ix.parents(me), app.ix.parents(adam)], [[adam, ewa], [jan]]);
 
   app.draft.removeFrom.delete(file);
-  app.draft.saveTo.add(file);
   assert.equal(isDirty(app), false, 'restoring leaves nothing to save');
   await s.saveEdits();
   assert.equal((await s.load()).people.length, 4);

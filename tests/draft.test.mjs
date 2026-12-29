@@ -6,9 +6,7 @@ import {
   createDraft,
   isDirty,
   isLeaving,
-  isTouched,
   removeEverywhere,
-  restoreEverywhere,
   sameDraft,
 } from '../js/person/draft.js';
 import { T, drive } from './helpers/google.js';
@@ -36,22 +34,22 @@ test('every kind of choice in the card counts as a change and is copied for undo
     (key) => (start[key] instanceof Set || start[key] instanceof Map) && !start[key].size,
   );
   assert.ok(choices.length >= 6);
-  assert.deepEqual([isDirty(app), isTouched(start)], [false, false]);
+  assert.deepEqual(isDirty(app), false);
   for (const key of choices) {
     app.draft = copyDraft(start);
     if (app.draft[key] instanceof Map) app.draft[key].set('x', 'y');
     else app.draft[key].add('x');
-    assert.deepEqual([isDirty(app), isTouched(app.draft)], [true, true], key);
+    assert.deepEqual(isDirty(app), true, key);
     assert.ok(!sameDraft(start, app.draft), `${key} is compared`);
     assert.equal(start[key].size, 0, `${key} is copied`);
   }
 });
 
-test('removing a person takes them out of every file, and restoring brings the ticks back', async () => {
+test('removing a person takes them out of every file, and restoring leaves nothing to save', async () => {
   const { app, ids } = await open();
   const { draft, data } = app;
   removeEverywhere(data, draft);
-  assert.deepEqual([[...draft.removeFrom], draft.saveTo.size, isLeaving(data, draft)], [ids, 0, true]);
-  restoreEverywhere(draft);
-  assert.deepEqual([[...draft.saveTo], isDirty(app), isLeaving(data, draft)], [ids, false, false]);
+  assert.deepEqual([[...draft.removeFrom], isLeaving(draft)], [ids, true]);
+  draft.removeFrom.clear();
+  assert.deepEqual([isDirty(app), isLeaving(draft)], [false, false]);
 });

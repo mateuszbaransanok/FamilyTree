@@ -23,7 +23,7 @@
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
 }
 
-.panel :is(.rel, .row) .tools,
+.panel .rel .tools,
 .panel li .pill {
   margin: 0;
 }
@@ -123,8 +123,7 @@
   margin-right: var(--space-2);
 }
 
-.rel .out .chip,
-.row.out .check {
+.rel .out .chip {
   opacity: 0.45;
   filter: grayscale(1);
 }
@@ -267,64 +266,17 @@
   gap: var(--space-2);
 }
 
-.file-group h4 {
-  margin: 0 0 var(--space-1);
-  color: var(--mute);
-  font:
-    600 var(--text-s) / 1.4 Figtree,
-    system-ui,
-    sans-serif;
-}
-
-.file-group h3 {
-  margin-bottom: var(--space-2);
-}
-
-.file-group .hint {
-  margin: var(--space-2) 0 0;
-}
-
-.file-group ul {
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  list-style: none;
-  overflow: hidden;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-2) 0 var(--space-3);
-}
-
-.row + .row {
-  border-top: 1px solid var(--line);
-}
-
-.row .check {
-  flex: 1;
-  padding: var(--space-1) 0;
-  min-width: 0;
-}
-
-.row b {
-  font-weight: 600;
-}
-
-.row:not(.out):has([data-save-to]:not(:checked)) b {
-  color: var(--mute);
-  font-weight: 500;
-}
-
-.file-mark {
+.doubts[open] {
   display: grid;
-  place-items: center;
-  width: 20px;
-  color: var(--mute);
-  flex: none;
+  gap: var(--space-2);
+}
+
+.doubts .chip {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.doubts .hint {
+  margin: 0;
 }
 
 .removal .btn {
@@ -333,11 +285,6 @@
 
 .removal .hint {
   margin: 0 0 var(--space-2);
-}
-
-.panel [data-files] > .chip {
-  width: calc(100% + 2 * var(--space-2));
-  margin: 0 calc(-1 * var(--space-2));
 }
 
 /* The error stays in view although the field to correct may be higher up. */

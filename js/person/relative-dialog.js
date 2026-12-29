@@ -1,4 +1,3 @@
-import { isKnown } from '../data/match.js';
 import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
@@ -10,7 +9,7 @@ import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
-import { blankPerson } from './draft.js';
+import { blankPerson, ownFiles } from './draft.js';
 import { likelyFirst } from './find-people.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
@@ -105,40 +104,33 @@ const partnerKindField = (spouse) =>
     </drop-list></label
   >`;
 
-/** `chosen`: IDs of the files ticked at the start. The relation needs both people in the file, so the `anchor` goes there too. */
-function fileField(app, anchor, chosen) {
-  const canCome = !anchor || isKnown(anchor) || !!app.access.accounts[anchor.id];
-  const aboutAnchor = () =>
-    canCome
-      ? tr`${fullName(anchor)} will be added here too`
-      : tr`Not possible: ${fullName(anchor)} has no year of birth or e-mail address`;
-  const row = ({ id, name, canEdit }, i) => {
-    if (!canEdit) return '';
-    const isAbsent = !!anchor && !anchor.sources.includes(i);
-    const isPossible = canCome || !isAbsent;
-    return html`<li class="row">
+const hasFileChoice = ({ files, hidden }, chosen) =>
+  !!chosen && [...files, ...hidden].filter((file) => file.canEdit).length > 1;
+
+/** Folded, because the usual files are ticked already. `chosen`: their IDs. */
+function fileField({ files, hidden }, chosen) {
+  const row = ({ id, name }, note = '') =>
+    html`<li class="row">
       <label class="check"
         ><input
           type="checkbox"
           name="files"
           value="${id}"
-          data-save-to
-          ${!isPossible && html`disabled`}
-          ${isPossible && chosen.includes(id) && html`checked`}
-        /><span><b>${name}</b>${isAbsent && html`<small>${aboutAnchor()}</small>`}</span></label
+          ${note && html`disabled`}
+          ${chosen.includes(id) && html`checked`}
+        /><span><b>${name}</b>${note && html`<small>${note}</small>`}</span></label
       >
     </li>`;
-  };
-  return html`<div class="file-group">
-    <h3>Save in files</h3>
+  const editable = (list) => list.filter((file) => file.canEdit);
+  return html`<details class="file-choice" data-part="new" ${!chosen.length && html`open`}>
+    <summary>
+      <span>Saved in: <b data-saved-in></b></span>
+    </summary>
     <ul>
-      ${app.data.files.map(row)}
+      ${editable(files).map((file) => row(file))}
+      ${editable(hidden).map((file) => row(file, tr`hidden in the tree, so first show it in “Files”`))}
     </ul>
-    <p class="hint" data-part="new">
-      Without a first name, surname and at least the year of birth, or an e-mail address, the person will be
-      only in the first ticked file.
-    </p>
-  </div>`;
+  </details>`;
 }
 
 function content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state) {
@@ -165,7 +157,8 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
           ${children.length > 0 && childrenField(app.ix, children, areTheirs)}
         </section>`
       }
-      ${files && app.data.files.filter((file) => file.canEdit).length > 1 && fileField(app, anchor, files)}
+      ${hasFileChoice(app.data, files) && fileField(app.data, files)}
+      <p class="hint" data-copied hidden></p>
       <div data-part="new">${personFields(app, state, { relatives, hasAccount: !isMe })}</div>
       <div class="form-end">
         <p class="err" role="alert" hidden></p>
@@ -177,18 +170,23 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
     </form>`;
 }
 
-function readRelative(el, form, { relation, spouse }, mode, { values, newPhotos }) {
+function readRelation(el, form, { relation, spouse }, mode) {
   const inputs = form.elements;
   const isCouple = !!$('[data-couple]:not([hidden])', el);
-  const relative = {
+  return {
     relation,
+    existing: mode === 'old' ? inputs.existing.value : undefined,
     other: inputs.other?.value || null,
     spouse: isCouple && spouse ? spouse.id : null,
     kind: isCouple ? inputs.kind.value : undefined,
     parentKind: inputs.parentKind?.value,
     children: $$('[data-children]:not([hidden]) :checked', el).map((input) => input.value),
   };
-  if (mode === 'old') return { ...relative, existing: inputs.existing.value };
+}
+
+function readRelative(el, form, about, mode, { values, newPhotos }) {
+  const relative = readRelation(el, form, about, mode);
+  if (mode === 'old') return relative;
   const person = readPersonForm(values, { newPhotos });
   return { ...relative, person: { ...person, ...addedPhotos(newPhotos, person) } };
 }
@@ -207,6 +205,43 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   const form = $('form', el);
   const inputs = form.elements;
   let mode = 'new';
+
+  // ---- Files ----
+  const boxes = $$('[name="files"]', el);
+  /** Someone already in the tree needs no choice: a file they share with the anchor will do, or else the one of the anchor. */
+  const chosenFiles = () => {
+    const existing = app.ix.byId.get(inputs.existing.value);
+    if (mode === 'old' && existing) {
+      const own = ownFiles(app.data, anchor);
+      const shared = own.filter((id) => ownFiles(app.data, existing).includes(id));
+      return shared.length ? shared : own.slice(0, 1);
+    }
+    return boxes.length ? boxes.filter((box) => box.checked).map((box) => box.value) : files;
+  };
+  /** A relation needs both people in the file, so everyone it is about goes there too. */
+  const drawFiles = () => {
+    if (!files) return;
+    const chosen = chosenFiles();
+    const nameOf = (id) => app.data.files.find((file) => file.id === id).name;
+    const savedIn = $('[data-saved-in]', el);
+    if (savedIn) savedIn.textContent = chosen.map(nameOf).join(', ') || tr`choose a file`;
+    const {
+      existing,
+      other,
+      spouse: partner,
+      children = [],
+    } = readRelation(el, form, { relation, spouse }, mode);
+    const involved = [anchor?.id, existing, other, partner, ...children]
+      .filter(Boolean)
+      .map((id) => app.ix.byId.get(id));
+    const copied = app.data.files.flatMap(({ id, name }, i) => {
+      const missing = chosen.includes(id) ? involved.filter((p) => !p.sources.includes(i)) : [];
+      return missing.length ? tr`We will also copy to ${name}: ${missing.map(fullName).join(', ')}.` : [];
+    });
+    const note = $('[data-copied]', el);
+    note.hidden = !copied.length || (mode === 'old' && !existing);
+    note.textContent = [...copied, tr`A relation needs everyone in one file.`].join(' ');
+  };
 
   /** The words follow the sex. A step-parent need not be with the other parent, nor be a parent of the siblings. */
   const drawParent = () => {
@@ -243,6 +278,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   const update = () => {
     drawParent();
     fillSurnames();
+    drawFiles();
   };
   const fields = personForm(el, app, state, { isNew: true, parents, onChange: update, onSelect: update });
   const kin = anchor ? relations(app.ix, anchor.id) : new Map();
@@ -253,6 +289,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     onPick: (p) => {
       inputs.existing.value = p?.id || '';
       drawParent();
+      drawFiles();
     },
   });
   onButtons(el, {
@@ -266,6 +303,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
         part.hidden = part.dataset.part !== mode;
       });
       drawParent();
+      drawFiles();
       if (mode === 'old') focusWithMouse(finder);
     },
   });
@@ -276,9 +314,9 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       showError(el, tr`Choose a person from the list.`, finder);
       return;
     }
-    const boxes = $$('[name="files"]', el);
-    const chosen = boxes.length ? boxes.filter((box) => box.checked).map((box) => box.value) : files;
-    if (boxes.length && !chosen.length) {
+    const chosen = chosenFiles();
+    if (chosen && !chosen.length) {
+      $('.file-choice', el).open = true;
       showError(
         el,
         tr`Tick at least one file to save to.`,

@@ -30,7 +30,7 @@ const content = (data, ids, hidden) =>
     </ul>
     <div class="actions">
       <button class="btn" data-share>Share</button>
-      ${canModify(data) && html`<button class="btn" data-modify>Move people</button>`}
+      ${canModify(data) && html`<button class="btn" data-modify>Copy or remove</button>`}
       <button class="btn" data-new>Create a new file</button>
       <button class="btn" data-pick>Add from Drive</button>
     </div>`;
@@ -135,7 +135,7 @@ export function filesDialog(app) {
         create: (name) => during(tr`Creating the file…`, () => store.create(name)),
         onCreated: async (id) => {
           await adding([id]);
-          toast(tr`Created. Add people with “Move people” or while editing a card.`);
+          toast(tr`Created. Add people with “Copy or remove” or while editing a card.`);
         },
       }),
   });

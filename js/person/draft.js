@@ -5,36 +5,18 @@ import { isDead } from '../family/names.js';
 import { pairUp } from './pair-up.js';
 import { relationId, splitRelationId } from './relations.js';
 
-/** Files the person is in, and those they can be added to. */
-export const saveTargets = (data, p) =>
-  data.files
-    .map(({ id, name, canEdit }, index) => ({
-      index,
-      id,
-      name,
-      canEdit,
-      hasPerson: p.sources.includes(index),
-    }))
-    .filter((target) => target.canEdit || target.hasPerson);
+/** IDs of the files with the person that may be edited. Every change of their card goes to all of them. */
+export const ownFiles = (data, p) =>
+  p.sources
+    .map((i) => data.files[i])
+    .filter((file) => file.canEdit)
+    .map((file) => file.id);
 
-const ownFiles = (data, p) =>
-  saveTargets(data, p)
-    .filter((target) => target.canEdit && target.hasPerson)
-    .map((target) => target.id);
+/** The person is to be removed from every file that may be edited. */
+export const isLeaving = (draft) => draft.removeFrom.size > 0;
 
-/** The person is to be removed from every file that can be changed, and added to none. */
-export const isLeaving = (data, draft) =>
-  !draft.saveTo.size && ownFiles(data, draft.base).every((id) => draft.removeFrom.has(id));
-
-export function removeEverywhere(data, draft) {
-  draft.saveTo.clear();
+export const removeEverywhere = (data, draft) =>
   ownFiles(data, draft.base).forEach((id) => draft.removeFrom.add(id));
-}
-
-export function restoreEverywhere(draft) {
-  draft.removeFrom.clear();
-  draft.initialFiles.forEach((id) => draft.saveTo.add(id));
-}
 
 // ---- What a draft is made of ----
 /** Changes in relations. They stay also when the entry is linked with another one or that is undone. */
@@ -53,7 +35,7 @@ const CHOICES = {
   resolved: Set,
   ...RELATION_CHOICES,
 };
-const CHANGING_PARTS = ['values', 'newPhotos', 'saveTo', ...Object.keys(CHOICES)];
+const CHANGING_PARTS = ['values', 'newPhotos', ...Object.keys(CHOICES)];
 
 const noChoices = () => Object.fromEntries(Object.entries(CHOICES).map(([key, Kind]) => [key, new Kind()]));
 const relationChoices = (draft) =>
@@ -75,14 +57,11 @@ function formValues(p, account) {
 
 export function createDraft(app, p, account = app.access.accounts[p.id] || '') {
   const values = formValues(p, account);
-  const defaults = ownFiles(app.data, p);
   return {
     id: p.id,
     base: p,
     initial: { ...values },
     values,
-    initialFiles: new Set(defaults),
-    saveTo: new Set(defaults),
     newPhotos: {},
     ...noChoices(),
   };
@@ -99,9 +78,6 @@ export function draftOf(app, id) {
   if (app.draft?.id !== id) app.draft = createDraft(app, app.ix.byId.get(id));
   return app.draft;
 }
-
-export const newTargets = (app, draft) =>
-  saveTargets(app.data, draft.base).filter((target) => !target.hasPerson && draft.saveTo.has(target.id));
 
 // ---- Copies for undoing ----
 const entriesOf = (value) =>
@@ -131,19 +107,15 @@ export const sameDraft = (a, b) =>
     CHANGING_PARTS.every((key) => sameEntries(a[key], b[key])));
 
 // ---- Whether anything has changed ----
-const isChanged = ({ link, values, initial, newPhotos, ...draft }) =>
-  !!link ||
-  !sameEntries(values, initial) ||
-  Object.keys(newPhotos).length > 0 ||
-  Object.keys(CHOICES).some((key) => draft[key].size > 0);
+export const isChanged = (draft) =>
+  !!draft &&
+  (!!draft.link ||
+    !sameEntries(draft.values, draft.initial) ||
+    Object.keys(draft.newPhotos).length > 0 ||
+    Object.keys(CHOICES).some((key) => draft[key].size > 0));
 
-/** Whether there is something to save. */
-export const isDirty = (app) =>
-  !!app.draft && (isChanged(app.draft) || newTargets(app, app.draft).length > 0);
-
-/** Unlike isDirty, also counts choosing files, which alone gives nothing to save. */
-export const isTouched = (draft) =>
-  !!draft && (isChanged(draft) || !sameEntries(draft.saveTo, draft.initialFiles));
+/** Whether the open card has something to save. */
+export const isDirty = (app) => isChanged(app.draft);
 
 // ---- Relationships in the draft ----
 export const isRemoved = (draft, relation, other) =>
@@ -185,7 +157,6 @@ export function linkedDraft(app, draft, twin) {
   const next = createDraft(app, card, account);
   const changed = Object.entries(before.values).filter(([key, value]) => value !== before.initial[key]);
   Object.assign(next.values, Object.fromEntries(changed));
-  newTargets(app, before).forEach((target) => next.saveTo.add(target.id));
   return {
     ...next,
     newPhotos: before.newPhotos,

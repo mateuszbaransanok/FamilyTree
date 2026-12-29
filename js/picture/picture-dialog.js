@@ -300,7 +300,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     kin.inert = !hasCaptions();
     kin.title = hasCaptions() ? '' : tr`There are no captions on the timeline`;
     put($('.chosen-people', kin), p && personPill(p, 'forget'));
-    $('input', kin).placeholder = p ? tr`Choose someone else` : tr`Choose a person`;
+    $('input', kin).hidden = !!p; // only one person, so there is nothing more to type
   };
   const setKin = (id) => {
     choice.kin = id;

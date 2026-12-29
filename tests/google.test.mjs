@@ -24,7 +24,12 @@ test('Google Drive: creating, saving, listing, attaching and no access', async (
     ],
   );
   await s.open(a);
-  await s.addFirst({ first_name: 'Halina', last_name: 'Jawor', birth_date: '1953-04-18' });
+  await s.addFirst({
+    first_name: 'Halina',
+    last_name: 'Jawor',
+    birth_date: '1953-04-18',
+    birth_place: 'Świdnica',
+  });
   s.add([b]);
   assert.equal((await s.load()).people.length, 7);
   files.get(b).trashed = true;

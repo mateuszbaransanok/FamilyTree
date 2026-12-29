@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chain } from './helpers/google.js';
 import { EditHistory } from '../js/app/edit-history.js';
 import { commitDraft } from '../js/person/commit.js';
-import { copyDraft, draftOf, isTouched } from '../js/person/draft.js';
+import { copyDraft, draftOf, isChanged } from '../js/person/draft.js';
 import { changedPlaces } from '../js/app/show-change.js';
 import { removedSince, withRemoved } from '../js/person/removed-relations.js';
 import { buildIndex } from '../js/family/family-index.js';
@@ -26,7 +26,7 @@ async function editor() {
       {
         steps: [...s.steps],
         files: s.shown,
-        draft: isTouched(app.draft) ? copyDraft(app.draft) : null,
+        draft: isChanged(app.draft) ? copyDraft(app.draft) : null,
         about: [app.draft?.id ?? app.selected],
       },
       action,
@@ -104,10 +104,8 @@ test('typing that changes nothing in the end leaves nothing to undo', async () =
   act(type('address', 'O'), typing);
   act(type('address', address), typing);
   assert.equal(history.past.length, 0);
-  act((draft) => draft.saveTo.clear());
-  assert.equal(history.past.length, 1, 'choosing files is an action too');
   await go(child);
-  assert.equal(history.past.length, 0, 'without other changes it came to nothing');
+  assert.equal(history.past.length, 0);
 });
 
 test('a removed relation stays on the card after moving on, and can be restored there', async () => {

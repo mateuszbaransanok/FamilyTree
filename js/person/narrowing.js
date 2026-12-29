@@ -18,9 +18,9 @@ export const peopleField = (title, hint) =>
   </div>`;
 
 /** `more`: other options, next to the search. */
-export const narrowingFields = (more = '') =>
+export const narrowingFields = (more = '', hint = tr`Narrow down to a person`) =>
   html`<div class="choice">
-    ${peopleField(tr`People`, tr`Narrow down to a person`)}
+    ${peopleField(tr`People`, hint)}
     <div class="option scope"></div>
     <div class="option generations">${generationSlider()}</div>
     ${more}
@@ -67,14 +67,20 @@ export function startingChoice(ix, { chosen, scope, range = ALL }, options) {
   return { ...options, chosen: known, scope: known.length ? scope : null, range };
 }
 
-/** `onFilter` gets every new filter. `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`. */
-export function connectNarrowing(root, ix, choice, { onFilter, onChange, options = {} }) {
+/** `onFilter` gets every new filter. `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`, `firstScope`: whom choosing the first person means. */
+export function connectNarrowing(
+  root,
+  ix,
+  choice,
+  { onFilter = () => {}, onChange, options = {}, firstScope = 'line' },
+) {
   const input = $('.find input', root);
+  const hint = input.placeholder;
   const scope = $('.scope', root);
   const draw = () => {
     const pills = choice.chosen.map((id) => personPill(ix.byId.get(id), 'drop', id));
     put($('.chosen-people', root), html`${pills}${pills.length > 0 && clearButton()}`);
-    input.placeholder = pills.length ? tr`Add a person` : tr`Narrow down to a person`;
+    input.placeholder = pills.length ? ' ' : hint; // not empty: the styles tell by it whether something is typed
     redraw(scope, scopeField(choice));
     drawGenerations();
     for (const drawOption of Object.values(options)) drawOption();
@@ -118,7 +124,7 @@ export function connectNarrowing(root, ix, choice, { onFilter, onChange, options
     ix: () => ix,
     people: () => [...ix.byId.values()].filter(({ id }) => !choice.chosen.includes(id)),
     // Looking for a person here means only their family, so everyone would be a surprise.
-    onPick: (id) => filter([...choice.chosen, id], choice.scope || 'line'),
+    onPick: (id) => filter([...choice.chosen, id], choice.scope || firstScope),
   });
   draw();
 }

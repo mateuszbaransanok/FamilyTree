@@ -257,7 +257,7 @@ export class Store {
     }
   }
 
-  /** Moves, copies or removes people outside edit mode, see `transferPeople`, also in hidden files. After an error with `isPartial`, `finishTransfer` tries again. */
+  /** Copies or removes people outside edit mode, see `transferPeople`, also in hidden files. After an error with `isPartial`, `finishTransfer` tries again. */
   transfer(transfer) {
     return this.withEveryFile(async () => {
       this.edit(undefined, { transfer }, {});

@@ -17,13 +17,13 @@ import { ageWarnings, yearWarnings } from './age-check.js';
 import {
   conflictsOf,
   differOnlyInDetail,
-  fileNames,
   fromFiles,
   missingIn,
   otherValues,
   warningLine,
 } from './conflicts.js';
 import { closeButton, relativeChip } from './entry.js';
+import { filesLine } from './files-section.js';
 import { kindName, sourced } from './labels.js';
 import { RELATIONS, filesWithout, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
 
@@ -167,13 +167,17 @@ function relationSection(app, id, relation) {
 // ---- Footer ----
 function footer(app, p, canEdit) {
   const { data } = app;
-  const lines = [
-    data.files.length > 1 &&
-      `${p.sources.length > 1 ? tr`In files` : tr`From file`}: ${fileNames(data, p.sources)}`,
-    !canEdit &&
-      tr`You can only view this person. Their data can be corrected by someone who may edit the file.`,
-  ].filter(Boolean);
-  return lines.length > 0 && html`<footer>${lines.map((line) => html`<p>${line}</p>`)}</footer>`;
+  const files = filesLine(data, p);
+  if (!files && canEdit) return '';
+  return html`<footer>
+    ${files}
+    ${
+      !canEdit &&
+      html`<p>
+        You can only view this person. Their data can be corrected by someone who may edit the file.
+      </p>`
+    }
+  </footer>`;
 }
 
 /** `count` also includes conflicts in relationships, which are not in `conflicts`. */

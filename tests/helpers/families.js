@@ -76,7 +76,10 @@ const people = [
   P('adam', 'Adam', 'Głóg', 'M', '2000-01-01', ''),
   P('maja', 'Maja', 'Klonowska', 'F', '2008-01-01', ''),
   P('teresa', 'Teresa', 'Klonowska', 'F', '1967-01-01', ''),
-  P('halina', 'Halina', 'Jarzębska', 'F', '1953-04-18', '', { birth_name: 'Jawor' }),
+  P('halina', 'Halina', 'Jarzębska', 'F', '1953-04-18', '', {
+    birth_name: 'Jawor',
+    birth_place: 'Świdnica',
+  }),
   P('paulina', 'Paulina', 'Jarzębska', 'F', '1987-01-01', ''),
   P('robert', 'Robert', 'Jarzębski', 'M', '1971-01-01', ''),
   P('monika', 'Monika', 'Jarzębska', 'F', '1979-01-01', ''),
@@ -168,7 +171,7 @@ const jaworowie = [
   P('j-leszek', 'Leszek', 'Jawor', 'M', '1956-01-01', ''),
   P('j-beata', 'Beata', 'Jawor', 'F', '1960-01-01', ''),
   P('j-marta', 'Marta', 'Jawor', 'F', '1984-01-01', ''),
-  P('j-filip', 'Filip', 'Jawor', 'M', '1988-01-01', ''),
+  P('j-filip', 'Filip', 'Jawor', 'M', '1988-01-01', '', { birth_place: 'Świdnica' }),
 ];
 export const jaworTree = () =>
   file(

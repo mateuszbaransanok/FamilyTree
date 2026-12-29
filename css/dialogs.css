@@ -323,29 +323,43 @@ dialog.progress {
   }
 }
 
-/* ---- Moving people between files ---- */
-.targets li {
-  flex-wrap: wrap;
-  align-items: flex-start;
+/* ---- Copying people between files ---- */
+.transfer:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
 }
 
-.targets li > div:first-of-type {
-  flex: 1 1 150px;
+.transfer section:empty {
+  display: none;
 }
 
-/* The choice and the switch below it share one background. */
-.targets .target-choice {
-  flex: none;
+.transfer .check {
+  flex: 1;
+  min-width: 0;
+}
+
+.transfer .files li {
+  flex-wrap: nowrap;
+}
+
+/* ---- Files chosen beforehand ---- */
+.file-choice {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--soft);
 }
 
-.target-choice .seg {
-  background: none;
+.file-choice summary {
+  justify-content: space-between;
+  font-weight: 400;
 }
 
-.target-choice .switch {
-  padding: 0 calc(var(--space-3) + 3px) var(--space-1); /* in line with the texts above */
+.file-choice ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---- List of changes ---- */

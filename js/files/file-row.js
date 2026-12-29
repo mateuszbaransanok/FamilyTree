@@ -42,7 +42,7 @@ const showButton = (file) =>
   fileButton('eyeOff', tr`Show in the tree again`, file, html`data-show="${file.id}"`);
 
 // ---- Rows ----
-const grip = (file) =>
+export const grip = (file) =>
   html`<button
     class="grip"
     data-grip

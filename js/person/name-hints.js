@@ -1,5 +1,5 @@
 // A field with a name: while typing, it suggests the names already in the family.
-import { surnameKey } from '../data/match.js';
+import { surnameKey } from '../data/match-family.js';
 import { surnameAfter, surnameFor } from '../family/surnames.js';
 import { clean, fold } from '../lib/text.js';
 import { $ } from '../ui/dom.js';

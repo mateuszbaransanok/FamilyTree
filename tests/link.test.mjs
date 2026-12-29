@@ -22,8 +22,6 @@ test('linking aligns the data in the ticked files and leaves no reference behind
   let x = await mk();
   let { s, a, b } = x;
   const same = { first_name: 'Ewa', birth_name: 'Kos', birth_date: '1982-03-04', birth_place: '' };
-  await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, same, [a]), /file “B” keeps different data/);
-  await assert.rejects(link(s, `n2-${a}`, `n1-${b}`, { ...same, birth_date: '' }, [a, b]), /year of birth/);
   assert.equal(await link(s, `n2-${a}`, `n1-${b}`, same, [a, b]), `n2-${a}`);
   await s.open(x.all, { keepOrder: true });
   const d = await s.load();
@@ -93,7 +91,6 @@ test('linking merges two entries of one person in the same file', async () => {
   );
   await s.open(a);
   const id = (n) => `n${n}-${a}`;
-  await assert.rejects(link(s, id(1), id(2), same, []), /Tick the file “A”/);
   await assert.rejects(link(s, id(3), id(2), same, [a]), /an ancestor and a descendant/);
   assert.equal(
     await save(s, id(1), {
@@ -179,7 +176,7 @@ test('linking while editing: differences show below the fields, and saving joins
     last_name: 'Kos',
     birth_name: '',
     birth_date: '1982-03-04',
-    birth_place: '',
+    birth_place: 'Sanok',
   };
   await save(s, ids[0], {
     patch: { ...same, address: 'Krosno' },
@@ -223,8 +220,7 @@ test('copying people to a file: together with relationships, and they stay in th
   await s.open([a, b], { keepOrder: true });
   const was = JSON.stringify((await s.readFile(a)).tree);
   await s.load();
-  await assert.rejects(s.transfer({ ids: [`n4-${a}`], from: [], to: [b] }), /year of birth/);
-  await s.transfer({ ids: [`n2-${a}`, `n3-${a}`], from: [], to: [b] });
+  await s.transfer({ ids: [`n2-${a}`, `n3-${a}`], to: [b], order: [a] });
   await s.open([a, b], { keepOrder: true });
   const d = await s.load();
   assert.deepEqual(

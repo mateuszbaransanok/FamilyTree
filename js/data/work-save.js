@@ -5,7 +5,6 @@ import { numberOf } from './tree-format.js';
 import { setAccount } from './work-account.js';
 import { copyTo } from './work-copy.js';
 import { addRelative, copyRelations, removeRelation, setParentKind, setPartner } from './work-relations.js';
-import { keepFamily } from './work-separate.js';
 
 /** `at`: files with this person to save in, `add`: files to add them to, `skip`: files to leave unchanged. */
 function chooseFiles(work, id, fileIds) {
@@ -26,7 +25,6 @@ function saveAccount(work, id, account, at, skip) {
   setAccount(work, at, id, email, skip);
 }
 
-/** Someone without a year of birth is known to one file only, so the relationship with them goes there. */
 function saveNewRelative(work, id, op, at) {
   const main = at.find((i) => op.existing && work.isIn(i, op.existing)) ?? at[0];
   const added = addRelative(work, main, id, op);
@@ -34,15 +32,10 @@ function saveNewRelative(work, id, op, at) {
   const relatives = [id, op.other, op.spouse, ...(op.children || [])].filter(Boolean);
   for (const i of at) {
     if (i === main) continue;
-    if (!op.existing && work.isRecognizable(added)) copyTo(work, [added], i);
+    if (!op.existing) copyTo(work, [added], i);
     const me = work.canon(added);
     const near = relatives.map((x) => work.canon(x));
-    const fits = (x) => work.isIn(i, x) || work.isRecognizable(x);
-    copyRelations(
-      work,
-      i,
-      (a, b) => ((a === me && near.includes(b)) || (b === me && near.includes(a))) && fits(a) && fits(b),
-    );
+    copyRelations(work, i, (a, b) => (a === me && near.includes(b)) || (b === me && near.includes(a)));
   }
 }
 
@@ -75,17 +68,17 @@ function connectPlaced(work, id, placed, add) {
   }
 }
 
-/** Someone with no relationships. Whom the site could not recognise in two files goes to the first one only. */
+/** Someone with no relationships. */
 export function createPerson(work, { create: person, files }) {
   const [i, ...others] = files.map((file) => work.fileIndex(file)).sort((a, b) => a - b);
   const id = work.create(i, person);
   if (person.account) saveAccount(work, id, person.account, [i], []);
-  if (work.isRecognizable(id)) others.forEach((other) => copyTo(work, [id], other));
+  others.forEach((other) => copyTo(work, [id], other));
   return work.canon(id);
 }
 
-/** Saves the card in `files`, or without them in the file the person lives in. `leaving`: files they will be removed from next. */
-export function saveCard(work, personId, card, leaving = []) {
+/** Saves the card in `files`, or without them in the file the person lives in. */
+export function saveCard(work, personId, card) {
   const { patch = {}, account, ops = [], files } = card;
   const chosen = chooseFiles(work, personId, files);
   const { add, skip } = chosen;
@@ -93,16 +86,13 @@ export function saveCard(work, personId, card, leaving = []) {
   let id = personId;
   if (hasPatch) for (const i of chosen.at) work.patch(i, id, patch);
   for (const i of add) {
-    // Moving, not copying: nobody has to recognise them in the files they are leaving.
-    const isAlone = work.person(id).sources.every((source) => leaving.includes(source));
-    copyTo(work, [id], i, { isAlone });
+    copyTo(work, [id], i);
     id = work.canon(id);
     if (hasPatch) work.patch(i, id, patch);
   }
   const createdBefore = work.created.length;
   const at = [...chosen.at, ...add].sort((a, b) => a - b);
   if (account != null) saveAccount(work, id, account, at, skip);
-  const separated = hasPatch || account != null ? keepFamily(work, id, at, leaving) : undefined;
   saveRelations(work, id, ops, at, skip);
   connectPlaced(
     work,
@@ -110,7 +100,7 @@ export function saveCard(work, personId, card, leaving = []) {
     work.created.slice(createdBefore).filter((entry) => entry.source),
     add,
   );
-  return separated ?? work.canon(id);
+  return work.canon(id);
 }
 
 /** Removes people from one file together with their relationships there. */

@@ -51,9 +51,10 @@ export function editForm(app, draft, conflicts) {
   return html`<form novalidate>
     ${closeButton} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)} ${choice('photo')}
     ${linkSection(app, draft)}
-    <section data-files></section>
     ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
     <div class="relations" data-relations></div>
+    <section data-files></section>
+    <section data-doubts></section>
     <section class="removal" data-removal></section>
     <p class="err" role="alert" hidden></p>
   </form>`;

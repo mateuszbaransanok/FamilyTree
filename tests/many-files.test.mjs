@@ -58,7 +58,7 @@ test('a relationship with a person from another file adds them as an ordinary ro
   assert.deepEqual(
     [tab(mine, 'people')[3].filter(Boolean), tab(mine, 'relationships').at(-1).filter(Boolean)],
     [
-      ['3', 'Ola', 'Kos', '1980-01-01'],
+      ['3', 'Ola', 'Kos', '1980-01-01', 'Sanok'],
       ['1', 'couple', '3', 'partner'],
     ],
   );
@@ -73,13 +73,12 @@ test('a relationship with a person from another file adds them as an ordinary ro
   ({ d, ix } = await load(s));
   assert.deepEqual([d.people.length, ix.partners(`n1-${mine}`)], [3, [ola]]);
   await s.open(all);
-  await assert.rejects(
-    save(s, `n1-${mine}`, {
-      files: [mine],
-      ops: [{ op: 'add', relation: 'partner', existing: await who(s, 'Ewa'), kind: 'partner' }],
-    }),
-    /Ewa Kos: fill in the first name/,
-  );
+  await save(s, `n1-${mine}`, {
+    files: [mine],
+    ops: [{ op: 'add', relation: 'partner', existing: await who(s, 'Ewa'), kind: 'partner' }],
+  });
+  ({ d } = await load(s));
+  assert.deepEqual(d.byId.get(await who(s, 'Ewa')).sources, [0, 2], 'recognised by the child in both files');
 });
 
 test('a relationship with a number from another file goes to the notes and joins nothing', async () => {
@@ -191,8 +190,8 @@ test('editing in several files: a new relative, a relationship, removal and addi
   );
   assert.deepEqual(
     [d.byId.get(id('Bez')).sources, ix.parents(id('Bez')).length],
-    [[0], 2],
-    'a person without a date goes to one file, because in two they would be doubled',
+    [[0, 1], 2],
+    'a person without a date is one person in both files',
   );
   assert.deepEqual([cell(x, mine, 2, 'email'), cell(x, cousin, 1, 'email')], ['adam@x.pl', 'adam@x.pl']);
   for (const f of files) assert.equal(tab(f, 'relationships').filter((r) => r[1] === 'couple').length, 1);

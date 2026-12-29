@@ -104,6 +104,15 @@
   background: none;
 }
 
+/* Without a hint it needs little room, so it seldom takes a line of its own. */
+.choice .find:has(.pill) input {
+  flex-basis: 48px;
+}
+
+.choice .find:has(input[hidden]) {
+  cursor: default;
+}
+
 .choice .dropdown {
   left: 0;
   max-height: min(50dvh, var(--room, 50dvh));

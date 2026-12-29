@@ -66,60 +66,56 @@ function checkRelation(work, a, b) {
     );
 }
 
-function checkSharedFiles(work, shared, chosen) {
-  for (const i of shared) {
-    const { canEdit, name } = work.files[i];
-    if (!canEdit)
-      throw new Error(
-        tr`Both entries are in the file “${name}”, which you can only view. Ask its owner to join them.`,
-      );
-    if (!chosen.includes(i))
-      throw new Error(tr`Tick the file “${name}”, because this person is in it twice.`);
-  }
+function checkEditable(work, shared, rows) {
+  const locked = shared.find((i) => !work.files[i].canEdit);
+  if (locked !== undefined)
+    throw new Error(
+      tr`Both entries are in the file “${work.files[locked].name}”, which you can only view. Ask its owner to join them.`,
+    );
+  if (!rows.some(({ i }) => work.files[i].canEdit)) work.edit(rows[0].i); // says that the file is view-only
 }
 
+/** Files keep nothing about linking, so from now on the data or the relatives have to tell that this is one person. */
 function checkMatch(work, rows, data) {
+  if (rows.length < 2) return;
+  if (matchPeople(work.files).some((group) => rows.every(({ id }) => group.includes(id)))) return;
+  if (!isKnown(data))
+    throw new Error(
+      tr`Enter the first name, surname, and at least the year of birth or death. Without them the site cannot recognise this person.`,
+    );
   const different = rows.find(({ i, id }) => !samePerson(work.copy(i, id), data));
-  if (different)
-    throw new Error(
-      tr`The file “${work.files[different.i].name}” keeps different data, so the entries will not be joined. Tick that file or enter the same data it has.`,
-    );
-  if (!matchPeople(work.files).some((group) => rows.every(({ id }) => group.includes(id))))
-    throw new Error(
-      tr`One of the files has someone else with the same data, so the site cannot tell who is meant. Link those two entries first.`,
-    );
+  throw new Error(
+    different
+      ? tr`The file “${work.files[different.i].name}” keeps different data, so the entries will not be joined. Enter the same data it has.`
+      : tr`One of the files has someone else with the same data, so the site cannot tell who is meant. Link those two entries first.`,
+  );
 }
 
 function identityPatch(copy, data) {
   const patch = {};
-  for (const field of ['first_name', 'birth_date', 'birth_place'])
+  for (const field of ['first_name', data.birth_date ? 'birth_date' : 'death_date', 'birth_place'])
     if (data[field] && !equal(field, copy[field], data[field])) patch[field] = data[field];
   const surnameField = data.birth_name ? 'birth_name' : 'last_name';
   if (surnameOf(copy) !== surnameOf(data) && data[surnameField]) patch[surnameField] = data[surnameField];
   return patch;
 }
 
-/** Links two entries of the same person: merges the rows within one file, and aligns the identifying data (`data`) across files. */
+/** Links two entries of the same person: merges the rows within one file, and aligns the identifying data (`data`) across the files `fileIds`. */
 export function linkPeople(work, firstId, secondId, data, fileIds) {
   const [a, b] = [firstId, secondId].map((id) => work.person(id));
   const chosen = fileIds.map((id) => work.fileIndex(id));
   const shared = a.sources.filter((i) => b.sources.includes(i));
   const sources = unique([...a.sources, ...b.sources]);
   checkRelation(work, a, b);
-  checkSharedFiles(work, shared, chosen);
-  if (sources.length > 1 && !isKnown(data))
-    throw new Error(
-      tr`Enter the first name, surname and at least the year of birth. Without them the site cannot recognise this person.`,
-    );
-
   const rows = sources.map((i) => ({ i, id: (work.copy(i, a.id) || work.copy(i, b.id)).id }));
+  checkEditable(work, shared, rows);
   const pairs = shared.map((i) => [i, work.copy(i, a.id), work.copy(i, b.id)]);
   for (const [i, kept, gone] of pairs) mergeRows(work, i, kept, gone);
   for (const { i, id } of rows) {
     const patch = identityPatch(work.copy(i, id), data);
     if (chosen.includes(i) && Object.keys(patch).length) work.patch(i, id, patch);
   }
-  if (rows.length > 1) checkMatch(work, rows, data);
+  checkMatch(work, rows, data);
   work.same.push(rows.map((row) => row.id));
   work.sync();
   return work.canon(rows[0].id);

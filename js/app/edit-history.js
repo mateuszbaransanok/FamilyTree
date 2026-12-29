@@ -1,5 +1,5 @@
 // Undo and redo in edit mode. Every action is one step back, also inside the open card, whose changes are not on the list to save yet.
-import { copyDraft, isTouched, sameDraft } from '../person/draft.js';
+import { copyDraft, isChanged, sameDraft } from '../person/draft.js';
 
 const isSame = (a, b) =>
   a.steps.length === b.steps.length && a.steps.at(-1) === b.steps.at(-1) && sameDraft(a.draft, b.draft);
@@ -8,7 +8,7 @@ const isSame = (a, b) =>
 export const stateOf = ({ store, draft, selected }) => ({
   steps: [...store.steps],
   files: store.shown,
-  draft: isTouched(draft) ? copyDraft(draft) : null,
+  draft: isChanged(draft) ? copyDraft(draft) : null,
   about: [draft?.id ?? selected].filter(Boolean),
 });
 

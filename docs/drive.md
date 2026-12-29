@@ -71,7 +71,7 @@ The top bar has "Files", "Map", "Statistics", "Picture", search and the avatar. 
 
 ### How the site recognises the same person
 
-What is written about the person decides, compared each time the files are opened. One of the two is enough:
+What is written about the person decides, compared each time the files are opened. One of the two is enough, or a relative who is already recognised (see below). In all other cases these are separate people.
 
 **A. The same e-mail address** (the `email` column). The rest of the data may then differ, and the differences show as conflicts. The address matters more than the data. Two different addresses do not separate a person joined by the data.
 
@@ -79,26 +79,37 @@ What is written about the person decides, compared each time the files are opene
 
 1. first name,
 2. birth surname, or the current one when it is empty,
-3. date of birth, at least the year,
-4. place of birth.
+3. date of birth, at least the year, or the date of death when one of the two has no date of birth.
 
 - The second first name may be missing: "Jan" matches "Jan Piotr", but "Jan Adam" and "Jan Piotr" are different names. Letter case, Polish diacritics and the ending (Kowalska and Kowalski) do not matter.
 - A date may be a year, a year with a month, or a full day. A less exact one matches every more exact one within it: `1943` and `1943-05-12`. The more exact one is shown, and the person gets a warning to make the files the same. Two different days or months are two people.
 - When a year alone matches two people with different days, it is joined with neither.
 - Any other text in a date (e.g. "ca. 1890") is not erased: it is shown as it is, listed in the "Files" dialog as an entry to correct, and joins nobody.
 - The name of a place alone matches the same name with a county or region: `Sanok` and `Sanok, powiat sanocki, podkarpackie`. The more exact one is shown and the difference is a conflict to correct. Two different counties are two people.
-- An empty place of birth contradicts nothing. When other files have two different places, a person without a place is joined with neither.
-- Without a year of birth and an e-mail address a person is joined with nobody.
+- An empty place of birth contradicts nothing, but two different places are two people. When other files have two different places, a person without a place is joined with neither.
+- When both have the same date of birth, different dates of death are a conflict to correct, not two people.
+- Without a year of birth or death, and without an e-mail address, a person is joined only by relatives.
 - Entering, while editing, an address that a person from another file already has joins the two. The confirmation shows it. Within one file an address may belong to one person only.
 - When one file has two people with the same data, the site does not guess and does not join them. They can be joined by hand.
 - **Two copies in one file:** "Link to another entry of this person" in edit mode merges two rows into one. The row from the open card stays, the relationships of both move to it, empty fields are filled in, notes are combined, and for differing data you choose one value. The other row disappears from the sheet (undo: File > Version history). If that gave more than two biological parents, the parents have to be linked first. An ancestor cannot be linked with a descendant, nor the two people of a couple.
-- **Joining despite an error in the data:** the same button. In the search dialog each entry has the file name and the number from the `id` column. After choosing, ordinary editing returns: differences show below the fields, like other conflicts, and the entries join in the tree after leaving the card, and in the sheets only after "Save". The data the site recognises a person by is preselected from the open card and can be changed. No link is left behind. Data from a view-only file has to be accepted as it is.
-- **Separating:** tick one file while editing and change this data in it. The confirmation warns that there will be two people, or that the person will be joined with another. Both keep the family: the parents, partners and children an entry lacks are written to its file, also to one that is not ticked, if it may be edited (`js/data/work-separate.js`). Relatives without a year of birth or an address stay with only one of the two, and the confirmation lists them. A child who already has two biological parents gets the relationship in the file too, but with all the files open the tree shows it with one of the entries only. An entry that joins someone else brings no family along.
+- **Joining despite an error in the data:** the same button. In the search dialog each entry has the file name and the number from the `id` column. After choosing, ordinary editing returns: differences show below the fields, like other conflicts, and the entries join in the tree after leaving the card, and in the sheets only after "Save". The data the site recognises a person by is preselected from the open card and can be changed. Afterwards the data, or the relatives, have to tell that it is one person; when a file that can only be viewed keeps other data, the site says so and links nothing.
+- **Separating:** by correcting the data of one of the two in the sheet of that file. The card writes to every file with the person, so it does not separate. Each of the two then has the data and the family of their own file.
+- **Nothing about joining is kept in the files.** Someone about whom too little is known can be copied only together with a relative who tells who they are (see below). Otherwise the site refuses and says what to fill in.
+
+### Recognising people by their relatives
+
+When the data is not enough, those already recognised lead to the people around them, and these to others further on (`js/data/match-family.js`). Nothing known about the two may contradict: the sex, first name, surname, dates, place of birth, and the biological parents.
+
+- **A parent:** a child has one biological mother and one father, so the mother of the same child is the same person, even without a name ("NN", "nieznana" and "?" count as no name). The other children and partners add up. Without the sex a parent is recognised only when the other parent is the same in both files. An adoptive or foster parent is not recognised in this way.
+- **A partner, a child, or a parent of any kind** needs the same first name, and only one such person on each side.
+- **The same first name and surname alone** join nobody.
+
+The end of the card says why the entries were joined.
 
 ### What happens to the family of joined people
 
 - Children, parents and partners add up: shared ones appear once, the others are added.
-- When a file has both people but not the relationship between them, both cards and the tree show a warning. While editing you keep the relationship, which writes it to the ticked files, or remove it. A file that lacks one of the two people contradicts nothing.
+- When a file has both people but not the relationship between them, both cards and the tree show a warning. While editing you keep the relationship, which writes it to the other files too, or remove it. A file that lacks one of the two people contradicts nothing.
 - There can be two biological parents. If the files have the same parents but with different data, the other pair is skipped until the data is made equal.
 - The kind of relationship comes from the file that stands higher. A different kind in a later file shows on the card as a conflict.
 
@@ -106,12 +117,12 @@ What is written about the person decides, compared each time the files are opene
 
 - Files stay separate. Removing a file from the list changes nothing in the sheets.
 - The order of files matters and the browser remembers it. A new set starts with the file with my account, followed by those I can edit. It does not change the sheets, so everyone can have their own order.
-- A relationship with a person from another sheet adds to mine an ordinary row with their first name, surnames, sex, date and place of birth and e-mail address. That person also gets the relationships they have with others already in my file. It is not possible without a year of birth or an address, because the site would not recognise that person.
+- A relationship with a person from another sheet adds to mine an ordinary row with their first name, surnames, sex, date and place of birth and e-mail address. That person also gets the relationships they have with others already in my file.
 - The card shows which files a person comes from.
 - A shared person: data comes from the file that stands higher, and empty fields are filled in from the next ones. Differences show on the card.
 - The window for adding someone has the same fields as the card, also the photo and the pin of the grave (`js/person/person-fields.js`, `js/person/person-form.js`), and above them what follows from the relationship: its type, the other parent, shared children. A second parent is by default a biological one, of the opposite sex and married to the first.
-- A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree, in the chosen files.
-- A new relative goes by default to the files of the person they are added to, and the window lets one choose others. The relation needs both people, so that person is then added there too. A new person without a year of birth or an address goes to only one of the ticked files.
+- A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree. With several files one has to choose where they will be.
+- A new relative goes by default to the files of the person they are added to. "Saved in" says which ones, and unfolds to choose others. The relation needs both people, so whoever is missing in a file is copied there with all their data, and the window says who. Someone already in the tree needs no choice: a file both people share is used, or else the one of the person they are added to. A file hidden in the tree has to be shown first.
 - A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.
 - Only the chosen files open.
 - Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Choose on Drive" button.
@@ -121,14 +132,16 @@ What is written about the person decides, compared each time the files are opene
 
 - **Editing** is turned on once for the whole tree, with the button in the top right corner. Changes to many people gather in the browser and show in the tree right away, with a pencil on edited people, a plus on new ones and a bin on removed ones. Each change can be undone and redone until the save. "Save" lists the changes person by person (long lists start collapsed, and several changes of one field are one line), reads fresh files, repeats the changes on them and sends each changed file once (`js/data/edits.js`). If someone has changed the same thing in the meantime, the site asks, and a change that can no longer be repeated can be skipped. Copying people and ordering files in the "Files" dialog work outside edit mode.
 - **Accepting a card:** while the card has changes, a tick stands in place of the cross. It adds them to the list to save and leaves the card open, and the cross comes back. Clicking someone else, or pulling the card down on a phone, accepts them too.
-- **Choosing files:** the top of the card lists the files that have the person and, separately, those they can be added to. Each says what will happen in it. At first all those that have the person and may be edited are ticked. Changes to data, relationships and new relatives go to the ticked ones. Ticking a file without the person adds them there. The confirmation says what will be replaced and what will not be visible despite the change.
+- **Where changes go:** to every file with the person that may be edited. The card says which files these are, also when it is only viewed. The confirmation of a save says what will be replaced and what will not be visible despite the change.
 - **A view-only file:** a person who is only in such files cannot be edited. They can be connected with someone from my file, or copied to it in the "Files" dialog.
-- **A conflict** has an amber mark in the tree and next to the field on the card, together with the file name. It is corrected only in edit mode: you click the right value below the field, and saving writes it to the ticked files. A difference with a view-only file stays marked until its owner corrects it.
+- **A conflict** has an amber mark in the tree and next to the field on the card, together with the file name. It is corrected only in edit mode: you click the right value below the field, and saving writes it to every file that may be edited. A difference with a view-only file stays marked until its owner corrects it.
 - **Not a conflict:** an empty field, letter case, and a birth surname in place of the married one when we know the birth surname. Any other difference gives a mark, including a photo, a note and the kind of relationship.
 - **Impossible dates:** when a parent was born in the same year as their child or later, both cards show a warning below the date of birth, also while editing. A step-parent may be younger, so they are left out. A year before 1500 or in the future gets a warning too, for both the birth and the death. The warnings do not block saving.
-- **Moving to another file:** tick the new file and click the bin next to the old one. One save does both.
-- **Moving and copying many people:** "Move people" in the "Files" dialog (`js/data/transfer.js`). The filter chooses the people, as in the other windows, the list below it names them, and you choose for every file: no change, remove or add. Files hidden in the tree are there too. The eye next to a file says whether its people are among those to choose from; at first it is as in the tree, and changing it here does not change the tree. A relationship needs both people in one file, so a chosen person related to someone who does not move is not removed from the old file: they are in both. Someone who cannot be recognised in two files cannot stay, so their relative gets an entry in the new file instead. When neither can be recognised, the relationship is lost, and the site says so before saving. People without a year of birth or an address can be moved to one file, but not copied. The new file is written first, so a save that breaks off leaves someone in two files rather than in none.
-- **Removing:** “Remove person” at the end of the card removes the person from every file that can be changed, and with several files the bin next to a file name removes them from that one. It takes effect after saving. Until then the person stays in the tree, marked with a red bin, and can be opened and restored there or from the card of a relative, also after other changes. Search, the map and the statistics leave them out. As long as a person stays in some file, they are visible.
+- **Copying and removing many people:** "Copy or remove" in the "Files" dialog (`js/files/modify-dialog.js`). The filter chooses the people, as in the other windows, but nobody is chosen until someone picks a person, and the first one picked means only them. The choice does not change the tree. Files hidden in the tree can be changed too, and a switch adds their people to those to choose from. What will change is planned in `js/data/transfer-plan.js`, the same way for the window and for the save (`js/data/transfer.js`).
+  - **Copying:** "From where" lists the files with the chosen people. Its order counts only for this copy: the first file that knows something decides, a more exact value goes before a less exact one, and the next files fill in the rest. "To where" lists only the files that would change. Data that differs there is overwritten, and the question before saving shows the old and the new values. An empty field erases nothing. Relationships are added or change their kind, but none disappears.
+  - **Removing:** a relationship needs both people in one file. Whoever is also in another file, but has relatives here who are not chosen, connects the files, so they stay unless someone unticks them. If they have no data, the relative they are recognised by stays with them. Before saving the site names the people who will disappear and the relationships that will be lost.
+  - **Moving** a branch is copying it with the scope "Branch", and then removing it from the old file. After copying the window opens again with the same people.
+- **Removing:** “Remove person” at the end of the card removes the person from every file that can be changed, and "Copy or remove" from only some of them. It takes effect after saving. Until then the person stays in the tree, marked with a red bin, and can be opened and restored there or from the card of a relative, also after other changes. Search, the map and the statistics leave them out. As long as a person stays in some file, they are visible.
 - **What is missing:** an empty field cannot hide a value from another file. Saving to several files is not a single operation: when it breaks off, the site says where it succeeded. "Try again" reads fresh files and repeats the changes only in the others.
 
 ## Signing in and starting
@@ -145,7 +158,7 @@ What is written about the person decides, compared each time the files are opene
 
 ## Sharing
 
-"Share" in the "Files" dialog gives access to the ticked files by e-mail address (`js/files/share-dialog.js`). Opened from the card of a person, it has their address on the list and the files they are in ticked. The field takes addresses or the name of an open file, which stands for everyone with access to it, each with what they can do there. New people wait on a list of their own above the people with access, each with viewing or editing, until one click sends the invitations. The e-mail has the plain address of the site and the names of the files to choose. Below the people with access are those from the tree who have an address on their card and no access, each with a button that puts them on that list. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
+"Share" in the menu and in the "Files" dialog gives access by e-mail address (`js/files/share-dialog.js`). At first all the files on screen are chosen, and the folded list lets one choose only some. Opened from the card of a person, it has their address on the list and the files they are in ticked. The field takes addresses or the name of an open file, which stands for everyone with access to it, each with what they can do there. New people wait on a list of their own above the people with access, each with viewing or editing, until one click sends the invitations. The e-mail has the plain address of the site and the names of the files to choose. Below the people with access are those from the tree who have an address on their card and no access, each with a button that puts them on that list. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
 
 In files created on the site only the owner can share (`writersCanShare: false`). In older files this is changed in Google: Share > the gear icon.
 

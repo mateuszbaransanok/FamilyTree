@@ -17,7 +17,7 @@ const byKey = (keys, ...names) => keys.flatMap((key) => names.map((name) => `[da
 
 function draftPlaces(draft, earlier) {
   const isSameCard = earlier?.initial === draft.initial;
-  const part = (name, untouched = []) => changedKeys(draft[name], isSameCard ? earlier[name] : untouched);
+  const part = (name) => changedKeys(draft[name], isSameCard ? earlier[name] : []);
   const fields = [
     ...changedKeys(Object.entries(draft.values), Object.entries(isSameCard ? earlier.values : draft.initial)),
     ...changedKeys(Object.entries(draft.newPhotos), Object.entries(isSameCard ? earlier.newPhotos : {})),
@@ -25,12 +25,6 @@ function draftPlaces(draft, earlier) {
   return [
     ...fields.map(inputSelector),
     ...byKey(part('resolved'), 'take'),
-    ...byKey(
-      [...part('saveTo', draft.initialFiles), ...part('removeFrom')],
-      'save-to',
-      'remove-file',
-      'restore-file',
-    ),
     ...(part('removeFrom').length ? ['[data-remove-everywhere]', '[data-restore-everywhere]'] : []),
     ...byKey(
       [...part('removedRelations'), ...part('restoredRelations'), ...part('changedKinds')],

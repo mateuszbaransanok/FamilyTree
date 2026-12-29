@@ -519,8 +519,3 @@ input:is([type='radio'], [type='checkbox']) {
   display: block;
   color: var(--mute);
 }
-
-.people-list .warning {
-  display: flex;
-  color: var(--warn);
-}

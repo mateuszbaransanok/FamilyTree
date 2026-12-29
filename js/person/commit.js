@@ -3,7 +3,7 @@ import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
-import { isDirty } from './draft.js';
+import { isDirty, isLeaving, ownFiles } from './draft.js';
 import { LABELS } from './labels.js';
 import { linkNote, saveNote, savedIn } from './save-notes.js';
 
@@ -18,19 +18,17 @@ function removal(app, draft) {
 function cardChange(app, draft) {
   const { base, link } = draft;
   const { card, lines } = collectChanges(app, draft);
-  if (!draft.saveTo.size) throw appError(tr`Tick at least one file to save to.`, { field: 'files' });
   if (!lines.length) return null;
-  const note = link ? linkNote(app, draft) : saveNote(app, base, card.patch, draft, card.account);
-  return { card, info: { person: base, lines, note, files: savedIn(app.data, base, draft.saveTo) } };
+  const note = link ? linkNote(app, draft) : saveNote(app, base, card.patch, card.files, card.account);
+  return { card, info: { person: base, lines, note, files: savedIn(app.data, card.files) } };
 }
 
 /** The open card as a change to save, or null when there is none. Throws an error with the name of the field (`field`) to correct. */
 export function draftChange(app) {
   const { draft } = app;
   if (!isDirty(app)) return null;
-  // When only the removal is left, the rest of the card no longer matters.
-  const isRemoval = draft.removeFrom.size > 0 && !draft.saveTo.size;
-  return isRemoval ? removal(app, draft) : cardChange(app, draft);
+  // After the removal the rest of the card no longer matters.
+  return isLeaving(draft) ? removal(app, draft) : cardChange(app, draft);
 }
 
 /** Returns true when there was something to add. */
@@ -62,7 +60,8 @@ function placedLines({ store, data, ix }) {
   });
 }
 
-export function commitRelative(app, id, relative, saveTo) {
+/** `files`: IDs of the files to write the relation to, together with everyone it is about. */
+export function commitRelative(app, id, relative, files) {
   const { store, data } = app;
   const anchor = app.ix.byId.get(id);
   const { existing, person } = relative;
@@ -71,11 +70,10 @@ export function commitRelative(app, id, relative, saveTo) {
     person: existing ? anchor : { ...person },
     isNew: !existing,
     lines: existing ? lines : [...newPersonLines(person), ...lines],
-    note: saveNote(app, anchor, {}, { saveTo, removeFrom: new Set() }),
-    files: savedIn(data, anchor, saveTo),
+    files: savedIn(data, files),
     touched: existing ? [id, existing] : [],
   };
-  app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files: [...saveTo] }, info);
+  app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files }, info);
   if (!existing) nameCreated(store, info);
   info.lines.push(...placedLines(app));
 }
@@ -83,14 +81,14 @@ export function commitRelative(app, id, relative, saveTo) {
 /** Writes the account on this card, in every file of theirs that may be edited. */
 export function commitAccount(app, p, account) {
   const { store, data } = app;
-  const saveTo = new Set(p.sources.filter((i) => data.files[i].canEdit).map((i) => data.files[i].id));
+  const files = ownFiles(data, p);
   const info = {
     person: p,
     lines: [{ label: LABELS.account, from: app.access.accounts[p.id] || '', to: account }],
-    note: saveNote(app, p, {}, { saveTo, removeFrom: new Set() }, account),
-    files: savedIn(data, p, saveTo),
+    note: saveNote(app, p, {}, files, account),
+    files: savedIn(data, files),
   };
-  return store.edit(p.id, { base: p, account, files: [...saveTo] }, info);
+  return store.edit(p.id, { base: p, account, files }, info);
 }
 
 export function commitNewPerson({ store, data }, person, files) {
@@ -98,12 +96,7 @@ export function commitNewPerson({ store, data }, person, files) {
     person: { ...person },
     isNew: true,
     lines: newPersonLines(person),
-    files:
-      data.files.length > 1 &&
-      data.files
-        .filter(({ id }) => files.includes(id))
-        .map(({ name }) => name)
-        .join(', '),
+    files: savedIn(data, files),
   };
   const id = store.edit(null, { create: person, files }, info);
   nameCreated(store, info);

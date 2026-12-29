@@ -55,7 +55,7 @@ function kindSelect({ ix }, draft, relation, other) {
   </drop-list>`;
 }
 
-/** A kind of relationship given differently in the files. The one clicked goes to all ticked files. */
+/** A kind of relationship given differently in the files. The one clicked goes to all the files. */
 function kindConflict({ ix, data }, draft, relation, other) {
   const diffs = kindDiffsOf(data, draft.id, relation, other);
   if (!diffs.length) return '';
@@ -83,13 +83,13 @@ function kindConflict({ ix, data }, draft, relation, other) {
   );
 }
 
-/** Only some files have this relationship: write it to the ticked ones too, or remove it. */
+/** Only some files have this relationship: write it to the others too, or remove it. */
 function gapChoice(app, draft, relation, other) {
   const { ix, data } = app;
   const without = filesWithout(data, draft.id, relation, other);
   if (!without.length) return '';
   const key = relationId(relation, other);
-  const toFill = without.filter((file) => draft.saveTo.has(data.files[file].id));
+  const toFill = without.filter((file) => data.files[file].canEdit);
   const canRemove = isRemovable(app, draft, relation, other);
   if (!toFill.length && !canRemove) return warningLine(missingIn(data, without));
   const holders = data.holders.get(relationKey(relation, draft.id, other));

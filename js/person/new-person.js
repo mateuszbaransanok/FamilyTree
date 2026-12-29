@@ -4,10 +4,10 @@ import { relativeDialog } from './relative-dialog.js';
 
 /** Adds someone with no relationships yet. They stand beside the tree until linked with someone. */
 export function newPersonDialog(app) {
-  const first = app.data.files.find((file) => file.canEdit);
+  const editable = app.data.files.filter((file) => file.canEdit);
   relativeDialog(app, {
     title: tr`New person`,
-    files: [first.id],
+    files: editable.length === 1 ? [editable[0].id] : [], // nothing tells which of many
     onDone: async ({ person }, files) => {
       const id = commitNewPerson(app, person, files);
       app.draft = null;

@@ -42,7 +42,6 @@ test('two files are joined through a shared person', async () => {
   assert.deepEqual(
     [h.birth_date, h.birth_place, h.sources, d.differences.filter((x) => x.theirs)],
     ['1953-04-18', 'Świdnica', [0, 1], []],
-    'only the second file knows the place of birth',
   );
   lineage(ix, 'j-edward');
   assert.deepEqual(await raw(s, 'jawor'), jaworTree(), 'the attached file stays untouched');

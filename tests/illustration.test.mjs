@@ -100,3 +100,10 @@ test('limbs side by side fill the trunk from edge to edge, in the order of where
   edges.slice(1).forEach(([left], i) => assert.ok(left <= edges[i][1], 'no gap between them'));
   assert.deepEqual([...sideBySide([limbs[0]], wood)], [['right', { x: 10, half: 100 }]]);
 });
+
+test('a branch is the person, their descendants and the partners of all of them', () => {
+  const wide = bigFamily(300);
+  const of = (scope) => scopeOf(wide, ['p150'], scope);
+  const partners = [...of('descendants')].flatMap((id) => wide.partners(id));
+  assert.deepEqual([...of('branch')].sort(), [...new Set([...of('descendants'), ...partners])].sort());
+});

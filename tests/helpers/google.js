@@ -109,12 +109,12 @@ export const H = (h) => HEAD.people.indexOf(h);
 export const who = async (s, first, last = '') =>
   (await s.load()).people.find((p) => p.first_name === first && p.last_name.includes(last)).id;
 
-/** 'id|First name|Surname|date|sex' and parent>child pairs. */
+/** 'id|First name|Surname|date|sex' and parent>child pairs. Whoever has a date also has a place of birth. */
 export const T = (people, links = '') =>
   cleanTree({
     people: people.map((s) => {
       const [id, first_name, last_name, birth_date = '', sex = ''] = s.split('|');
-      return { id, first_name, last_name, birth_date, sex };
+      return { id, first_name, last_name, birth_date, birth_place: birth_date && 'Sanok', sex };
     }),
     parentChild: links
       .split(' ')

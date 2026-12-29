@@ -31,14 +31,16 @@ const content = (files, ticked) =>
   html`<h2>Share the tree</h2>
     <div data-public hidden></div>
     <form novalidate>
-      <fieldset class="box">
-        <legend>Files</legend>
-        ${files.map((file) => fileCheck(file, ticked.includes(file.id)))}
-      </fieldset>
       <div class="add-person">
         <label for="share-email">Add people</label>
         ${smallSwitch('role', tr`They can`, ROLE_OPTIONS, 'writer')} ${shareField}
       </div>
+      <details class="file-choice">
+        <summary>
+          <span>Files: <b data-shared-files></b></span>
+        </summary>
+        <div>${files.map((file) => fileCheck(file, ticked.includes(file.id)))}</div>
+      </details>
       <section class="access" data-people></section>
       <details name="sharing">
         <summary>Text of the invitation</summary>
@@ -226,7 +228,14 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
     },
   });
   field.addEventListener('input', drawSend);
-  form.onchange = ({ target }) => (target.name === 'file' ? people.update() : drawForm());
+  const drawFiles = () => {
+    $('[data-shared-files]', form).textContent = namesOf(ticked()) || tr`choose a file`;
+  };
+  form.onchange = ({ target }) => {
+    if (target.name !== 'file') return drawForm();
+    drawFiles();
+    return people.update();
+  };
   form.onkeydown = (event) => {
     const isTyping = event.target.matches('input:not([type=radio], [type=checkbox])');
     if (event.key !== 'Enter' || event.isComposing || !isTyping) return;
@@ -270,6 +279,8 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
       });
     },
   });
+  drawFiles();
+  $('.file-choice', form).open = !ticked().length;
   drawForm();
   await refresh();
   if (email) people.add([email], newRole.value);

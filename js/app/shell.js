@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { shareDialog } from '../files/share-dialog.js';
 import { tr } from '../i18n/i18n.js';
 import { loadLeaflet } from '../map/leaflet.js';
 import { connectSearch, searchField } from '../person/search.js';
@@ -44,7 +45,8 @@ const topbar = () =>
       <div class="menu-items" id="menu-items" popover>
         <button class="me" data-me></button>
         <div class="windows">${windowButtons()}</div>
-        ${preferenceButtons()} ${widthButton()} ${menuButton('help', 'help', tr`Help`)}
+        ${menuButton('share', 'people', tr`Share`)} ${preferenceButtons()} ${widthButton()}
+        ${menuButton('help', 'help', tr`Help`)}
         <hr />
         ${menuButton('out', 'out', tr`Sign out`)}
       </div>
@@ -150,6 +152,7 @@ export function renderShell(app) {
     ...Object.fromEntries(
       ['files', 'map', 'stats', 'picture', 'help'].map((name) => [name, () => app.showWindow(name)]),
     ),
+    share: () => shareDialog(app),
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });

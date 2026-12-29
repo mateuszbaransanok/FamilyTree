@@ -11,7 +11,7 @@ import { load } from './helpers/fake-files.js';
 import { H, who, chain, readOnly, cell } from './helpers/google.js';
 import { remove, save } from './helpers/save.js';
 
-test('changing identifying data in one file separates the person, and the same data joins them again', async () => {
+test('changing the data in one file separates the person, and the same data joins them again', async () => {
   const x = await chain();
   const { s, mine, cousin } = x;
   const adam = `n2-${mine}`;
@@ -20,38 +20,31 @@ test('changing identifying data in one file separates the person, and the same d
     const d = await s.load();
     return d.people.filter((p) => p.first_name === 'Adam').map((p) => p.sources);
   };
-  const before = await s.load();
-  const note = (to) =>
-    saveNote(
-      { data: before },
-      before.byId.get(adam),
-      { birth_place: 'Sanok', birth_date: '1951-01-01' },
-      { saveTo: new Set(to), removeFrom: new Set() },
-    ).toString();
-  assert.ok(
-    /two separate people/.test(note([cousin])) && !/two separate people/.test(note([mine, cousin])),
-    'the confirmation warns about the separation',
-  );
+  await s.load();
   await save(s, adam, { patch: { birth_date: '1951-01-01' }, files: [cousin] });
   assert.deepEqual(
     [await adams(), cell(x, mine, 2, 'birth_date'), cell(x, cousin, 1, 'birth_date')],
     [[[0], [1]], '1950-01-01', '1951-01-01'],
   );
-  const d = await s.load();
+  const { d, ix } = await load(s);
   const other = d.people.find((p) => p.birth_date === '1951-01-01');
-  assert.match(
-    saveNote(
-      { data: d },
-      other,
-      { birth_date: '1950-01-01' },
-      { saveTo: new Set([cousin]), removeFrom: new Set() },
-    ).toString(),
-    /joined with the person.*Mine/s,
+  assert.deepEqual(
+    [ix.children(adam), ix.children(other.id).map((id) => d.byId.get(id).first_name)],
+    [[`n1-${mine}`], ['Ola']],
+    'each keeps the family of their own file',
   );
   await save(s, other.id, { patch: { birth_date: '1950-01-01' }, files: [cousin] });
   assert.deepEqual(await adams(), [[0, 1]]);
-  await save(s, adam, { patch: { birth_place: 'Sanok' }, files: [mine] });
-  assert.deepEqual(await adams(), [[0, 1]], 'adding a place in one file does not separate');
+});
+
+test('the confirmation says whom the new data will join', async () => {
+  const x = await chain();
+  const { s, mine } = x;
+  const data = await s.load();
+  const ja = data.byId.get(`n1-${mine}`);
+  const patch = { first_name: 'Ola', last_name: 'Kos', birth_date: '1980-01-01' };
+  assert.match(saveNote({ data }, ja, patch, [mine]).toString(), /joined with the person.*Cousin/s);
+  assert.equal(saveNote({ data }, ja, { bio: 'x' }, [mine]).toString().trim(), '');
 });
 
 test('a person only in a view-only file cannot be changed, but a relative from there can be connected', async () => {
@@ -102,31 +95,18 @@ test('removal from one file leaves the person in the other, and from both remove
   assert.ok(!(await y.s.load()).people.some((p) => p.first_name === 'Adam'));
 });
 
-test('one save of a card moves a person: adds to one file and removes from the other', async () => {
-  const x = await chain();
-  const { s, mine, cousin } = x;
-  const me = `n1-${mine}`;
-  const now = await save(s, me, { patch: { bio: 'x' }, files: [cousin], out: [mine] });
-  await s.open(x.all);
-  const { d, ix } = await load(s);
-  const p = d.byId.get(d.canon(now));
-  assert.equal(p.first_name, 'Ja');
-  assert.deepEqual(
-    [
-      p.sources.map((i) => d.files[i].id),
-      p.bio,
-      ix.parents(p.id).length,
-      cell(x, mine, 1, 'first_name'),
-      d.files.flatMap((f) => f.issues),
-    ],
-    [[cousin], 'x', 1, '', []],
-  );
-});
-
 test('removing the middle entry does not break the others apart', async () => {
   const x = await chain();
   const { s, mine, cousin, wife, tab } = x;
-  tab(mine, 'people').push(['3', '', 'Ola', 'Kos', '', '', '1980-01-01']);
+  tab(mine, 'people').push(
+    Object.assign(Array(H('birth_place')).fill(''), {
+      0: '3',
+      2: 'Ola',
+      3: 'Kos',
+      6: '1980-01-01',
+      [H('birth_place')]: 'Sanok',
+    }),
+  );
   await s.open(x.all);
   await remove(s, await who(s, 'Ola'), [cousin]);
   await s.open(x.all);
@@ -247,7 +227,7 @@ test('a second parent becomes a couple with the first one, in every ticked file'
   assert.equal(d.holders.get(pairKey(first, jan)).length, 2);
 });
 
-test('a new person goes to the chosen files, and without data only to the first one', async () => {
+test('a new person goes to the chosen files, and to many only when the site can recognise them there', async () => {
   const { s, mine, cousin, wife, all } = await chain();
   await s.open(all);
   await s.load();
@@ -256,8 +236,9 @@ test('a new person goes to the chosen files, and without data only to the first 
     return d.people.find((p) => p.first_name === name).sources.map((i) => d.files[i].id);
   };
   const add = (person, files) => s.edit(null, { create: person, files }, { person: {} });
-  add({ first_name: 'Iga', last_name: 'Nowa', birth_date: '1990' }, [mine, wife]);
-  add({ first_name: 'Bez' }, [mine, wife]);
+  add({ first_name: 'Iga', last_name: 'Nowa', birth_date: '1990', birth_place: 'Sanok' }, [mine, wife]);
+  assert.throws(() => add({ first_name: 'Bez' }, [mine, wife]), /^Error: Bez: too little is known/);
+  add({ first_name: 'Bez' }, [mine]);
   await s.saveEdits();
   assert.deepEqual([await filesOf('Iga'), await filesOf('Bez')], [[mine, wife], [mine]]);
 
@@ -271,7 +252,12 @@ test('parents written into another file with their new child come there as a cou
   const { s, cousin, wife, all } = await chain();
   await s.open(all);
   await s.load();
-  const person = (first_name) => ({ first_name, last_name: 'Nowy', birth_date: '1960' });
+  const person = (first_name) => ({
+    first_name,
+    last_name: 'Nowy',
+    birth_date: '1960',
+    birth_place: 'Sanok',
+  });
   s.edit(null, { create: person('Leon'), files: [wife] }, { person: {} });
   await s.saveEdits();
   const leon = await who(s, 'Leon');

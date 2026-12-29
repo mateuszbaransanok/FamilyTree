@@ -4,6 +4,7 @@ import { walker } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
 import { ALL, isWithin, onlyPeople, rangeOnScale } from '../tree/generations.js';
 import { generationsOf } from '../tree/lineage-cards.js';
+import { RELATIONS, relatives } from './relations.js';
 
 const withAncestors = (ix, id) => [id, ...ix.ancestors(id)];
 const withDescendants = (ix, id) => [id, ...ix.descendants(id)];
@@ -16,11 +17,23 @@ const SCOPES = {
     about: tr`The chosen people alone, without relatives`,
     of: (_, id) => [id],
   },
+  closest: {
+    icon: 'home',
+    name: tr`Closest`,
+    about: tr`Children, partners and parents, as on the card`,
+    of: closestOf,
+  },
   line: {
     icon: 'line',
     name: tr`Line`,
     about: tr`Ancestors and descendants, with their partners`,
     of: lineOf,
+  },
+  branch: {
+    icon: 'branch',
+    name: tr`Branch`,
+    about: tr`Descendants with their partners`,
+    of: branchOf,
   },
   descendants: {
     icon: 'descendants',
@@ -59,8 +72,17 @@ export const scopeFrom = (key) => (key === EVERYONE ? null : key);
 
 const withPartners = (ix, ids) => [...ids, ...ids.flatMap((id) => ix.partners(id))];
 
+/** The people on the card of this person. */
+function closestOf(ix, id) {
+  return [id, ...Object.keys(RELATIONS).flatMap((relation) => relatives(ix, id, relation))];
+}
+
+function branchOf(ix, id) {
+  return withPartners(ix, withDescendants(ix, id));
+}
+
 function lineOf(ix, id) {
-  return [...ix.ancestors(id), ...withPartners(ix, withDescendants(ix, id))];
+  return [...ix.ancestors(id), ...branchOf(ix, id)];
 }
 
 function relativesOf(ix, id) {

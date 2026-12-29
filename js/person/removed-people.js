@@ -60,9 +60,6 @@ export const removedRelatives = ({ removed = new Map() }, id, relation) =>
 /** The card as it was when the person was removed: taken out of the same files. */
 export function removalDraft(app, id, files) {
   const draft = createDraft(app, app.ix.byId.get(id));
-  for (const file of files) {
-    draft.removeFrom.add(file);
-    draft.saveTo.delete(file);
-  }
+  files.forEach((file) => draft.removeFrom.add(file));
   return draft;
 }

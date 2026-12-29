@@ -1,7 +1,7 @@
-// Moving and copying people between the files on the list, also those hidden in the tree, and removing them.
-import { earlierSurname, isKnown } from '../data/match.js';
-import { stuckMessage } from '../data/transfer.js';
-import { byName, fullName, knownName } from '../family/names.js';
+// Copying people between the files on the list, also those hidden in the tree, and removing them.
+import { earlierSurname } from '../data/match.js';
+import { isCopying, planCopy, planRemoval } from '../data/transfer-plan.js';
+import { byName, knownName, nameWithYears } from '../family/names.js';
 import { buildIndex } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
@@ -11,150 +11,64 @@ import { connectNarrowing, narrowingFields, startingChoice } from '../person/nar
 import { confirmFinishing } from '../person/save.js';
 import { peopleIn } from '../person/scope.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, $$, html, onButtons, put } from '../ui/dom.js';
+import { $, $$, html, put } from '../ui/dom.js';
 import { busy, showError, toast } from '../ui/feedback.js';
 import { smallSwitch } from '../ui/form.js';
-import { iconButton } from '../ui/icon-button.js';
 import { during } from '../ui/progress.js';
+import { sortable } from '../ui/sortable.js';
+import { grip } from './file-row.js';
 import { peopleList } from './people-list.js';
-import { decide, isChanged, sensibleActions } from './transfer-effects.js';
+import { aboutCopy, copySummary, inOneLine, namesOf, removalSummary } from './transfer-summary.js';
 
-const ACTIONS = [
-  ['', tr`No change`],
-  ['from', tr`Remove from here`],
-  ['to', tr`Add here`],
-];
+const ACTIONS = { copy: tr`Copy`, remove: tr`Remove` };
 
-const fileChoice = (file, i) =>
-  html`<li data-target="${i}">
-    <span data-eye-of="${i}"></span>
-    <div><b>${file.name}</b><small data-here></small></div>
-    ${
-      file.canEdit
-        ? html`<div class="target-choice">
-            ${smallSwitch(`file ${i}`, file.name, ACTIONS, '')}
-            <label class="switch small" data-keep hidden
-              ><input type="checkbox" name="keep" checked />Keep relations</label
-            >
-          </div>`
-        : html`<span class="muted">view only</span>`
-    }
-  </li>`;
-
-/** Whether the people of this file are among those to choose from. */
-const eye = (file, i, isOn, isOnly) => {
-  const title = isOn ? tr`Leave out the people of this file` : tr`Choose also from the people of this file`;
-  return iconButton(
-    isOn ? 'eye' : 'eyeOff',
-    isOnly ? tr`At least one file has to be visible` : title,
-    html`data-eye="${i}" aria-pressed="${String(isOn)}" ${isOnly && html`disabled`}`,
-    { label: `${title}: ${file.name}` },
-  );
-};
-
-const content = (data) =>
-  html`<h2>Move, copy or remove people</h2>
-    ${narrowingFields()}
+const content = (hasHidden) =>
+  html`<h2>Copy or remove people</h2>
+    ${narrowingFields('', tr`Choose a person`)}
     <form>
+      ${
+        hasHidden &&
+        html`<label class="switch"
+          ><input type="checkbox" name="hidden" />Also people from the files hidden in the tree</label
+        >`
+      }
       <div data-people></div>
-      <h3>Files</h3>
-      <p class="hint">
-        The eye says whose people you choose from. People can also be added to a file with the eye off.
-      </p>
-      <ul class="list targets">
-        ${data.files.map(fileChoice)}
-      </ul>
+      ${smallSwitch('action', tr`What to do`, Object.entries(ACTIONS), 'copy')}
+      <div class="transfer" data-files></div>
       <p class="err" role="alert" hidden></p>
       <div class="actions">
         <button type="button" class="btn" data-close>Cancel</button>
-        <button class="btn primary" data-go disabled>Save</button>
+        <button class="btn primary" data-go disabled></button>
       </div>
     </form>`;
 
-const listOf = (people, data, access) =>
+const listOf = (people, data) =>
   peopleList([...people].sort(byName), {
     noteOf: (p) =>
       [earlierSurname(p) && knownName(p) && tr`born ${p.birth_name}`, fileNames(data, p.sources)]
         .filter(Boolean)
         .join(' · '),
-    warningOf: (p) =>
-      !isKnown(p) && !access.accounts[p.id] && tr`Incomplete data: can be moved, but not copied`,
   });
 
-/** Always in the same order: how many people before and after, then what makes the difference. */
-function aboutFile(effect) {
-  const { ticked, added, relatives, updated, related, removed, stay, kept, lost } = effect;
-  const [before, after] = [stay + removed, stay + added];
-  return [
-    before === after ? tr`people: ${before}` : tr`people: ${before} → ${after}`,
-    !isChanged(effect) && ticked > 0 && tr`chosen: ${ticked}`,
-    added > 0 && tr`added: ${added}`,
-    relatives > 0 && tr`relatives among them: ${relatives}`,
-    updated > 0 && tr`updated: ${updated}`,
-    related > 0 && tr`added relations: ${related}`,
-    removed > 0 && tr`removed: ${removed}`,
-    kept > 0 && tr`staying because of relations: ${kept}`,
-    lost > 0 && tr`relations to be lost: ${lost}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
+// ---- Files ----
+const checkRow = (name, value, title, about, { checked = false, disabled = false } = {}) =>
+  html`<li>
+    <label class="check"
+      ><input
+        type="checkbox"
+        name="${name}"
+        value="${value}"
+        ${checked && html`checked`}
+        ${disabled && html`disabled`}
+      /><span><b>${title}</b><small>${about}</small></span></label
+    >
+  </li>`;
 
-function summary(data, changes, { keep, bring, lost, gone }) {
-  const name = (id) => fullName(data.byId.get(id));
-  const names = (ids) => [...ids].map(name).join(', ');
-  const staying = new Set([...keep.values()].flatMap((ids) => [...ids]));
-  const pairsOf = (list) => list.map(({ pair }) => pair.map(name).join(' – ')).join(', ');
-  const incomplete = lost.filter(({ isIncomplete }) => isIncomplete);
-  const others = lost.filter(({ isIncomplete }) => !isIncomplete);
-  return html`<ul class="plain">
-      ${changes.map((change) => html`<li><b>${change.file.name}</b>: ${aboutFile(change)}</li>`)}
-    </ul>
-    ${
-      changes.some(({ updated }) => updated) &&
-      html`<p>
-        An update fills in the data missing in the file. Where the files differ, it changes nothing.
-      </p>`
-    }
-    ${bring.size > 0 && html`<p>Will also be in the new file, because their relative with incomplete data moves there: ${names(bring)}.</p>`}
-    ${
-      staying.size > 0 &&
-      html`<p>
-        Will be in the new file and also stay in the old one, because they have relations with people who do
-        not move: ${names(staying)}.
-      </p>`
-    }
-    ${
-      incomplete.length > 0 &&
-      html`<p class="warn">
-        <span
-          >These relations will be lost, because both people have incomplete data: ${pairsOf(incomplete)}. To
-          keep them, move both people or fill in the year of birth of one of them.</span
-        >
-      </p>`
-    }
-    ${
-      gone.size > 0 &&
-      html`<p class="warn">
-        <span>Will disappear from the tree together with their relations: ${names(gone)}.</span>
-      </p>`
-    }
-    ${
-      others.length > 0 &&
-      html`<p class="warn"><span>These relations will be lost: ${pairsOf(others)}.</span></p>`
-    }
-    <p class="muted">You can restore the previous version in the sheet: File > Version history.</p>`;
-}
-
-function wordsFor(changes, to) {
-  if (!to.length)
-    return { title: tr`Remove people?`, action: tr`Remove`, done: tr`People removed.`, kind: 'danger' };
-  if (changes.some(({ removed }) => removed))
-    return { title: tr`Move people?`, action: tr`Move`, done: tr`People moved.` };
-  return changes.some(({ added }) => added)
-    ? { title: tr`Copy people?`, action: tr`Copy`, done: tr`People copied.` }
-    : { title: tr`Update people?`, action: tr`Update`, done: tr`People updated.` };
-}
+const sourceRow = (file, count, isOnly) =>
+  html`<li data-file="${file.id}">
+    ${!isOnly && grip(file)}
+    <div><b>${file.name}</b><small>${tr`chosen: ${count}`}</small></div>
+  </li>`;
 
 /** Returns false when saving broke off and the user does not want to finish it. */
 async function save(store, run) {
@@ -177,133 +91,262 @@ function idIn(tree, every, id) {
     .find((other) => tree.byId.has(other));
 }
 
-/**
- * The filter and the files to choose people from are at first those of the tree. While the files stay the same, the tree follows the filter once the windows are closed.
- * `onDone` runs after every save.
- */
-export function modifyDialog({ store, tree }, onDone) {
-  const isInTree = ({ id }) => !store.hidden.has(id);
-  const data = store.describeOnly(store.ids);
-  const { access } = data;
-  const eyes = data.files.map(isInTree);
-  const el = dialog(content(data), { className: 'wide' });
-  const form = $('form', el);
-  const rows = $$('[data-target]', form);
-  const filesTo = (action) =>
-    rows.flatMap((row, i) => (row.querySelector('.seg :checked')?.value === action ? [i] : []));
-  const wantsRelations = rows.map(() => true);
-  const choice = (ids) =>
-    decide(data, ids, { from: filesTo('from'), to: filesTo('to') }, (i) => wantsRelations[i]);
-  /** The switch shows only by the files where it can be used and makes a difference. */
-  const drawKeeping = ({ tied, canKeep, keeping }) =>
-    rows.forEach((row, i) => {
-      const line = $('[data-keep]', row);
-      if (!line) return; // a view-only file
-      line.hidden = !tied.has(i) || !canKeep.includes(i);
-      $('input', line).checked = keeping.includes(i);
-    });
+/** Whom to start with. Not everyone, although the tree may show everyone around the marked people: here that would copy the whole family. */
+const startingFilter = ({ filter }) => ({ ...filter, scope: filter.scope ?? 'chosen' });
 
-  const wanted = rows.map(() => ''); // the last choices by hand
-  /** A choice that makes no sense now goes back to “No change”, and returns when it does again. */
-  const allow = (action, able) =>
-    rows.forEach((row, i) => {
-      const option = $(`[value="${action}"]`, row);
-      if (!option) return; // a view-only file
-      option.disabled = !able[i][action];
-      if (wanted[i] === action) $(`[value="${option.disabled ? '' : action}"]`, row).checked = true;
-    });
-  const draw = (ids) => {
-    const able = sensibleActions(data, ids);
-    allow('from', able);
-    allow('to', able);
-    const now = choice(ids);
-    drawKeeping(now);
-    now.effects.forEach((effect, i) => {
-      const isHidden = !isInTree(effect.file);
-      $('[data-here]', rows[i]).textContent = [isHidden && tr`hidden in the tree`, aboutFile(effect)]
-        .filter(Boolean)
-        .join(' · ');
-    });
-    $('[data-go]', form).disabled = !now.effects.some(isChanged);
+/**
+ * The people to choose from are at first those of the tree, and so are the marked people. The tree does not follow this choice.
+ * `onDone` runs after every save. `start`: the choice from before copying, to go on with: after it one often removes the same people.
+ */
+export function modifyDialog(app, onDone, start = null) {
+  const { store, tree } = app;
+  const data = store.describeOnly(store.ids);
+  const isHidden = ({ id }) => store.hidden.has(id);
+  const el = dialog(content(data.files.some(isHidden)), { className: 'wide' });
+  const form = $('form', el);
+  const withHidden = form.elements.hidden;
+  if (withHidden) withHidden.checked = !!start?.withHidden;
+  const action = () => form.elements.action.value;
+
+  /** Files as positions on the list. `order`: where the data comes from, `apart`: who does not stay although they connect the files. */
+  const choice = {
+    order: start?.order ?? data.files.map((_, i) => i),
+    to: new Set(),
+    from: new Set(),
+    apart: new Set(),
   };
-  let part; // the tree of the files with the eye on
-  let ix;
+  let ids = [];
   let narrowing;
-  const chosen = () => {
-    const covered = new Set([...peopleIn(ix, narrowing)].map((id) => data.canon(id)));
-    return data.people.map(({ id }) => id).filter((id) => covered.has(id));
-  };
-  const drawEyes = () =>
-    data.files.forEach((file, i) => {
-      const isOnly = eyes[i] && eyes.filter(Boolean).length === 1;
-      put($(`[data-eye-of="${i}"]`, form), eye(file, i, eyes[i], isOnly));
+
+  const isChosenIn = (i) => ids.some((id) => data.byId.get(id).sources.includes(i));
+  const countIn = (i) => ids.filter((id) => data.byId.get(id).sources.includes(i)).length;
+  const sources = () =>
+    choice.order.filter((i) => isChosenIn(i) && (withHidden?.checked || !isHidden(data.files[i])));
+  const notesOf = (file) => [isHidden(file) && tr`hidden in the tree`, !file.canEdit && tr`view only`];
+
+  // ---- Copying ----
+  /** Only the files that would change: [{ i, plan }]. */
+  const copies = () =>
+    data.files.flatMap((file, i) => {
+      if (!file.canEdit || !ids.length) return [];
+      const plan = planCopy(data, ids, sources(), i);
+      return isCopying(plan) ? [{ i, plan }] : [];
     });
-  /** Everything above the files again, for the people of the files with the eye on. */
+  const drawTargets = () => {
+    const possible = copies();
+    put(
+      $('[data-to]', form),
+      possible.length
+        ? possible.map(({ i, plan }) =>
+            checkRow('to', i, data.files[i].name, inOneLine(...notesOf(data.files[i]), aboutCopy(plan)), {
+              checked: choice.to.has(i),
+            }),
+          )
+        : html`<li class="muted">The other files already have the same.</li>`,
+    );
+    drawButton(possible.some(({ i }) => choice.to.has(i)));
+  };
+  const drawCopying = () => {
+    const from = sources();
+    put(
+      $('[data-files]', form),
+      html`<section>
+          <h3>From where</h3>
+          ${
+            from.length > 1 &&
+            html`<p class="hint">
+              The first file that knows something decides, and the next ones fill in the rest. Drag to change
+              the order.
+            </p>`
+          }
+          <ul class="list files" data-from>
+            ${from.map((i) => sourceRow(data.files[i], countIn(i), from.length === 1))}
+          </ul>
+        </section>
+        <section>
+          <h3>To where</h3>
+          <ul class="list" data-to></ul>
+        </section>`,
+    );
+    const list = $('[data-from]', form);
+    sortable(list, () => {
+      const moved = $$('[data-file]', list).map((row) =>
+        data.files.findIndex(({ id }) => id === row.dataset.file),
+      );
+      const places = choice.order.flatMap((i, at) => (moved.includes(i) ? [at] : []));
+      moved.forEach((i, at) => {
+        choice.order[places[at]] = i;
+      });
+      drawTargets();
+    });
+    drawTargets();
+  };
+
+  // ---- Removing ----
+  const files = () => [...choice.from].filter((i) => isChosenIn(i));
+  const removal = () => planRemoval(data, ids, files(), (id) => !choice.apart.has(id));
+  const connectingRow = ([id, { relatives, helper }]) =>
+    checkRow(
+      'stay',
+      id,
+      nameWithYears(data.byId.get(id)),
+      inOneLine(
+        tr`has relatives here: ${namesOf(data, unique(relatives))}`,
+        helper &&
+          tr`${namesOf(data, [helper])} will stay too, because the site recognises this person by them`,
+      ),
+      { checked: !choice.apart.has(id) },
+    );
+  const drawConnecting = () => {
+    const plan = removal();
+    put(
+      $('[data-connecting]', form),
+      plan.connecting.size > 0 &&
+        html`<h3>Leave the people who connect the files</h3>
+          <p class="hint">
+            They have relatives here who are not chosen. Without them in both files these relations will be
+            lost.
+          </p>
+          <ul class="list">
+            ${[...plan.connecting].map(connectingRow)}
+          </ul>`,
+    );
+    drawButton(files().some((i) => plan.removedFrom(i).length));
+  };
+  const drawRemoving = () => {
+    const own = data.files.flatMap((file, i) => (isChosenIn(i) ? [i] : []));
+    put(
+      $('[data-files]', form),
+      html`<section>
+          <h3>From which files?</h3>
+          <ul class="list">
+            ${own.map((i) =>
+              checkRow(
+                'from',
+                i,
+                data.files[i].name,
+                inOneLine(...notesOf(data.files[i]), tr`chosen: ${countIn(i)}`),
+                { checked: choice.from.has(i), disabled: !data.files[i].canEdit },
+              ),
+            )}
+          </ul>
+        </section>
+        <section data-connecting></section>`,
+    );
+    drawConnecting();
+  };
+
+  function drawButton(canGo) {
+    const button = $('[data-go]', form);
+    const isRemoving = action() === 'remove';
+    button.textContent = isRemoving ? tr`Remove` : tr`Copy`;
+    button.classList.toggle('danger', isRemoving);
+    button.classList.toggle('primary', !isRemoving);
+    button.disabled = !canGo;
+  }
+  const draw = () => {
+    showError(form, '');
+    $('[data-files]', form).hidden = !ids.length;
+    if (!ids.length) drawButton(false);
+    else if (action() === 'copy') drawCopying();
+    else drawRemoving();
+  };
+
+  // ---- People ----
+  /** Everything above the files again, for the people of the files to choose from. */
   const choosePeople = (filter) => {
-    part = store.describeOnly(data.files.filter((_, i) => eyes[i]).map(({ id }) => id));
-    ix = buildIndex(part);
+    const shown = data.files.filter((file) => withHidden?.checked || !isHidden(file));
+    const part = store.describeOnly(shown.map(({ id }) => id));
+    const ix = buildIndex(part);
     const known = unique(filter.chosen.map((id) => idIn(part, data, id)).filter(Boolean));
     narrowing = startingChoice(ix, { ...filter, chosen: known });
     const box = document.createElement('div');
-    put(box, narrowingFields());
+    put(box, narrowingFields('', tr`Choose a person`));
     $('.choice', el).replaceWith(box.firstElementChild);
-    drawEyes();
     connectNarrowing($('.choice', el), ix, narrowing, {
-      onFilter: (next) => {
-        if (data.files.every((file, i) => eyes[i] === isInTree(file)))
-          tree.setFilter(next, { isLater: true });
-      },
+      firstScope: 'chosen',
       onChange: () => {
-        const ids = chosen();
-        const people = ids.map((id) => data.byId.get(id));
-        put($('[data-people]', form), listOf(people, data, access));
-        showError(form, '');
-        draw(ids);
+        const covered = narrowing.chosen.length
+          ? new Set([...peopleIn(ix, narrowing)].map((id) => data.canon(id)))
+          : new Set();
+        const people = data.people.filter(({ id }) => covered.has(id));
+        ids = people.map(({ id }) => id);
+        choice.apart.clear();
+        put(
+          $('[data-people]', form),
+          ids.length
+            ? listOf(people, data)
+            : html`<p class="muted">Choose a person first, and then also their relatives, if you want.</p>`,
+        );
+        draw();
       },
     });
   };
-  choosePeople(tree.filter);
-  onButtons($('.targets', form), {
-    eye: (i) => {
-      eyes[i] = !eyes[i];
-      choosePeople(narrowing);
-      $(`[data-eye="${i}"]`, form).focus();
-    },
-  });
-  $('.targets', form).onchange = ({ target }) => {
-    const i = target.closest('[data-target]').dataset.target;
-    if (target.name === 'keep') wantsRelations[i] = target.checked;
-    else wanted[i] = target.value;
+  choosePeople(start?.filter ?? startingFilter(tree));
+
+  const toggle = (set, value, isOn) => (isOn ? set.add(value) : set.delete(value));
+  form.onchange = ({ target }) => {
+    const { name, value, checked } = target;
     showError(form, '');
-    draw(chosen());
+    if (name === 'hidden') choosePeople(narrowing);
+    if (name === 'action') draw();
+    if (name === 'to') {
+      toggle(choice.to, Number(value), checked);
+      drawButton(copies().some(({ i }) => choice.to.has(i)));
+    }
+    if (name === 'from') {
+      toggle(choice.from, Number(value), checked);
+      drawConnecting();
+    }
+    if (name === 'stay') {
+      toggle(choice.apart, value, !checked);
+      drawButton(files().some((i) => removal().removedFrom(i).length));
+    }
   };
 
+  // ---- Saving ----
+  const idsOf = (list) => list.map((i) => data.files[i].id);
+  function plannedCopy() {
+    const plans = copies().filter(({ i }) => choice.to.has(i));
+    return {
+      transfer: { ids, to: idsOf(plans.map(({ i }) => i)), order: idsOf(sources()) },
+      question: [tr`Copy people?`, copySummary(data, plans), tr`Copy`, { kind: 'primary' }],
+      done: tr`Copied.`,
+    };
+  }
+  function plannedRemoval() {
+    const plan = removal();
+    const stay = [...plan.connecting.keys()].filter((id) => !choice.apart.has(id));
+    return {
+      transfer: { ids, from: idsOf(files()), stay },
+      question: [tr`Remove people?`, removalSummary(data, files(), plan), tr`Remove`, { kind: 'danger' }],
+      done: tr`People removed.`,
+    };
+  }
   form.onsubmit = async (event) => {
     event.preventDefault();
     const button = event.submitter;
-    const ids = chosen();
-    const { from, to, keeping, plan, effects } = choice(ids);
-    const changes = effects.filter(isChanged);
-    const stuck = plan.stuck.map((id) => data.byId.get(id));
-    const problem = stuck.length ? stuckMessage(stuck) : '';
-    showError(form, problem);
-    if (problem) return;
-    const { title, action, done, kind = 'primary' } = wordsFor(changes, to);
-    if (!(await confirmDialog(title, summary(data, changes, plan), action, { kind }))) return;
+    const isCopy = action() === 'copy';
+    const { transfer, question, done } = isCopy ? plannedCopy() : plannedRemoval();
+    if (!(await confirmDialog(...question))) return;
     await busy(button, async () => {
-      const idsOf = (list) => list.map((i) => data.files[i].id);
       let isDone;
       try {
-        isDone = await save(store, () =>
-          store.transfer({ ids, from: idsOf(from), to: idsOf(to), keeping: idsOf(keeping) }),
-        );
+        isDone = await save(store, () => store.transfer(transfer));
       } catch (error) {
         showError(form, messageOf(error));
         return;
       }
       el.close();
       await onDone();
-      if (isDone) toast(done);
+      if (!isDone) return;
+      toast(done);
+      if (isCopy)
+        modifyDialog(app, onDone, {
+          filter: { ...narrowing },
+          order: choice.order,
+          withHidden: withHidden?.checked,
+        });
     });
   };
 }

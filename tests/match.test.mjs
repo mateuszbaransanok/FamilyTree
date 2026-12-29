@@ -9,7 +9,7 @@ import { saveNote } from '../js/person/save-notes.js';
 import { drive, T, pairs } from './helpers/google.js';
 import { save } from './helpers/save.js';
 
-test('without an e-mail address only the first name, birth surname, date and place of birth decide that it is the same person', () => {
+test('without an e-mail address only the first name, birth surname and year of birth or death decide that it is the same person', () => {
   const P = (...list) => {
     const t = T(list.map((x) => x[0]));
     return cleanTree({
@@ -17,7 +17,7 @@ test('without an e-mail address only the first name, birth surname, date and pla
       people: t.people.map((p, i) => ({
         ...p,
         birth_name: list[i][1] || '',
-        birth_place: list[i][2] || '',
+        birth_place: list[i][2] ?? p.birth_place,
       })),
     });
   };
@@ -76,7 +76,7 @@ test('without an e-mail address only the first name, birth surname, date and pla
   ]);
   assert.deepEqual(m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', 'Gdańsk']), []);
   assert.deepEqual(
-    m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01']),
+    m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', '']),
     ['a=A'],
     'an empty place contradicts nothing',
   );
@@ -93,14 +93,18 @@ test('without an e-mail address only the first name, birth surname, date and pla
   ]);
   assert.deepEqual(
     pairs(
-      P(['a|Jan|Nowak|1900-01-01']),
-      P(['b|Jan|Nowak|1900-01-01', '', 'Sanok']),
-      P(['c|Jan|Nowak|1900-01-01', '', 'Gdańsk']),
+      P(['a|Jan|Nowak|1900-01-01', '', 'Brzozów']),
+      P(['b|Jan|Nowak|1900-01-01', '', 'Brzozów, podkarpackie']),
+      P(['c|Jan|Nowak|1900-01-01', '', 'Brzozów, mazowieckie']),
     ),
     [],
-    'two different places, so it is unclear which one the entry without a place belongs to',
+    'two different places, so it is unclear which one the entry with the town alone belongs to',
   );
-  assert.deepEqual(m(['a|Jan|Nowak|1900-01-01'], ['A|Jan|Nowak|1900-01-01', '', '']), ['a=A']);
+  assert.deepEqual(
+    m(['a|Jan|Nowak|1900', '', '?'], ['A|Jan|Nowak|1900', '', 'Sanok']),
+    ['a=A'],
+    'an unknown place',
+  );
   assert.deepEqual(
     pairs(
       P(['a|Jan|Nowak|1900-01-01'], ['b|Jan|Nowak|1900-01-01']),
@@ -112,7 +116,7 @@ test('without an e-mail address only the first name, birth surname, date and pla
   );
   assert.ok(
     samePerson(
-      { first_name: 'Ala', last_name: 'Lis', birth_date: '1950-01-01' },
+      { first_name: 'Ala', last_name: 'Lis', birth_date: '1950-01-01', birth_place: 'Sanok' },
       {
         first_name: 'Ala',
         last_name: 'Kot',
@@ -122,6 +126,21 @@ test('without an e-mail address only the first name, birth surname, date and pla
       },
     ),
   );
+});
+
+test('the year of death is enough when a date of birth is missing', () => {
+  const P = (id, birth_date, death_date) => {
+    const tree = T([`${id}|Jan|Lis|${birth_date}`]);
+    return cleanTree({ ...tree, people: tree.people.map((p) => ({ ...p, death_date })) });
+  };
+  assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1980-05-01')), ['a=b']);
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '', '1980')), ['a=b']);
+  assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1981')), []);
+  assert.deepEqual(pairs(P('a', '1900', ''), P('b', '', '1980')), [], 'no year to compare');
+  assert.deepEqual(pairs(P('a', '1901', '1980'), P('b', '1900', '1980')), [], 'other years of birth');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1981')), ['a=b'], 'a conflict to correct');
+  assert.deepEqual(pairs(P('a', '1900', ''), P('b', '1900', '1980'), P('c', '', '1980')), ['a=b=c']);
+  assert.deepEqual(pairs(P('a', '1901', '1980'), P('b', '1900', '1980'), P('c', '', '1980')), [], 'unclear');
 });
 
 test('the same e-mail address joins a person despite different data', async () => {
@@ -163,7 +182,7 @@ test('the same e-mail address joins a person despite different data', async () =
     return s.load();
   };
   await see();
-  await s.transfer({ ids: [`n1-${a}`], from: [], to: [b] });
+  await s.transfer({ ids: [`n1-${a}`], to: [b], order: [a] });
   let d = await see();
   assert.deepEqual(
     [d.byId.get(`n1-${a}`).sources, d.emailIn(`n1-${a}`, 1), d.people.length],
@@ -181,13 +200,7 @@ test('the same e-mail address joins a person despite different data', async () =
     ['new@x.pl', e, 5],
     'an unticked file stays unchanged',
   );
-  const note = saveNote(
-    { data: d, access: d.access },
-    d.byId.get(`n1-${b}`),
-    {},
-    { saveTo: new Set([b]), removeFrom: new Set() },
-    'new@x.pl',
-  ).toString();
+  const note = saveNote({ data: d }, d.byId.get(`n1-${b}`), {}, [b], 'new@x.pl').toString();
   assert.match(note, /the same e-mail address.*Ewa Lis/s);
   await save(s, `n1-${b}`, { account: 'new@x.pl', files: [b] });
   assert.deepEqual(

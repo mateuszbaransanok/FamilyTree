@@ -220,7 +220,7 @@ export class App {
   refreshTree() {
     const { tree, ix } = this;
     this.selected = this.current(this.selected);
-    if (!ix.byId.has(this.draft?.id)) this.draft = null;
+    if (!ix.byId.has(this.draft?.id) || !isDirty(this)) this.draft = null; // an untouched one would keep the old data
     const isFirst = !tree.layout;
     drawLiveTree(this, { isReloaded: true });
     if (isFirst && !restoreView(this)) this.showEveryone();
@@ -308,8 +308,7 @@ export class App {
         this.renderPanel();
       }
       const { elements } = $('form', this.panel);
-      const input = error.field === 'files' ? $('[data-files] input', this.panel) : elements[error.field];
-      showError(this.panel, messageOf(error), input);
+      showError(this.panel, messageOf(error), elements[error.field]);
       return false;
     }
   }

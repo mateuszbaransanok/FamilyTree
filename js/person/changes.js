@@ -6,7 +6,7 @@ import { COUPLE_KINDS, kindsOf } from '../family/kinds.js';
 import { fullName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { fileNames, spotsOf } from './conflicts.js';
-import { newTargets, saveTargets } from './draft.js';
+import { ownFiles } from './draft.js';
 import { LABELS, SEX_WORDS, showValue } from './labels.js';
 import { RELATIONS, filesWithout, kindOf, relationWord, splitRelationId } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
@@ -82,14 +82,6 @@ function resolvedChanges(draft, person, patch, lines) {
   };
 }
 
-function fileLines(app, draft) {
-  const left = saveTargets(app.data, draft.base).filter((target) => draft.removeFrom.has(target.id));
-  return [
-    ...newTargets(app, draft).map((target) => added(tr`Person will be added to file: ${target.name}`)),
-    ...left.map((target) => removed(tr`Person will be removed from file: ${target.name}`)),
-  ];
-}
-
 // ---- Relationships ----
 function removedRelations({ ix }, draft) {
   return [...draft.removedRelations].map((key) => {
@@ -135,15 +127,13 @@ function changedKinds({ ix }, draft) {
     });
 }
 
-/** Written to the ticked files that lack them. */
+/** Written to the files that lack them. */
 const keptRelations = ({ ix, data }, draft) =>
   [...draft.keptRelations]
     .filter((key) => !draft.removedRelations.has(key))
     .flatMap((key) => {
       const [relation, x] = splitRelationId(key);
-      const files = filesWithout(data, draft.id, relation, x).filter((file) =>
-        draft.saveTo.has(data.files[file].id),
-      );
+      const files = filesWithout(data, draft.id, relation, x).filter((file) => data.files[file].canEdit);
       const { word } = RELATIONS[relation];
       return files.length
         ? {
@@ -186,7 +176,9 @@ export function relativeLines({ ix }, anchor, relative) {
 /** Removal from the last file removes the person from the tree. */
 export function removalLines(app, draft) {
   const isLast = draft.base.sources.every((i) => draft.removeFrom.has(app.data.files[i].id));
-  return isLast ? [removed(tr`Person removed`)] : fileLines(app, draft);
+  if (isLast) return [removed(tr`Person removed`)];
+  const left = draft.base.sources.map((i) => app.data.files[i]).filter(({ id }) => draft.removeFrom.has(id));
+  return left.map(({ name }) => removed(tr`Person will be removed from file: ${name}`));
 }
 
 // ---- Everything together ----
@@ -217,8 +209,7 @@ export function collectChanges(app, draft) {
       patch: { ...patch, ...resolved.patch },
       account: accountChanged ? account : undefined,
       ops: relations.map((x) => x.op),
-      files: [...draft.saveTo],
-      out: [...draft.removeFrom],
+      files: ownFiles(app.data, base),
       link: twin && {
         id: twin.id,
         data: Object.fromEntries(IDENTITY.map((key) => [key, person[key]])),
@@ -229,7 +220,6 @@ export function collectChanges(app, draft) {
       ...own.flatMap((x) => x.lines),
       ...(accountChanged ? [{ label: LABELS.account, from: initial.account, to: account }] : []),
       ...resolved.lines,
-      ...fileLines(app, draft),
       ...relations.map((x) => x.line),
     ],
   };

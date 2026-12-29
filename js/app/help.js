@@ -103,9 +103,10 @@ export const helpText = () =>
         Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl
         held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards
         take the colour of the branches. In the tree a couple is selected together. A button with the scope
-        then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants.
-        The number with a cross deselects everyone, and a click on the logo shows the whole family again. The
-        choice stays when you change the view or open the map, the statistics or the picture.
+        then appears at the bottom: everyone, or only their closest ones, family, relatives, line, branch,
+        ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows
+        the whole family again. The choice stays when you change the view or open the map, the statistics or
+        the picture.
       </dd>
       <dt>Who is who to whom</dt>
       <dd>
@@ -182,14 +183,16 @@ export const helpText = () =>
         The eye hides a file for a while. The bin only takes it off the list, and the file stays on Drive.
       </dd>
       <dd>
-        With several files, you choose on the card while editing which ones the changes go to, and when adding
-        someone, where they will be.
+        What you correct on a card goes to all the files with that person. To copy someone to another file, or
+        to remove them from one, choose “Copy or remove” in “Files”. When you add someone, “Saved in” says
+        where they will be, and you can change it.
       </dd>
       <dt>Sharing the tree</dt>
       <dd>
-        In “Files” choose “Share”, tick the files, type an address and press Enter. You can add more people,
-        and then send all the invitations with the “Share” button. Instead of an address you can type the name
-        of a file, to add everyone who has access to it, with the same permissions.
+        Choose “Share” in the menu under your photo or in “Files”, type an address and press Enter. You share
+        all the files you see, unless you choose only some of them. You can add more people, and then send all
+        the invitations with the “Share” button. Instead of an address you can type the name of a file, to add
+        everyone who has access to it, with the same permissions.
       </dd>
       <dd>
         In the same window, click a person to change or remove their access. It also shows the files they can
@@ -198,9 +201,14 @@ export const helpText = () =>
       </dd>
       <dt>Many people at once</dt>
       <dd>
-        With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose
-        them as in the other windows: a person alone, or with their relatives. It works for files hidden in
-        the tree too.
+        With several files, “Copy or remove” in “Files” works on many people at once. You choose them as in
+        the other windows: a person alone, or with their relatives. When you copy, the first file on the list
+        “From where” decides about data that differs.
+      </dd>
+      <dd>
+        To move a branch of the family, choose a person and the scope “Branch”, copy it to the new file, and
+        then remove it from the old one. Leave there the people who connect the files, so that no relation is
+        lost.
       </dd>
       <dt>Google Sheet</dt>
       <dd>
@@ -220,8 +228,13 @@ export const helpText = () =>
       <dt>The same person in two files</dt>
       <dd>
         The tree shows such a person once. The site recognises them by the e-mail address, or by the first
-        name, birth surname, date and place of birth. The year alone is enough, and the second name or the
-        place may be missing.
+        name, birth surname and at least the year of birth or death. The second name may be missing. When
+        something else contradicts, for example the place of birth, these are separate people.
+      </dd>
+      <dd>
+        When some of this is missing, a relative who is already recognised helps: the mother or father of the
+        same child is the same person, even without a name, and so is a partner, parent or child with the same
+        first name. This goes on from relative to relative. In all other cases these are separate people.
       </dd>
       <dt>Someone is in the tree twice</dt>
       <dd>
@@ -230,8 +243,8 @@ export const helpText = () =>
       </dd>
       <dt>Two people were joined into one</dt>
       <dd>
-        While editing, leave only one file ticked on the card, correct there the data that made them look the
-        same, for example the year of birth, and save.
+        Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh.
+        People whose data does not agree are never joined, unless they have the same e-mail address.
       </dd>
     </dl>
   </div>`;
