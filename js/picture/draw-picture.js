@@ -8,7 +8,7 @@ import { fillWood } from '../tree/wood.js';
 import { padded } from './page-shape.js';
 import { blurredCopy, drawBackground } from './card-background.js';
 import { USUAL_CARDS, cardStyle } from './card-styles.js';
-import { BODY, HEAD, canvasFor, circle, drawPortrait, linesFor, prepare } from './canvas.js';
+import { BODY, HEAD, RADIUS, canvasFor, circle, drawPortrait, linesFor, prepare } from './canvas.js';
 
 const FONTS = {
   first: `700 16px ${HEAD}`,
@@ -18,7 +18,6 @@ const FONTS = {
   initials: `500 22px ${HEAD}`,
   axis: `700 18px ${HEAD}`,
 };
-const RADIUS = 34;
 const MARGIN = 48;
 const AXIS = 72; // room for the years on the left
 const YEARS_STEP = 10;
@@ -26,7 +25,6 @@ const CAPTION_GAP = 3;
 const UNDER_TEXTS = 12; // to the edge of a compact card
 /** The same as in css/tree.css. */
 const WOOD_OPACITY = 0.42;
-const WOOD_SIDE = 8000;
 
 const LOOKS = {
   halo: { color: 'bg', width: 11, cap: 'butt' },
@@ -59,19 +57,20 @@ function drawLink(context, colors, { d, look }) {
   context.restore();
 }
 
-/** The tree of the illustration, as pale as on the screen. */
-function drawWood(context, layout, color, sharpness) {
-  const { x0, x1, y0, y1 } = layout.bounds;
-  const layer = document.createElement('canvas');
-  const scale = Math.min(1, WOOD_SIDE / Math.max(x1 - x0, y1 - y0)) * sharpness;
-  layer.width = (x1 - x0) * scale;
-  layer.height = (y1 - y0) * scale;
-  fillWood(layer, layout, color);
+/** The tree of the illustration, as pale as on the screen. It is drawn first and made pale on the canvas itself, because another one would take as much memory again. */
+function drawWood(context, { wood }, color, edges) {
+  fillWood(context.canvas, { wood, bounds: edges }, color);
+  const { x0, x1, y0, y1 } = edges;
+  const cover = (how, fill, alpha) => {
+    context.globalCompositeOperation = how;
+    context.globalAlpha = alpha;
+    context.fillStyle = fill;
+    context.fillRect(x0, y0, x1 - x0, y1 - y0);
+  };
   context.save();
-  context.globalAlpha = WOOD_OPACITY;
-  context.drawImage(layer, x0, y0, x1 - x0, y1 - y0);
+  cover('destination-in', '#000', WOOD_OPACITY);
+  cover('destination-over', '#fff', 1);
   context.restore();
-  layer.width = layer.height = 0; // phones have little memory for pictures
 }
 
 function drawFace(context, colors, p, { x, y, photo, isSelected }) {
@@ -203,9 +202,12 @@ export const chartRatioOf = (layout) => ratioOf(edgesOf(layout));
 
 /**
  * `layoutWith(stretch, isSketch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
- * `cards`: the background, see card-styles.js. `ratio`: width to height, when the picture has to have a given shape. Returns a canvas.
+ * `cards`: the background, see card-styles.js. `ratio`: width to height, when the picture has to have a given shape. `quality`: one of QUALITIES. Returns { canvas, photoSide }.
  */
-export async function drawPicture({ ix, layoutWith, selected, captions, cards = USUAL_CARDS }, ratio = null) {
+export async function drawPicture(
+  { ix, layoutWith, selected, captions, cards = USUAL_CARDS },
+  { ratio, quality },
+) {
   const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio, MOST_ROOM.picture) : layoutWith();
   const { nodes, links, years, wood } = layout;
   const isTimeline = !!years;
@@ -215,14 +217,14 @@ export async function drawPicture({ ix, layoutWith, selected, captions, cards = 
     FONTS,
   );
   const edges = ratio ? padded(edgesOf(layout), ratio) : edgesOf(layout);
-  const { canvas, context } = canvasFor(edges);
+  const { canvas, context, photoSide } = canvasFor(edges, quality);
   const colors = { ...lightColors(), bg: '#ffffff' }; // no background, to save ink
+  if (wood) drawWood(context, layout, colors.b, edges);
   if (isTimeline) drawAxis(context, colors, years, edges);
-  if (wood) drawWood(context, layout, colors.b, canvas.width / (edges.x1 - edges.x0));
   links.filter(({ look }) => look !== 'bough').forEach((link) => drawLink(context, colors, link));
   const about = { ix, photos, selected, captions, isTimeline, style, edges };
   if (style.isCompact) drawJoins(context, colors, layout, about);
   if (style.isBlurred) about.behind = blurredCopy(canvas, edges);
   nodes.forEach((node) => drawCard(context, colors, node, about));
-  return canvas;
+  return { canvas, photoSide };
 }

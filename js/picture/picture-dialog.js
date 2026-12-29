@@ -14,16 +14,16 @@ import { VIEWS } from '../tree/views.js';
 import { crossfade } from '../ui/crossfade.js';
 import { dialog } from '../ui/dialog.js';
 import { $, html, onButtons, put, redraw } from '../ui/dom.js';
-import { busy, showFailure } from '../ui/feedback.js';
+import { busy, showFailure, showMessage, toast } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
-import { toJpeg } from '../ui/images.js';
+import { PHOTO_SIDE, toJpeg } from '../ui/images.js';
 import { SIZES } from '../tree/look.js';
 import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, hasBackground } from './card-styles.js';
 import { followZooming, zoomButtons } from './zooming.js';
 import { chartRatioOf, drawPicture } from './draw-picture.js';
 import { CHART, FORMATS, TURNS, hasTurn, ratioOf, turnOf } from './formats.js';
 
-const QUALITY = 0.92;
+const JPEG_QUALITY = 0.92;
 
 function save({ url, file }) {
   const link = document.createElement('a');
@@ -35,24 +35,29 @@ function save({ url, file }) {
 /** Closing the menu of the device without choosing anything is not an error. */
 const send = ({ file }) =>
   navigator.share({ files: [file] }).catch((error) => {
-    if (error.name !== 'AbortError') throw error;
+    // The browser opens the menu only soon after a click, and a large picture takes longer. The second time it is ready.
+    if (error.name === 'NotAllowedError') toast(tr`The picture is ready. Press “Send” again.`, 'note');
+    else if (error.name !== 'AbortError') throw error;
   });
 
 const canSend = () =>
   !!navigator.canShare?.({ files: [new File([''], 'picture.jpg', { type: 'image/jpeg' })] });
 
-async function makePicture(content, ratio) {
-  const canvas = await drawPicture(content, ratio);
+async function makePicture(content, options) {
+  const { canvas, photoSide } = await drawPicture(content, options);
   const isWide = canvas.width > canvas.height;
   const canvasRatio = canvas.width / canvas.height;
-  const blob = await toJpeg(canvas, QUALITY);
+  const blob = await toJpeg(canvas, JPEG_QUALITY);
   canvas.width = canvas.height = 0; // phones have little memory for pictures
   if (!blob) throw new Error(tr`The picture could not be made. Choose fewer people and try again.`);
   const file = new File([blob], `${tr`family-tree`}.jpg`, { type: blob.type });
-  return { isWide, ratio: canvasRatio, file, url: URL.createObjectURL(blob) };
+  return { isWide, ratio: canvasRatio, photoSide, file, url: URL.createObjectURL(blob) };
 }
 
 const forget = (picture) => picture && setTimeout(() => URL.revokeObjectURL(picture.url), 60_000); // saving may still be reading it
+
+/** Lets the page show that it is working before the drawing stops it for a while. */
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 
 // ---- Options ----
 const formatField = ({ format, turn }) =>
@@ -195,8 +200,14 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
   // ---- Drawing: one picture at a time, and only the last of those asked for ----
   let round = 0;
   let last = Promise.resolve();
+  let best = null;
+  const contentNow = () => {
+    const selected = hasCaptions() ? choice.kin : null;
+    return { ix, selected, captions: captionsFor(ix, selected), layoutWith, cards: choice };
+  };
   const draw = () => {
     round += 1;
+    forgetBest();
     const mine = round;
     const isCurrent = () => el.isConnected && mine === round;
     preview.ariaBusy = true;
@@ -204,15 +215,8 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     last = last.then(async () => {
       if (!isCurrent()) return;
       try {
-        const from = hasCaptions() ? choice.kin : null;
-        const content = {
-          ix,
-          selected: from,
-          captions: captionsFor(ix, from),
-          layoutWith,
-          cards: choice,
-        };
-        const next = await makePicture(content, ratioOf(choice.format, turn));
+        const options = { ratio: ratioOf(choice.format, turn), quality: 'preview' };
+        const next = await makePicture(contentNow(), options);
         if (isCurrent()) await show(next);
         else forget(next);
       } catch (error) {
@@ -222,6 +226,43 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
       preview.ariaBusy = false;
       actions.inert = !picture;
     });
+  };
+
+  // ---- The best quality: only for saving, sending and printing, because it takes much time and memory ----
+  const makeBest = async () => {
+    const done = showMessage(tr`Preparing the picture in the best quality…`, 'working');
+    try {
+      await nextFrame();
+      const options = { ratio: ratioOf(choice.format, turn), quality: 'best' };
+      const made = await makePicture(contentNow(), options);
+      if (made.photoSide < PHOTO_SIDE)
+        toast(
+          tr`The picture is too large for this device, so the photos on it are ${made.photoSide} px wide instead of ${PHOTO_SIDE}. With fewer people they will be sharper.`,
+          'note',
+        );
+      return made;
+    } finally {
+      done();
+    }
+  };
+  /** Kept until something changes, so that saving and printing the same picture draws it once. */
+  const bestPicture = () => {
+    if (!best) {
+      const making = makeBest();
+      best = making;
+      // The next preview waits, because two pictures at once could be too much.
+      last = making.then(
+        () => {},
+        () => {
+          if (best === making) best = null;
+        },
+      );
+    }
+    return best;
+  };
+  const forgetBest = () => {
+    best?.then(forget, () => {}); // the button that asked for it shows the error
+    best = null;
   };
 
   // ---- Whose relatives they are ----
@@ -295,15 +336,19 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
   onButtons(actions, {
     print: (_, button) =>
       busy(button, async () => {
+        const { url } = await bestPicture();
+        if (!el.isConnected) return;
+        sheet.src = url;
         await sheet.decode();
         print();
       }),
-    send: (_, button) => busy(button, () => send(picture)),
-    save: () => save(picture),
+    send: (_, button) => busy(button, async () => send(await bestPicture())),
+    save: (_, button) => busy(button, async () => save(await bestPicture())),
   });
   el.addEventListener('close', () => {
     closed.abort();
     sheet.remove();
     forget(picture);
+    forgetBest();
   });
 }

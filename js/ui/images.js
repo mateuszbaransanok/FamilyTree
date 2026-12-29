@@ -1,5 +1,8 @@
 import { tr } from '../i18n/i18n.js';
 
+/** Photos of people are squares of this side, in pixels. */
+export const PHOTO_SIDE = 256;
+
 const urls = new Map();
 
 function toBlobUrl(dataUrl) {

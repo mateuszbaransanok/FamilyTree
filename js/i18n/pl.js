@@ -205,6 +205,10 @@ export const PL = {
   'Choose the proportions, for example 7:5 for an A4 sheet, and turn the picture to landscape or portrait. The cards move apart to fill it, so also a very wide family looks good in print.':
     'Wybierz proporcje, na przykład 7:5 dla kartki A4, i ustaw obrazek poziomo lub pionowo. Karty rozsuną się tak, żeby go wypełnić, więc nawet bardzo szeroka rodzina dobrze wygląda w druku.',
   'Picture to save or print': 'Obrazek do zapisania albo wydruku',
+  'Preparing the picture in the best quality…': 'Przygotowuję obrazek w najlepszej jakości…',
+  'The picture is too large for this device, so the photos on it are {0} px wide instead of {1}. With fewer people they will be sharper.':
+    'Obrazek jest za duży dla tego urządzenia, więc zdjęcia mają na nim {0} px szerokości zamiast {1}. Przy mniejszej liczbie osób będą ostrzejsze.',
+  'The picture is ready. Press “Send” again.': 'Obrazek jest gotowy. Naciśnij „Wyślij” jeszcze raz.',
   Print: 'Drukuj',
   Send: 'Wyślij',
   'family-tree': 'drzewo-rodziny',

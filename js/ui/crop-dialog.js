@@ -2,9 +2,8 @@ import { clamp, sideToSlider, sliderToSide, zoomAt } from './crop-geometry.js';
 import { dialog } from './dialog.js';
 import { $, html } from './dom.js';
 import { icon } from './icons.js';
-import { openImage, toJpeg, whiteCanvas } from './images.js';
+import { PHOTO_SIDE, openImage, toJpeg, whiteCanvas } from './images.js';
 
-const OUTPUT_SIZE = 256;
 const VIEW_SIZE = 288;
 const KEY_MOVES = { ArrowLeft: [12, 0], ArrowRight: [-12, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] };
 const KEY_ZOOMS = { '+': 1.15, '=': 1.15, '-': 1 / 1.15 };
@@ -14,11 +13,11 @@ const drawCrop = (context, bitmap, { x, y, side }, size) =>
 
 /** A large photo is halved step by step, because one big jump gives jagged edges. */
 function cutOut(bitmap, crop) {
-  let size = OUTPUT_SIZE;
+  let size = PHOTO_SIDE;
   while (size * 2 <= crop.side) size *= 2;
   let { canvas, context } = whiteCanvas(size, size);
   drawCrop(context, bitmap, crop, size);
-  while (size > OUTPUT_SIZE) {
+  while (size > PHOTO_SIDE) {
     size /= 2;
     const smaller = whiteCanvas(size, size);
     smaller.context.drawImage(canvas, 0, 0, size, size);

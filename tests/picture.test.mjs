@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scaleFor } from '../js/picture/canvas.js';
+import { QUALITIES, RADIUS, scaleFor } from '../js/picture/canvas.js';
 import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, cardStyle } from '../js/picture/card-styles.js';
 import { ratioOf as ratioOfFormat, turnOf } from '../js/picture/formats.js';
 import { padded } from '../js/picture/page-shape.js';
@@ -26,14 +26,20 @@ test('names on the picture break after a space or a hyphen, and long words anywh
 });
 
 test('a large tree makes a picture the device can still draw', () => {
-  assert.equal(scaleFor(500, 500, 16e6), 2);
+  assert.equal(scaleFor(500, 500, { sharpness: 2, maxArea: 16e6 }), 2);
   for (const [w, h] of [
     [30000, 1500],
     [9000, 6000],
   ]) {
-    const scale = scaleFor(w, h, 16e6);
+    const scale = scaleFor(w, h, { sharpness: 2, maxArea: 16e6 });
     assert.ok(w * h * scale ** 2 <= 16e6 + 1 && Math.max(w, h) * scale <= 16000);
   }
+});
+
+test('in the best quality photos keep their own size', () => {
+  const [maxArea] = QUALITIES.best.areas.computer;
+  const scale = scaleFor(3000, 2000, { sharpness: QUALITIES.best.sharpness, maxArea });
+  assert.ok(Math.abs(2 * RADIUS * scale - 256) < 1e-9);
 });
 
 test('in every view the family fills the chosen format, and nobody covers anyone', () => {
