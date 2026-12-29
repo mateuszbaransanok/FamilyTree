@@ -20,9 +20,7 @@ export const helpText = () =>
         To move on to one of them, double-click them on the card. On a phone, close the card with the cross or
         by pulling it down.
       </dd>
-      <dd>
-        Click the same person again to close the card. Selecting with Ctrl or Cmd is undone the same way.
-      </dd>
+      <dd>Click the same person again to close the card. Selecting is undone the same way as it is done.</dd>
       <dt>Finding someone</dt>
       <dd>
         In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the
@@ -96,17 +94,18 @@ export const helpText = () =>
         couples side by side on one card. The timeline shows everyone at the height of their year of birth.
       </dd>
       <dd>
-        When someone had several partners, the line to a child starts above the mother, or above the father
-        when the mother is not given.
+        The line to a child starts between the parents. When they do not stand next to each other, it starts
+        above the mother, or above the father when the mother is not given. Biological parents go before
+        foster ones.
       </dd>
       <dt>Only part of the family</dt>
       <dd>
-        Click one or more cards with Ctrl held down (Cmd on a Mac) to select the people on them, or on a phone
-        hold your finger on a card. Selected cards get a thin green edge. In the tree a couple is selected
-        together. A button with the scope then appears at the bottom: everyone, or only their family,
-        relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on
-        the logo shows the whole family again. The choice stays when you change the view or open the map, the
-        statistics or the picture.
+        Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl
+        held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards
+        get a thin green edge. In the tree a couple is selected together. A button with the scope then appears
+        at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number
+        with a cross deselects everyone, and a click on the logo shows the whole family again. The choice
+        stays when you change the view or open the map, the statistics or the picture.
       </dd>
       <dt>Who is who to whom</dt>
       <dd>
@@ -114,6 +113,12 @@ export const helpText = () =>
         them, e.g. wife, father-in-law or nephew.
       </dd>
       <dd>Point at a card with the mouse to see its lines to the parents, partners and children.</dd>
+      <dt>The chart and the screen</dt>
+      <dd>
+        The chart fills the free place on the screen by itself, and changes its shape with the window. On a
+        very wide screen “Limited width” in the menu under your photo keeps everything closer together, in the
+        middle.
+      </dd>
       <dt>Collapsing and expanding</dt>
       <dd>“Collapse” hides the generation furthest from the selected people, and “Expand” brings it back.</dd>
     </dl>
@@ -142,6 +147,11 @@ export const helpText = () =>
       <dd>
         Choose the format for paper, a photo or a screen, and turn it to landscape or portrait. The cards move
         apart to fill it, so also a very wide family looks good in print.
+      </dd>
+      <dd>
+        With the slider you make the cards smaller or larger against the tree and the room between them. Zoom
+        in on the preview, with the wheel, two fingers or the buttons, to check the details. That does not
+        change the picture.
       </dd>
     </dl>
     <h3>Files and sharing</h3>

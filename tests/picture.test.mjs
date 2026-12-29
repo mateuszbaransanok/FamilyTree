@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scaleFor } from '../js/picture/canvas.js';
-import { ratioOf as ratioOfFormat } from '../js/picture/formats.js';
-import { layoutInShape, padded } from '../js/picture/page-shape.js';
+import { ratioOf as ratioOfFormat, turnOf } from '../js/picture/formats.js';
+import { padded } from '../js/picture/page-shape.js';
+import { WHOLE, movedBy, zoomedBy } from '../js/picture/zooming.js';
 import { linesOfText } from '../js/picture/text-lines.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { scopeOf } from '../js/person/scope.js';
 import { illustration } from '../js/tree/illustration.js';
 import { lineage } from '../js/tree/lineage.js';
+import { MOST_ROOM } from '../js/tree/look.js';
+import { layoutInShape, ratioOf } from '../js/tree/shape.js';
 import { timeline } from '../js/tree/timeline.js';
 import { bigFamily, ourTree } from './helpers/families.js';
 
@@ -39,12 +42,16 @@ test('in every view the family fills the chosen format, and nobody covers anyone
     [ours, [...ours.byId.keys()][0], null],
     [big, 'p60', scopeOf(big, ['p60'], 'line')],
   ];
-  const ratioOf = ({ x0, x1, y0, y1 }) => (x1 - x0) / (y1 - y0);
   for (const layoutOf of [illustration, lineage, timeline])
     for (const [ix, home, only] of families)
       for (const ratio of [ratioOfFormat('a4', 'across'), ratioOfFormat('phone', 'upright')]) {
-        const layoutWith = (stretch) => layoutOf(ix, home, { only, stretch });
-        const { nodes, bounds } = layoutInShape(layoutWith, (layout) => layout.bounds, ratio);
+        const layoutWith = (stretch, isSketch) => layoutOf(ix, home, { only, stretch, isSketch });
+        const { nodes, bounds } = layoutInShape(
+          layoutWith,
+          (layout) => layout.bounds,
+          ratio,
+          MOST_ROOM.picture,
+        );
         const off = ratioOf(bounds) / ratio;
         assert.ok(off > 0.85 && off < 1.15, `${layoutOf.name} ${ratio}: ${off}`);
         assert.ok(Math.abs(ratioOf(padded(bounds, ratio)) - ratio) < 0.001);
@@ -54,9 +61,27 @@ test('in every view the family fills the chosen format, and nobody covers anyone
       }
 });
 
-test('a format can be turned, and the chart alone keeps its own shape', () => {
+test('a format can be turned, and the chart keeps its proportions', () => {
   assert.equal(ratioOfFormat('a4', 'across') * ratioOfFormat('a4', 'upright'), 1);
   assert.ok(ratioOfFormat('computer', 'across') > 1);
   assert.equal(ratioOfFormat('square', 'upright'), 1);
   assert.equal(ratioOfFormat('chart', 'across'), null);
+});
+
+test('a format is turned like the chart until someone chooses', () => {
+  const [high, wide] = [0.8, 1.5];
+  assert.equal(turnOf({ format: 'a4', turn: null }, high), 'upright');
+  assert.equal(turnOf({ format: 'a4', turn: null }, wide), 'across');
+  assert.equal(turnOf({ format: 'a4', turn: 'across' }, high), 'across');
+  assert.equal(turnOf({ format: 'phone', turn: null }, wide), 'upright');
+  assert.equal(turnOf({ format: 'chart', turn: 'across' }, high), 'upright', 'the chart stands as it is');
+});
+
+test('the preview zooms around a point, never leaves its frame, and goes back to the whole picture', () => {
+  const size = { w: 400, h: 300 };
+  const closer = zoomedBy(WHOLE, 2, { x: 100, y: 100 }, size, 8);
+  assert.deepEqual(closer, { x: -100, y: -100, scale: 2 });
+  assert.deepEqual(movedBy(closer, 500, -900, size), { x: 0, y: -300, scale: 2 });
+  assert.equal(zoomedBy(closer, 100, { x: 0, y: 0 }, size, 8).scale, 8);
+  assert.deepEqual(zoomedBy(closer, 0.1, { x: 390, y: 10 }, size, 8), WHOLE);
 });

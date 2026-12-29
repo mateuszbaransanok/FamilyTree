@@ -1,7 +1,7 @@
 // Everyone at once in rows by generation, the oldest at the bottom. Partners share a card, and each person stands once.
 import { groupBy } from '../lib/collections.js';
 import { ALL, isWithin, onlyPeople } from './generations.js';
-import { H, NO_STRETCH, PAD, TILE, boundsOf } from './layout.js';
+import { GAP, H, NO_STRETCH, PAD, TILE, boundsOf } from './layout.js';
 import { cardsOf, groupsOf, levelsOf } from './lineage-cards.js';
 import { TRACK, assignTracks } from './lineage-lines.js';
 import { orderRows } from './lineage-order.js';
@@ -27,13 +27,14 @@ function cardItem(ids, row, place) {
 }
 
 /**
- * Where the line of a family leaves the card: between the parents, when there are just the two of them. On a card with more
- * people that would not tell whose child it is, so the line comes out above the mother, or above the father without her.
+ * Where the line of a family leaves the card: between the parents, when they stand next to each other. Otherwise that would not
+ * tell whose child it is, so the line comes out above the mother, or above the father without her.
  */
 function portOf(ix, card, ids) {
   const mother = ids.find((id) => ix.byId.get(id).sex === 'F') ?? ids.at(-1);
-  const isCouple = ids.length === 2 && card.ids.length === 2 && ids.every((id) => card.at.has(id));
-  let port = isCouple ? 0 : card.at.get(mother);
+  const seats = ids.map((id) => card.ids.indexOf(id));
+  const isCouple = ids.length === 2 && !seats.includes(-1) && Math.abs(seats[0] - seats[1]) === 1;
+  let port = isCouple ? middle(ids.map((id) => card.at.get(id))) : card.at.get(mother);
   while (card.ports.some((taken) => Math.abs(taken - port) < PORT)) port += PORT;
   card.ports.push(port);
   return port;
@@ -107,7 +108,7 @@ const couplesApart = (ix, cardOf) =>
     });
 
 /** Families with no ties stand one after another. Returns the items and the families, all with their places. */
-function placeAll(ix, together, home, rowOf, stretch) {
+function placeAll(ix, together, home, rowOf, { gap, stretch }) {
   const items = [];
   const families = [];
   let edge = 0;
@@ -131,10 +132,10 @@ function placeAll(ix, together, home, rowOf, stretch) {
     const all = [...own, ...lines];
     const rows = [...groupBy(all, ({ row }) => row)].sort(([a], [b]) => a - b).map(([, row]) => row);
     orderRows(rows);
-    placeRows(rows);
+    placeRows(rows, gap);
     const shift = edge - Math.min(...all.map(({ x, cw }) => x - cw / 2));
-    all.forEach((item) => (item.x = (item.x + shift) * stretch));
-    edge = Math.max(...all.map(({ x, cw }) => x / stretch + cw / 2)) + FAMILY_GAP;
+    all.forEach((item) => (item.x = (item.x + shift) * stretch.x));
+    edge = Math.max(...all.map(({ x, cw }) => x / stretch.x + cw / 2)) + FAMILY_GAP;
     items.push(...own);
     families.push(...tied);
   }
@@ -190,7 +191,8 @@ function linksOf(families, tops) {
 }
 
 /** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points`, and `ix` has only the people shown. */
-export function lineage(everyone, home, { range = ALL, only = null, stretch = NO_STRETCH } = {}) {
+export function lineage(everyone, home, options = {}) {
+  const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP } = options;
   const together = cardsOf(everyone);
   const numbers = levelsOf(everyone, together, birthYears(everyone), home);
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
@@ -200,7 +202,10 @@ export function lineage(everyone, home, { range = ALL, only = null, stretch = NO
   const shown = new Set(chosen.filter(([, number]) => rows.includes(number)).map(([id]) => id));
   const ix = onlyPeople(everyone, (id) => shown.has(id));
 
-  const { items, families } = placeAll(ix, together, home, (id) => rows.indexOf(numbers.get(id)), stretch.x);
+  const { items, families } = placeAll(ix, together, home, (id) => rows.indexOf(numbers.get(id)), {
+    gap,
+    stretch,
+  });
   const tops = placeHeights(rows.length, families, stretch.y);
   const nodes = items.map(({ ids, x, cw, row }) => ({
     key: `g:${[...ids].sort()[0]}`,

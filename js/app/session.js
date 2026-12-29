@@ -20,7 +20,7 @@ export function filesToOpen() {
   return { ids, hidden };
 }
 
-/** Only the theme, the language and the kind of map survive signing out. */
+/** Only the theme, the width, the language and the kind of map survive signing out. */
 export function forgetEverything() {
   forgetFiles();
   forgetPlaces();

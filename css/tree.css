@@ -6,6 +6,13 @@ main {
   overflow: hidden;
 }
 
+/* A limited width, for very wide screens: js/app/preferences.js. */
+html[data-width='limited'] main {
+  width: 100%;
+  max-width: var(--limit);
+  margin: 0 auto;
+}
+
 main:has(.panel[hidden]) {
   --side: 0px;
 }

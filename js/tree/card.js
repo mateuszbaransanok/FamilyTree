@@ -18,7 +18,7 @@ const tile = (p, { hasConflict, change }) =>
       class="who"
       data-person="${p.id}"
       aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}"
-      title="Click: person card. Click with Ctrl or Cmd: select for the scope"
+      title="Click: person card. Hold, or click with Ctrl or Cmd: select for the scope"
     >
       ${avatar(p)}${
         hasConflict &&

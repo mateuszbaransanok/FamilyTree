@@ -1,8 +1,6 @@
 // Where the cards of each row stand: in the order they already have, as close as possible to parents and children.
 const ROUNDS = 80;
-const GAP = { cards: 32, lines: 20 };
-
-const spaceOf = (a, b) => (a.cw + b.cw) / 2 + (a.isLine || b.isLine ? GAP.lines : GAP.cards);
+const LINE_GAP = 20;
 
 /** The place where the lines of an item would be the straightest, and how much it matters. */
 function wantedOf(item) {
@@ -18,7 +16,7 @@ function wantedOf(item) {
 }
 
 /** The places closest to the wanted ones which keep the order and the distances. */
-function settle(row) {
+function settle(row, spaceOf) {
   let edge = 0;
   const groups = [];
   row.forEach((item, i) => {
@@ -41,8 +39,9 @@ function settle(row) {
   for (const { items, place } of groups) for (const item of items) item.x = place + item.edge;
 }
 
-/** Gives an `x` to every item. */
-export function placeRows(rows) {
+/** Gives an `x` to every item. `gap`: between the cards. */
+export function placeRows(rows, gap) {
+  const spaceOf = (a, b) => (a.cw + b.cw) / 2 + (a.isLine || b.isLine ? LINE_GAP : gap);
   for (const row of rows) {
     let edge = 0;
     row.forEach((item, i) => {
@@ -52,7 +51,7 @@ export function placeRows(rows) {
     row.forEach((item) => (item.x -= edge / 2));
   }
   for (let round = 0; round < ROUNDS; round++) {
-    rows.forEach(settle);
-    [...rows].reverse().forEach(settle);
+    rows.forEach((row) => settle(row, spaceOf));
+    [...rows].reverse().forEach((row) => settle(row, spaceOf));
   }
 }

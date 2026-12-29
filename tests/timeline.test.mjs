@@ -4,6 +4,7 @@ import { bigFamily, ourTree, twoLineages } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { birthYears } from '../js/tree/timeline-years.js';
 import { ALL, narrower, wider } from '../js/tree/generations.js';
+import { SIZES, layoutOptions } from '../js/tree/look.js';
 import { timeline } from '../js/tree/timeline.js';
 import { scopeOf } from '../js/person/scope.js';
 import { drawLines } from '../js/tree/timeline-lines.js';
@@ -64,10 +65,12 @@ function assertApart({ links }) {
 
 test('on the timeline everyone stands once, and lines avoid cards and one another', () => {
   for (const ix of [buildIndex(ourTree()), bigFamily(60)]) {
-    const chart = timeline(ix, [...ix.byId.keys()][0]);
-    assert.equal(chart.nodes.length, ix.byId.size);
-    assertClear(chart);
-    assertApart(chart);
+    for (const options of [{}, ...SIZES.map((size) => layoutOptions(size, 'timeline'))]) {
+      const chart = timeline(ix, [...ix.byId.keys()][0], options);
+      assert.equal(chart.nodes.length, ix.byId.size);
+      assertClear(chart);
+      assertApart(chart);
+    }
   }
 });
 

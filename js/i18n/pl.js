@@ -73,8 +73,8 @@ export const PL = {
     'Przeciągaj drzewo, żeby je przesuwać. Przybliżasz kółkiem myszy albo dwoma palcami.',
   'The button with a frame at the bottom shows everyone at once. The logo at the top does the same and also loads what others have changed.':
     'Przycisk z ramką na dole pokazuje wszystkich naraz. Logo na górze też wraca do całości, a przy okazji wczytuje zmiany innych osób.',
-  'Click the same person again to close the card. Selecting with Ctrl or Cmd is undone the same way.':
-    'Kliknij tę samą osobę jeszcze raz, żeby zamknąć kartę. Zaznaczenie z Ctrl lub Cmd cofa się tak samo.',
+  'Click the same person again to close the card. Selecting is undone the same way as it is done.':
+    'Kliknij tę samą osobę jeszcze raz, żeby zamknąć kartę. Zaznaczenie cofa się tak samo, jak się je robi.',
   'Click the circle with a photo or initials. The card shows what we know about the person, and their parents, partners and children.':
     'Kliknij kółko ze zdjęciem lub inicjałami. Karta pokazuje, co wiemy o osobie, oraz jej rodziców, partnerów i dzieci.',
   'To move on to one of them, double-click them on the card. On a phone, close the card with the cross or by pulling it down.':
@@ -116,11 +116,11 @@ export const PL = {
     '„Pokolenia” pokazują te same osoby w równych rzędach: rodzice są na dole, dzieci nad nimi, a pary stoją obok siebie na jednej karcie. Oś czasu pokazuje wszystkich na wysokości roku urodzenia.',
   'The first button at the bottom shows the present view and lets you choose another one. In the tree the generation with the fewest cards is at the trunk, its descendants are above it among the leaves, and its ancestors below it on the roots.':
     'Pierwszy przycisk na dole pokazuje obecny widok i pozwala wybrać inny. W drzewie przy pniu jest pokolenie z najmniejszą liczbą kart, jego potomkowie nad nim wśród liści, a przodkowie pod nim na korzeniach.',
-  'When someone had several partners, the line to a child starts above the mother, or above the father when the mother is not given.':
-    'Gdy ktoś miał kilku partnerów, linia do dziecka wychodzi od matki, a jeśli matka nie jest podana, od ojca.',
+  'The line to a child starts between the parents. When they do not stand next to each other, it starts above the mother, or above the father when the mother is not given. Biological parents go before foster ones.':
+    'Linia do dziecka wychodzi spomiędzy rodziców. Gdy nie stoją obok siebie, wychodzi od matki, a jeśli matka nie jest podana, od ojca. Rodzice biologiczni mają pierwszeństwo przed zastępczymi.',
   'Only part of the family': 'Tylko część rodziny',
-  'Click one or more cards with Ctrl held down (Cmd on a Mac) to select the people on them, or on a phone hold your finger on a card. Selected cards get a thin green edge. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
-    'Kliknij jedną lub kilka kart z wciśniętym Ctrl (na Macu Cmd), żeby zaznaczyć osoby na nich, a na telefonie przytrzymaj kartę palcem. Zaznaczone karty mają cienką zieloną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich rodzina, krewni, linia, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
+  'Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards get a thin green edge. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
+    'Przytrzymaj kartę przez chwilę, myszką albo palcem, żeby zaznaczyć osoby na niej. Kliknięcie z wciśniętym Ctrl (na Macu Cmd) działa tak samo. Możesz zaznaczyć kilka kart po kolei. Zaznaczone karty mają cienką zieloną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich rodzina, krewni, linia, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
   'Who is who to whom': 'Kto jest kim dla kogo',
   'In the tree and in “Generations”, click a person and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew.':
     'W drzewie i w „Pokoleniach” kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek.',
@@ -212,7 +212,23 @@ export const PL = {
   'Generations collapsed in the chart are not in the picture. Expand them there to have everyone.':
     'Na obrazku nie ma pokoleń zwiniętych na wykresie. Rozwiń je tam, aby byli wszyscy.',
   Format: 'Format',
-  'Like the chart': 'Jak wykres',
+  Automatic: 'Automatyczny',
+  'Size of the cards': 'Wielkość kart',
+  'Smaller cards have more room around, larger ones are easier to read':
+    'Mniejsze karty mają więcej miejsca wokół, większe łatwiej przeczytać',
+  'Other proportions': 'Inne proporcje',
+  'Preview. Arrow keys move it, plus and minus zoom.':
+    'Podgląd. Strzałki go przesuwają, plus i minus przybliżają.',
+  'Zoom of the preview': 'Powiększenie podglądu',
+  'With the slider you make the cards smaller or larger against the tree and the room between them. Zoom in on the preview, with the wheel, two fingers or the buttons, to check the details. That does not change the picture.':
+    'Suwakiem zmniejszasz lub powiększasz karty względem drzewa i odstępów między nimi. Przybliż podgląd kółkiem myszy, dwoma palcami albo przyciskami, żeby sprawdzić szczegóły. To nie zmienia obrazka.',
+  'The chart and the screen': 'Wykres a ekran',
+  'The chart fills the free place on the screen by itself, and changes its shape with the window. On a very wide screen “Limited width” in the menu under your photo keeps everything closer together, in the middle.':
+    'Wykres sam wypełnia wolne miejsce na ekranie i dopasowuje się do okna. Na bardzo szerokim ekranie „Ogranicz szerokość” w menu pod Twoim zdjęciem trzyma wszystko bliżej siebie, na środku.',
+  'Full width': 'Cała szerokość',
+  'Limited width': 'Ogranicz szerokość',
+  'Limited width suits very wide screens': 'Ograniczona szerokość przydaje się na bardzo szerokich ekranach',
+  'Follows the shape of the chart': 'Zależy od kształtu wykresu',
   Landscape: 'Poziomo',
   Portrait: 'Pionowo',
   'Wider than high': 'Szerokość większa od wysokości',
@@ -838,8 +854,8 @@ export const PL = {
   'The files have conflicting data': 'Pliki podają sprzeczne dane',
   'unsaved changes': 'niezapisane zmiany',
   'new person, not saved yet': 'nowa osoba, jeszcze niezapisana',
-  'Click: person card. Click with Ctrl or Cmd: select for the scope':
-    'Kliknij: karta osoby. Z Ctrl albo Cmd: zaznacz osobę',
+  'Click: person card. Hold, or click with Ctrl or Cmd: select for the scope':
+    'Kliknij: karta osoby. Przytrzymaj albo kliknij z Ctrl lub Cmd: zaznacz osobę',
 
   // Statistics
   'Generation {0}': 'Pokolenie {0}',

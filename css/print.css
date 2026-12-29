@@ -9,6 +9,33 @@
 }
 
 /* Not a stretched item, as on the map. The edge shows how large the paper is. */
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  touch-action: pan-y; /* the whole picture leaves scrolling to the window */
+}
+
+.surface.closer {
+  touch-action: none;
+  cursor: grab;
+}
+
+.surface.closer:active {
+  cursor: grabbing;
+}
+
+.surface:focus-visible {
+  outline-offset: -3px;
+}
+
+.picture .toolbar {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+}
+
 .picture img {
   position: absolute;
   inset: 0;
@@ -16,6 +43,9 @@
   height: 100%;
   padding: var(--space-3);
   object-fit: contain;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-select: none;
   filter: drop-shadow(0 1px 3px #14403b40);
 }
 

@@ -38,10 +38,22 @@ export class Viewport {
     this.apply(isSmooth);
   }
 
+  /** The place for the whole chart, between the buttons. */
+  room() {
+    const { w, h } = this.size();
+    return { w: Math.max(1, w - MARGIN * 2), h: Math.max(1, h - MARGIN * 2 - TOOLBAR - EDIT_BAR) };
+  }
+
+  /** Width to height of that place. */
+  get ratio() {
+    const { w, h } = this.room();
+    return w / h;
+  }
+
   /** At this scale the whole chart is on the screen. */
   scaleOfWhole({ x0, x1, y0, y1 }) {
-    const { w, h } = this.size();
-    return Math.min((w - MARGIN * 2) / (x1 - x0), (h - MARGIN * 2 - TOOLBAR - EDIT_BAR) / (y1 - y0), 1);
+    const { w, h } = this.room();
+    return Math.min(w / (x1 - x0), h / (y1 - y0), 1);
   }
 
   /** The screen point (cx, cy) stays in place. Once the whole chart is on the screen, it stands in the middle and can get only a little smaller. */

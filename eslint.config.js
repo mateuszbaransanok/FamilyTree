@@ -28,6 +28,7 @@ const browser = [
   'EventTarget',
   'getComputedStyle',
   'matchMedia',
+  'cancelAnimationFrame',
   'requestAnimationFrame',
   'queueMicrotask',
   'setTimeout',

@@ -11,7 +11,7 @@ import { busy } from '../ui/feedback.js';
 import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
-import { preferenceButtons } from './preferences.js';
+import { preferenceButtons, widthButton } from './preferences.js';
 import { followActions } from './undo.js';
 import { visit } from './visits.js';
 import { connectWindows } from './windows.js';
@@ -42,7 +42,7 @@ const topbar = () =>
       <div class="menu-items" id="menu-items" popover>
         <button class="me" data-me></button>
         <div class="windows">${windowButtons()}</div>
-        ${preferenceButtons()} ${menuButton('help', 'help', tr`Help`)}
+        ${preferenceButtons()} ${widthButton()} ${menuButton('help', 'help', tr`Help`)}
         <hr />
         ${menuButton('out', 'out', tr`Sign out`)}
       </div>

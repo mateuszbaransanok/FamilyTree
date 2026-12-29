@@ -1,4 +1,4 @@
-// Theme and language: the same buttons on the top bar and on the first screen.
+// Theme and language: the same buttons on the top bar and on the first screen. The width of the page: only in the menu.
 import { LANGS, lang, setLang, tr } from '../i18n/i18n.js';
 import { $, html, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -8,6 +8,22 @@ const page = document.documentElement;
 const isDark = () => page.dataset.theme === 'dark';
 const themeAction = () => (isDark() ? tr`Light mode` : tr`Dark mode`);
 const themeFace = () => html`${icon(isDark() ? 'sun' : 'moon')}<span class="label">${themeAction()}</span>`;
+
+/** On a very wide screen everything can stay closer together, in a column in the middle. */
+const WIDTH_KEY = 'familytree-width'; // js/early.js reads it too
+const isLimited = () => page.dataset.width === 'limited';
+const widthAction = () => (isLimited() ? tr`Full width` : tr`Limited width`);
+const widthFace = () =>
+  html`${icon(isLimited() ? 'wide' : 'narrow')}<span class="label">${widthAction()}</span>`;
+export const widthButton = () =>
+  html`<button data-width-switch title="Limited width suits very wide screens">${widthFace()}</button>`;
+
+function switchWidth(button) {
+  if (isLimited()) delete page.dataset.width;
+  else page.dataset.width = 'limited';
+  localStorage.setItem(WIDTH_KEY, isLimited() ? 'limited' : 'full');
+  put(button, widthFace());
+}
 
 const FLAGS = {
   pl: html`<path fill="#fff" d="M0 0h24v12H0z" /><path fill="#dc143c" d="M0 12h24v12H0z" />`,
@@ -63,9 +79,10 @@ async function switchLanguage(code, canLeave) {
 export function connectPreferences(root, canLeave) {
   page.lang = lang;
   root.addEventListener('click', ({ target }) => {
-    const button = target.closest('[data-theme-switch], [data-lang]');
+    const button = target.closest('[data-theme-switch], [data-width-switch], [data-lang]');
     if (!button) return;
     if ('lang' in button.dataset) switchLanguage(button.dataset.lang, canLeave);
+    else if ('widthSwitch' in button.dataset) switchWidth(button);
     else switchTheme(button);
   });
   document.addEventListener('pointerdown', ({ target }) => closeLanguages(target));

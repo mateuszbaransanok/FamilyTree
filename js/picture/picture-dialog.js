@@ -18,8 +18,10 @@ import { $, html, onButtons, put, redraw } from '../ui/dom.js';
 import { busy, showFailure } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
 import { toJpeg } from '../ui/images.js';
-import { drawPicture } from './draw-picture.js';
-import { CHART, FORMATS, GROUPS, TURNS, canTurn, ratioOf } from './formats.js';
+import { SIZES } from '../tree/look.js';
+import { followZooming, zoomButtons } from './zooming.js';
+import { chartRatioOf, drawPicture } from './draw-picture.js';
+import { CHART, FORMATS, GROUPS, TURNS, hasTurn, ratioOf, turnOf } from './formats.js';
 
 const QUALITY = 0.92;
 
@@ -42,11 +44,12 @@ const canSend = () =>
 async function makePicture(content, ratio) {
   const canvas = await drawPicture(content, ratio);
   const isWide = canvas.width > canvas.height;
+  const canvasRatio = canvas.width / canvas.height;
   const blob = await toJpeg(canvas, QUALITY);
   canvas.width = canvas.height = 0; // phones have little memory for pictures
   if (!blob) throw new Error(tr`The picture could not be made. Choose fewer people and try again.`);
   const file = new File([blob], `${tr`family-tree`}.jpg`, { type: blob.type });
-  return { isWide, file, url: URL.createObjectURL(blob) };
+  return { isWide, ratio: canvasRatio, file, url: URL.createObjectURL(blob) };
 }
 
 const forget = (picture) => picture && setTimeout(() => URL.revokeObjectURL(picture.url), 60_000); // saving may still be reading it
@@ -56,7 +59,7 @@ const formatField = ({ format, turn }) =>
   html`<span>Format</span>
     <div class="format">
       <select aria-label="Format">
-        ${selectOptions([[CHART, tr`Like the chart`]], format)}
+        ${selectOptions([[CHART, tr`Automatic`]], format)}
         ${Object.entries(GROUPS).map(
           ([group, title]) =>
             html`<optgroup label="${title}">
@@ -70,7 +73,7 @@ const formatField = ({ format, turn }) =>
         )}
       </select>
       ${
-        canTurn(format) &&
+        hasTurn(format) &&
         html`<div class="seg" role="group" aria-label="Format">
           ${Object.entries(TURNS).map(
             ([key, { name, about }]) =>
@@ -78,7 +81,8 @@ const formatField = ({ format, turn }) =>
                 type="button"
                 data-turn="${key}"
                 aria-pressed="${String(key === turn)}"
-                title="${about}"
+                title="${format === CHART ? tr`Follows the shape of the chart` : about}"
+                ${format === CHART && html`disabled`}
               >
                 ${name}
               </button>`,
@@ -87,13 +91,26 @@ const formatField = ({ format, turn }) =>
       }
     </div>`;
 
+const percent = (size) => Math.round(size * 100);
+const sizeField = (size) =>
+  html`<label class="size" title="Smaller cards have more room around, larger ones are easier to read">
+    <span>Size of the cards</span>
+    <input
+      type="range"
+      min="${percent(SIZES[0])}"
+      max="${percent(SIZES[1])}"
+      step="5"
+      value="${percent(size)}"
+    /><output>${percent(size)}%</output>
+  </label>`;
+
 /**
  * `tree`: the view of the page, whose people, view and open card the window starts with. The filter is one for both, and the rest is only about the
  * picture. `state`: what the window had before.
  */
 export function pictureDialog(tree, { filter, onFilter, state }) {
   const { ix } = tree;
-  const start = { view: tree.mode, format: CHART, turn: 'across', kin: tree.selected, ...state };
+  const start = { view: tree.mode, format: CHART, turn: null, size: 1, kin: tree.selected, ...state };
   const choice = startingChoice(ix, filter, start);
   if (!ix.byId.has(choice.kin)) choice.kin = null;
   const el = dialog(
@@ -101,9 +118,15 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
       ${narrowingFields(
         html`<div class="option extra"></div>
           <div class="kin">${peopleField(tr`Relationships to a person`, tr`Choose a person`)}</div>
-          <div class="option shape"></div>`,
+          <div class="option shape"></div>
+          ${sizeField(choice.size)}`,
       )}
-      <div class="picture"><img alt="Picture of the family" /></div>
+      <div class="picture">
+        <div class="surface" tabindex="0" aria-label="Preview. Arrow keys move it, plus and minus zoom.">
+          <img alt="Picture of the family" draggable="false" />
+        </div>
+        ${zoomButtons()}
+      </div>
       <p class="hint" data-folded hidden>
         Generations collapsed in the chart are not in the picture. Expand them there to have everyone.
       </p>
@@ -115,7 +138,10 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     {
       className: 'page',
       name: 'picture',
-      stateOf: () => ({ view: choice.view, format: choice.format, turn: choice.turn, kin: choice.kin }),
+      stateOf: () => {
+        const { view, format, turn: chosenTurn, size, kin: person } = choice;
+        return { view, format, turn: chosenTurn, size, kin: person };
+      },
     },
   );
   const [preview, actions] = [$('.picture', el), $('.actions', el)];
@@ -124,8 +150,14 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
   document.body.append(sheet);
   let picture = null;
   const hasCaptions = () => choice.view !== 'timeline';
+  const layoutWith = (stretch, isSketch) =>
+    tree.layoutWith({ mode: choice.view, size: choice.size, stretch, isSketch });
+  const closed = new AbortController();
+  const showWhole = followZooming($('.surface', el), $('.picture .toolbar', el), closed.signal);
+  let turn = null; // the one in use, also when nobody has chosen any
 
   const show = async (next) => {
+    const isSameShape = picture && Math.abs(picture.ratio / next.ratio - 1) < 0.02;
     forget(picture);
     picture = next;
     sheet.src = next.url;
@@ -133,6 +165,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     await crossfade(() => {
       $('img', preview).src = next.url;
       preview.ariaBusy = false;
+      if (!isSameShape) showWhole();
       return $('img', preview).decode();
     });
     sheet.className = `print-sheet ${next.isWide ? 'across' : 'upright'}`;
@@ -156,9 +189,9 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
           ix,
           selected: from,
           captions: relations(ix, from),
-          layoutWith: (stretch) => tree.layoutWith({ mode: choice.view, stretch }),
+          layoutWith,
         };
-        const next = await makePicture(content, ratioOf(choice.format, choice.turn));
+        const next = await makePicture(content, ratioOf(choice.format, turn));
         if (isCurrent()) await show(next);
         else forget(next);
       } catch (error) {
@@ -194,10 +227,22 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
 
   // ---- Format ----
   const shape = $('.shape', el);
-  const drawShape = () => redraw(shape, formatField(choice));
+  const drawShape = () => {
+    turn = turnOf(choice, chartRatioOf(layoutWith(null, true)));
+    redraw(shape, formatField({ format: choice.format, turn }));
+  };
   shape.addEventListener('change', ({ target }) => {
     choice.format = target.value;
-    choice.turn = FORMATS[choice.format]?.turn ?? choice.turn;
+    if (FORMATS[choice.format]?.turn) choice.turn = null; // a phone stands, whatever the paper did
+    drawShape();
+    draw();
+  });
+
+  // ---- Size of the cards: the picture is drawn after the slider is let go, because that takes a while ----
+  const sizes = $('.size', el);
+  sizes.addEventListener('input', ({ target }) => ($('output', sizes).textContent = `${target.value}%`));
+  sizes.addEventListener('change', ({ target }) => {
+    choice.size = target.value / 100;
     drawShape();
     draw();
   });
@@ -224,6 +269,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     save: () => save(picture),
   });
   el.addEventListener('close', () => {
+    closed.abort();
     sheet.remove();
     forget(picture);
   });

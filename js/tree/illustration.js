@@ -14,7 +14,7 @@ import {
 import { bough, clamp, mix } from './bough.js';
 import { BELOW_CARD, limbsOfFamily } from './illustration-limbs.js';
 import { FORK, placeNodes } from './illustration-places.js';
-import { FACE, NO_STRETCH } from './layout.js';
+import { FACE, GAP, NO_STRETCH } from './layout.js';
 import { lineage } from './lineage.js';
 
 const AROUND = 230; // leaves and roots beyond the outermost people
@@ -140,13 +140,18 @@ function growAround({ points, chains }, { crown, roots, starts, ground, unit, tr
 
 /**
  * The same shape as from lineage(), and `wood`: the tree for drawTree(), whose points are `unit` times smaller.
- * The narrowest generation is at the trunk, see illustration-places.js.
+ * The narrowest generation is at the trunk, see illustration-places.js. `isSketch`: only the cards and roughly the bounds, because growing
+ * the branches takes the longest.
  */
-export function illustration(everyone, home, { stretch = NO_STRETCH, ...options } = {}) {
-  const layout = lineage(everyone, home, options);
+export function illustration(
+  everyone,
+  home,
+  { stretch = NO_STRETCH, gap = GAP, isSketch = false, ...options } = {},
+) {
+  const layout = lineage(everyone, home, { ...options, gap });
   const { ix } = layout;
   const random = randomFrom(29);
-  const places = placeNodes(ix, layout, stretch, (isOne, half) => trunkSize(isOne, half).ground);
+  const places = placeNodes(ix, layout, { stretch, gap }, (isOne, half) => trunkSize(isOne, half).ground);
   const { nodes, spans, half, ground, isOne, rx, under: room } = places;
   const size = trunkSize(isOne, half);
   const fork = ground - (ground - BELOW_CARD) * 0.5;
@@ -157,9 +162,6 @@ export function illustration(everyone, home, { stretch = NO_STRETCH, ...options 
   const lowest = Math.max(...heights);
   const unit = clamp((rx * 2) / UNIT.width, UNIT.least, UNIT.most);
   const taken = lowest > ground ? spans.roots.half + 120 : 0; // by the people among the roots
-  const { above, roots, links } = limbsOfFamily(ix, places, { trunk, unit, random });
-  roots.push(...surfaceRoots(trunk, { reach: rx * 0.62, taken, room: room - 170, deep: rx * 0.2 }, random));
-  const { points, chains } = framework([trunkLine(trunk, isOne && !isBare), ...above, ...roots], unit);
   const crown = {
     rx,
     y0: places.crownTop,
@@ -175,6 +177,14 @@ export function illustration(everyone, home, { stretch = NO_STRETCH, ...options 
     y0: ground - depth,
     y1: ground + depth,
   };
+  const cards = nodes.map((node) => ({ ...node, y: node.y - FACE }));
+  if (isSketch) {
+    const reach = Math.max(rx, under.rx);
+    return { ...layout, nodes: cards, bounds: { x0: -reach, x1: reach, y0: crown.y0, y1: under.y1 } };
+  }
+  const { above, roots, links } = limbsOfFamily(ix, places, { trunk, unit, random });
+  roots.push(...surfaceRoots(trunk, { reach: rx * 0.62, taken, room: room - 170, deep: rx * 0.2 }, random));
+  const { points, chains } = framework([trunkLine(trunk, isOne && !isBare), ...above, ...roots], unit);
   const wood = growAround(
     { points, chains },
     {
@@ -190,7 +200,6 @@ export function illustration(everyone, home, { stretch = NO_STRETCH, ...options 
     },
     random,
   );
-  const cards = nodes.map((node) => ({ ...node, y: node.y - FACE }));
   const xs = [
     ...wood.points.map(({ x }) => x * unit),
     ...cards.flatMap(({ x, cw }) => [x - cw / 2, x + cw / 2]),

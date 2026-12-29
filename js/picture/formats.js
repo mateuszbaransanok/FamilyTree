@@ -2,7 +2,7 @@
 // fits the picture to the paper that is in it.
 import { tr } from '../i18n/i18n.js';
 
-/** As much as the chart takes. */
+/** The proportions of the chart itself. */
 export const CHART = 'chart';
 export const TURNS = {
   across: { name: tr`Landscape`, about: tr`Wider than high` },
@@ -20,11 +20,26 @@ export const FORMATS = {
   phone: { group: 'screen', name: tr`Phone (9:20)`, ratio: 20 / 9, turn: 'upright' },
   tablet: { group: 'screen', name: tr`Tablet (4:3)`, ratio: 4 / 3 },
   square: { group: 'screen', name: tr`Square (1:1)`, ratio: 1 },
+  p53: { group: 'proportions', name: '5:3', ratio: 5 / 3 },
+  p21: { group: 'proportions', name: '2:1', ratio: 2 },
+  p83: { group: 'proportions', name: '8:3', ratio: 8 / 3 },
+  p31: { group: 'proportions', name: '3:1', ratio: 3 },
 };
-export const GROUPS = { paper: tr`Paper`, photo: tr`Photos and frames`, screen: tr`Screens` };
+export const GROUPS = {
+  paper: tr`Paper`,
+  photo: tr`Photos and frames`,
+  screen: tr`Screens`,
+  proportions: tr`Other proportions`,
+};
 
-/** A square looks the same both ways, and the chart has a shape of its own. */
-export const canTurn = (format) => FORMATS[format]?.ratio > 1;
+/** A square looks the same both ways. */
+export const hasTurn = (format) => FORMATS[format]?.ratio !== 1;
+
+/** The chart stands as it is. Another format: the chosen turn, or its usual one, or else the one of the chart. `chartRatio`: width to height. */
+export function turnOf({ format, turn }, chartRatio) {
+  const own = chartRatio < 1 ? 'upright' : 'across';
+  return format === CHART ? own : (turn ?? FORMATS[format].turn ?? own);
+}
 
 /** Width to height, or null for the chart as it is. */
 export function ratioOf(format, turn) {

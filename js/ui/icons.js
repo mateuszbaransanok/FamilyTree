@@ -36,6 +36,8 @@ const PATHS = {
   alert: 'M12 6v7.5M12 17.4v.1',
   menu: 'M4 6.5h16M4 12h16M4 17.5h16',
   picture: 'M4 5h16v14H4zM4.5 16.5L9.5 11l4 4 2.5-2.5 3.5 3.5M15.5 8.8v.1',
+  wide: 'M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18',
+  narrow: 'M3 7l5 5-5 5M21 7l-5 5 5 5M12 4v16',
   leaf: 'M6.5 17.5C3 11 8 4.5 20 4c.5 12-6.5 17-13.5 13.5zM4 20.5C6.5 15.5 10 12 14.5 9.5',
   // Children are above their parents in every chart, so they are above in these icons too.
   line: 'M12 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 22a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 7v2.5M12 14.5V17',

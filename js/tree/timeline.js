@@ -7,20 +7,23 @@ import { orderPeople } from './timeline-order.js';
 import { placePeople } from './timeline-places.js';
 import { birthYears } from './timeline-years.js';
 
-const CARD = { w: TILE + 16, h: 186 };
+const SIDES = 16;
+const H = 186;
 const YEAR = 13;
 const ROW_GAP = 76;
-const GAP = { people: 28, partners: 48, families: 180 };
+const GAP = 28; // between people of a similar age
+const MORE = { partners: 20, families: 152 }; // room than between other people
+const WIDTH = TILE + SIDES;
 
 /** `years`: from the layout, because a stretched one has more room for a year. */
 export const heightOfYear = (year, { room }) => -year * room;
 
 /** Person → x. Families with no ties stand one after another. */
-function placeFamilies(ix, home, couples, families, years) {
-  const isClose = (a, b) => Math.abs(years.get(a) - years.get(b)) * YEAR < CARD.h + ROW_GAP;
+function placeFamilies({ ix, home, couples, families, years, gap }) {
+  const isClose = (a, b) => Math.abs(years.get(a) - years.get(b)) * YEAR < H + ROW_GAP;
   const spaceOf = (a, b) => {
-    if (ix.partners(a).includes(b)) return CARD.w + GAP.partners;
-    return isClose(a, b) ? CARD.w + GAP.people : 0;
+    if (ix.partners(a).includes(b)) return WIDTH + gap + MORE.partners;
+    return isClose(a, b) ? WIDTH + gap : 0;
   };
   const places = new Map();
   let edge = 0;
@@ -35,16 +38,17 @@ function placeFamilies(ix, home, couples, families, years) {
     });
     const shift = edge - Math.min(...x.values());
     x.forEach((place, id) => places.set(id, place + shift));
-    edge = Math.max(...x.values()) + shift + CARD.w + GAP.families;
+    edge = Math.max(...x.values()) + shift + WIDTH + gap + MORE.families;
   }
   return places;
 }
 
 /**
  * The `nodes` are the cards, and the `links` the lines between them. `years`: the oldest and the youngest with the `room` for one year, and the `generations` of people with all their `levels`.
- * `range`: which generations to show, `only`: a set of the only people to show, if not everyone.
+ * `range`: which generations to show, `only`: a set of the only people to show, if not everyone. `isSketch`: without the lines, which take the longest, when only the bounds are needed.
  */
-export function timeline(everyone, home, { range = ALL, only = null, stretch = NO_STRETCH } = {}) {
+export function timeline(everyone, home, options = {}) {
+  const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false } = options;
   const years = birthYears(everyone);
   const numbers = generations(everyone, years, home);
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
@@ -57,16 +61,16 @@ export function timeline(everyone, home, { range = ALL, only = null, stretch = N
 
   const [couples, families] = [couplesOf(ix), familiesOf(ix)];
   const room = YEAR * stretch.y;
-  const nodes = [...placeFamilies(ix, home, couples, families, years)].map(([id, x]) => ({
+  const nodes = [...placeFamilies({ ix, home, couples, families, years, gap })].map(([id, x]) => ({
     key: `t:${id}`,
     id,
     x: x * stretch.x,
     rows: [{ id }],
-    cw: CARD.w,
-    h: CARD.h,
+    cw: WIDTH,
+    h: H,
     y: heightOfYear(years.get(id), { room }) - FACE, // the year is at the middle of the photo
   }));
-  const links = drawLines(nodes, couples, families);
+  const links = isSketch ? [] : drawLines(nodes, couples, families);
   const all = nodes.map(({ id }) => years.get(id));
   return {
     nodes,

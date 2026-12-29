@@ -1,9 +1,11 @@
 // The family drawn as a picture. The sizes are the same as in css/tree.css.
 import { fullName, lifespan } from '../family/names.js';
 import { FACE, PAD, TILE } from '../tree/layout.js';
+import { MOST_ROOM } from '../tree/look.js';
+import { layoutInShape, ratioOf } from '../tree/shape.js';
 import { heightOfYear } from '../tree/timeline.js';
 import { fillWood } from '../tree/wood.js';
-import { layoutInShape, padded } from './page-shape.js';
+import { padded } from './page-shape.js';
 import { BODY, HEAD, canvasFor, circle, drawPortrait, linesFor, prepare } from './canvas.js';
 
 const FONTS = {
@@ -172,12 +174,15 @@ const edgesOf = ({ bounds, years }) => ({
   y1: bounds.y1 + MARGIN,
 });
 
+/** Width to height of the picture that is as large as the chart. */
+export const chartRatioOf = (layout) => ratioOf(edgesOf(layout));
+
 /**
- * `layoutWith(stretch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
+ * `layoutWith(stretch, isSketch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
  * `ratio`: width to height, when the picture has to have a given shape. Returns a canvas.
  */
 export async function drawPicture({ ix, layoutWith, selected, captions }, ratio = null) {
-  const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio) : layoutWith();
+  const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio, MOST_ROOM.picture) : layoutWith();
   const { nodes, links, years, wood } = layout;
   const isTimeline = !!years;
   const photos = await prepare(

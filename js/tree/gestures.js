@@ -5,8 +5,8 @@ const KEY_ZOOMS = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`. */
-export function followGestures(el, view) {
+/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`. `signal`: when to stop listening to the window. */
+export function followGestures(el, view, signal) {
   const pointers = new Map();
   const state = { wasDragged: false };
   let start = null;
@@ -21,8 +21,7 @@ export function followGestures(el, view) {
     pointers.set(event.pointerId, start);
     if (pointers.size === 1) state.wasDragged = false;
   });
-  // On the whole window, because a drag may leave the tree.
-  addEventListener('pointermove', (event) => {
+  const drag = (event) => {
     const before = pointers.get(event.pointerId);
     if (!before) return;
     const now = pointOf(event);
@@ -37,10 +36,12 @@ export function followGestures(el, view) {
     const share = isPinch ? 0.5 : 1;
     view.move((now.x - before.x) * share, (now.y - before.y) * share);
     pointers.set(event.pointerId, now);
-  });
+  };
+  // On the whole window, because a drag may leave the tree.
+  addEventListener('pointermove', drag, { signal });
   const release = (event) => pointers.delete(event.pointerId);
-  addEventListener('pointerup', release);
-  addEventListener('pointercancel', release);
+  addEventListener('pointerup', release, { signal });
+  addEventListener('pointercancel', release, { signal });
 
   el.addEventListener(
     'wheel',

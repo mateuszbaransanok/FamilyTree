@@ -7,6 +7,7 @@ import { personX } from './layout.js';
 const ROW = 440;
 const MOST_ROW = { crown: 1000, roots: 680 };
 const LEAST_ROW = 356; // at the edges of the crown, which is lower there
+const APART = 40; // from one row to the next one, at least, with what they sway
 /** How high the people reach in the crown, and how deep among the roots, for half of the width. */
 const FILLED = { crown: 0.62, roots: 0.5 };
 const LEAST_CROWN = 760; // half of the width
@@ -17,7 +18,6 @@ const SWAY = 13;
 const UNDER_GROUND = [270, 520]; // from the ground to the first photos among the roots, more in a wide tree
 const RISE = 90; // the outer roots are shallower
 const OVER_TRUNK = 150; // more room for the trunk to divide above its people
-const PACKED = 26; // between the cards at the trunk
 const NEARLY_ALL = 0.8;
 /** With nobody high in the crown, it is this high for half of its width, up to a limit, so that people are never lost below it. */
 const CROWN_HEIGHT = 0.9;
@@ -88,10 +88,10 @@ function closer(nodes, most) {
 
 /**
  * The trunk stands at x = 0, and its people at y = 0. `groundOf(isOne, half)`: how far below them the ground is.
- * `stretch`: see layout.js.
+ * `stretch`, `gap`: see layout.js.
  * Every node gets its new `x` and `y`, and `row`: 0 at the trunk, more in the crown, less among the roots.
  */
-export function placeNodes(ix, { nodes, links }, stretch, groundOf) {
+export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
   const tops = [...new Set(nodes.map(({ y }) => y))].sort((a, b) => b - a);
   const cardsIn = (top) => nodes.filter(({ y }) => y === top).map(({ rows }) => rows.map(({ id }) => id));
   const trunk = trunkRow(ix, tops.map(cardsIn));
@@ -102,7 +102,7 @@ export function placeNodes(ix, { nodes, links }, stretch, groundOf) {
     trunk: part((row) => row === 0).sort((a, b) => a.x - b.x),
     roots: part((row) => row < 0),
   };
-  const packed = sum(parts.trunk.map(({ cw }) => cw + PACKED)) - PACKED;
+  const packed = sum(parts.trunk.map(({ cw }) => cw + gap)) - gap;
   const [crown, roots] = [closer(parts.crown, EMPTY.crown), closer(parts.roots, EMPTY.roots)];
   const moved = { crown: (x) => crown(x) * stretch.x, roots: (x) => roots(x) * stretch.x };
   const spanIn = (key) =>
@@ -131,8 +131,21 @@ export function placeNodes(ix, { nodes, links }, stretch, groundOf) {
     roots: clamp((spans.roots.half * FILLED.roots) / Math.max(1, trunk), ROW, MOST_ROW.roots),
   };
   const gaps = { crown: usual.crown * stretch.y, roots: usual.roots * stretch.y };
-  const squeeze = gaps.crown - Math.max(LEAST_ROW, gaps.crown * 0.55);
-  const rise = Math.min(RISE, (spans.roots.half * 0.4) / Math.max(1, trunk)); // in a narrow family more would cover someone
+  const reach = {
+    crown: Math.max(1, spans.crown.half, spans.trunk.half),
+    roots: Math.max(1, spans.roots.half),
+  };
+  /** The most that the ends of a row can come closer to the next one. `bent`: how many times more the last row bends, so that a card there may meet its neighbour from the other row. */
+  const mostBend = (key, bent) => {
+    const widest = Math.max(0, ...parts[key].map(({ cw }) => cw));
+    const slope = Math.min(1, (2 * widest) / reach[key]);
+    return Math.max(0, gaps[key] - nodes[0].h - APART) / (1 + bent * slope);
+  };
+  const squeeze = Math.max(
+    0,
+    Math.min(gaps.crown - Math.max(LEAST_ROW, gaps.crown * 0.55), mostBend('crown', highest / 2)),
+  );
+  const rise = Math.min(RISE, (spans.roots.half * 0.4) / Math.max(1, trunk), mostBend('roots', trunk));
 
   /** Half of the width of the whole crown. */
   const rx = Math.max(across, highest * usual.crown * CROWN_WIDTH * stretch.x);
@@ -148,8 +161,7 @@ export function placeNodes(ix, { nodes, links }, stretch, groundOf) {
 
   /** The top of the crown falls to the sides, and its bottom rises, like in a round one. */
   const heightAt = (x, row) => {
-    const reach = row < 0 ? spans.roots.half : Math.max(spans.crown.half, spans.trunk.half);
-    const away = clamp(x / Math.max(1, reach), -1, 1) ** 2;
+    const away = clamp(x / reach[partOf(row)], -1, 1) ** 2;
     const sway = SWAY * Math.sin(x * 0.011 + row * 2);
     if (row < 0) return ground + under - (row + 1) * (gaps.roots - away * rise) + sway;
     const round = (row - highest / 2) * squeeze * away;
@@ -162,7 +174,7 @@ export function placeNodes(ix, { nodes, links }, stretch, groundOf) {
   for (const node of parts.trunk) {
     const x = (left + node.cw / 2) * stretch.x;
     placed.set(node, { ...node, x, y: heightAt(x, 0), row: 0 });
-    left += node.cw + PACKED;
+    left += node.cw + gap;
   }
   for (const key of ['crown', 'roots'])
     for (const node of parts[key]) {
@@ -209,8 +221,8 @@ export function placeNodes(ix, { nodes, links }, stretch, groundOf) {
     upTo: ({ x, row }) =>
       Array.from({ length: Math.max(0, row - 1) }, (_, i) => {
         const cards = [...placed.values()].filter((node) => node.row === i + 1);
-        const gap = gapNear(cards, mix(0, x, (i + 1) / row));
-        return { x: gap, y: heightAt(gap, i + 1) + 40 };
+        const between = gapNear(cards, mix(0, x, (i + 1) / row));
+        return { x: between, y: heightAt(between, i + 1) + 40 };
       }),
   };
 }

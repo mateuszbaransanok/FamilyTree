@@ -94,13 +94,47 @@ const startsOf = (chart, child, person) =>
     .filter(({ people }) => people?.at(-1) === child)
     .map(({ d }) => Math.round(+/^M(\S+)/.exec(d)[1] - personX(cardWith(chart, person), person)));
 
-test('a line to a child starts between two parents, and above the mother when there are more partners', () => {
+test('a line to a child starts between two parents, also when one of them had more partners', () => {
   const kid = [['dad', 'kid'], ['mum', 'kid']]; // prettier-ignore
   assert.deepEqual(startsOf(small({ dad: 'M', mum: 'F', kid: 'F' }, kid), 'kid', 'mum'), [-64]);
   const people = { dad: 'M', mum: 'F', kid: 'F', wife: 'F', other: 'M' };
   const more = [...kid, ['dad', 'other'], ['wife', 'other']];
   const chart = small(people, more, [['dad', 'wife']]);
-  assert.deepEqual([startsOf(chart, 'kid', 'mum'), startsOf(chart, 'other', 'wife')], [[0], [0]]);
+  assert.deepEqual([startsOf(chart, 'kid', 'mum'), startsOf(chart, 'other', 'wife')], [[-64], [64]]);
+});
+
+test('partners with children stand next to each other, and for those who cannot the line is above the mother', () => {
+  const people = { dad: 'M', w1: 'F', w2: 'F', w3: 'F', w4: 'F', a: '', b: '', c: '' };
+  const couples = ['w1', 'w2', 'w3', 'w4'].map((id) => ['dad', id]);
+  const two = small(people, [['dad', 'a'], ['w3', 'a'], ['dad', 'b'], ['w4', 'b']], couples); // prettier-ignore
+  const starts = (chart, ...pairs) => pairs.map(([kid, mum]) => Math.abs(startsOf(chart, kid, mum)[0]));
+  assert.deepEqual(starts(two, ['a', 'w3'], ['b', 'w4']), [64, 64]);
+  const ties = [['dad', 'a'], ['w1', 'a'], ['dad', 'b'], ['w2', 'b'], ['dad', 'c'], ['w3', 'c']]; // prettier-ignore
+  const three = small(people, ties, couples);
+  assert.deepEqual(starts(three, ['a', 'w1'], ['b', 'w2'], ['c', 'w3']), [64, 64, 0]);
+});
+
+test('a chain of partners stands so that every child comes from between the parents', () => {
+  const people = {
+    katrin: 'F',
+    kris: 'M',
+    kira: 'F',
+    greg: 'M',
+    jo: 'F',
+    colin: 'M',
+    milena: 'F',
+    zuza: 'F',
+  };
+  const ties = [['kris', 'colin'], ['katrin', 'colin'], ['kris', 'milena'], ['kira', 'milena'], ['greg', 'zuza'], ['jo', 'zuza']]; // prettier-ignore
+  const chart = small(people, ties, [['kira', 'greg']]);
+  assert.equal(cardWith(chart, 'kira').rows.length, 5);
+  for (const [kid, mum] of [
+    ['colin', 'katrin'],
+    ['milena', 'kira'],
+    ['zuza', 'jo'],
+  ])
+    // prettier-ignore
+    assert.equal(Math.abs(startsOf(chart, kid, mum)[0]), 64, kid);
 });
 
 test('a biological father goes before a foster mother or a step-mother, and stands in when there is no mother', () => {

@@ -2,23 +2,47 @@
 import { generations } from './generations.js';
 import { couplesOf } from './timeline-families.js';
 
-/** Partners in one line. The one with the most of them is in the middle, and a man has his partner on the right. */
+/** The couples of a card, those who raise a child together first, because its line comes out from between them. */
+function couplesToSeat(ix, ids) {
+  const raiseChild = ([a, b]) => ix.children(a).some((kid) => ix.together(a, b, kid));
+  const seen = new Set();
+  const couples = [...ids].flatMap((a) => {
+    seen.add(a);
+    return ix
+      .partners(a)
+      .filter((b) => !seen.has(b))
+      .map((b) => [a, b]);
+  });
+  return [...couples.filter(raiseChild), ...couples.filter((couple) => !raiseChild(couple))];
+}
+
+/** Partners in one line, as many couples as possible next to each other. A man has his partner on the right. */
 function inLine(ix, ids) {
+  const chainOf = new Map([...ids].map((id) => [id, [id]]));
+  for (const [a, b] of couplesToSeat(ix, ids)) {
+    const [one, other] = [chainOf.get(a), chainOf.get(b)];
+    const hasRoom = (chain, id) => chain[0] === id || chain.at(-1) === id;
+    if (one === other || !hasRoom(one, a) || !hasRoom(other, b)) continue;
+    const left = one.at(-1) === a ? one : [...one].reverse();
+    const right = other[0] === b ? other : [...other].reverse();
+    const joined = [...left, ...right];
+    joined.forEach((id) => chainOf.set(id, joined));
+  }
   const sexRank = (id) => ({ M: 0, F: 1 })[ix.byId.get(id).sex] ?? 2;
   const [center] = [...ids].sort(
     (a, b) => ix.partners(b).length - ix.partners(a).length || sexRank(a) - sexRank(b),
   );
-  const taken = new Set([center]);
-  /** A partner with their other partners further out. */
-  const arm = (id) => {
-    if (taken.has(id)) return [];
-    taken.add(id);
-    return [id, ...ix.partners(id).flatMap(arm)];
-  };
-  const sides = [[], []];
-  const first = ix.byId.get(center).sex === 'F' ? 0 : 1;
-  ix.partners(center).forEach((id, i) => sides[(first + i) % 2].push(...arm(id)));
-  return [...sides[0].reverse(), center, ...sides[1]];
+  const isOnRight = ix.byId.get(center).sex !== 'F'; // the first partner of the one with the most of them
+  const main = chainOf.get(center);
+  const first = ix.partners(center).find((id) => Math.abs(main.indexOf(id) - main.indexOf(center)) === 1);
+  const isTurned = first && main.indexOf(first) > main.indexOf(center) !== isOnRight;
+  const line = isTurned ? [...main].reverse() : [...main];
+  const others = [...new Set(chainOf.values())].filter((chain) => chain !== main);
+  others.forEach((chain, i) => {
+    if ((i % 2 === 0) === isOnRight) line.push(...chain);
+    else line.unshift(...chain);
+  });
+  return line;
 }
 
 /** Current partners come first, then those with children. */

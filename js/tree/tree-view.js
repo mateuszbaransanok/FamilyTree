@@ -5,11 +5,16 @@ import { treeCard } from './card.js';
 import { ALL, narrower, wider } from './generations.js';
 import { followHolding } from './holding.js';
 import { hasPerson, personX } from './layout.js';
+import { MOST_ROOM, layoutOptions } from './look.js';
 import { personAt, toggled } from './marking.js';
+import { layoutInShape } from './shape.js';
 import { Viewport } from './viewport.js';
 import { VIEWS } from './views.js';
 import { woodLayer } from './wood.js';
 import { drawYears } from './year-lines.js';
+
+const RESHAPE_AFTER = 200; // milliseconds without a change of the window
+const SAME_SHAPE = 0.02;
 
 const isMarking = ({ ctrlKey, metaKey }) => ctrlKey || metaKey;
 
@@ -79,7 +84,7 @@ export class TreeView {
     const { fitted, scale } = this.view;
     this.render();
     const after = before && place();
-    if (fitted) this.refit();
+    if (fitted) this.fit();
     else if (after) this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale);
   }
 
@@ -210,13 +215,21 @@ export class TreeView {
   }
 
   // ---- Drawing ----
-  /** The people shown now, also in another view. `stretch`: more room between the cards, see layout.js. */
-  layoutWith({ mode = this.mode, stretch } = {}) {
-    return VIEWS[mode].layout(this.ix, this.home, {
+  /** The people shown now, also in another view, in the proportions of the screen. `size`: of the cards, `stretch`: how much room there is instead, see js/tree/shape.js. */
+  layoutWith({ mode = this.mode, size = 1, stretch, isSketch = false } = {}) {
+    const people = {
       range: this.range,
       only: this.scope && scopeOf(this.ix, this.group, this.scope),
-      stretch,
-    });
+    };
+    const draw = (more, isRough) =>
+      VIEWS[mode].layout(this.ix, this.home, {
+        ...people,
+        ...layoutOptions(size, mode, more),
+        isSketch: isRough || isSketch,
+      });
+    if (stretch) return draw(stretch, isSketch);
+    this.screen ??= this.view.ratio;
+    return layoutInShape(draw, ({ bounds }) => bounds, this.screen, MOST_ROOM.chart);
   }
 
   /** `anchor`: a person who stays in the same place on screen. */
@@ -344,13 +357,23 @@ export class TreeView {
     return true;
   }
 
-  /** The whole chart in the middle of the screen, however small. */
+  /** The whole chart in the middle of the screen, however small, and drawn again when the screen has another shape than before. */
   fit(options) {
-    if (this.layout) this.view.fit(this.layout.bounds, options);
+    if (!this.layout) return;
+    const { ratio } = this.view;
+    if (Math.abs(Math.log(ratio / this.screen)) > SAME_SHAPE) {
+      this.screen = ratio;
+      this.render();
+    }
+    this.view.fit(this.layout.bounds, options);
   }
 
+  /** The window changes many times in a row, so the chart follows it at once, and gets its new shape at the end. */
   refit() {
-    if (this.view.fitted) this.fit();
+    clearTimeout(this.reshaping);
+    if (!this.layout || !this.view.fitted) return;
+    this.view.fit(this.layout.bounds);
+    this.reshaping = setTimeout(() => this.view.fitted && this.fit(), RESHAPE_AFTER);
   }
 
   zoom(factor) {

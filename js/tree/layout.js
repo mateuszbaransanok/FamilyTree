@@ -1,10 +1,13 @@
 // The size of the cards and the places on them.
+/** The width of a person on a card. */
 export const TILE = 128;
 export const PAD = 12;
 export const H = 208;
 export const FACE = 54; // height of the middle of the photo
 /** How many times larger the room between the cards is, across and upwards. The cards stay as they are. */
 export const NO_STRETCH = { x: 1, y: 1 };
+/** Between two cards that stand side by side. */
+export const GAP = 32;
 
 export const hasPerson = (id) => (node) => node.rows.some((row) => row.id === id);
 
