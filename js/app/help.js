@@ -102,10 +102,10 @@ export const helpText = () =>
       <dd>
         Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl
         held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards
-        get a thin green edge. In the tree a couple is selected together. A button with the scope then appears
-        at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number
-        with a cross deselects everyone, and a click on the logo shows the whole family again. The choice
-        stays when you change the view or open the map, the statistics or the picture.
+        take the colour of the branches. In the tree a couple is selected together. A button with the scope
+        then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants.
+        The number with a cross deselects everyone, and a click on the logo shows the whole family again. The
+        choice stays when you change the view or open the map, the statistics or the picture.
       </dd>
       <dt>Who is who to whom</dt>
       <dd>
@@ -147,6 +147,10 @@ export const helpText = () =>
       <dd>
         Choose the format for paper, a photo or a screen, and turn it to landscape or portrait. The cards move
         apart to fill it, so also a very wide family looks good in print.
+      </dd>
+      <dd>
+        The background of the cards can be white, green like the branches, or none. It can be solid, frosted
+        or see-through, and it can take the whole card or only the place around the texts.
       </dd>
       <dd>
         With the slider you make the cards smaller or larger against the tree and the room between them. Zoom

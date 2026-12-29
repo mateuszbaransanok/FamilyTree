@@ -6,6 +6,8 @@ import { layoutInShape, ratioOf } from '../tree/shape.js';
 import { heightOfYear } from '../tree/timeline.js';
 import { fillWood } from '../tree/wood.js';
 import { padded } from './page-shape.js';
+import { blurredCopy, drawBackground } from './card-background.js';
+import { USUAL_CARDS, cardStyle } from './card-styles.js';
 import { BODY, HEAD, canvasFor, circle, drawPortrait, linesFor, prepare } from './canvas.js';
 
 const FONTS = {
@@ -20,6 +22,8 @@ const RADIUS = 34;
 const MARGIN = 48;
 const AXIS = 72; // room for the years on the left
 const YEARS_STEP = 10;
+const CAPTION_GAP = 3;
+const UNDER_TEXTS = 12; // to the edge of a compact card
 /** The same as in css/tree.css. */
 const WOOD_OPACITY = 0.42;
 const WOOD_SIDE = 8000;
@@ -37,15 +41,10 @@ function lightColors() {
   el.className = 'light-palette';
   document.body.append(el);
   const style = getComputedStyle(el);
-  const names = ['bg', 'card', 'ink', 'mute', 'line', 'trunk', 'b', 'on-b', 'tint'];
+  const names = ['bg', 'card', 'ink', 'mute', 'line', 'trunk', 'b', 'on-b', 'tint', 'marked', 'marked-edge'];
   const colors = Object.fromEntries(names.map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
   el.remove();
   return colors;
-}
-
-function box(context, x, y, width, height, radius) {
-  context.beginPath();
-  context.roundRect(x, y, width, height, radius);
 }
 
 function drawLink(context, colors, { d, look }) {
@@ -96,7 +95,8 @@ function drawFace(context, colors, p, { x, y, photo, isSelected }) {
 }
 
 /** What is written under a photo, with the height of each part. */
-function textsOf(context, p, { isTimeline, caption }) {
+function textsOf(context, id, { ix, captions, isTimeline }) {
+  const p = ix.byId.get(id);
   /** `least`: room taken also when there is less text. */
   const part = (text, { least = 0, maxLines = 2, ...look }) => {
     const lines = linesFor(context, text, { font: look.font, width: TILE - 8, maxLines });
@@ -106,47 +106,71 @@ function textsOf(context, p, { isTimeline, caption }) {
     part(p.first_name || fullName(p), { font: FONTS.first, color: 'ink', height: 18.4 }),
     part(p.first_name && p.last_name, { font: FONTS.last, color: 'ink', height: 16.1, least: 18 }),
     part(lifespan(p), { font: FONTS.years, color: 'mute', height: 14.4, least: 15, maxLines: 1 }),
-    part(isTimeline ? '' : caption, { font: FONTS.caption, color: 'ink', height: 14.4 }),
+    part(isTimeline ? '' : captions.get(id), { font: FONTS.caption, color: 'ink', height: 14.4 }),
   ];
 }
 
-function drawTexts(context, colors, texts, { x, top }) {
+const textsTop = ({ y }, { isTimeline }) => y + FACE + RADIUS + (isTimeline ? 10 : 12);
+const roomOf = (texts) =>
+  texts.reduce((sum, { lines, room }, i) => sum + room + (i === 3 && lines.length ? CAPTION_GAP : 0), 0);
+
+/** `hasEdge`: white around the letters, so that they can be read on leaves and lines, `isDark`: the card is darker, so no text is pale. */
+function drawTexts(context, colors, texts, { x, top, hasEdge, isDark }) {
   let y = top;
+  context.strokeStyle = colors.card;
+  context.lineWidth = 5;
+  context.lineJoin = 'round';
   texts.forEach(({ lines, font, color, height, room }, i) => {
-    if (i === 3) y += 3; // the caption
+    if (i === 3) y += CAPTION_GAP;
     context.font = font;
-    context.fillStyle = colors[color];
-    lines.forEach((line, k) => context.fillText(line, x, y + height * (k + 0.8)));
+    context.fillStyle = colors[isDark ? 'ink' : color];
+    const each = (write) => lines.forEach((line, k) => write(line, x, y + height * (k + 0.8)));
+    if (hasEdge) each((...text) => context.strokeText(...text));
+    each((...text) => context.fillText(...text));
     y += room;
   });
 }
 
-function drawBox(context, colors, node, left) {
-  context.save();
-  context.shadowColor = '#14403b26';
-  context.shadowBlur = 16;
-  context.shadowOffsetY = 4;
-  box(context, left, node.y, node.cw, node.h, 18);
-  context.fillStyle = colors.card;
-  context.fill();
-  context.restore();
-  context.strokeStyle = colors.line; // white cards on white paper need an edge
-  context.lineWidth = 1;
-  context.stroke();
+/** How far down a card reaches: a compact one, or one without a background, only to the end of the longest texts. */
+function bottomOf(context, node, about) {
+  if (!about.style.isCompact) return node.y + node.h;
+  const rooms = node.rows.map(({ id }) => roomOf(textsOf(context, id, about)));
+  return Math.min(node.y + node.h, textsTop(node, about) + Math.max(...rooms) + UNDER_TEXTS);
 }
 
-function drawCard(context, colors, node, { ix, photos, selected, captions, isTimeline }) {
+/** Where the cards do not reach, the lines go on: down to the photos of the parents, and up to the texts of the child. */
+function drawJoins(context, colors, { nodes, links }, about) {
+  const bottoms = new Map(
+    nodes.flatMap((node) => {
+      const bottom = bottomOf(context, node, about);
+      return node.rows.map(({ id }) => [id, bottom]);
+    }),
+  );
+  for (const { points, end, people, look } of links.filter((link) => link.end)) {
+    if (points) drawLink(context, colors, { d: `M${points[0].join(' ')}v${FACE}`, look });
+    const [x, y] = end;
+    const bottom = bottoms.get(people.at(-1));
+    if (bottom < y) drawLink(context, colors, { d: `M${x} ${y}V${bottom}`, look });
+  }
+}
+
+function drawCard(context, colors, node, about) {
+  const { ix, photos, selected, isTimeline, style } = about;
   const left = node.x - node.cw / 2;
-  drawBox(context, colors, node, left);
+  if (style.fill) {
+    const y = node.y + (style.isCompact ? FACE : 0);
+    const place = { x: left, y, width: node.cw, height: bottomOf(context, node, about) - y };
+    drawBackground(context, colors, place, about);
+  }
   const padding = isTimeline ? (node.cw - TILE) / 2 : PAD;
+  const look = { hasEdge: style.isSeeThrough || !style.fill, isDark: style.isDark };
   node.rows.forEach(({ id }, i) => {
     const p = ix.byId.get(id);
     const x = left + padding + TILE * (i + 0.5);
     const y = node.y + FACE;
-    const top = y + RADIUS + (isTimeline ? 10 : 12);
-    const texts = textsOf(context, p, { isTimeline, caption: captions.get(id) });
+    const texts = textsOf(context, id, about);
     drawFace(context, colors, p, { x, y, photo: photos.get(id), isSelected: id === selected });
-    drawTexts(context, colors, texts, { x, top });
+    drawTexts(context, colors, texts, { x, top: textsTop(node, about), ...look });
   });
 }
 
@@ -179,12 +203,13 @@ export const chartRatioOf = (layout) => ratioOf(edgesOf(layout));
 
 /**
  * `layoutWith(stretch, isSketch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
- * `ratio`: width to height, when the picture has to have a given shape. Returns a canvas.
+ * `cards`: the background, see card-styles.js. `ratio`: width to height, when the picture has to have a given shape. Returns a canvas.
  */
-export async function drawPicture({ ix, layoutWith, selected, captions }, ratio = null) {
+export async function drawPicture({ ix, layoutWith, selected, captions, cards = USUAL_CARDS }, ratio = null) {
   const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio, MOST_ROOM.picture) : layoutWith();
   const { nodes, links, years, wood } = layout;
   const isTimeline = !!years;
+  const style = cardStyle(cards);
   const photos = await prepare(
     nodes.flatMap((node) => node.rows.map(({ id }) => ix.byId.get(id))),
     FONTS,
@@ -195,7 +220,9 @@ export async function drawPicture({ ix, layoutWith, selected, captions }, ratio 
   if (isTimeline) drawAxis(context, colors, years, edges);
   if (wood) drawWood(context, layout, colors.b, canvas.width / (edges.x1 - edges.x0));
   links.filter(({ look }) => look !== 'bough').forEach((link) => drawLink(context, colors, link));
-  const about = { ix, photos, selected, captions, isTimeline };
+  const about = { ix, photos, selected, captions, isTimeline, style, edges };
+  if (style.isCompact) drawJoins(context, colors, layout, about);
+  if (style.isBlurred) about.behind = blurredCopy(canvas, edges);
   nodes.forEach((node) => drawCard(context, colors, node, about));
   return canvas;
 }

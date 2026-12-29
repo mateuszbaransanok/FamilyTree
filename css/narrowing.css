@@ -38,23 +38,26 @@
   grid-column: 2 / -1;
 }
 
-/* One line, because it is the least important. */
-.choice .size {
+/* The size and the background of the cards: one row, or more of them when there is no room. */
+.choice .cards {
   grid-column: 1 / -1;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--mute);
-  font-weight: 600;
-  font-size: var(--text-s);
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.cards > .option {
+  flex: 1 0 auto;
+}
+
+.cards > .size {
+  flex: 100 1 150px;
 }
 
 .choice .size input {
-  flex: 1;
-  min-width: 0;
-  max-width: 320px;
+  width: 100%;
   min-height: 0;
-  height: var(--control-s);
+  height: var(--control);
   margin: 0;
   padding: 0;
   border: 0;
@@ -63,6 +66,7 @@
 }
 
 .choice .size output {
+  margin-left: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -88,7 +92,7 @@
   z-index: 1;
 }
 
-.choice .kin[inert] {
+.choice :is(.kin, .option)[inert] {
   opacity: 0.45;
 }
 

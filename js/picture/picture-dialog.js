@@ -19,6 +19,7 @@ import { busy, showFailure } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
 import { toJpeg } from '../ui/images.js';
 import { SIZES } from '../tree/look.js';
+import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, hasBackground } from './card-styles.js';
 import { followZooming, zoomButtons } from './zooming.js';
 import { chartRatioOf, drawPicture } from './draw-picture.js';
 import { CHART, FORMATS, GROUPS, TURNS, hasTurn, ratioOf, turnOf } from './formats.js';
@@ -91,17 +92,32 @@ const formatField = ({ format, turn }) =>
       }
     </div>`;
 
+/** The background of the cards. */
+const CARD_FIELDS = {
+  fill: { title: tr`Background of the cards`, options: FILLS },
+  effect: { title: tr`Effect of the background`, options: EFFECTS },
+  extent: { title: tr`Size of the background`, options: EXTENTS },
+};
+
+/** Without a background there is nothing more to choose about it. */
+function drawCardField(el, choice, { name, title, options }) {
+  const field = $(`.card-${name}`, el);
+  field.inert = name !== 'fill' && !hasBackground(choice);
+  field.title = field.inert ? tr`The cards have no background` : '';
+  put(field, segments(name, title, Object.entries(options), choice[name]));
+}
+
 const percent = (size) => Math.round(size * 100);
 const sizeField = (size) =>
-  html`<label class="size" title="Smaller cards have more room around, larger ones are easier to read">
-    <span>Size of the cards</span>
+  html`<label class="option size" title="Smaller cards have more room around, larger ones are easier to read">
+    <span>Size of the cards <output>${percent(size)}%</output></span>
     <input
       type="range"
       min="${percent(SIZES[0])}"
       max="${percent(SIZES[1])}"
       step="5"
       value="${percent(size)}"
-    /><output>${percent(size)}%</output>
+    />
   </label>`;
 
 /**
@@ -110,16 +126,28 @@ const sizeField = (size) =>
  */
 export function pictureDialog(tree, { filter, onFilter, state }) {
   const { ix } = tree;
-  const start = { view: tree.mode, format: CHART, turn: null, size: 1, kin: tree.selected, ...state };
+  const start = {
+    view: tree.mode,
+    format: CHART,
+    turn: null,
+    size: 1,
+    ...USUAL_CARDS,
+    kin: tree.selected,
+    ...state,
+  };
   const choice = startingChoice(ix, filter, start);
   if (!ix.byId.has(choice.kin)) choice.kin = null;
+  if (!FORMATS[choice.format]) choice.format = CHART; // the window may remember one that is no longer there
   const el = dialog(
     html`<h2>Picture</h2>
       ${narrowingFields(
         html`<div class="option extra"></div>
           <div class="kin">${peopleField(tr`Relationships to a person`, tr`Choose a person`)}</div>
           <div class="option shape"></div>
-          ${sizeField(choice.size)}`,
+          <div class="cards">
+            ${sizeField(choice.size)}
+            ${Object.keys(CARD_FIELDS).map((name) => html`<div class="option card-${name}"></div>`)}
+          </div>`,
       )}
       <div class="picture">
         <div class="surface" tabindex="0" aria-label="Preview. Arrow keys move it, plus and minus zoom.">
@@ -139,8 +167,8 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
       className: 'page',
       name: 'picture',
       stateOf: () => {
-        const { view, format, turn: chosenTurn, size, kin: person } = choice;
-        return { view, format, turn: chosenTurn, size, kin: person };
+        const { view, format, turn: chosenTurn, size, fill, effect, extent, kin: person } = choice;
+        return { view, format, turn: chosenTurn, size, fill, effect, extent, kin: person };
       },
     },
   );
@@ -190,6 +218,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
           selected: from,
           captions: relations(ix, from),
           layoutWith,
+          cards: choice,
         };
         const next = await makePicture(content, ratioOf(choice.format, turn));
         if (isCurrent()) await show(next);
@@ -256,6 +285,12 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
         drawKin();
       },
       turn: drawShape,
+      ...Object.fromEntries(
+        Object.entries(CARD_FIELDS).map(([name, { title, options }]) => [
+          name,
+          () => drawCardField(el, choice, { name, title, options }),
+        ]),
+      ),
     },
   });
 

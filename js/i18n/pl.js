@@ -119,8 +119,8 @@ export const PL = {
   'The line to a child starts between the parents. When they do not stand next to each other, it starts above the mother, or above the father when the mother is not given. Biological parents go before foster ones.':
     'Linia do dziecka wychodzi spomiędzy rodziców. Gdy nie stoją obok siebie, wychodzi od matki, a jeśli matka nie jest podana, od ojca. Rodzice biologiczni mają pierwszeństwo przed zastępczymi.',
   'Only part of the family': 'Tylko część rodziny',
-  'Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards get a thin green edge. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
-    'Przytrzymaj kartę przez chwilę, myszką albo palcem, żeby zaznaczyć osoby na niej. Kliknięcie z wciśniętym Ctrl (na Macu Cmd) działa tak samo. Możesz zaznaczyć kilka kart po kolei. Zaznaczone karty mają cienką zieloną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich rodzina, krewni, linia, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
+  'Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards take the colour of the branches. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
+    'Przytrzymaj kartę przez chwilę, myszką albo palcem, żeby zaznaczyć osoby na niej. Kliknięcie z wciśniętym Ctrl (na Macu Cmd) działa tak samo. Możesz zaznaczyć kilka kart po kolei. Zaznaczone karty mają kolor konarów i jasną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich rodzina, krewni, linia, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
   'Who is who to whom': 'Kto jest kim dla kogo',
   'In the tree and in “Generations”, click a person and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew.':
     'W drzewie i w „Pokoleniach” kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek.',
@@ -214,6 +214,28 @@ export const PL = {
   Format: 'Format',
   Automatic: 'Automatyczny',
   'Size of the cards': 'Wielkość kart',
+  'Background of the cards': 'Tło kart',
+  White: 'Białe',
+  'The same as in the chart': 'Takie jak na wykresie',
+  Green: 'Zielone',
+  'The colour of the branches, with a light edge': 'W kolorze konarów, z jasną ramką',
+  'No background': 'Bez tła',
+  'Only the photos and the names': 'Tylko zdjęcia i podpisy',
+  'The cards have no background': 'Karty nie mają tła',
+  'Effect of the background': 'Efekt tła',
+  Solid: 'Pełne',
+  'Nothing can be seen through the cards': 'Przez karty nic nie widać',
+  Frosted: 'Rozmyte',
+  'The branches and lines behind the cards are blurred': 'Gałęzie i linie za kartami są rozmyte',
+  'See-through': 'Przezroczyste',
+  'The branches and lines behind the cards can be seen': 'Widać gałęzie i linie za kartami',
+  'Size of the background': 'Rozmiar tła',
+  'Whole card': 'Cała karta',
+  'With the photos inside': 'Razem ze zdjęciami',
+  Compact: 'Kompaktowe',
+  'From the middle of the photos to the end of the texts': 'Od połowy zdjęć do końca podpisów',
+  'The background of the cards can be white, green like the branches, or none. It can be solid, frosted or see-through, and it can take the whole card or only the place around the texts.':
+    'Tło kart może być białe, zielone jak konary albo może go nie być. Może być pełne, rozmyte lub przezroczyste i zajmować całą kartę albo tylko miejsce wokół podpisów.',
   'Smaller cards have more room around, larger ones are easier to read':
     'Mniejsze karty mają więcej miejsca wokół, większe łatwiej przeczytać',
   'Other proportions': 'Inne proporcje',
@@ -234,7 +256,6 @@ export const PL = {
   'Wider than high': 'Szerokość większa od wysokości',
   'Higher than wide': 'Wysokość większa od szerokości',
   Paper: 'Papier',
-  'Photos and frames': 'Zdjęcia i ramki',
   Screens: 'Ekrany',
   'Computer or TV (16:9)': 'Komputer lub telewizor (16:9)',
   'Phone (9:20)': 'Telefon (9:20)',

@@ -13,9 +13,7 @@ export const TURNS = {
 export const FORMATS = {
   a4: { group: 'paper', name: 'A4, A3, A5', ratio: 297 / 210 },
   poster: { group: 'paper', name: '50 × 70 cm', ratio: 70 / 50 },
-  photo: { group: 'photo', name: '10 × 15 cm, 20 × 30 cm', ratio: 3 / 2 },
-  photo13: { group: 'photo', name: '13 × 18 cm', ratio: 18 / 13 },
-  photo30: { group: 'photo', name: '30 × 40 cm', ratio: 4 / 3 },
+  photo: { group: 'photo', name: '10 × 15 cm', ratio: 3 / 2 },
   computer: { group: 'screen', name: tr`Computer or TV (16:9)`, ratio: 16 / 9, turn: 'across' },
   phone: { group: 'screen', name: tr`Phone (9:20)`, ratio: 20 / 9, turn: 'upright' },
   tablet: { group: 'screen', name: tr`Tablet (4:3)`, ratio: 4 / 3 },
@@ -27,7 +25,7 @@ export const FORMATS = {
 };
 export const GROUPS = {
   paper: tr`Paper`,
-  photo: tr`Photos and frames`,
+  photo: tr`Photo`,
   screen: tr`Screens`,
   proportions: tr`Other proportions`,
 };

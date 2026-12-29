@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scaleFor } from '../js/picture/canvas.js';
+import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, cardStyle } from '../js/picture/card-styles.js';
 import { ratioOf as ratioOfFormat, turnOf } from '../js/picture/formats.js';
 import { padded } from '../js/picture/page-shape.js';
 import { WHOLE, movedBy, zoomedBy } from '../js/picture/zooming.js';
@@ -84,4 +85,16 @@ test('the preview zooms around a point, never leaves its frame, and goes back to
   assert.deepEqual(movedBy(closer, 500, -900, size), { x: 0, y: -300, scale: 2 });
   assert.equal(zoomedBy(closer, 100, { x: 0, y: 0 }, size, 8).scale, 8);
   assert.deepEqual(zoomedBy(closer, 0.1, { x: 390, y: 10 }, size, 8), WHOLE);
+});
+
+test('the background of the cards can have every colour with every effect and size, or none at all', () => {
+  assert.ok(!cardStyle(USUAL_CARDS).isCompact && cardStyle(USUAL_CARDS).opacity === 1);
+  for (const fill of Object.keys(FILLS))
+    for (const effect of Object.keys(EFFECTS))
+      for (const extent of Object.keys(EXTENTS)) {
+        const style = cardStyle({ fill, effect, extent });
+        assert.equal(!!style.fill, fill !== 'none');
+        assert.ok(style.opacity > 0 && style.opacity <= 1);
+        if (!style.fill) assert.ok(style.isCompact && !style.isBlurred && !style.isSeeThrough);
+      }
 });
