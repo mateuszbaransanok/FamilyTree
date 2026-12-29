@@ -6,7 +6,7 @@ const withAncestors = (ix, id) => [id, ...ix.ancestors(id)];
 const withDescendants = (ix, id) => [id, ...ix.descendants(id)];
 
 /** Which relatives of the chosen people count, together with them. `about`: shown after pointing at the name. */
-export const SCOPES = {
+const SCOPES = {
   chosen: {
     icon: 'person',
     name: tr`Only chosen`,

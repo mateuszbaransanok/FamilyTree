@@ -19,6 +19,9 @@ const rangeName = ({ from, to }) => (from === to ? String(from) : `${from}–${t
 /** The end of a range is left out on a phone when there are many of them. */
 const rangeLabel = ({ from, to }) => html`${from}${to > from && html`<em>–${to}</em>`}`;
 
+/** Two people may have the same name, so a compared group is told by its key. */
+const keyOf = ({ key, name }) => key ?? name;
+
 // ---- Cards: { title, about, figures, chart, rows, edges, measure } ----
 /** The lowest and the highest value, with everyone who has it. */
 function edgesOf(measure, entries) {
@@ -61,7 +64,7 @@ function measureCard(key, { measure, entries, groups }) {
   if (groups) {
     const above = html`<p class="figures"><span>${figures.average}</span>${figures.least}${figures.most}</p>`;
     const rows = groups
-      .map(({ name, ids }) => ({ name, entries: entriesOf(entries, ids, measure) }))
+      .map(({ key: group, name, ids }) => ({ key: group, name, entries: entriesOf(entries, ids, measure) }))
       .filter((row) => row.entries.length);
     return rows.length > 1 ? { ...card, figures: above, rows, chart: comparison(rows) } : null;
   }
@@ -76,7 +79,8 @@ function measureCard(key, { measure, entries, groups }) {
 
 /** `detailOf(person)`: what the list behind a bar says about them. */
 function countCard(ix, { title, about, groups, chart, detailOf = () => ({}) }) {
-  const toRow = ({ name, label, people }) => ({
+  const toRow = ({ key, name, label, people }) => ({
+    key,
     name,
     label,
     entries: people.map((id) => ({ people: [id], ...detailOf(ix.byId.get(id)) })),
@@ -232,7 +236,9 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
   const showList = (wanted) => {
     hideList();
     const card = cards.find(({ title }) => title === wanted.card);
-    const row = wanted.row ? card?.rows.find(({ name }) => name === wanted.row) : card?.edges[wanted.edge];
+    const row = wanted.row
+      ? card?.rows.find((other) => keyOf(other) === wanted.row)
+      : card?.edges[wanted.edge];
     if (!row?.entries.length) return; // the data has changed since then
     list = wanted;
     const behind = $(`[data-card="${cards.indexOf(card)}"] .behind`, el);
@@ -245,7 +251,7 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
   onButtons($('.stats', el), {
     row: (i, button) => {
       const { title, rows } = cardOf(button);
-      onStep(() => showList({ card: title, row: rows[i].name }));
+      onStep(() => showList({ card: title, row: keyOf(rows[i]) }));
     },
     edge: (i, button) => onStep(() => showList({ card: cardOf(button).title, edge: i })),
     back: (_, button) => {

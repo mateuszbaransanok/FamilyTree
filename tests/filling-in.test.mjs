@@ -22,6 +22,8 @@ test('the birth surname is after the father, or after the mother without him', (
     'Lis',
     'the surname of the father is unknown',
   );
+  const laska = { sex: 'M', last_name: 'Laska' };
+  assert.equal(surnameAfter([laska], 'M').surname, 'Laska', 'the same sex, so the surname is the same');
   assert.equal(surnameAfter([], 'F'), null);
 });
 

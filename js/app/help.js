@@ -110,7 +110,7 @@ export const helpText = () =>
       <dt>Who is who to whom</dt>
       <dd>
         In the tree and in “Generations”, click a person and the captions under the others say who they are to
-        them, e.g. wife, father-in-law or nephew.
+        them, e.g. wife, father-in-law or nephew. The person you clicked has the caption “me”.
       </dd>
       <dd>Point at a card with the mouse to see its lines to the parents, partners and children.</dd>
       <dt>The chart and the screen</dt>

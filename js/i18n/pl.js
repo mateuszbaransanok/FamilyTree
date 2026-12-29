@@ -122,8 +122,8 @@ export const PL = {
   'Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards take the colour of the branches. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
     'Przytrzymaj kartę przez chwilę, myszką albo palcem, żeby zaznaczyć osoby na niej. Kliknięcie z wciśniętym Ctrl (na Macu Cmd) działa tak samo. Możesz zaznaczyć kilka kart po kolei. Zaznaczone karty mają kolor konarów i jasną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich rodzina, krewni, linia, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
   'Who is who to whom': 'Kto jest kim dla kogo',
-  'In the tree and in “Generations”, click a person and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew.':
-    'W drzewie i w „Pokoleniach” kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek.',
+  'In the tree and in “Generations”, click a person and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew. The person you clicked has the caption “me”.':
+    'W drzewie i w „Pokoleniach” kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek. Kliknięta osoba ma podpis „ja”.',
   'Point at a card with the mouse to see its lines to the parents, partners and children.':
     'Najedź myszą na kartę, a podświetlone linie pokażą rodziców, partnerów i dzieci.',
   'Collapsing and expanding': 'Zwijanie i rozwijanie',
@@ -735,6 +735,7 @@ export const PL = {
   '{0}. Keep this relation or remove it?': '{0}. Zachować tę relację czy usunąć?',
   '{0}. It will be added.': '{0}. Zostanie dopisana.',
   'relation to be removed': 'relacja do usunięcia',
+  '{0}: check the year {1}.': '{0}: sprawdź rok {1}.',
   'The year of birth does not fit the children: {0}. A parent has to be older than their child.':
     'Rok urodzenia nie pasuje do dzieci: {0}. Rodzic musi być starszy od dziecka.',
   'The year of birth does not fit the parents: {0}. A parent has to be older than their child.':

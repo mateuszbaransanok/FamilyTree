@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { ageWarnings, wrongAges } from '../js/person/age-check.js';
+import { ageWarnings, wrongAges, yearWarnings } from '../js/person/age-check.js';
 
 const family = (fatherBorn, kind = 'biological') =>
   buildIndex({
@@ -36,4 +36,15 @@ test('while editing the warning follows the date and the relations on the open c
   assert.ok(!isWarned({ values: { birth_date: '19' } }), 'a half-typed date');
   assert.ok(!isWarned({ removedRelations: new Set(['child son']) }));
   assert.ok(!isWarned({ changedKinds: new Map([['child son', 'step']]) }));
+});
+
+test('a year that is hardly possible is pointed out', () => {
+  const next = String(new Date().getFullYear() + 1);
+  const warned = (values) => yearWarnings(values).map(String);
+  for (const birth_date of ['0194', '12.05.0943', next])
+    assert.equal(warned({ birth_date }).length, 1, birth_date);
+  for (const birth_date of ['', '19', '1500', '1943-05-12', 'ca. 1890'])
+    assert.deepEqual(warned({ birth_date }), []);
+  assert.match(warned({ birth_date: '1943', death_date: '0198', deceased: true })[0], /death.*0198/);
+  assert.deepEqual(warned({ death_date: '0198', deceased: false }), [], 'the date is not saved then');
 });

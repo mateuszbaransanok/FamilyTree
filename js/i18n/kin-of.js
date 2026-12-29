@@ -45,16 +45,12 @@ const GENITIVE = {
 };
 
 const inflectAdjective = (word) =>
-  word
-    .replace(/ni$/, 'niego')
-    .replace(/nia$/, 'niej')
-    .replace(/y$/, 'ego')
-    .replace(/([^i])a$/, '$1ej');
+  word.replace(/nie?$/, 'niego').replace(/nia$/, 'niej').replace(/[ye]$/, 'ego').replace(/a$/, 'ej');
 
 const inflect = (word) => {
   const [, prefix, core] = /^((?:pra)*)(.+)$/.exec(word);
   if (GENITIVE[core]) return prefix + GENITIVE[core];
-  const isAdjective = /^(adopcyjn|zastępcz|przyrodn|cioteczn|był)(y|i|a)$/.test(word);
+  const isAdjective = /^(adopcyjn|zastępcz|przyrodn|cioteczn|był)(y|a|e|i|ia|ie)$/.test(word);
   return isAdjective ? inflectAdjective(word) : word;
 };
 

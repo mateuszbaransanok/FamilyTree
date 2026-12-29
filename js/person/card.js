@@ -13,7 +13,7 @@ import { html, onButtons, onDoubleClick, put } from '../ui/dom.js';
 import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
-import { ageWarnings } from './age-check.js';
+import { ageWarnings, yearWarnings } from './age-check.js';
 import {
   conflictsOf,
   differOnlyInDetail,
@@ -99,10 +99,10 @@ function facts(ix, p, account, canShare, others) {
           <dd>${account ? accountValue(account, canShare) : html`<span class="none">none</span>`}</dd>
         </div>`
       }
-      ${fact(tr`Date of birth`, showDate(p.birth_date), [...others('birth_date'), ...ageWarnings(ix, p.id)])}
+      ${fact(tr`Date of birth`, showDate(p.birth_date), [...others('birth_date'), ...yearWarnings(p, ['birth_date']), ...ageWarnings(ix, p.id)])}
       ${placeFact(p, tr`Place of birth`, 'birth_place', { extra: others('birth_place') })}
       ${(!dead || p.address) && placeFact(p, tr`Place of residence`, 'address', { extra: others('address') })}
-      ${dead && fact(tr`Date of death`, showDate(p.death_date), others('death'))}
+      ${dead && fact(tr`Date of death`, showDate(p.death_date), [...others('death'), ...yearWarnings({ ...p, deceased: dead }, ['death_date'])])}
       ${
         dead &&
         placeFact(p, tr`Place of burial`, 'cemetery', {

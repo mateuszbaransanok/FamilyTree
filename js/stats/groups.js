@@ -1,7 +1,7 @@
 // The groups that the statistics compare.
 import { surnameKey } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
-import { fullName } from '../family/names.js';
+import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { scopeOf } from '../person/scope.js';
@@ -12,7 +12,6 @@ const MAX_FAMILIES = 8;
 const NO_BREAK = '\u2060'; // keeps the years in one line
 
 // ---- Groups ----
-const nameOf = (ix, id) => fullName(ix.byId.get(id));
 const toGroups = (ids, keyOf, nameOfKey) =>
   [...groupBy([...ids], keyOf)]
     .filter(([key]) => key !== null)
@@ -71,7 +70,7 @@ function byFamilies(ix, ids) {
 
 /** The relatives of each chosen person. The same person can be in several groups. */
 const byChosen = (ix, ids, { chosen, scope }) =>
-  chosen.map((id) => ({ key: id, name: nameOf(ix, id), ids: scopeOf(ix, [id], scope) }));
+  chosen.map((id) => ({ key: id, name: nameWithYears(ix.byId.get(id)), ids: scopeOf(ix, [id], scope) }));
 
 export const COMPARISONS = {
   none: { name: tr`All together`, about: tr`Everyone counted together, without comparing` },
@@ -102,11 +101,11 @@ export function groupsFor(ix, ids, choice) {
   return COMPARISONS[choice.compare].of(ix, ids, choice);
 }
 
-/** Everyone divided into the compared groups: [{ name, people }], with those who are in none of them at the end. */
+/** Everyone divided into the compared groups: [{ key, name, people }], with those who are in none of them at the end. */
 export function peopleByGroup(ids, groups, compare) {
   const isGrouped = (id) => groups.some((group) => group.ids.has(id));
   const others = [...ids].filter((id) => !isGrouped(id));
-  const rows = groups.map((group) => ({ name: group.name, people: [...group.ids] }));
+  const rows = groups.map(({ key, name, ids: group }) => ({ key, name, people: [...group] }));
   if (!others.length) return rows;
   return [...rows, { name: compare === 'sex' ? tr`Sex not given` : tr`Others`, people: others }];
 }

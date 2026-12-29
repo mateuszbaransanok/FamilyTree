@@ -3,7 +3,7 @@ import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, onDoubleClick, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
-import { ageWarnings } from './age-check.js';
+import { ageWarnings, yearWarnings } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
 import {
@@ -40,7 +40,7 @@ export function renderEdit(el, app) {
     redraw($('[data-removal]', el), removalSection(app.data, draft));
   };
   const drawAges = () => {
-    const warnings = ageWarnings(ix, id, draft);
+    const warnings = [...yearWarnings(values), ...ageWarnings(ix, id, draft)];
     const box = $('[data-ages]', el);
     box.hidden = !warnings.length;
     put(box, warnings);

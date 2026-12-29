@@ -13,5 +13,7 @@ export function surnameAfter(parents, sex) {
   const [parent] = parents
     .filter((p) => p.last_name || p.birth_name)
     .sort((a, b) => (b.sex === 'M') - (a.sex === 'M'));
-  return parent ? { surname: surnameFor(parent.last_name || parent.birth_name, sex), parent } : null;
+  if (!parent) return null;
+  const surname = parent.last_name || parent.birth_name;
+  return { surname: parent.sex === sex ? surname : surnameFor(surname, sex), parent }; // the son of Jan Laska is Laska too
 }

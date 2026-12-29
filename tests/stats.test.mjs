@@ -257,3 +257,23 @@ test('grandparents: age at the first grandchild and the years together', () => {
     ['early', 'second', 0],
   ]);
 });
+
+test('compared people with the same name are told apart', () => {
+  const namesakes = buildIndex({
+    people: [
+      person('a', 'M', '1900', { first_name: 'Jan' }),
+      person('b', 'M', '1930', { first_name: 'Jan' }),
+    ],
+    parentChild: child('b', 'a'),
+    partnerships: [],
+  });
+  const choice = { chosen: ['a', 'b'], scope: 'descendants', compare: 'chosen' };
+  const rows = peopleByGroup(new Set(['a', 'b']), groupsFor(namesakes, ['a', 'b'], choice), 'chosen');
+  assert.deepEqual(
+    rows.map(({ key, name }) => [key, name]),
+    [
+      ['a', 'Jan (b. 1900)'],
+      ['b', 'Jan (b. 1930)'],
+    ],
+  );
+});
