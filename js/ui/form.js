@@ -47,7 +47,7 @@ export const smallSwitch = (name, label, entries, selected) =>
 
 export const sexField = (selected = '') => switchField('sex', tr`Sex`, SEX_OPTIONS, selected);
 
-/** `entries`: pairs of [value, label]. */
+/** For a <drop-list>. `entries`: pairs of [value, label]. */
 export const selectOptions = (entries, selected) =>
   entries.map(
     ([value, label]) =>

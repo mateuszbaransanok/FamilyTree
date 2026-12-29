@@ -145,8 +145,8 @@ export const helpText = () =>
         whose relatives the captions name. You can save it, print it or send it.
       </dd>
       <dd>
-        Choose the format for paper, a photo or a screen, and turn it to landscape or portrait. The cards move
-        apart to fill it, so also a very wide family looks good in print.
+        Choose the proportions, for example 7:5 for an A4 sheet, and turn the picture to landscape or
+        portrait. The cards move apart to fill it, so also a very wide family looks good in print.
       </dd>
       <dd>
         The background of the cards can be white, green like the branches, or none. It can be solid, frosted

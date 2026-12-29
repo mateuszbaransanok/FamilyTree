@@ -31,9 +31,9 @@ legend {
 }
 
 /* ---- Fields ---- */
-label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), select),
-.format > select,
-.option > select,
+label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), drop-list),
+.format > drop-list,
+.option > drop-list,
 .add-person .hinted > input,
 textarea,
 .state {
@@ -49,7 +49,7 @@ textarea,
   font-size: 16px; /* with less, an iPhone zooms the whole page */
 }
 
-:is(label > input, label > select, .format > select, .option > select, textarea, .state):hover {
+:is(label > input, label > drop-list, .format > drop-list, .option > drop-list, textarea, .state):hover {
   border-color: var(--trunk);
 }
 
@@ -61,14 +61,74 @@ input:placeholder-shown {
   text-overflow: ellipsis;
 }
 
-:is(label > select, .format > select, .option > select, .state) {
-  appearance: none;
+/* ---- Choice from a list, js/ui/drop-list.js ---- */
+drop-list {
+  display: flex;
+  align-items: center;
   padding-right: 34px;
-  background-image: var(--arrow);
-  background-repeat: no-repeat;
-  background-position: right 11px center;
-  background-size: 16px;
+  background: var(--arrow) no-repeat right 11px center / 16px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+drop-list > span {
+  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+drop-list > option {
+  display: none; /* until the page has loaded the code */
+}
+
+drop-list[aria-expanded='true'] {
+  border-color: var(--trunk);
+}
+
+drop-list:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+drop-list .dropdown {
+  position: fixed;
+  right: auto;
+  max-width: calc(100vw - 16px);
+  overscroll-behavior: contain;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: var(--text-l);
+}
+
+drop-list .chip {
+  min-height: var(--control);
+  padding-inline: var(--space-3);
+  white-space: normal;
+}
+
+drop-list .chip.active {
+  background: var(--soft);
+}
+
+drop-list [aria-selected='true'] {
+  font-weight: 600;
+}
+
+drop-list .chip .i {
+  margin-left: auto;
+  color: var(--b);
+  flex: none;
+}
+
+drop-list .chip small {
+  color: var(--mute);
+}
+
+/* The notes stand one below another. */
+drop-list .chip > span:has(+ small) {
+  min-width: 44px;
 }
 
 /* The cross stays as long as there is some text. By default Chrome shows it only in the active field, and in blue. */

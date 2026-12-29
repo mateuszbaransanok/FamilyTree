@@ -45,7 +45,7 @@ test('in every view the family fills the chosen format, and nobody covers anyone
   ];
   for (const layoutOf of [illustration, lineage, timeline])
     for (const [ix, home, only] of families)
-      for (const ratio of [ratioOfFormat('a4', 'across'), ratioOfFormat('phone', 'upright')]) {
+      for (const ratio of [ratioOfFormat('7:5', 'across'), ratioOfFormat('20:9', 'upright')]) {
         const layoutWith = (stretch, isSketch) => layoutOf(ix, home, { only, stretch, isSketch });
         const { nodes, bounds } = layoutInShape(
           layoutWith,
@@ -63,18 +63,18 @@ test('in every view the family fills the chosen format, and nobody covers anyone
 });
 
 test('a format can be turned, and the chart keeps its proportions', () => {
-  assert.equal(ratioOfFormat('a4', 'across') * ratioOfFormat('a4', 'upright'), 1);
-  assert.ok(ratioOfFormat('computer', 'across') > 1);
-  assert.equal(ratioOfFormat('square', 'upright'), 1);
+  assert.equal(ratioOfFormat('7:5', 'across') * ratioOfFormat('7:5', 'upright'), 1);
+  assert.ok(ratioOfFormat('16:9', 'across') > 1);
+  assert.equal(ratioOfFormat('1:1', 'upright'), 1);
   assert.equal(ratioOfFormat('chart', 'across'), null);
 });
 
 test('a format is turned like the chart until someone chooses', () => {
   const [high, wide] = [0.8, 1.5];
-  assert.equal(turnOf({ format: 'a4', turn: null }, high), 'upright');
-  assert.equal(turnOf({ format: 'a4', turn: null }, wide), 'across');
-  assert.equal(turnOf({ format: 'a4', turn: 'across' }, high), 'across');
-  assert.equal(turnOf({ format: 'phone', turn: null }, wide), 'upright');
+  assert.equal(turnOf({ format: '7:5', turn: null }, high), 'upright');
+  assert.equal(turnOf({ format: '7:5', turn: null }, wide), 'across');
+  assert.equal(turnOf({ format: '7:5', turn: 'across' }, high), 'across');
+  assert.equal(turnOf({ format: '20:9', turn: null }, wide), 'upright');
   assert.equal(turnOf({ format: 'chart', turn: 'across' }, high), 'upright', 'the chart stands as it is');
 });
 

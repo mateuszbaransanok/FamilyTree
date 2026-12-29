@@ -8,7 +8,6 @@ const groupOf = (radio) => $$(`input[name="${radio.name}"]`, radio.form ?? docum
 function takeWithEnter(event) {
   const { target } = event;
   if (target.matches('input:is([type="radio"], [type="checkbox"], [type="file"])')) target.click();
-  else if (target.matches('select')) target.showPicker?.();
   else return;
   event.preventDefault();
 }

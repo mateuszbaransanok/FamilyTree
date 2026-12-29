@@ -30,10 +30,10 @@ function sameGraveField({ ix }, relatives) {
   return (
     buried.length > 0 &&
     html`<label
-      >Same grave as<select data-same-grave>
+      >Same grave as<drop-list data-same-grave>
         <option value="">Choose a relative…</option>
         ${buried.map((p) => html`<option value="${p.id}">${fullName(p)}</option>`)}
-      </select></label
+      </drop-list></label
     >`
   );
 }

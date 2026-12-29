@@ -49,9 +49,9 @@ const scopeField = ({ chosen, scope }) => {
   const entries = Object.entries(SCOPE_CHOICES).map(([key, { name }]) => [key, name]);
   const about = chosen.length ? SCOPE_CHOICES[current].about : tr`Choose a person first`;
   return html`<span>Scope</span>
-    <select aria-label="Scope" title="${about}" ${!chosen.length && html`disabled`}>
+    <drop-list aria-label="Scope" title="${about}" ${!chosen.length && html`disabled`}>
       ${selectOptions(entries, current)}
-    </select>`;
+    </drop-list>`;
 };
 
 /** The present filter with other options of the window. The people may have been removed since then. */

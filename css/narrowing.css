@@ -27,7 +27,7 @@
 }
 
 /* As quiet as the search next to them. */
-.choice select {
+.choice drop-list {
   margin: 0;
   border-color: transparent;
   background-color: var(--soft);

@@ -5,10 +5,12 @@ import { connectVisits } from './app/visits.js';
 import { saveLastPlace } from './app/place.js';
 import { changeCount } from './person/commit.js';
 import { $ } from './ui/dom.js';
+import { defineDropList } from './ui/drop-list.js';
 import { showFailure } from './ui/feedback.js';
 import { connectFormKeys } from './ui/form-keys.js';
 
 $('#fonts').media = 'all';
+defineDropList();
 const root = $('#app');
 const app = new App(root);
 connectPreferences(root, () => app.leaveEdit());
@@ -24,7 +26,7 @@ addEventListener('pagehide', () => saveLastPlace(app));
 document.addEventListener('visibilitychange', () => document.hidden && saveLastPlace(app));
 
 addEventListener('keydown', (event) => {
-  const isElsewhere = $('dialog[open]') || event.target.closest('input,textarea,select');
+  const isElsewhere = $('dialog[open]') || event.target.closest('input,textarea,drop-list');
   if (!app.tree || event.defaultPrevented || isElsewhere) return;
   if (event.key === '/') {
     event.preventDefault();

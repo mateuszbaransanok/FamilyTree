@@ -197,8 +197,8 @@ export const PL = {
   Everyone: 'Wszyscy',
   '“Picture” at the top makes a picture of the family. You choose the people, the view, and the person whose relatives the captions name. You can save it, print it or send it.':
     '„Obrazek” na górze tworzy obrazek rodziny. Wybierasz osoby, widok i osobę, z którą pokrewieństwo pokazują podpisy. Możesz go zapisać, wydrukować albo wysłać.',
-  'Choose the format for paper, a photo or a screen, and turn it to landscape or portrait. The cards move apart to fill it, so also a very wide family looks good in print.':
-    'Wybierz format papieru, zdjęcia albo ekranu i ustaw go poziomo lub pionowo. Karty rozsuną się tak, żeby go wypełnić, więc nawet bardzo szeroka rodzina dobrze wygląda w druku.',
+  'Choose the proportions, for example 7:5 for an A4 sheet, and turn the picture to landscape or portrait. The cards move apart to fill it, so also a very wide family looks good in print.':
+    'Wybierz proporcje, na przykład 7:5 dla kartki A4, i ustaw obrazek poziomo lub pionowo. Karty rozsuną się tak, żeby go wypełnić, więc nawet bardzo szeroka rodzina dobrze wygląda w druku.',
   'Picture to save or print': 'Obrazek do zapisania albo wydruku',
   Print: 'Drukuj',
   Send: 'Wyślij',
@@ -211,8 +211,13 @@ export const PL = {
   'There are no captions on the timeline': 'Na osi czasu nie ma podpisów',
   'Generations collapsed in the chart are not in the picture. Expand them there to have everyone.':
     'Na obrazku nie ma pokoleń zwiniętych na wykresie. Rozwiń je tam, aby byli wszyscy.',
-  Format: 'Format',
-  Automatic: 'Automatyczny',
+  Proportions: 'Proporcje',
+  tablet: 'tablet',
+  'A4 sheet': 'kartka A4',
+  '10 × 15 cm photo': 'zdjęcie 10 × 15 cm',
+  'computer, TV': 'komputer, telewizor',
+  phone: 'telefon',
+  Automatic: 'Automatyczne',
   'Size of the cards': 'Wielkość kart',
   'Background of the cards': 'Tło kart',
   White: 'Białe',
@@ -238,7 +243,6 @@ export const PL = {
     'Tło kart może być białe, zielone jak konary albo może go nie być. Może być pełne, rozmyte lub przezroczyste i zajmować całą kartę albo tylko miejsce wokół podpisów.',
   'Smaller cards have more room around, larger ones are easier to read':
     'Mniejsze karty mają więcej miejsca wokół, większe łatwiej przeczytać',
-  'Other proportions': 'Inne proporcje',
   'Preview. Arrow keys move it, plus and minus zoom.':
     'Podgląd. Strzałki go przesuwają, plus i minus przybliżają.',
   'Zoom of the preview': 'Powiększenie podglądu',
@@ -255,12 +259,6 @@ export const PL = {
   Portrait: 'Pionowo',
   'Wider than high': 'Szerokość większa od wysokości',
   'Higher than wide': 'Wysokość większa od szerokości',
-  Paper: 'Papier',
-  Screens: 'Ekrany',
-  'Computer or TV (16:9)': 'Komputer lub telewizor (16:9)',
-  'Phone (9:20)': 'Telefon (9:20)',
-  'Tablet (4:3)': 'Tablet (4:3)',
-  'Square (1:1)': 'Kwadrat (1:1)',
   'The picture could not be made. Choose fewer people and try again.':
     'Nie udało się zrobić obrazka. Wybierz mniej osób i spróbuj ponownie.',
   'All families in the open files': 'Wszystkie rodziny z otwartych plików',

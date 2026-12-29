@@ -26,6 +26,8 @@ const browser = [
   'addEventListener',
   'Event',
   'EventTarget',
+  'HTMLElement',
+  'customElements',
   'getComputedStyle',
   'matchMedia',
   'cancelAnimationFrame',

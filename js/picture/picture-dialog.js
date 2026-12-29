@@ -22,7 +22,7 @@ import { SIZES } from '../tree/look.js';
 import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, hasBackground } from './card-styles.js';
 import { followZooming, zoomButtons } from './zooming.js';
 import { chartRatioOf, drawPicture } from './draw-picture.js';
-import { CHART, FORMATS, GROUPS, TURNS, hasTurn, ratioOf, turnOf } from './formats.js';
+import { CHART, FORMATS, TURNS, hasTurn, ratioOf, turnOf } from './formats.js';
 
 const QUALITY = 0.92;
 
@@ -57,25 +57,20 @@ const forget = (picture) => picture && setTimeout(() => URL.revokeObjectURL(pict
 
 // ---- Options ----
 const formatField = ({ format, turn }) =>
-  html`<span>Format</span>
+  html`<span>Proportions</span>
     <div class="format">
-      <select aria-label="Format">
+      <drop-list aria-label="Proportions">
         ${selectOptions([[CHART, tr`Automatic`]], format)}
-        ${Object.entries(GROUPS).map(
-          ([group, title]) =>
-            html`<optgroup label="${title}">
-              ${selectOptions(
-                Object.entries(FORMATS)
-                  .filter(([, choice]) => choice.group === group)
-                  .map(([key, { name }]) => [key, name]),
-                format,
-              )}
-            </optgroup>`,
+        ${Object.entries(FORMATS).map(
+          ([key, { note }]) =>
+            html`<option value="${key}" data-note="${note}" ${key === format && html`selected`}>
+              ${key}
+            </option>`,
         )}
-      </select>
+      </drop-list>
       ${
         hasTurn(format) &&
-        html`<div class="seg" role="group" aria-label="Format">
+        html`<div class="seg" role="group" aria-label="Proportions">
           ${Object.entries(TURNS).map(
             ([key, { name, about }]) =>
               html`<button

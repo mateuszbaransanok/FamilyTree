@@ -62,10 +62,10 @@ const existingField = () =>
 
 const otherParentField = (options) =>
   html`<label
-    >Other parent<select name="other">
+    >Other parent<drop-list name="other">
       ${selectOptions(options)}
       <option value="">I don’t know / someone else</option>
-    </select></label
+    </drop-list></label
   >`;
 
 /** `sex` of the parent, because the kinds read: father, stepfather and so on. */
@@ -78,9 +78,7 @@ const parentKindOptions = (sex, isFull, selected = isFull ? 'step' : 'biological
 function parentKindField(anchor, relation, sex, isFull) {
   const label = relation === 'parent' ? tr`Type of parent` : tr`Who is ${fullName(anchor)} to the child?`;
   return html`<label
-      >${label}<select name="parentKind">
-        ${parentKindOptions(sex, isFull)}
-      </select></label
+      >${label}<drop-list name="parentKind"> ${parentKindOptions(sex, isFull)} </drop-list></label
     >
     ${isFull && html`<p class="hint">Two biological parents are already entered.</p>`}`;
 }
@@ -101,16 +99,16 @@ const childrenField = (ix, children, isChecked) =>
 /** `spouse`: the parent already in the tree, when a second one is being added. */
 const partnerKindField = (spouse) =>
   html`<label data-couple
-    >${tr`Type of relationship`}${spouse && `: ${fullName(spouse)}`}<select name="kind">
+    >${tr`Type of relationship`}${spouse && `: ${fullName(spouse)}`}<drop-list name="kind">
       ${selectOptions(Object.entries(COUPLE_KINDS), 'marriage')}
-    </select></label
+    </drop-list></label
   >`;
 
 const fileField = (files) =>
   html`<label
-    >Save in file<select name="file">
+    >Save in file<drop-list name="file">
       ${selectOptions(files.map((file) => [file.id, file.name]))}
-    </select></label
+    </drop-list></label
   >`;
 
 function content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state) {
@@ -187,6 +185,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
     const existing = mode === 'old' ? inputs.existing.value : '';
     const sex = mode === 'old' ? app.ix.byId.get(existing)?.sex : state.values.sex;
     put(inputs.parentKind, parentKindOptions(sex, isFull, inputs.parentKind.value));
+    inputs.parentKind.read();
     const isBiological = inputs.parentKind.value === 'biological';
     const areCouple = spouse && existing && app.data.holders.has(relationKey('partner', spouse.id, existing));
     const [couple, children] = [$('[data-couple]', el), $('[data-children]', el)];

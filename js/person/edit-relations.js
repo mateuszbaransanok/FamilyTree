@@ -50,9 +50,9 @@ function kindSelect({ ix }, draft, relation, other) {
     relation === 'partner' ? COUPLE_KINDS : parentWords(relation === 'parent' ? p.sex : draft.values.sex);
   const label = relation === 'partner' ? tr`Type of relationship` : tr`Type of relation`;
   const selected = draft.changedKinds.get(key) || kindOf(ix, draft.id, relation, other);
-  return html`<select class="state" data-kind="${key}" aria-label="${label}: ${fullName(p)}">
+  return html`<drop-list class="state" data-kind="${key}" aria-label="${label}: ${fullName(p)}">
     ${selectOptions(Object.entries(names), selected)}
-  </select>`;
+  </drop-list>`;
 }
 
 /** A kind of relationship given differently in the files. The one clicked goes to all ticked files. */

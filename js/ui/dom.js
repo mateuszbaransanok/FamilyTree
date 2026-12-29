@@ -37,7 +37,7 @@ const DOUBLE_CLICK = 500;
 
 /** Draws a part of a form again and leaves the focus in the same place, so that Tab goes on from there. */
 export function redraw(el, content) {
-  const controls = () => $$('button, input, select', el);
+  const controls = () => $$('button, input, drop-list', el);
   const at = controls().indexOf(document.activeElement);
   put(el, content);
   if (at >= 0) controls()[at]?.focus();
