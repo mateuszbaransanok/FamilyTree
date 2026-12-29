@@ -31,7 +31,7 @@ async function open(...trees) {
       .slice(1)
       .map((row) => row[2])
       .filter(Boolean);
-  const create = (first_name, file) => x.s.edit('', { create: { first_name }, file }, {});
+  const create = (first_name, file) => x.s.edit('', { create: { first_name }, files: [file] }, {});
   const patch = async (name, change) => x.s.edit(await who(x.s, name), { patch: change }, {});
   return { ...x, ids, names, create, patch };
 }

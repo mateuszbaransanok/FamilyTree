@@ -276,6 +276,14 @@
     sans-serif;
 }
 
+.file-group h3 {
+  margin-bottom: var(--space-2);
+}
+
+.file-group .hint {
+  margin: var(--space-2) 0 0;
+}
+
 .file-group ul {
   margin: 0;
   padding: 0;
@@ -298,6 +306,7 @@
 
 .row .check {
   flex: 1;
+  padding: var(--space-1) 0;
   min-width: 0;
 }
 

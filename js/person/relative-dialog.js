@@ -1,3 +1,4 @@
+import { isKnown } from '../data/match.js';
 import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
@@ -104,12 +105,41 @@ const partnerKindField = (spouse) =>
     </drop-list></label
   >`;
 
-const fileField = (files) =>
-  html`<label
-    >Save in file<drop-list name="file">
-      ${selectOptions(files.map((file) => [file.id, file.name]))}
-    </drop-list></label
-  >`;
+/** `chosen`: IDs of the files ticked at the start. The relation needs both people in the file, so the `anchor` goes there too. */
+function fileField(app, anchor, chosen) {
+  const canCome = !anchor || isKnown(anchor) || !!app.access.accounts[anchor.id];
+  const aboutAnchor = () =>
+    canCome
+      ? tr`${fullName(anchor)} will be added here too`
+      : tr`Not possible: ${fullName(anchor)} has no year of birth or e-mail address`;
+  const row = ({ id, name, canEdit }, i) => {
+    if (!canEdit) return '';
+    const isAbsent = !!anchor && !anchor.sources.includes(i);
+    const isPossible = canCome || !isAbsent;
+    return html`<li class="row">
+      <label class="check"
+        ><input
+          type="checkbox"
+          name="files"
+          value="${id}"
+          data-save-to
+          ${!isPossible && html`disabled`}
+          ${isPossible && chosen.includes(id) && html`checked`}
+        /><span><b>${name}</b>${isAbsent && html`<small>${aboutAnchor()}</small>`}</span></label
+      >
+    </li>`;
+  };
+  return html`<div class="file-group">
+    <h3>Save in files</h3>
+    <ul>
+      ${app.data.files.map(row)}
+    </ul>
+    <p class="hint" data-part="new">
+      Without a first name, surname and at least the year of birth, or an e-mail address, the person will be
+      only in the first ticked file.
+    </p>
+  </div>`;
+}
 
 function content(app, { anchor, relation, title, files, isMe, spouse, isFull, people }, state) {
   const parents = relation === 'child' ? otherParents(app, anchor) : [];
@@ -135,7 +165,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
           ${children.length > 0 && childrenField(app.ix, children, areTheirs)}
         </section>`
       }
-      ${files.length > 1 && fileField(files)}
+      ${files && app.data.files.filter((file) => file.canEdit).length > 1 && fileField(app, anchor, files)}
       <div data-part="new">${personFields(app, state, { relatives, hasAccount: !isMe })}</div>
       <div class="form-end">
         <p class="err" role="alert" hidden></p>
@@ -153,7 +183,6 @@ function readRelative(el, form, { relation, spouse }, mode, { values, newPhotos 
   const relative = {
     relation,
     other: inputs.other?.value || null,
-    file: inputs.file?.value,
     spouse: isCouple && spouse ? spouse.id : null,
     kind: isCouple ? inputs.kind.value : undefined,
     parentKind: inputs.parentKind?.value,
@@ -164,8 +193,8 @@ function readRelative(el, form, { relation, spouse }, mode, { values, newPhotos 
   return { ...relative, person: { ...person, ...addedPhotos(newPhotos, person) } };
 }
 
-/** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `isMe`: the account is known. */
-export function relativeDialog(app, { anchor, relation, title, files = [], isMe = false, onDone }) {
+/** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `files`: IDs of the files ticked at the start; `onDone` also gets the chosen ones. `isMe`: the account is known. */
+export function relativeDialog(app, { anchor, relation, title, files, isMe = false, onDone }) {
   const spouse = firstParent(app, anchor, relation);
   const people = existingPeople(app, anchor, relation);
   const isFull = relation === 'parent' && app.ix.biological(anchor.id).length >= 2;
@@ -247,6 +276,16 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
       showError(el, tr`Choose a person from the list.`, finder);
       return;
     }
+    const boxes = $$('[name="files"]', el);
+    const chosen = boxes.length ? boxes.filter((box) => box.checked).map((box) => box.value) : files;
+    if (boxes.length && !chosen.length) {
+      showError(
+        el,
+        tr`Tick at least one file to save to.`,
+        boxes.find((box) => !box.disabled),
+      );
+      return;
+    }
     let relative;
     try {
       relative = readRelative(el, form, { relation, spouse }, mode, state);
@@ -255,7 +294,7 @@ export function relativeDialog(app, { anchor, relation, title, files = [], isMe 
       return;
     }
     busy(event.submitter, async () => {
-      await onDone(relative);
+      await onDone(relative, chosen);
       el.close();
     });
   };

@@ -7,7 +7,7 @@ import { createPerson, removePerson, saveCard } from './work-save.js';
 import { Work } from './work.js';
 
 /**
- * `transfer`: moving, copying or removing many people, `create`: a new person without relationships, for the file `file`.
+ * `transfer`: moving, copying or removing many people, `create`: a new person without relationships, for the files `files`.
  * `base` is the person as they were when edited: if someone else has changed the same fields since, we must ask.
  * `out`: files the person should disappear from, `onlyRemove`: nothing else changes, `link`: the person's other entry.
  * Returns the person's ID, or undefined when they are no longer in any file.

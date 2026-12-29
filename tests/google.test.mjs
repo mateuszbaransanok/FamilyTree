@@ -163,7 +163,7 @@ test('signing in to another account in the middle of work sends nothing and keep
   assert.equal(io.email, 'me@x.pl');
   await s.open(id);
   await s.load();
-  s.edit('', { create: { first_name: 'Ala' }, file: id }, {});
+  s.edit('', { create: { first_name: 'Ala' }, files: [id] }, {});
   io.email = 'someone@else.pl';
   io.session = null;
   log.length = 0;

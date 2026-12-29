@@ -65,21 +65,22 @@ const keepRelation = (work, id, { relation, x }, at) => {
   at.filter((i) => work.isIn(i, id) && work.isIn(i, x)).forEach((i) => copyRelations(work, i, isIt));
 };
 
-/** People written into a file for the sake of one relationship get the others they have with those already there, so that the files agree. Those of `id`, whose card it is, are already settled. */
-function connectPlaced(work, id, placed) {
+/** People written into a file for the sake of one relationship get the others they have with those already there, so that the files agree. Those of `id`, whose card it is, are already settled, except in the files `add`, where they are new as well. */
+function connectPlaced(work, id, placed, add) {
   for (const { id: added, file } of placed) {
     const i = work.fileIndex(file);
     const person = work.canon(added);
-    const isOther = (x) => x !== work.canon(id) && work.isIn(i, x);
+    const isOther = (x) => (x !== work.canon(id) || add.includes(i)) && work.isIn(i, x);
     copyRelations(work, i, (a, b) => [a, b].includes(person) && isOther(a) && isOther(b));
   }
 }
 
-/** Someone with no relationships. */
-export function createPerson(work, { create: person, file }) {
-  const i = work.fileIndex(file);
+/** Someone with no relationships. Whom the site could not recognise in two files goes to the first one only. */
+export function createPerson(work, { create: person, files }) {
+  const [i, ...others] = files.map((file) => work.fileIndex(file)).sort((a, b) => a - b);
   const id = work.create(i, person);
   if (person.account) saveAccount(work, id, person.account, [i], []);
+  if (work.isRecognizable(id)) others.forEach((other) => copyTo(work, [id], other));
   return work.canon(id);
 }
 
@@ -107,6 +108,7 @@ export function saveCard(work, personId, card, leaving = []) {
     work,
     id,
     work.created.slice(createdBefore).filter((entry) => entry.source),
+    add,
   );
   return separated ?? work.canon(id);
 }

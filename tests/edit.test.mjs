@@ -145,8 +145,8 @@ test('a new person needs no relationships, and keeps their later changes and coo
   await s.open(x.all);
   const before = (await s.load()).people.length;
   const create = { first_name: 'Nowa', last_name: 'Osoba', sex: 'F', birth_date: '1990-01-01' };
-  assert.throws(() => s.edit(null, { create, file: wife }, {}), /only view/);
-  const id = s.edit(null, { create, file: cousin }, {});
+  assert.throws(() => s.edit(null, { create, files: [wife] }, {}), /only view/);
+  const id = s.edit(null, { create, files: [cousin] }, {});
   s.edit(
     id,
     { patch: { deceased: true, cemetery: 'Lesko', grave_lat: 49.47, grave_lng: 22.33 }, files: [cousin] },
@@ -245,4 +245,42 @@ test('a second parent becomes a couple with the first one, in every ticked file'
   const jan = d.people.find((p) => p.first_name === 'Jan').id;
   assert.equal(after.kind(first, jan), 'marriage');
   assert.equal(d.holders.get(pairKey(first, jan)).length, 2);
+});
+
+test('a new person goes to the chosen files, and without data only to the first one', async () => {
+  const { s, mine, cousin, wife, all } = await chain();
+  await s.open(all);
+  await s.load();
+  const filesOf = async (name) => {
+    const d = await s.load();
+    return d.people.find((p) => p.first_name === name).sources.map((i) => d.files[i].id);
+  };
+  const add = (person, files) => s.edit(null, { create: person, files }, { person: {} });
+  add({ first_name: 'Iga', last_name: 'Nowa', birth_date: '1990' }, [mine, wife]);
+  add({ first_name: 'Bez' }, [mine, wife]);
+  await s.saveEdits();
+  assert.deepEqual([await filesOf('Iga'), await filesOf('Bez')], [[mine, wife], [mine]]);
+
+  const person = { first_name: 'Ala', last_name: 'Nowa', birth_date: '1991' };
+  const iga = await who(s, 'Iga');
+  await save(s, iga, { ops: [{ op: 'add', relation: 'child', person }], files: [cousin] });
+  assert.deepEqual([await filesOf('Ala'), (await filesOf('Iga')).length], [[cousin], 3]);
+});
+
+test('parents written into another file with their new child come there as a couple', async () => {
+  const { s, cousin, wife, all } = await chain();
+  await s.open(all);
+  await s.load();
+  const person = (first_name) => ({ first_name, last_name: 'Nowy', birth_date: '1960' });
+  s.edit(null, { create: person('Leon'), files: [wife] }, { person: {} });
+  await s.saveEdits();
+  const leon = await who(s, 'Leon');
+  await save(s, leon, {
+    ops: [{ op: 'add', relation: 'partner', person: person('Lidia'), kind: 'marriage' }],
+    files: [wife],
+  });
+  const child = { op: 'add', relation: 'child', person: person('Lena'), other: await who(s, 'Lidia') };
+  await save(s, await who(s, 'Leon'), { ops: [child], files: [cousin] });
+  const d = await s.load();
+  assert.deepEqual([d.relationGaps, d.partnerships.length], [[], 1]);
 });

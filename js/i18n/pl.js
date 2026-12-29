@@ -140,8 +140,8 @@ export const PL = {
     'Drzewo może składać się z kilku plików na Dysku Google, na przykład po jednym na rodzinę. W oknie „Pliki” dodajesz je, tworzysz nowe i ustawiasz kolejność. Gdy pliki podają różne dane, widać te z pliku wyżej.',
   'The eye hides a file for a while. The bin only takes it off the list, and the file stays on Drive.':
     'Oko ukrywa plik na jakiś czas. Kosz tylko zdejmuje go z listy, a sam plik zostaje na Dysku.',
-  'With several files, you choose on the card while editing which ones the changes go to.':
-    'Gdy plików jest kilka, w edycji wybierasz na karcie, do których trafią zmiany.',
+  'With several files, you choose on the card while editing which ones the changes go to, and when adding someone, where they will be.':
+    'Gdy plików jest kilka, w edycji wybierasz na karcie, do których trafią zmiany, a przy dodawaniu osoby, gdzie ona będzie.',
   'Sharing the tree': 'Udostępnianie drzewa',
   'In “Files” choose “Share”, tick the files, type an address and press Enter. You can add more people, and then send all the invitations with the “Share” button. Instead of an address you can type the name of a file, to add everyone who has access to it, with the same permissions.':
     'W oknie „Pliki” wybierz „Udostępnij”, zaznacz pliki, wpisz adres i naciśnij Enter. Możesz dodać kolejne osoby, a potem wysłać wszystkie zaproszenia przyciskiem „Udostępnij”. Zamiast adresu możesz wpisać nazwę pliku i dodać wszystkich, którzy mają do niego dostęp, z tymi samymi uprawnieniami.',
@@ -599,7 +599,13 @@ export const PL = {
   'Grave on the map': 'Grób na mapie',
   'Coordinates of the grave': 'Współrzędne grobu',
   'Photo or coordinates': 'Zdjęcie albo współrzędne',
-  'Save in file': 'Zapisz w pliku',
+  'Save in files': 'Zapisz w plikach',
+  '{0} will be added here too': '{0}: ta osoba też zostanie tu dopisana',
+  'Not possible: {0} has no year of birth or e-mail address':
+    'Nie można: {0} nie ma roku urodzenia ani adresu e-mail',
+  'Without a first name, surname and at least the year of birth, or an e-mail address, the person will be only in the first ticked file.':
+    'Bez imienia, nazwiska i choćby roku urodzenia albo adresu e-mail osoba trafi tylko do pierwszego zaznaczonego pliku.',
+  '{0} will be added to file: {1}': '{0}: dopisanie do pliku {1}',
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Ask someone who can edit your card to enter this address in the basic details.':
     'Żadna karta nie ma jeszcze konta {0}. Poproś kogoś, kto może edytować Twoją kartę, żeby wpisał ten adres w podstawowych danych.',

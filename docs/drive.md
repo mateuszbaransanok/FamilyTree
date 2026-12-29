@@ -110,8 +110,8 @@ What is written about the person decides, compared each time the files are opene
 - The card shows which files a person comes from.
 - A shared person: data comes from the file that stands higher, and empty fields are filled in from the next ones. Differences show on the card.
 - The window for adding someone has the same fields as the card, also the photo and the pin of the grave (`js/person/person-fields.js`, `js/person/person-form.js`), and above them what follows from the relationship: its type, the other parent, shared children. A second parent is by default a biological one, of the opposite sex and married to the first.
-- A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree, in the chosen file.
-- A new relative goes to the file of the person they are added to. A relative without a year of birth or an address goes to only one of the ticked files.
+- A new person can also be added with no relationships (the first button on the editing bar). They stand beside the tree, in the chosen files.
+- A new relative goes by default to the files of the person they are added to, and the window lets one choose others. The relation needs both people, so that person is then added there too. A new person without a year of birth or an address goes to only one of the ticked files.
 - A relationship that would give someone a third biological parent or a loop is skipped. The card shows it.
 - Only the chosen files open.
 - Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Choose on Drive" button.

@@ -181,7 +181,10 @@ export const helpText = () =>
       <dd>
         The eye hides a file for a while. The bin only takes it off the list, and the file stays on Drive.
       </dd>
-      <dd>With several files, you choose on the card while editing which ones the changes go to.</dd>
+      <dd>
+        With several files, you choose on the card while editing which ones the changes go to, and when adding
+        someone, where they will be.
+      </dd>
       <dt>Sharing the tree</dt>
       <dd>
         In “Files” choose “Share”, tick the files, type an address and press Enter. You can add more people,

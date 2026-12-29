@@ -175,8 +175,9 @@ export function renderEdit(el, app) {
       relativeDialog(app, {
         anchor: app.ix.byId.get(person),
         relation,
-        onDone: (relative) => {
-          commitRelative(app, person, relative, saveTo);
+        files: [...saveTo],
+        onDone: (relative, files) => {
+          commitRelative(app, person, relative, new Set(files));
           return app.reload();
         },
       });

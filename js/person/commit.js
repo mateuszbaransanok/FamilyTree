@@ -49,6 +49,19 @@ function nameCreated(store, info) {
   info.person.id = created.find((entry) => !entry.source).id;
 }
 
+/** People already in the tree whom the last change wrote into another file, because a relation needs both of them there. */
+function placedLines({ store, data, ix }) {
+  const origins = new Map();
+  return store.steps.at(-1).created.flatMap(({ id, file, source }) => {
+    const origin = origins.get(source) ?? source;
+    origins.set(id, origin);
+    const person = ix.byId.get(origin);
+    if (!person) return []; // the new person
+    const { name } = data.files.find((x) => x.id === file);
+    return [{ text: tr`${fullName(person)} will be added to file: ${name}`, sign: 'plus' }];
+  });
+}
+
 export function commitRelative(app, id, relative, saveTo) {
   const { store, data } = app;
   const anchor = app.ix.byId.get(id);
@@ -64,6 +77,7 @@ export function commitRelative(app, id, relative, saveTo) {
   };
   app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files: [...saveTo] }, info);
   if (!existing) nameCreated(store, info);
+  info.lines.push(...placedLines(app));
 }
 
 /** Writes the account on this card, in every file of theirs that may be edited. */
@@ -79,14 +93,19 @@ export function commitAccount(app, p, account) {
   return store.edit(p.id, { base: p, account, files: [...saveTo] }, info);
 }
 
-export function commitNewPerson({ store, data }, person, file) {
+export function commitNewPerson({ store, data }, person, files) {
   const info = {
     person: { ...person },
     isNew: true,
     lines: newPersonLines(person),
-    files: data.files.length > 1 && data.files.find(({ id }) => id === file).name,
+    files:
+      data.files.length > 1 &&
+      data.files
+        .filter(({ id }) => files.includes(id))
+        .map(({ name }) => name)
+        .join(', '),
   };
-  const id = store.edit(null, { create: person, file }, info);
+  const id = store.edit(null, { create: person, files }, info);
   nameCreated(store, info);
   return id;
 }
