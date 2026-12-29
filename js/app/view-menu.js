@@ -4,6 +4,7 @@ import { EVERYONE, SCOPE_CHOICES, scopeFrom } from '../person/scope.js';
 import { VIEWS } from '../tree/views.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { connectGenerations, drawGenerationsButton, generationsMenu } from './generations-menu.js';
 
 const option =
   (name, current) =>
@@ -33,7 +34,8 @@ export const scopeButton = () =>
 
 export const barMenus = () =>
   html`<ul class="bar-menu" id="view-menu" popover></ul>
-    <ul class="bar-menu" id="scope-menu" popover></ul>`;
+    <ul class="bar-menu" id="scope-menu" popover></ul>
+    ${generationsMenu()}`;
 
 /** A button that opens a menu shows what is chosen there. */
 function drawChoice(button, title, { icon: name, name: label }) {
@@ -42,26 +44,31 @@ function drawChoice(button, title, { icon: name, name: label }) {
 }
 
 /** The scope and the count are there only while someone is marked. */
-export function drawBarButtons({ mode, scope, group }) {
+export function drawBarButtons(tree) {
+  const { mode, scope, group } = tree;
   drawChoice($('[data-views]'), tr`View`, VIEWS[mode]);
   drawChoice($('[data-scopes]'), tr`Scope`, SCOPE_CHOICES[scope || EVERYONE]);
+  if (tree.layout) drawGenerationsButton(tree);
   $('.scoping').hidden = !group.length;
   const marked = $('.marked-count');
   marked.setAttribute('aria-label', tr`Selected: ${group.length}. Deselect everyone`);
   $('b', marked).textContent = group.length;
 }
 
-/** `side`: the edge of the bar above which the menu stands. */
+/** Puts the menu above the bar with its button, at one `side` of it. */
+function placeMenu(menu, side) {
+  const { left, right, top } = $(`[popovertarget="${menu.id}"]`).closest('.toolbar').getBoundingClientRect();
+  menu.style[side] = `${side === 'left' ? left : document.documentElement.clientWidth - right}px`;
+  menu.style.bottom = `${innerHeight - top + 8}px`;
+}
+
+/** `side`: see placeMenu(). */
 function connectMenu(name, options, { side, current, onPick }) {
   const menu = $(`#${name}-menu`);
   menu.addEventListener('beforetoggle', ({ newState }) => {
     if (newState !== 'open') return;
     put(menu, Object.entries(options).map(option(name, current())));
-    const { left, right, top } = $(`[popovertarget="${menu.id}"]`)
-      .closest('.toolbar')
-      .getBoundingClientRect();
-    menu.style[side] = `${side === 'left' ? left : document.documentElement.clientWidth - right}px`;
-    menu.style.bottom = `${innerHeight - top + 8}px`;
+    placeMenu(menu, side);
   });
   onButtons(menu, {
     [name]: (key) => {
@@ -73,6 +80,7 @@ function connectMenu(name, options, { side, current, onPick }) {
 
 export function connectBarMenus(tree, { onView, onScope }) {
   connectMenu('view', VIEWS, { side: 'left', current: () => tree.mode, onPick: onView });
+  connectGenerations(tree, { onOpen: (menu) => placeMenu(menu, 'left') });
   connectMenu('scope', SCOPE_CHOICES, {
     side: 'right',
     current: () => tree.scope || EVERYONE,

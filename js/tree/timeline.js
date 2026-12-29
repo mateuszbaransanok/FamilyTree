@@ -1,6 +1,6 @@
 // Everyone at once, each person in one place, at the height of the year of birth. The oldest are at the bottom.
 import { FACE, NO_STRETCH, TILE, boundsOf } from './layout.js';
-import { ALL, generations, isWithin, onlyPeople } from './generations.js';
+import { onlyPeople } from './generations.js';
 import { couplesOf, familiesOf } from './timeline-families.js';
 import { drawLines } from './timeline-lines.js';
 import { orderPeople } from './timeline-order.js';
@@ -52,24 +52,17 @@ function placeFamilies({ ix, home, couples, families, years, gap }) {
 }
 
 /**
- * The `nodes` are the cards, and the `links` the lines between them. `years`: the oldest and the youngest with the `room` for one year, and the `generations` of people with all their `levels`.
- * `range`: which generations to show, `only`: a set of the only people to show, if not everyone. `isSketch`: without the lines, which take the longest, when only the bounds are needed.
+ * The `nodes` are the cards, and the `links` the lines between them. `years`: the oldest and the youngest with the `room` for one year.
+ * `only`: a set of the only people to show, if not everyone. `isSketch`: without the lines, which take the longest, when only the bounds are needed.
  */
 export function timeline(everyone, home, options = {}) {
-  const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false } = options;
+  const { only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false } = options;
   const years = birthYears(everyone);
-  const numbers = generations(everyone, years, home);
-  const chosen = [...numbers].filter(([id]) => !only || only.has(id));
-  const levels = [...new Set(chosen.map(([, number]) => number))].sort((a, b) => a - b);
-  const hasAnyone = levels.some((level) => isWithin(range, level));
-  const shown = new Set(
-    chosen.filter(([, number]) => !hasAnyone || isWithin(range, number)).map(([id]) => id),
-  );
-  const ix = onlyPeople(everyone, (id) => shown.has(id));
+  const ix = only ? onlyPeople(everyone, (id) => only.has(id)) : everyone;
 
   const [couples, families] = [couplesOf(ix), familiesOf(ix)];
   const room = YEAR * stretch.y;
-  const places = placesFor(everyone, String([home, gap, ...shown]), () =>
+  const places = placesFor(everyone, String([home, gap, ...ix.byId.keys()]), () =>
     placeFamilies({ ix, home, couples, families, years, gap }),
   );
   const nodes = [...places].map(([id, x]) => ({
@@ -88,7 +81,5 @@ export function timeline(everyone, home, options = {}) {
     links,
     bounds: boundsOf(nodes),
     years: { from: Math.min(...all), to: Math.max(...all), room },
-    generations: numbers,
-    levels,
   };
 }

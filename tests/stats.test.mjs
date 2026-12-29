@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { peopleIn } from '../js/person/scope.js';
+import { generationScale, peopleIn } from '../js/person/scope.js';
 import { COMPARISONS, groupsFor, peopleByGroup, isPossible } from '../js/stats/groups.js';
 import { birthYear, birthday, living, missing, periods, topNames } from '../js/stats/counts.js';
 import { MEASURES, entriesOf, ranges, summary, yearsBetween } from '../js/stats/measures.js';
@@ -117,7 +117,7 @@ test('ranges have round limits, no gaps, and hold every entry once', () => {
 });
 
 test('whom to count: ancestors, descendants, both, all relatives', () => {
-  const ids = (chosen, scope) => [...peopleIn(ix, chosen, scope)].sort();
+  const ids = (chosen, scope) => [...peopleIn(ix, { chosen, scope })].sort();
   assert.deepEqual(ids(['Leon'], 'ancestors'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon']);
   assert.deepEqual(ids(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
   assert.deepEqual(ids(['Adam'], 'line'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina']); // with his wife
@@ -129,7 +129,7 @@ test('whom to count: ancestors, descendants, both, all relatives', () => {
 });
 
 test('groups to compare', () => {
-  const all = peopleIn(ix, [], 'relatives');
+  const all = peopleIn(ix, { chosen: [], scope: 'relatives' });
   const groups = (compare, chosen = []) =>
     groupsFor(ix, all, { compare, chosen, scope: 'relatives' })?.map(({ name, ids }) => [name, ids.size]);
   assert.equal(groups('none'), undefined);
@@ -148,6 +148,23 @@ test('groups to compare', () => {
   assert.deepEqual(groups('family')[0], ['Zamojski', 5]);
   assert.equal(isPossible('chosen', { chosen: ['Jan'], scope: 'line' }), false);
   assert.equal(isPossible('chosen', { chosen: ['Jan', 'Ola'], scope: 'line' }), true);
+});
+
+test('a comparison is only about the generations shown, and they keep their numbers', () => {
+  const { levels } = generationScale(ix, { chosen: [], scope: null });
+  const ids = peopleIn(ix, { chosen: [], scope: null, range: { from: levels[1], to: levels[2] } });
+  const names = groupsFor(ix, ids, { compare: 'generation', chosen: [] }).map(({ name }) =>
+    name.slice(0, 12),
+  );
+  assert.deepEqual(names, ['Generation 2', 'Generation 3']);
+  const chosen = { compare: 'chosen', chosen: ['Jan', 'Adam', 'Nina'], scope: 'descendants' };
+  assert.deepEqual(
+    groupsFor(ix, ids, chosen).map(({ key, ids: group }) => [key, [...group].sort()]),
+    [
+      ['Jan', ['Adam', 'Leon', 'Ola']],
+      ['Adam', ['Adam', 'Leon']],
+    ],
+  );
 });
 
 test('counts of births and names', () => {
@@ -267,8 +284,9 @@ test('compared people with the same name are told apart', () => {
     parentChild: child('b', 'a'),
     partnerships: [],
   });
+  const ids = new Set(['a', 'b']);
   const choice = { chosen: ['a', 'b'], scope: 'descendants', compare: 'chosen' };
-  const rows = peopleByGroup(new Set(['a', 'b']), groupsFor(namesakes, ['a', 'b'], choice), 'chosen');
+  const rows = peopleByGroup(ids, groupsFor(namesakes, ids, choice), 'chosen');
   assert.deepEqual(
     rows.map(({ key, name }) => [key, name]),
     [

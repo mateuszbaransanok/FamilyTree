@@ -192,7 +192,7 @@ export function modifyDialog({ data, ix, store, access, tree }, onDone) {
   };
   const narrowing = startingChoice(ix, tree.filter);
   const chosen = () => {
-    const covered = peopleIn(ix, narrowing.chosen, narrowing.scope);
+    const covered = peopleIn(ix, narrowing);
     return data.people.map(({ id }) => id).filter((id) => covered.has(id));
   };
   connectNarrowing($('.choice', el), ix, narrowing, {

@@ -9,7 +9,8 @@ const PARENT_ORDER = Object.keys(PARENT_KINDS);
 
 const birthOf = (p) => parseDate(p.birth_date) || yearOf(p.birth_date) || '9999';
 
-function walker(next) {
+/** Everyone reached from a person step by step. */
+export function walker(next) {
   return (id) => {
     const seen = new Set();
     const queue = [...next(id)];

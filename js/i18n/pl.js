@@ -126,9 +126,6 @@ export const PL = {
     'W drzewie i w „Pokoleniach” kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek. Kliknięta osoba ma podpis „ja”.',
   'Point at a card with the mouse to see its lines to the parents, partners and children.':
     'Najedź myszą na kartę, a podświetlone linie pokażą rodziców, partnerów i dzieci.',
-  'Collapsing and expanding': 'Zwijanie i rozwijanie',
-  '“Collapse” hides the generation furthest from the selected people, and “Expand” brings it back.':
-    '„Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, a „Rozwiń” je przywraca.',
   'Map, statistics and pictures': 'Mapa, statystyki i obrazki',
   'It shows where people are buried, live or were born. You choose the place and the people, and the colour of the pin tells which place it is. Only the names of places are sent to the map search, never the names of people.':
     'Pokazuje, gdzie kto jest pochowany, mieszka albo się urodził. Wybierasz miejsce i osoby, a kolor pinezki mówi, które to miejsce. Do wyszukiwarki map trafiają tylko nazwy miejsc, nigdy nazwiska.',
@@ -178,12 +175,21 @@ export const PL = {
   'No one like that in the tree.': 'Nikogo takiego nie ma w drzewie.',
   'Show the whole tree and refresh the files': 'Pokaż całe drzewo i odśwież pliki',
   Menu: 'Menu',
+  'Only some generations': 'Tylko niektóre pokolenia',
+  'The button with two sliders at the bottom, “Generations”, has a slider with two handles: the oldest and the youngest generation to show. The others disappear together with their relations, so without the grandparents the relatives of a marked person do not include cousins. Generations of the marked people cannot be hidden. The oldest generation of the whole family is number 1, and the numbers stay the same when some are hidden. The same slider is on the map, in the statistics, in the picture and when moving people, and works everywhere at once.':
+    'Przycisk „Pokolenia” z dwoma suwakami na ikonie, na dolnym pasku, otwiera suwak z dwoma uchwytami: najstarsze i najmłodsze pokolenie do pokazania. Pozostałe znikają razem ze swoimi relacjami, więc bez dziadków wśród krewnych zaznaczonej osoby nie ma kuzynów. Pokoleń z zaznaczonymi osobami nie da się ukryć. Najstarsze pokolenie całej rodziny ma numer 1, a numery nie zmieniają się, gdy część jest ukryta. Ten sam suwak jest na mapie, w statystykach, w obrazku i przy przenoszeniu osób, i działa wszędzie naraz.',
+  'Generations of the chosen people cannot be hidden': 'Pokoleń wybranych osób nie da się ukryć',
+  'Generations shown: {0}': 'Widoczne pokolenia: {0}',
+  'Choose which generations to show': 'Wybierz, które pokolenia pokazać',
+  'The oldest generation shown': 'Najstarsze widoczne pokolenie',
+  'The youngest generation shown': 'Najmłodsze widoczne pokolenie',
+  '{0} of {1}': '{0} z {1}',
+  'People: {0}, born {1}': 'Osoby: {0}, urodzone {1}',
   'Tree view': 'Widok drzewa',
   'Zoom out': 'Oddal',
   'Zoom level': 'Powiększenie',
   'Zoom in': 'Przybliż',
   'Show everything': 'Pokaż całość',
-  Collapse: 'Zwiń',
   View: 'Widok',
   'Selected: {0}. Deselect everyone': 'Zaznaczono: {0}. Odznacz wszystkich',
   'Deselect everyone': 'Odznacz wszystkich',
@@ -193,7 +199,6 @@ export const PL = {
   Timeline: 'Oś czasu',
   'Everyone by year of birth': 'Wszyscy według roku urodzenia',
   'Photos on the branches and roots of a real tree': 'Zdjęcia na gałęziach i korzeniach prawdziwego drzewa',
-  Expand: 'Rozwiń',
   Everyone: 'Wszyscy',
   '“Picture” at the top makes a picture of the family. You choose the people, the view, and the person whose relatives the captions name. You can save it, print it or send it.':
     '„Obrazek” na górze tworzy obrazek rodziny. Wybierasz osoby, widok i osobę, z którą pokrewieństwo pokazują podpisy. Możesz go zapisać, wydrukować albo wysłać.',
@@ -209,8 +214,6 @@ export const PL = {
   'Choose a person': 'Wybierz osobę',
   'Choose someone else': 'Wybierz inną osobę',
   'There are no captions on the timeline': 'Na osi czasu nie ma podpisów',
-  'Generations collapsed in the chart are not in the picture. Expand them there to have everyone.':
-    'Na obrazku nie ma pokoleń zwiniętych na wykresie. Rozwiń je tam, aby byli wszyscy.',
   Proportions: 'Proporcje',
   tablet: 'tablet',
   'A4 sheet': 'kartka A4',
@@ -264,9 +267,6 @@ export const PL = {
   'All families in the open files': 'Wszystkie rodziny z otwartych plików',
   'Choose which relatives of the selected people to show':
     'Wybierz, których krewnych zaznaczonych osób pokazać',
-  'Hide the generation furthest from the selected people': 'Schowaj pokolenie najdalsze od zaznaczonych osób',
-  'Show one more generation of ancestors and descendants':
-    'Pokaż o jedno pokolenie więcej przodków i potomków',
   'Family tree. Arrow keys move it, plus and minus zoom.':
     'Drzewo genealogiczne. Strzałki przesuwają, plus i minus zmieniają skalę.',
 

@@ -1,6 +1,8 @@
 // The cards of the view by generations: partners stand together, everyone exactly once, and each card has its generation.
+import { defaultRoot } from '../family/family-index.js';
 import { generations } from './generations.js';
 import { couplesOf } from './timeline-families.js';
+import { birthYears } from './timeline-years.js';
 
 /** The couples of a card, those who raise a child together first, because its line comes out from between them. */
 function couplesToSeat(ix, ids) {
@@ -139,4 +141,12 @@ export function levelsOf(ix, together, years, home) {
     levels.set(card, Math.min(...above.map((kid) => levels.get(kid))) - 1);
   }
   return new Map(cards.flatMap((ids) => ids.map((id) => [id, levels.get(ids)])));
+}
+
+const found = new WeakMap(); // family index → the result of generationsOf()
+
+/** Person → generation, as in the rows of the charts. Always of the whole family, so that a number means the same in every view and window. */
+export function generationsOf(ix) {
+  if (!found.has(ix)) found.set(ix, levelsOf(ix, cardsOf(ix), birthYears(ix), defaultRoot(ix)));
+  return found.get(ix);
 }

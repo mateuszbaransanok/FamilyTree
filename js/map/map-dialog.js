@@ -3,6 +3,7 @@ import { tr } from '../i18n/i18n.js';
 import { connectNarrowing, narrowingFields, segments, startingChoice } from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
 import { connectSearch, searchField } from '../person/search.js';
+import { ALL } from '../tree/generations.js';
 import { dialog } from '../ui/dialog.js';
 import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -55,9 +56,9 @@ export async function mapDialog(ix, { filter, onFilter, onPerson, state = {} }) 
   await loadLeaflet();
   const choice = startingChoice(ix, filter, { place: state.place || 'last' });
   // Someone outside the filter is found by going back to everyone, as in the tree.
-  if (focusId && !peopleIn(ix, choice.chosen, choice.scope).has(focusId)) {
-    choice.scope = null;
-    onFilter({ chosen: choice.chosen, scope: null });
+  if (focusId && !peopleIn(ix, choice).has(focusId)) {
+    Object.assign(choice, { scope: null, range: ALL });
+    onFilter({ chosen: choice.chosen, scope: null, range: ALL });
   }
   const el = dialog(
     html`<h2>Map</h2>
@@ -214,7 +215,7 @@ export async function mapDialog(ix, { filter, onFilter, onPerson, state = {} }) 
       place: () => put($('.extra', el), segments('place', tr`Place`, Object.entries(PLACES), choice.place)),
     },
     onChange: () => {
-      people = [...peopleIn(ix, choice.chosen, choice.scope)]
+      people = [...peopleIn(ix, choice)]
         .map((id) => ix.byId.get(id))
         .filter((p) => choice.place !== 'cemetery' || isDead(p));
       map.invalidateSize(); // the chosen people take some of its height

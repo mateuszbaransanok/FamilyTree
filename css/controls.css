@@ -220,6 +220,105 @@ fieldset:disabled .seg input {
   cursor: progress;
 }
 
+/* ---- A slider with two handles, js/person/generation-slider.js ---- */
+.about-range output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two sliders on one track. Only their handles take the pointer. */
+.two-handles {
+  --handle: 26px;
+  --way: calc(100% - var(--handle)); /* of the middle of a handle */
+  position: relative;
+  height: var(--control);
+  cursor: pointer;
+}
+
+.two-handles::before,
+.two-handles::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 2px);
+  left: calc(var(--handle) / 2);
+  width: var(--way);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.two-handles::after {
+  left: calc(var(--handle) / 2 + var(--way) * var(--from));
+  width: calc(var(--way) * (var(--to) - var(--from)));
+  background: var(--b);
+}
+
+.two-handles input {
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  inset: calc(50% - var(--handle) / 2) 0 auto;
+  width: 100%;
+  min-height: 0;
+  height: var(--handle);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.two-handles input:focus-visible {
+  outline: none;
+}
+
+.two-handles.at-end [data-end='from'] {
+  z-index: 2;
+}
+
+.two-handles input::-webkit-slider-runnable-track {
+  height: var(--handle);
+  background: none;
+}
+
+.two-handles input::-moz-range-track {
+  background: none;
+}
+
+/* Two rules, because a browser drops a whole rule with a selector it does not know. */
+.two-handles input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--handle);
+  height: var(--handle);
+  border: 3px solid var(--b);
+  border-radius: 50%;
+  background: var(--card);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.two-handles input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--handle);
+  height: var(--handle);
+  border: 3px solid var(--b);
+  border-radius: 50%;
+  background: var(--card);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.two-handles input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--b);
+  outline-offset: 2px;
+}
+
+.two-handles input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--b);
+  outline-offset: 2px;
+}
+
 /* ---- Person: a circle and two lines of text ---- */
 .av {
   display: grid;

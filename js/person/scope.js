@@ -1,6 +1,9 @@
-// The filter: whom the tree, the timeline and the windows (map, statistics, moving people) are about. It is one for all of them and has the
-// chosen people and which of their relatives count: { chosen, scope }. Without a scope everyone counts.
+// The filter: whom the tree, the timeline and the windows (map, statistics, picture, moving people) are about. It is one for all of them: the
+// chosen people, which of their relatives count, and from which generation to which one: { chosen, scope, range }. Without a scope everyone counts.
+import { walker } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
+import { ALL, isWithin, onlyPeople, rangeOnScale } from '../tree/generations.js';
+import { generationsOf } from '../tree/lineage-cards.js';
 
 const withAncestors = (ix, id) => [id, ...ix.ancestors(id)];
 const withDescendants = (ix, id) => [id, ...ix.descendants(id)];
@@ -67,5 +70,58 @@ function relativesOf(ix, id) {
 export const scopeOf = (ix, ids, scope) => new Set(ids.flatMap((id) => SCOPES[scope].of(ix, id)));
 
 /** With nobody chosen or without a scope, everyone counts. */
-export const peopleIn = (ix, chosen, scope) =>
+const peopleInScope = (ix, { chosen, scope }) =>
   chosen.length && scope ? scopeOf(ix, chosen, scope) : new Set(ix.byId.keys());
+
+/** The generations of some people, in order. */
+function levelsOfPeople(ix, ids) {
+  const numbers = generationsOf(ix);
+  return [...new Set([...ids].map((id) => numbers.get(id)))].sort((a, b) => a - b);
+}
+
+/** The family without the hidden generations and their relations. */
+function withinGenerations(ix, range) {
+  const numbers = generationsOf(ix);
+  const part = onlyPeople(ix, (id) => isWithin(range, numbers.get(id)));
+  return { ...part, ancestors: walker(part.parents), descendants: walker(part.children) };
+}
+
+/**
+ * The relatives of one person in the chosen generations, without those related only through a hidden one: without the grandparents there are
+ * no cousins.
+ */
+export function relativesIn(ix, id, { scope, range = ALL }) {
+  if (range.from === -Infinity && range.to === Infinity) return scopeOf(ix, [id], scope);
+  const part = withinGenerations(ix, range);
+  return new Set([...scopeOf(part, [id], scope)].filter((relative) => part.byId.has(relative)));
+}
+
+/** The range with the generations of the chosen people, which cannot be hidden. */
+export function rangeWith(ix, chosen, range) {
+  const own = levelsOfPeople(ix, chosen);
+  return { from: Math.min(range.from, ...own), to: Math.max(range.to, ...own) };
+}
+
+/** Everyone the filter leaves. It never leaves nobody: then the relations through hidden generations count, or else the hidden generations too. */
+export function peopleIn(ix, filter) {
+  const { chosen, scope, range = ALL } = filter;
+  if (chosen.length && scope) {
+    const related = new Set(chosen.flatMap((id) => [...relativesIn(ix, id, filter)]));
+    if (related.size) return related;
+  }
+  const inScope = peopleInScope(ix, filter);
+  const numbers = generationsOf(ix);
+  const ids = [...inScope].filter((id) => isWithin(range, numbers.get(id)));
+  return ids.length ? new Set(ids) : inScope;
+}
+
+/**
+ * The generations in the scope and the range chosen from them, for the slider. Those cut off count too, so that they can be brought back.
+ * `kept`: the first and the last one with a chosen person, where the handles stop, or null.
+ */
+export function generationScale(ix, filter) {
+  const levels = levelsOfPeople(ix, peopleInScope(ix, filter));
+  const own = levelsOfPeople(ix, filter.chosen).map((level) => levels.indexOf(level));
+  const scale = rangeOnScale(levels, generationsOf(ix), filter.range ?? ALL);
+  return { ...scale, kept: own.length ? { from: own[0], to: own.at(-1) } : null };
+}

@@ -199,9 +199,10 @@ test('the filter chosen on the map stays after going back to the tree', async ()
   app.tree.ix.byId.set('c', {});
   await visit(app, () => app.select('c'));
   await visit(app, () => (open = window));
-  Object.assign(app.tree, { group: ['a'], scope: 'ancestors' }); // what the map does
+  Object.assign(app.tree, { group: ['a'], scope: 'ancestors', range: { from: 2, to: 3 } }); // what the map does
   history.go(-1);
   await settle();
   assert.deepEqual([open, app.tree.group, app.tree.scope], [null, ['a'], 'ancestors']);
+  assert.deepEqual(app.tree.range, { from: 2, to: 3 });
   document.querySelector = () => null;
 });

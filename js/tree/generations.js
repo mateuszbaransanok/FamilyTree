@@ -1,4 +1,4 @@
-// Which people the timeline shows when some generations or other lines are hidden.
+// Which generation everyone belongs to, and choosing some of them.
 const YEARS_PER_GENERATION = 28;
 
 /** One family, counted from a person: a parent is one less, a child one more. Marriages count last, as they may join different generations. */
@@ -43,30 +43,26 @@ export function onlyPeople(ix, isShown) {
   };
 }
 
-// ---- Hiding generations. A range is { from, to }, `levels` are all the numbers of generations in order ----
+// ---- Choosing generations. A range is { from, to }, `levels` are all the numbers of generations in order ----
 export const ALL = { from: -Infinity, to: Infinity };
 export const isWithin = ({ from, to }, level) => level >= from && level <= to;
 
-const distanceTo = (centers) => (level) => Math.min(...centers.map((center) => Math.abs(center - level)));
-
-/** Without the generation furthest from the `centers`: the oldest, the youngest, or both. Null when nothing is left to hide. */
-export function narrower(levels, range, centers) {
+/** A range on the scale of the `levels` to choose from, of `everyone` in the family (person → number): which of them is the first and the last one shown, and their `numbers`, where 1 is the oldest generation of the whole family, also when it is hidden or outside the scope. */
+export function rangeOnScale(levels, everyone, range) {
+  const oldest = Math.min(...everyone.values());
   const shown = levels.filter((level) => isWithin(range, level));
-  const distance = distanceTo(centers);
-  const [oldest, youngest] = [distance(shown[0]), distance(shown.at(-1))];
-  const most = Math.max(oldest, youngest);
-  const from = oldest === most ? shown[1] : range.from;
-  const to = youngest === most ? shown.at(-2) : range.to;
-  return most > 0 && shown.some((level) => isWithin({ from, to }, level)) ? { from, to } : null;
-}
-
-/** With one more generation on both sides. Null when all are shown. */
-export function wider(levels, { from, to }) {
-  const older = levels.filter((level) => level < from);
-  const younger = levels.filter((level) => level > to);
-  if (!older.length && !younger.length) return null;
+  const [first, last] = shown.length ? [shown[0], shown.at(-1)] : [levels[0], levels.at(-1)]; // see peopleIn()
   return {
-    from: older.length > 1 ? older.at(-1) : -Infinity,
-    to: younger.length > 1 ? younger[0] : Infinity,
+    levels,
+    numbers: levels.map((level) => level - oldest + 1),
+    total: Math.max(...everyone.values()) - oldest + 1,
+    from: levels.indexOf(first),
+    to: levels.indexOf(last),
   };
 }
+
+/** The other way round. An end of the scale stays open, so that a generation added there later shows too. */
+export const rangeOf = (levels, from, to) => ({
+  from: from > 0 ? levels[from] : -Infinity,
+  to: to < levels.length - 1 ? levels[to] : Infinity,
+});

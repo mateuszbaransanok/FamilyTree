@@ -441,6 +441,42 @@ body:has(.tree.illustration) .backdrop {
   margin-left: auto;
 }
 
+/* ---- The generations shown, js/app/generations-menu.js ---- */
+.generations-menu {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-m);
+}
+
+.generations-menu .about-range {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.generations-menu output {
+  font-weight: 400;
+}
+
+.generations-menu small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--mute);
+}
+
+.generations-menu .numbers {
+  position: relative;
+  height: 1.4em;
+  margin: 0 13px; /* half of a handle */
+  color: var(--mute);
+  font-size: var(--text-s);
+}
+
+.generations-menu .numbers span {
+  position: absolute;
+  left: calc(100% * var(--at));
+  translate: -50%;
+}
+
 /* ---- Bottom bar. js/ui/fit-bar.js sets data-fit ---- */
 .overlay {
   position: absolute;
@@ -570,6 +606,21 @@ body:has(.tree.illustration) .backdrop {
 .overlay:not([data-fit='full']) ~ .edit-bar .floating-button {
   width: var(--bar);
   padding: 0;
+}
+
+/* Which generations are shown, also without the label. */
+.toolbar .chosen-range {
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: var(--tint);
+  font-size: var(--text-s);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.overlay:not([data-fit='full']) .toolbar button:has(.chosen-range:not([hidden])) {
+  width: auto;
+  padding: 0 var(--space-2);
 }
 
 /* Buttons give way at the same width in every view, also before anyone is marked. */

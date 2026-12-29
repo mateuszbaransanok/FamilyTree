@@ -4,9 +4,8 @@ import { yearOf } from '../family/dates.js';
 import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
-import { scopeOf } from '../person/scope.js';
-import { generations } from '../tree/generations.js';
-import { birthYears } from '../tree/timeline-years.js';
+import { relativesIn } from '../person/scope.js';
+import { generationsOf } from '../tree/lineage-cards.js';
 
 const MAX_FAMILIES = 8;
 const NO_BREAK = '\u2060'; // keeps the years in one line
@@ -26,10 +25,10 @@ function bySexes(ix, ids) {
   ).sort((a, b) => (a.key < b.key ? -1 : 1));
 }
 
-/** The oldest is number 1. The years of birth tell which generation it is, without choosing anybody to count from. */
+/** The oldest in the whole family is number 1, as on the slider with the generations. */
 function byGenerations(ix, ids) {
-  const numbers = generations(ix, birthYears(ix));
-  const oldest = Math.min(...[...ids].map((id) => numbers.get(id)));
+  const numbers = generationsOf(ix);
+  const oldest = Math.min(...numbers.values());
   return toGroups(
     ids,
     (id) => numbers.get(id) - oldest + 1,
@@ -68,9 +67,15 @@ function byFamilies(ix, ids) {
     .slice(0, MAX_FAMILIES);
 }
 
-/** The relatives of each chosen person. The same person can be in several groups. */
-const byChosen = (ix, ids, { chosen, scope }) =>
-  chosen.map((id) => ({ key: id, name: nameWithYears(ix.byId.get(id)), ids: scopeOf(ix, [id], scope) }));
+/** The relatives of each chosen person, among those counted. The same person can be in several groups. */
+const byChosen = (ix, ids, { chosen, scope, range }) =>
+  chosen
+    .map((id) => ({
+      key: id,
+      name: nameWithYears(ix.byId.get(id)),
+      ids: new Set([...relativesIn(ix, id, { scope, range })].filter((relative) => ids.has(relative))),
+    }))
+    .filter((group) => group.ids.size);
 
 export const COMPARISONS = {
   none: { name: tr`All together`, about: tr`Everyone counted together, without comparing` },

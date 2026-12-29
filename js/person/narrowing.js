@@ -1,10 +1,12 @@
-// Choosing whom a window is about: a search with the chosen people in it, and which of their relatives count.
+// Choosing whom a window is about: a search with the chosen people in it, which of their relatives count, and which generations.
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { $, html, onButtons, put, redraw } from '../ui/dom.js';
 import { selectOptions } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
-import { EVERYONE, SCOPE_CHOICES, scopeFrom } from './scope.js';
+import { ALL } from '../tree/generations.js';
+import { connectSlider, generationSlider } from './generation-slider.js';
+import { EVERYONE, SCOPE_CHOICES, generationScale, rangeWith, scopeFrom } from './scope.js';
 import { connectSearch, searchField } from './search.js';
 
 /** A search with the chosen people in it, under its name. */
@@ -19,6 +21,7 @@ export const narrowingFields = (more = '') =>
   html`<div class="choice">
     ${peopleField(tr`People`, tr`Narrow down to a person`)}
     <div class="option scope"></div>
+    <div class="option generations">${generationSlider()}</div>
     ${more}
   </div>`;
 
@@ -55,9 +58,9 @@ const scopeField = ({ chosen, scope }) => {
 };
 
 /** The present filter with other options of the window. The people may have been removed since then. */
-export function startingChoice(ix, { chosen, scope }, options) {
+export function startingChoice(ix, { chosen, scope, range = ALL }, options) {
   const known = chosen.filter((id) => ix.byId.has(id));
-  return { ...options, chosen: known, scope: known.length ? scope : null };
+  return { ...options, chosen: known, scope: known.length ? scope : null, range };
 }
 
 /** `onFilter` gets every new filter. `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`. */
@@ -69,14 +72,20 @@ export function connectNarrowing(root, ix, choice, { onFilter, onChange, options
     put($('.chosen-people', root), pills);
     input.placeholder = pills.length ? tr`Add a person` : tr`Narrow down to a person`;
     redraw(scope, scopeField(choice));
+    drawGenerations();
     for (const drawOption of Object.values(options)) drawOption();
     onChange();
   };
-  const filter = (chosen, wanted) => {
-    Object.assign(choice, { chosen, scope: chosen.length ? wanted : null });
-    onFilter({ chosen, scope: choice.scope });
+  const filter = (chosen, wanted, wantedRange = choice.range) => {
+    const range = rangeWith(ix, chosen, wantedRange);
+    Object.assign(choice, { chosen, scope: chosen.length ? wanted : null, range });
+    onFilter({ chosen, scope: choice.scope, range });
     draw();
   };
+  const drawGenerations = connectSlider($('.generations', root), {
+    scaleNow: () => generationScale(ix, choice),
+    onRange: (range) => filter(choice.chosen, choice.scope, range),
+  });
   /** The pressed button is drawn again, so it needs the focus back. */
   const pick = (name, change) => (value) => {
     change(value);

@@ -1,9 +1,9 @@
 import { defaultRoot } from '../family/family-index.js';
 import { captionsFor } from '../family/kin.js';
-import { scopeOf } from '../person/scope.js';
+import { peopleIn, rangeWith } from '../person/scope.js';
 import { $, $$, html, put } from '../ui/dom.js';
 import { treeCard } from './card.js';
-import { ALL, narrower, wider } from './generations.js';
+import { ALL } from './generations.js';
 import { followHolding } from './holding.js';
 import { hasPerson, personX } from './layout.js';
 import { MOST_ROOM, layoutOptions } from './look.js';
@@ -20,8 +20,8 @@ const SAME_SHAPE = 0.02;
 const isMarking = ({ ctrlKey, metaKey }) => ctrlKey || metaKey;
 
 export class TreeView {
-  constructor(el, { onPerson, onZoom, onFolds, onGroup, marksOf }) {
-    Object.assign(this, { el, onPerson, onFolds, onGroup, marksOf });
+  constructor(el, { onPerson, onZoom, onRange, onGroup, marksOf }) {
+    Object.assign(this, { el, onPerson, onRange, onGroup, marksOf });
     this.showMode('tree'); // until someone chooses another one
     this.range = ALL; // the generations shown
     this.group = []; // the marked people, whom the scope is about. Someone selected only has their card open
@@ -104,15 +104,20 @@ export class TreeView {
 
   /** Whom the chart is about, see js/person/scope.js. */
   get filter() {
-    return { chosen: this.group, scope: this.scope };
+    return { chosen: this.group, scope: this.scope, range: this.range };
   }
 
-  setFilter({ chosen, scope }) {
-    const wasNarrowed = this.scope;
+  setFilter({ chosen, scope, range: wanted }) {
+    const range = rangeWith(this.ix, chosen, wanted);
+    const isSame =
+      !this.scope &&
+      !(chosen.length && scope) &&
+      String(Object.values(range)) === String(Object.values(this.range));
     this.setGroup(chosen);
     this.scope = chosen.length ? scope : null;
-    if (!wasNarrowed && !this.scope) this.drawSelection();
-    else this.showAll();
+    this.range = range;
+    if (isSame) this.drawSelection();
+    else this.renderWhole();
   }
 
   /** Marks everyone on the card of a person, or removes the marks. */
@@ -137,14 +142,12 @@ export class TreeView {
       this.drawSelection();
       return;
     }
-    this.range = ALL;
     this.render({ anchor });
     if (fitted) this.fit();
   }
 
   /** The avatar of the selected person, who the others are to them, and the marks. */
   drawSelection() {
-    if (this.layout) this.updateFolds();
     this.onGroup(this.group.length);
     for (const tile of $$('.tile', this.box)) {
       const face = $('.who', tile);
@@ -202,15 +205,19 @@ export class TreeView {
     this.links.append(...this.paths, ...this.paths.filter((path) => path.classList.contains('lit'))); // on top
   }
 
-  /** `mode`: tree, generations or timeline. The selected person and the filter stay. */
+  /** `mode`: tree, generations or timeline. The selected person, the filter and the generations stay. */
   setMode(mode) {
     this.showMode(mode);
-    this.showAll({ isSmooth: false }); // the views melt into one another in place, js/ui/crossfade.js
+    this.renderWhole({ isSmooth: false }); // the views melt into one another in place, js/ui/crossfade.js
   }
 
   /** All the generations, fitted to the window. */
-  showAll(options) {
+  showAll() {
     this.range = ALL;
+    this.renderWhole();
+  }
+
+  renderWhole(options) {
     this.render();
     this.fit(options);
   }
@@ -218,13 +225,10 @@ export class TreeView {
   // ---- Drawing ----
   /** The people shown now, also in another view, in the proportions of the screen. `size`: of the cards, `stretch`: how much room there is instead, see js/tree/shape.js. */
   layoutWith({ mode = this.mode, size = 1, stretch, isSketch = false } = {}) {
-    const people = {
-      range: this.range,
-      only: this.scope && scopeOf(this.ix, this.group, this.scope),
-    };
+    const only = peopleIn(this.ix, this.filter);
     const draw = (more, isRough) =>
       VIEWS[mode].layout(this.ix, this.founder, {
-        ...people,
+        only,
         ...layoutOptions(size, mode, more),
         isSketch: isRough || isSketch,
       });
@@ -241,6 +245,7 @@ export class TreeView {
       return node && { x: personX(node, anchor), y: node.y };
     };
     const before = placeOf();
+    this.range = rangeWith(this.ix, this.group, this.range);
     this.layout = this.layoutWith();
     put(
       this.links,
@@ -249,28 +254,12 @@ export class TreeView {
     this.paths = $$('path', this.links);
     this.drawWood(this.layout);
     this.drawCards();
-    this.updateFolds();
+    this.onRange();
     const after = before && placeOf();
     if (after) {
       const { scale } = this.view;
       this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale, true);
     } else this.view.apply(false);
-  }
-
-  /** The generations shown after hiding or bringing one back, counted from the marked people, or else from the selected one. Null when that is not possible. */
-  nextRange(change) {
-    const { generations, levels } = this.layout;
-    const centers = (this.group.length ? this.group : [this.selected || this.home])
-      .map((id) => generations.get(id))
-      .filter((level) => level !== undefined);
-    return change(levels, this.range, centers.length ? centers : [levels[0]]);
-  }
-
-  updateFolds() {
-    this.onFolds({
-      canFold: !!this.nextRange(narrower),
-      canUnfold: !!this.nextRange(wider),
-    });
   }
 
   /** Cards that look the same are left alone, because loading all the photos again takes the longest. */
@@ -325,22 +314,10 @@ export class TreeView {
     this.mark(person);
   }
 
-  // ---- Collapsing whole generations ----
-  foldLast() {
-    this.range = this.nextRange(narrower);
-    this.render();
-    this.fit();
-  }
-
-  unfoldNext() {
-    this.range = this.nextRange(wider);
-    this.render();
-    this.fit();
-  }
-
+  // ---- Whom to show ----
   /** Which relatives of the marked people to show, null: everyone. */
   setScope(scope) {
-    this.setFilter({ chosen: this.group, scope });
+    this.setFilter({ ...this.filter, scope });
   }
 
   // ---- Searching and fitting ----
@@ -350,7 +327,7 @@ export class TreeView {
     const find = () => this.layout.nodes.find(hasPerson(id));
     if (!find()) {
       this.range = ALL;
-      this.scope = null; // someone outside the scope is found by going back to everyone
+      this.scope = null; // someone the filter leaves out is found by going back to everyone
       this.render();
     }
     const node = find();

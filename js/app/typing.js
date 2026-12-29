@@ -1,5 +1,5 @@
 // While someone types in a field, the tree waits: it would be laid out again after every letter.
-const TEXT_FIELD = 'textarea, input:not([type="checkbox"], [type="radio"], [type="file"])';
+const TEXT_FIELD = 'textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])';
 
 export const isTyping = ({ typedIn }) => !!typedIn?.isConnected;
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { lineage } from '../js/tree/lineage.js';
+import { generationsOf } from '../js/tree/lineage-cards.js';
 import { assignTracks } from '../js/tree/lineage-lines.js';
 import { orderRows } from '../js/tree/lineage-order.js';
 import { personX } from '../js/tree/layout.js';
@@ -180,10 +181,11 @@ test('a marriage of cousins and a large family still fit in rows', () => {
 
 test('hiding generations and people outside the scope leaves the others in their rows', () => {
   const [{ ix }] = charts;
-  const { levels, generations } = lineage(ix, 'jan');
-  const part = lineage(ix, 'jan', { range: { from: levels[1], to: levels[2] } });
-  const shown = part.nodes.flatMap(({ rows }) => rows.map(({ id }) => id));
-  assert.ok(shown.length && shown.every((id) => [levels[1], levels[2]].includes(generations.get(id))));
+  const numbers = generationsOf(ix);
+  const levels = [...new Set(numbers.values())].sort((a, b) => a - b).slice(1, 3);
+  const only = new Set([...numbers].filter(([, number]) => levels.includes(number)).map(([id]) => id));
+  const part = lineage(ix, 'jan', { only });
+  assert.equal(part.nodes.flatMap(({ rows }) => rows).length, only.size);
   assert.equal(new Set(part.nodes.map(({ y }) => y)).size, 2);
   assert.equal(lineage(ix, 'jan', { only: new Set(['jan', 'maria']) }).nodes.length, 2);
 });

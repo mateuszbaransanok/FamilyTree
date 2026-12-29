@@ -105,9 +105,10 @@ async function reachPlace(app, place) {
 }
 
 /** The filter chosen on the map or in the statistics stays after going back from there. */
-function withFilterOf({ group, scope }, place) {
-  const isSame = String([group, scope]) === String([place.group, place.scope]);
-  return isSame ? place : { ...place, group, scope, range: {}, anchor: null };
+function withFilterOf({ group, scope, range }, place) {
+  const isSame =
+    JSON.stringify([group, scope, range]) === JSON.stringify([place.group, place.scope, place.range]);
+  return isSame ? place : { ...place, group, scope, range, anchor: null };
 }
 
 async function move(app, to) {

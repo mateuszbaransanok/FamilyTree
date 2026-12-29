@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { bigFamily, ourTree, twoLineages } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { birthYears } from '../js/tree/timeline-years.js';
-import { ALL, narrower, wider } from '../js/tree/generations.js';
+import { ALL, rangeOf, rangeOnScale } from '../js/tree/generations.js';
 import { SIZES, layoutOptions } from '../js/tree/look.js';
 import { timeline } from '../js/tree/timeline.js';
-import { scopeOf } from '../js/person/scope.js';
+import { VIEWS } from '../js/tree/views.js';
+import { generationsOf } from '../js/tree/lineage-cards.js';
+import { generationScale, peopleIn, rangeWith, scopeOf } from '../js/person/scope.js';
 import { laneNet } from '../js/tree/timeline-lanes.js';
 import { drawLines } from '../js/tree/timeline-lines.js';
 
@@ -109,7 +111,7 @@ function twoSides() {
 
 test('parents are always one generation away, however far each side goes back', () => {
   const ix = twoSides();
-  const { generations } = timeline(ix, 'me');
+  const generations = generationsOf(ix);
   for (const id of ix.byId.keys())
     for (const parent of ix.parents(id)) assert.equal(generations.get(parent), generations.get(id) - 1);
 });
@@ -147,32 +149,106 @@ test('the older, the lower, and a missing year comes from the relatives', () => 
   assert.ok(y.get('mother') > y.get('child') && y.get('child') > y.get('grandchild'));
 });
 
-test('generations hide from the furthest one on both sides, and come back on both sides at once', () => {
-  const levels = [1, 2, 3, 4, 5, 6];
-  const hide = (centers) => {
-    const steps = [];
-    for (let range = ALL; range; range = narrower(levels, range, centers))
-      steps.push(levels.filter((level) => level >= range.from && level <= range.to).join(''));
-    return steps;
-  };
-  assert.deepEqual(hide([5]), ['123456', '23456', '3456', '456', '5']);
-  assert.deepEqual(hide([1]), ['123456', '12345', '1234', '123', '12', '1']);
-  assert.deepEqual(hide([3, 4]), ['123456', '2345', '34']);
-  assert.deepEqual(wider(levels, { from: 3, to: 3 }), { from: 2, to: 4 });
-  assert.deepEqual(wider(levels, { from: 2, to: 4 }), { from: -Infinity, to: 5 });
-  assert.deepEqual(wider(levels, { from: -Infinity, to: 5 }), ALL);
-  assert.equal(wider(levels, ALL), null);
+test('the generations chosen on the slider keep their numbers, counted from the oldest one', () => {
+  const everyone = new Map(Object.entries({ a: 70, b: 71, c: 72, d: 73 }));
+  const levels = [70, 71, 72, 73];
+  assert.deepEqual(rangeOnScale(levels, everyone, ALL), {
+    levels,
+    numbers: [1, 2, 3, 4],
+    total: 4,
+    from: 0,
+    to: 3,
+  });
+  assert.deepEqual(rangeOnScale(levels, everyone, { from: 71, to: 72 }), {
+    levels,
+    numbers: [1, 2, 3, 4],
+    total: 4,
+    from: 1,
+    to: 2,
+  });
+  assert.deepEqual(
+    rangeOnScale([72, 73], everyone, ALL),
+    { levels: [72, 73], numbers: [3, 4], total: 4, from: 0, to: 1 },
+    'also in a scope',
+  );
+  assert.deepEqual(rangeOnScale(levels, everyone, { from: 5, to: 6 }).to, 3, 'everyone, like in the chart');
+  assert.deepEqual(rangeOf(levels, 1, 2), { from: 71, to: 72 });
+  assert.deepEqual(rangeOf(levels, 0, 2), { from: -Infinity, to: 72 }, 'the end of the scale is open');
+  assert.deepEqual(rangeOf(levels, 0, 3), ALL);
 });
 
-test('the timeline of some generations, or of the relatives of some people', () => {
+test('hidden generations are gone with their lines in every view, and the others keep their numbers', () => {
+  const ix = buildIndex(ourTree());
+  const numbers = generationsOf(ix);
+  const all = generationScale(ix, { chosen: [], scope: null, range: ALL });
+  const range = rangeOf(all.levels, 1, 2);
+  const only = peopleIn(ix, { chosen: [], scope: null, range });
+  assert.deepEqual(
+    [...only].sort(),
+    [...ix.byId.keys()].filter((id) => all.levels.slice(1, 3).includes(numbers.get(id))).sort(),
+  );
+  for (const { layout } of Object.values(VIEWS)) {
+    const part = layout(ix, 'jan', { only });
+    const shown = part.nodes.flatMap(({ rows }) => rows.map(({ id }) => id));
+    assert.deepEqual(shown.sort(), [...only].sort());
+    for (const { people = [] } of part.links) assert.ok(people.every((id) => only.has(id)));
+  }
+  const { numbers: shownNumbers, from, to } = generationScale(ix, { chosen: [], scope: null, range });
+  assert.deepEqual([shownNumbers[from], shownNumbers[to]], [2, 3]);
+});
+
+test('the generations are chosen together with the scope, and never leave nobody', () => {
+  const ix = buildIndex(ourTree());
+  const line = { chosen: ['andrzej'], scope: 'line' };
+  const { levels, numbers } = generationScale(ix, line);
+  const [oldest] = levels;
+  const part = peopleIn(ix, { ...line, range: { from: -Infinity, to: oldest } });
+  const whole = peopleIn(ix, line);
+  assert.ok(part.size && part.size < whole.size && [...part].every((id) => whole.has(id)));
+  assert.ok(numbers[0] >= 1);
+  assert.deepEqual(peopleIn(ix, { ...line, range: { from: 9999, to: 9999 } }), whole);
+});
+
+test('hidden generations take their relations away before the relatives are counted', () => {
+  const couple = (a, b, kids) =>
+    kids.flatMap((kid) => [a, b].map((id) => ({ parent_id: id, child_id: kid })));
+  const ids = ['grandpa', 'grandma', 'dad', 'mum', 'aunt', 'uncle', 'me', 'sister', 'cousin', 'son'];
+  const pairs = [['grandpa', 'grandma'], ['dad', 'mum'], ['aunt', 'uncle']]; // prettier-ignore
+  const ix = buildIndex({
+    people: ids.map((id) => ({ id })),
+    parentChild: [
+      ...couple('grandpa', 'grandma', ['dad', 'aunt']),
+      ...couple('dad', 'mum', ['me', 'sister']),
+      ...couple('aunt', 'uncle', ['cousin']),
+      { parent_id: 'me', child_id: 'son' },
+    ],
+    partnerships: pairs.map(([a_id, b_id]) => ({ a_id, b_id, kind: 'marriage' })),
+  });
+  const { levels } = generationScale(ix, { chosen: [], scope: null });
+  const shown = (id, scope, from, to) =>
+    [...peopleIn(ix, { chosen: [id], scope, range: rangeOf(levels, from, to) })].sort();
+  assert.equal(shown('me', 'family', 0, 3).length, ids.length);
+  assert.deepEqual(shown('me', 'family', 1, 3), ['dad', 'me', 'mum', 'sister', 'son'], 'no aunt, no cousin');
+  assert.deepEqual(shown('me', 'family', 2, 3), ['me', 'son'], 'no parents, no sister');
+  const parents = { from: levels[1], to: levels[1] };
+  assert.deepEqual(rangeWith(ix, ['me'], parents), { from: levels[1], to: levels[2] }, 'marked people stay');
+  assert.deepEqual(rangeWith(ix, [], parents), parents);
+  assert.deepEqual(rangeWith(ix, ['me'], ALL), ALL);
+  const marked = generationScale(ix, { chosen: ['me', 'dad'], scope: null, range: ALL });
+  assert.deepEqual(marked.kept, { from: 1, to: 2 }, 'where the handles stop');
+  const { from, to, numbers } = generationScale(ix, {
+    ...{ chosen: ['me'], scope: 'family' },
+    range: rangeOf(levels, 2, 3),
+  });
+  assert.deepEqual([numbers[from], numbers[to], numbers.length], [3, 4, 4], 'the rest can be brought back');
+});
+
+test('the timeline of the relatives of some people', () => {
   const ix = buildIndex(ourTree());
   const idsOf = (options) => new Set(timeline(ix, 'jan', options).nodes.map((node) => node.id));
-  const { generations, levels } = timeline(ix, 'jan');
+  const generations = generationsOf(ix);
   assert.equal(generations.get('jan'), generations.get('helena'), 'partners share a generation');
   assert.ok(generations.get('stefan') > generations.get('jan'));
-  const oldest = idsOf({ range: { from: -Infinity, to: levels[0] } });
-  assert.ok(oldest.has('jan') && !oldest.has('stefan'));
-  assert.equal(idsOf({ range: { from: 999, to: 999 } }).size, ix.byId.size, 'never empty');
   const line = idsOf({ only: scopeOf(ix, ['andrzej'], 'line') });
   assert.ok(line.has('andrzej') && line.has('ewa'));
   for (const id of ix.ancestors('andrzej')) assert.ok(line.has(id));

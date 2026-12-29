@@ -12,6 +12,7 @@ import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
 import { preferenceButtons, widthButton } from './preferences.js';
+import { generationsButton } from './generations-menu.js';
 import { followTyping } from './typing.js';
 import { followActions } from './undo.js';
 import { visit } from './visits.js';
@@ -63,13 +64,7 @@ const toolbar = () =>
     </div>
     <button class="icon" data-fit aria-label="Show everything" title="Show everything">${icon('fit')}</button>
     <hr />
-    <button data-fold aria-label="Collapse" title="Hide the generation furthest from the selected people">
-      ${icon('fold')}<span class="label">Collapse</span>
-    </button>
-    <button data-unfold aria-label="Expand" title="Show one more generation of ancestors and descendants">
-      ${icon('unfold')}<span class="label">Expand</span>
-    </button>
-    ${scopeButton()}
+    ${generationsButton()} ${scopeButton()}
   </div>`;
 
 function createTree(app) {
@@ -85,10 +80,7 @@ function createTree(app) {
       shown = now;
       app.drawViewControls();
     },
-    onFolds: ({ canFold, canUnfold }) => {
-      $('[data-fold]').disabled = !canFold;
-      $('[data-unfold]').disabled = !canUnfold;
-    },
+    onRange: () => app.drawViewControls(),
     onZoom: (scale) => {
       $('[data-percent]').textContent = `${Math.round(scale * 100)}%`;
     },
@@ -135,8 +127,6 @@ export function renderShell(app) {
     zoomOut: () => tree.zoom(0.8),
     zoomIn: () => tree.zoom(1.25),
     fit: () => tree.fit(),
-    fold: () => tree.foldLast(),
-    unfold: () => tree.unfoldNext(),
     unmark: () => visit(app, () => tree.changeGroup([])),
   });
   const changeView = (change) =>

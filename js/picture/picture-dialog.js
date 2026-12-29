@@ -10,7 +10,6 @@ import {
   startingChoice,
 } from '../person/narrowing.js';
 import { connectSearch } from '../person/search.js';
-import { ALL } from '../tree/generations.js';
 import { VIEWS } from '../tree/views.js';
 import { crossfade } from '../ui/crossfade.js';
 import { dialog } from '../ui/dialog.js';
@@ -150,9 +149,6 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
         </div>
         ${zoomButtons()}
       </div>
-      <p class="hint" data-folded hidden>
-        Generations collapsed in the chart are not in the picture. Expand them there to have everyone.
-      </p>
       <div class="actions">
         <button type="button" class="btn" data-print>Print</button>
         ${canSend() && html`<button type="button" class="btn" data-send>Send</button>`}
@@ -203,7 +199,6 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     const isCurrent = () => el.isConnected && mine === round;
     preview.ariaBusy = true;
     actions.inert = true;
-    $('[data-folded]', el).hidden = tree.range.from === ALL.from && tree.range.to === ALL.to;
     last = last.then(async () => {
       if (!isCurrent()) return;
       try {

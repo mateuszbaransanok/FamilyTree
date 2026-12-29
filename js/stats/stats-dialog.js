@@ -208,7 +208,7 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
 
   const drawStats = () => {
     list = null;
-    const ids = peopleIn(ix, choice.chosen, choice.scope);
+    const ids = peopleIn(ix, choice);
     const people = [...ids].map((id) => ix.byId.get(id));
     cards = cardsOf(ids, people);
     put(

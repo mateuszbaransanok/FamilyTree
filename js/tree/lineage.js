@@ -1,6 +1,6 @@
 // Everyone at once in rows by generation, the oldest at the bottom. Partners share a card, and each person stands once.
 import { groupBy } from '../lib/collections.js';
-import { ALL, isWithin, onlyPeople } from './generations.js';
+import { onlyPeople } from './generations.js';
 import { GAP, H, NO_STRETCH, PAD, TILE, boundsOf } from './layout.js';
 import { cardsOf, groupsOf, levelsOf } from './lineage-cards.js';
 import { TRACK, assignTracks } from './lineage-lines.js';
@@ -221,14 +221,12 @@ function linksOf(families, tops) {
 
 /** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. `isAgeFirm`: brothers and sisters stand from the oldest also when more lines cross. */
 export function lineage(everyone, home, options = {}) {
-  const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP, isAgeFirm = false } = options;
+  const { only = null, stretch = NO_STRETCH, gap = GAP, isAgeFirm = false } = options;
   const together = cardsOf(everyone);
   const numbers = levelsOf(everyone, together, birthYears(everyone), home);
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
-  const levels = [...new Set(chosen.map(([, number]) => number))].sort((a, b) => a - b);
-  const within = levels.filter((level) => isWithin(range, level));
-  const rows = within.length ? within : levels;
-  const shown = new Set(chosen.filter(([, number]) => rows.includes(number)).map(([id]) => id));
+  const rows = [...new Set(chosen.map(([, number]) => number))].sort((a, b) => a - b);
+  const shown = new Set(chosen.map(([id]) => id));
   const ix = onlyPeople(everyone, (id) => shown.has(id));
 
   const { items, families } = placeAll(ix, together, home, (id) => rows.indexOf(numbers.get(id)), {
@@ -252,7 +250,5 @@ export function lineage(everyone, home, options = {}) {
     nodes,
     links: withHalos(linksOf(families, tops)),
     bounds: boundsOf(nodes),
-    generations: numbers,
-    levels,
   };
 }
