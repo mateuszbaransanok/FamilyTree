@@ -1,3 +1,4 @@
+import { defaultRoot } from '../family/family-index.js';
 import { relations } from '../family/kin.js';
 import { scopeOf } from '../person/scope.js';
 import { $, $$, html, put } from '../ui/dom.js';
@@ -67,9 +68,9 @@ export class TreeView {
   }
 
   // ---- Data and selection ----
-  /** `home`: the person whose family stands first on the left. */
+  /** `home`: who the generations are counted from when nobody is selected. The places are counted from the founder, so that everyone in the family sees the same tree, whichever card has their account. */
   setData(ix, home) {
-    Object.assign(this, { ix, home });
+    Object.assign(this, { ix, home, founder: defaultRoot(ix) });
     this.captions = relations(ix, this.selected);
   }
 
@@ -222,7 +223,7 @@ export class TreeView {
       only: this.scope && scopeOf(this.ix, this.group, this.scope),
     };
     const draw = (more, isRough) =>
-      VIEWS[mode].layout(this.ix, this.home, {
+      VIEWS[mode].layout(this.ix, this.founder, {
         ...people,
         ...layoutOptions(size, mode, more),
         isSketch: isRough || isSketch,

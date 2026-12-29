@@ -15,7 +15,7 @@ export function dataWithDraft(app) {
   }
 }
 
-/** Whose family stands first: mine, or the founder's when no card has my account. */
+/** Who the site starts from: me, or the founder when no card has my account. It does not change where people stand. */
 export const homeOf = ({ access }, ix) => access.me || defaultRoot(ix);
 
 function drawPeople(app, data, removed) {

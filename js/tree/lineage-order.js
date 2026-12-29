@@ -5,6 +5,39 @@ const GAP = 30;
 
 const byPlace = (a, b) => a.place - b.place;
 
+/**
+ * Item → those that have to stand to the left of it. `groups`: lists of items, each from the left. A pair is left out when
+ * it contradicts the earlier ones, as when two brothers married two sisters and the older one took the younger.
+ */
+function fixedOrder(groups) {
+  const leftOf = new Map();
+  const isBefore = (a, b, seen = new Set()) =>
+    [...(leftOf.get(b) ?? [])].some((x) => {
+      if (x === a) return true;
+      if (seen.has(x)) return false;
+      seen.add(x);
+      return isBefore(a, x, seen);
+    });
+  for (const group of groups)
+    group.forEach((b, i) => {
+      for (const a of group.slice(0, i)) {
+        if (a === b || isBefore(b, a)) continue;
+        if (!leftOf.has(b)) leftOf.set(b, new Set());
+        leftOf.get(b).add(a);
+      }
+    });
+  return leftOf;
+}
+
+/** Moves to the right those who stand before someone who has to be to the left of them. The others keep their order. */
+function keepOrder(row, leftOf) {
+  const waiting = [...row];
+  for (let i = 0; i < row.length; i++) {
+    const next = waiting.findIndex((item) => !waiting.some((other) => leftOf.get(item)?.has(other)));
+    [row[i]] = waiting.splice(next, 1);
+  }
+}
+
 /** Rough places, enough to compare what is to the left of what. */
 function spread(row) {
   let edge = 0;
@@ -44,7 +77,7 @@ function countAll(rows) {
 }
 
 /** Everyone goes to the middle of those they are tied to on one side. Without any they stay. */
-function sweep(row, side) {
+function sweep(row, side, leftOf) {
   const wanted = new Map(
     row.map((item) => {
       const ends = endsOf(item, side);
@@ -53,16 +86,17 @@ function sweep(row, side) {
     }),
   );
   row.sort((a, b) => wanted.get(a) - wanted.get(b));
+  keepOrder(row, leftOf);
   spread(row);
 }
 
-function swapNeighbours(rows) {
+function swapNeighbours(rows, leftOf) {
   for (let round = 0, isBetter = true; isBetter && round < SWEEPS; round++) {
     isBetter = false;
     for (const row of rows)
       for (let i = 0; i + 1 < row.length; i++) {
         const [a, b] = [row[i], row[i + 1]];
-        if (crossingsOf(b, a) >= crossingsOf(a, b)) continue;
+        if (leftOf.get(b)?.has(a) || crossingsOf(b, a) >= crossingsOf(a, b)) continue;
         [row[i], row[i + 1]] = [b, a];
         spread(row);
         isBetter = true;
@@ -70,9 +104,13 @@ function swapNeighbours(rows) {
   }
 }
 
-/** Sorts the items in each of the `rows`. At the start every item has a `place`, and among equally good orders the first one wins. */
-export function orderRows(rows) {
-  rows.forEach((row) => spread(row.sort(byPlace)));
+/** The best order found with the items of `leftOf` in their places: { count, rows }. It starts from `start`, and among equally good orders the first one wins. */
+function arrange(start, leftOf) {
+  const rows = start.map((row) => [...row]);
+  rows.forEach((row) => {
+    keepOrder(row, leftOf);
+    spread(row);
+  });
   let best = null;
   const compare = () => {
     const count = countAll(rows);
@@ -83,15 +121,48 @@ export function orderRows(rows) {
       row.splice(0, row.length, ...best.rows[i]);
       spread(row);
     });
-  swapNeighbours(rows);
+  swapNeighbours(rows, leftOf);
   compare();
   for (let i = 0; i < SWEEPS && best.count; i++) {
-    if (i % 2) rows.forEach((row) => sweep(row, 'down'));
-    else [...rows].reverse().forEach((row) => sweep(row, 'up'));
+    if (i % 2) rows.forEach((row) => sweep(row, 'down', leftOf));
+    else [...rows].reverse().forEach((row) => sweep(row, 'up', leftOf));
     compare();
   }
   restore();
-  swapNeighbours(rows);
+  swapNeighbours(rows, leftOf);
   compare();
-  restore();
+  return best;
+}
+
+/** Gives up the order of only those pairs that would bring a crossing back. */
+function loosen(start, groups, firm) {
+  let best = arrange(start, new Map());
+  if (best.count >= firm.count) return firm;
+  const pairs = groups.flatMap((group) => group.flatMap((b, i) => group.slice(0, i).map((a) => [a, b])));
+  const isKept = ([a, b]) =>
+    a.row !== b.row || best.rows.some((row) => row.includes(a) && row.indexOf(a) < row.indexOf(b));
+  const kept = [];
+  for (const pair of pairs) {
+    if (!isKept(pair)) {
+      const next = arrange(start, fixedOrder([...kept, pair]));
+      if (next.count > best.count) continue;
+      best = next;
+    }
+    kept.push(pair);
+  }
+  return best;
+}
+
+/**
+ * Sorts the items in each of the `rows`, so that few lines cross. At the start every item has a `place`. `groups`: lists of items
+ * that keep their order. With `isFirm` they always do, and otherwise unless fewer lines cross without it.
+ */
+export function orderRows(rows, groups = [], isFirm = true) {
+  const start = rows.map((row) => row.sort(byPlace));
+  const firm = arrange(start, fixedOrder(groups));
+  const best = isFirm || !firm.count ? firm : loosen(start, groups, firm);
+  rows.forEach((row, i) => {
+    row.splice(0, row.length, ...best.rows[i]);
+    spread(row);
+  });
 }

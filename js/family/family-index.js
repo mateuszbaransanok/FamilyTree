@@ -96,6 +96,7 @@ export function buildIndex({ people, parentChild, partnerships }) {
   };
 }
 
+/** The founder: whoever has the most descendants among those without parents. */
 export function defaultRoot(ix) {
   let best = null;
   let most = -1;

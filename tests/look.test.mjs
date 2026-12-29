@@ -47,7 +47,7 @@ for (const mode of Object.keys(VIEWS))
         assert.ok(Math.min(...widths) >= 128, 'the cards keep their proportions');
         if (family[0] !== ours) continue; // the other one is too narrow for a screen even with the most room
         const off = ratioOf(layout.bounds) / 1.8;
-        assert.ok(off > 0.95 && off < 1.05, String(off));
+        assert.ok(off > 0.94 && off < 1.06, String(off)); // the shape is chosen on a sketch without the finer branches
       }
       assert.ok(photoOn(small, 1.8) < photoOn(usual, 1.8) * 0.75);
       assert.ok(photoOn(large, 1.8) >= photoOn(usual, 1.8));

@@ -150,7 +150,7 @@ export function illustration(
   home,
   { stretch = NO_STRETCH, gap = GAP, isSketch = false, ...options } = {},
 ) {
-  const layout = lineage(everyone, home, { ...options, gap });
+  const layout = lineage(everyone, home, { ...options, gap, isAgeFirm: true }); // limbs that cross look natural
   const { ix } = layout;
   const random = randomFrom(29);
   const places = placeNodes(ix, layout, { stretch, gap }, (isOne, half) => trunkSize(isOne, half).ground);

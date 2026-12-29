@@ -107,8 +107,28 @@ const couplesApart = (ix, cardOf) =>
       return { net: `${net} apart`, ids: [low], look: 'apart', kids: [{ id: high, entry }] };
     });
 
+/** The cards of brothers and sisters with the same parents, from the oldest. Half-siblings stand by their own parents instead. */
+function siblingCards(ix, cardOf) {
+  const parentsOf = (id) => {
+    const biological = ix.biological(id);
+    return String([...(biological.length ? biological : ix.parents(id))].sort());
+  };
+  const families = new Map();
+  for (const parent of ix.byId.keys())
+    for (const [key, kids] of groupBy(ix.children(parent), parentsOf)) families.set(key, kids);
+  return [...families.values()].map((kids) => kids.map((id) => cardOf.get(id)));
+}
+
+const lastOrders = new WeakMap(); // family index → { key, orders }: the last orders found for it
+
+/** The orders already found for the same people. Finding them takes the longest, and a chart that is being fitted to the screen is laid out several times with the same ones. */
+function ordersFor(everyone, key) {
+  if (lastOrders.get(everyone)?.key !== key) lastOrders.set(everyone, { key, orders: new Map() });
+  return lastOrders.get(everyone).orders;
+}
+
 /** Families with no ties stand one after another. Returns the items and the families, all with their places. */
-function placeAll(ix, together, home, rowOf, { gap, stretch }) {
+function placeAll(ix, together, home, rowOf, { gap, stretch, isAgeFirm, orders }) {
   const items = [];
   const families = [];
   let edge = 0;
@@ -131,7 +151,16 @@ function placeAll(ix, together, home, rowOf, { gap, stretch }) {
       .filter(Boolean);
     const all = [...own, ...lines];
     const rows = [...groupBy(all, ({ row }) => row)].sort(([a], [b]) => a - b).map(([, row]) => row);
-    orderRows(rows);
+    const known = orders.get(order[0]);
+    if (known) rows.forEach((row, i) => row.splice(0, row.length, ...known[i].map((n) => all[n])));
+    else {
+      const numberOf = new Map(all.map((item, n) => [item, n]));
+      orderRows(rows, siblingCards(near, cardOf), isAgeFirm);
+      orders.set(
+        order[0],
+        rows.map((row) => row.map((item) => numberOf.get(item))),
+      );
+    }
     placeRows(rows, gap);
     const shift = edge - Math.min(...all.map(({ x, cw }) => x - cw / 2));
     all.forEach((item) => (item.x = (item.x + shift) * stretch.x));
@@ -190,9 +219,9 @@ function linksOf(families, tops) {
   });
 }
 
-/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. */
+/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. `isAgeFirm`: brothers and sisters stand from the oldest also when more lines cross. */
 export function lineage(everyone, home, options = {}) {
-  const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP } = options;
+  const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP, isAgeFirm = false } = options;
   const together = cardsOf(everyone);
   const numbers = levelsOf(everyone, together, birthYears(everyone), home);
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
@@ -205,6 +234,8 @@ export function lineage(everyone, home, options = {}) {
   const { items, families } = placeAll(ix, together, home, (id) => rows.indexOf(numbers.get(id)), {
     gap,
     stretch,
+    isAgeFirm,
+    orders: ordersFor(everyone, [home, isAgeFirm, ...shown].join(' ')),
   });
   const tops = placeHeights(rows.length, families, stretch.y);
   const nodes = items.map(({ ids, x, cw, row }) => ({

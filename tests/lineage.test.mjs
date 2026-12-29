@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { lineage } from '../js/tree/lineage.js';
+import { assignTracks } from '../js/tree/lineage-lines.js';
+import { orderRows } from '../js/tree/lineage-order.js';
 import { personX } from '../js/tree/layout.js';
 import { ourTree, twoLineages } from './helpers/families.js';
 import { assertNoOverlap } from './helpers/layout.js';
@@ -10,6 +12,18 @@ const charts = [ourTree(), twoLineages()].map((data) => {
   const ix = buildIndex(data);
   return { ix, chart: lineage(ix, [...ix.byId.keys()][0]) };
 });
+const isInAge = (ix, chart) => {
+  const placeOf = (id) => personX(cardWith(chart, id), id);
+  const parentsOf = (id) => String(ix.biological(id).sort());
+  return [...ix.byId.keys()].every((id) =>
+    ix
+      .biological(id)
+      .flatMap(ix.children)
+      .filter((other) => parentsOf(other) === parentsOf(id))
+      .filter((other) => ix.byId.get(id).birth_date < ix.byId.get(other).birth_date)
+      .every((other) => placeOf(id) < placeOf(other)),
+  );
+};
 const cardWith = ({ nodes }, id) => nodes.find((node) => node.rows.some((row) => row.id === id));
 
 test('in the tree everyone stands once, with their partners, above their parents', () => {
@@ -177,4 +191,74 @@ test('hiding generations and people outside the scope leaves the others in their
 test('the person found is in the middle, not their whole card', () => {
   const node = { x: 100, rows: [{ id: 'a' }, { id: 'b' }] };
   assert.deepEqual([personX(node, 'a'), personX(node, 'b')], [36, 164]);
+});
+
+test('brothers and sisters stand from the oldest, always in the tree, and in “Generations” unless lines would cross', () => {
+  const [{ ix, chart }] = charts;
+  assert.ok(isInAge(ix, lineage(ix, chart.nodes[0].id, { isAgeFirm: true })));
+  assert.ok(!isInAge(ix, chart));
+
+  const item = (name, row, place) => ({ name, row, place, cw: 100, up: [], down: [] });
+  const tie = (low, high) => {
+    const made = { low, high, lowAt: 0, highAt: 0 };
+    low.up.push(made);
+    high.down.push(made);
+  };
+  // The older of two brothers has a child on the right, next to someone whose place is fixed by age too.
+  const [older, younger, third] = [item('older', 0, 0), item('younger', 0, 1), item('third', 0, 2)];
+  const [left, right] = [item('left', 1, 0), item('right', 1, 1)];
+  tie(older, right);
+  tie(younger, left);
+  const orderWith = (isFirm) => {
+    const rows = [
+      [older, younger, third],
+      [left, right],
+    ];
+    const groups = [
+      [older, younger, third],
+      [left, right],
+    ];
+    orderRows(rows, groups, isFirm);
+    return rows.map((row) => row.map(({ name }) => name).join(' '));
+  };
+  assert.deepEqual(orderWith(true), ['older younger third', 'left right']);
+  const [low, high] = orderWith(false);
+  assert.ok(low.indexOf('older') < low.indexOf('younger') !== high.indexOf('left') < high.indexOf('right'));
+  assert.ok(low.endsWith('third'), 'the order that costs nothing stays');
+});
+
+test('a chart laid out again with other room keeps the order of people', () => {
+  const [{ ix, chart }] = charts;
+  const orderIn = ({ nodes }) => [...nodes].sort((a, b) => a.y - b.y || a.x - b.x).map(({ key }) => key);
+  const wide = lineage(ix, [...ix.byId.keys()][0], { gap: 200, stretch: { x: 2, y: 1 } });
+  assert.deepEqual(orderIn(wide), orderIn(chart));
+});
+
+test('an order that contradicts an earlier one is left out, and nobody is lost', () => {
+  const item = (name, place) => ({ name, place, cw: 100, up: [], down: [] });
+  const [a, b, c] = [item('a', 3), item('b', 2), item('c', 1)];
+  const row = [a, b, c];
+  orderRows(
+    [row],
+    [
+      [a, b],
+      [b, c],
+      [c, a],
+    ],
+  );
+  assert.deepEqual(
+    row.map(({ name }) => name),
+    ['a', 'b', 'c'],
+  );
+});
+
+test('lines turn at such heights that they do not cross without need, also with another line in between', () => {
+  const turns = [
+    { from: 0, to: [40, 120] },
+    { from: 55, to: [200] },
+    { from: 130, to: [280] },
+  ];
+  assignTracks(turns);
+  const [first, second, third] = turns.map(({ track }) => track);
+  assert.ok(third < second && second < first);
 });
