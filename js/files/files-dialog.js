@@ -11,10 +11,10 @@ import { newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
 
-/** People are moved between visible files. */
-const canModify = ({ files }, hidden) => {
-  const visible = files.filter(({ id }) => !hidden.has(id));
-  return visible.length > 1 && visible.some((file) => file.canEdit);
+/** Hidden files count too: the eye is only about what the tree shows. */
+const canModify = (data) => {
+  const files = [...data.files, ...data.hidden];
+  return files.length > 1 && files.some((file) => file.canEdit);
 };
 
 const content = (data, ids, hidden) =>
@@ -30,7 +30,7 @@ const content = (data, ids, hidden) =>
     </ul>
     <div class="actions">
       <button class="btn" data-share>Share</button>
-      ${canModify(data, hidden) && html`<button class="btn" data-modify>Move people</button>`}
+      ${canModify(data) && html`<button class="btn" data-modify>Move people</button>`}
       <button class="btn" data-new>Create a new file</button>
       <button class="btn" data-pick>Add from Drive</button>
     </div>`;

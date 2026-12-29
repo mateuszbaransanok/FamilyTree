@@ -329,7 +329,7 @@ dialog.progress {
   align-items: flex-start;
 }
 
-.targets li > :first-child {
+.targets li > div:first-of-type {
   flex: 1 1 150px;
 }
 

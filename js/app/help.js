@@ -199,7 +199,8 @@ export const helpText = () =>
       <dt>Many people at once</dt>
       <dd>
         With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose
-        them as in the other windows: a person alone, or with their relatives.
+        them as in the other windows: a person alone, or with their relatives. It works for files hidden in
+        the tree too.
       </dd>
       <dt>Google Sheet</dt>
       <dd>

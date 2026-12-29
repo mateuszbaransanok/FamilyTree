@@ -156,6 +156,17 @@ export class Store {
     return this.describe(files);
   }
 
+  /** Every file on the list in its order, also the hidden ones, as they were read. */
+  get everyFile() {
+    const place = ({ id }) => this.ids.indexOf(id);
+    return [...this.shown, ...this.resting].sort((a, b) => place(a) - place(b));
+  }
+
+  /** The tree of these files alone, no matter which ones are hidden. */
+  describeOnly(ids) {
+    return this.describe(this.everyFile.filter(({ id }) => ids.includes(id)));
+  }
+
   describe(files) {
     const merged = mergeTrees(files);
     /** Addresses on the cards of living people. A hidden file is not in the merged tree. */
@@ -226,13 +237,39 @@ export class Store {
     });
   }
 
-  /** Moves, copies or removes people outside edit mode, see `transferPeople`. After an error with `isPartial`, `finishTransfer` tries again. */
-  async transfer(transfer) {
-    this.edit(undefined, { transfer }, {});
-    await this.finishTransfer();
+  /** Runs `fn` as if no file was hidden. Afterwards the same ones are hidden again. */
+  async withEveryFile(fn) {
+    const { hidden } = this;
+    const isVisible = ({ id }) => !hidden.has(id);
+    this.shown = this.everyFile;
+    this.hidden = new Set();
+    this.resting = [];
+    try {
+      return await fn();
+    } finally {
+      this.hidden = hidden;
+      // Without `files` everything is read again, the hidden ones too.
+      this.resting = this.files?.filter((file) => !isVisible(file)) ?? [];
+      const visible = this.files?.filter(isVisible) ?? [];
+      this.files = visible.length ? visible : null;
+      this.shown = this.shown.filter(isVisible);
+      this.mainFile = this.shown.find((file) => file.canEdit)?.id || null;
+    }
   }
 
-  async finishTransfer() {
+  /** Moves, copies or removes people outside edit mode, see `transferPeople`, also in hidden files. After an error with `isPartial`, `finishTransfer` tries again. */
+  transfer(transfer) {
+    return this.withEveryFile(async () => {
+      this.edit(undefined, { transfer }, {});
+      await this.saveTransfer();
+    });
+  }
+
+  finishTransfer() {
+    return this.withEveryFile(() => this.saveTransfer());
+  }
+
+  async saveTransfer() {
     try {
       await this.saveEdits();
     } catch (error) {

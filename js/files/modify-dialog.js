@@ -1,17 +1,20 @@
-// Moving and copying people between the visible files, and removing them.
+// Moving and copying people between the files on the list, also those hidden in the tree, and removing them.
 import { earlierSurname, isKnown } from '../data/match.js';
 import { stuckMessage } from '../data/transfer.js';
 import { byName, fullName, knownName } from '../family/names.js';
+import { buildIndex } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
+import { unique } from '../lib/collections.js';
 import { messageOf } from '../lib/errors.js';
 import { fileNames } from '../person/conflicts.js';
 import { connectNarrowing, narrowingFields, startingChoice } from '../person/narrowing.js';
 import { confirmFinishing } from '../person/save.js';
 import { peopleIn } from '../person/scope.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, $$, html, put } from '../ui/dom.js';
+import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError, toast } from '../ui/feedback.js';
 import { smallSwitch } from '../ui/form.js';
+import { iconButton } from '../ui/icon-button.js';
 import { during } from '../ui/progress.js';
 import { peopleList } from './people-list.js';
 import { decide, isChanged, sensibleActions } from './transfer-effects.js';
@@ -24,6 +27,7 @@ const ACTIONS = [
 
 const fileChoice = (file, i) =>
   html`<li data-target="${i}">
+    <span data-eye-of="${i}"></span>
     <div><b>${file.name}</b><small data-here></small></div>
     ${
       file.canEdit
@@ -37,12 +41,26 @@ const fileChoice = (file, i) =>
     }
   </li>`;
 
+/** Whether the people of this file are among those to choose from. */
+const eye = (file, i, isOn, isOnly) => {
+  const title = isOn ? tr`Leave out the people of this file` : tr`Choose also from the people of this file`;
+  return iconButton(
+    isOn ? 'eye' : 'eyeOff',
+    isOnly ? tr`At least one file has to be visible` : title,
+    html`data-eye="${i}" aria-pressed="${String(isOn)}" ${isOnly && html`disabled`}`,
+    { label: `${title}: ${file.name}` },
+  );
+};
+
 const content = (data) =>
   html`<h2>Move, copy or remove people</h2>
     ${narrowingFields()}
     <form>
       <div data-people></div>
       <h3>Files</h3>
+      <p class="hint">
+        The eye says whose people you choose from. People can also be added to a file with the eye off.
+      </p>
       <ul class="list targets">
         ${data.files.map(fileChoice)}
       </ul>
@@ -151,8 +169,23 @@ async function save(store, run) {
   }
 }
 
-/** The filter is the one from the tree. `onDone` runs after every save. */
-export function modifyDialog({ data, ix, store, access, tree }, onDone) {
+/** The ID of a person in another tree, made of other files, or undefined when they are not there. `every`: the tree of all files. */
+function idIn(tree, every, id) {
+  const person = every.byId.get(every.canon(id));
+  return person?.sources
+    .map((i) => tree.canon(every.local[i].get(person.id)))
+    .find((other) => tree.byId.has(other));
+}
+
+/**
+ * The filter and the files to choose people from are at first those of the tree. While the files stay the same, the tree follows the filter once the windows are closed.
+ * `onDone` runs after every save.
+ */
+export function modifyDialog({ store, tree }, onDone) {
+  const isInTree = ({ id }) => !store.hidden.has(id);
+  const data = store.describeOnly(store.ids);
+  const { access } = data;
+  const eyes = data.files.map(isInTree);
   const el = dialog(content(data), { className: 'wide' });
   const form = $('form', el);
   const rows = $$('[data-target]', form);
@@ -186,23 +219,55 @@ export function modifyDialog({ data, ix, store, access, tree }, onDone) {
     const now = choice(ids);
     drawKeeping(now);
     now.effects.forEach((effect, i) => {
-      $('[data-here]', rows[i]).textContent = aboutFile(effect);
+      const isHidden = !isInTree(effect.file);
+      $('[data-here]', rows[i]).textContent = [isHidden && tr`hidden in the tree`, aboutFile(effect)]
+        .filter(Boolean)
+        .join(' · ');
     });
     $('[data-go]', form).disabled = !now.effects.some(isChanged);
   };
-  const narrowing = startingChoice(ix, tree.filter);
+  let part; // the tree of the files with the eye on
+  let ix;
+  let narrowing;
   const chosen = () => {
-    const covered = peopleIn(ix, narrowing);
+    const covered = new Set([...peopleIn(ix, narrowing)].map((id) => data.canon(id)));
     return data.people.map(({ id }) => id).filter((id) => covered.has(id));
   };
-  connectNarrowing($('.choice', el), ix, narrowing, {
-    onFilter: (filter) => tree.setFilter(filter),
-    onChange: () => {
-      const ids = chosen();
-      const people = ids.map((id) => data.byId.get(id));
-      put($('[data-people]', form), listOf(people, data, access));
-      showError(form, '');
-      draw(ids);
+  const drawEyes = () =>
+    data.files.forEach((file, i) => {
+      const isOnly = eyes[i] && eyes.filter(Boolean).length === 1;
+      put($(`[data-eye-of="${i}"]`, form), eye(file, i, eyes[i], isOnly));
+    });
+  /** Everything above the files again, for the people of the files with the eye on. */
+  const choosePeople = (filter) => {
+    part = store.describeOnly(data.files.filter((_, i) => eyes[i]).map(({ id }) => id));
+    ix = buildIndex(part);
+    const known = unique(filter.chosen.map((id) => idIn(part, data, id)).filter(Boolean));
+    narrowing = startingChoice(ix, { ...filter, chosen: known });
+    const box = document.createElement('div');
+    put(box, narrowingFields());
+    $('.choice', el).replaceWith(box.firstElementChild);
+    drawEyes();
+    connectNarrowing($('.choice', el), ix, narrowing, {
+      onFilter: (next) => {
+        if (data.files.every((file, i) => eyes[i] === isInTree(file)))
+          tree.setFilter(next, { isLater: true });
+      },
+      onChange: () => {
+        const ids = chosen();
+        const people = ids.map((id) => data.byId.get(id));
+        put($('[data-people]', form), listOf(people, data, access));
+        showError(form, '');
+        draw(ids);
+      },
+    });
+  };
+  choosePeople(tree.filter);
+  onButtons($('.targets', form), {
+    eye: (i) => {
+      eyes[i] = !eyes[i];
+      choosePeople(narrowing);
+      $(`[data-eye="${i}"]`, form).focus();
     },
   });
   $('.targets', form).onchange = ({ target }) => {

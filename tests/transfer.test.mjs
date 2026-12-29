@@ -263,3 +263,32 @@ test('relations are kept or not for each file people are removed from', async ()
   await s.transfer({ ids, from: [a, c], to: [b], keeping: [a] });
   assert.deepEqual(places(await load([a, b, c])), { Jan: '0', Adam: '01', Ola: '1', Iga: '2' });
 });
+
+test('people can be moved to a hidden file and out of it, and it stays hidden', async () => {
+  const { s, a, b, id, load, log } = await open();
+  s.setHidden(b, true);
+  const seen = async () => {
+    const d = await s.load();
+    return [names(d), d.files.map((f) => f.id), d.hidden.map((f) => [f.id, f.count])];
+  };
+  await seen();
+  assert.deepEqual(names(s.describeOnly([a, b])), names(s.describeOnly([a])));
+  await s.transfer({ ids: [id(1), id(2)], from: [a], to: [b], keeping: [] });
+  const after = [['Adam', 'Bez', 'Ola'], [a], [[b, 2]]];
+  assert.deepEqual(await seen(), after);
+  assert.deepEqual(await seen(), after, 'also after refreshing');
+  assert.deepEqual(names(s.describeOnly([b])), ['Ewa', 'Jan']);
+
+  const real = globalThis.fetch;
+  globalThis.fetch = (url, o) =>
+    String(url).includes(b) && o?.method === 'POST' ? Promise.reject(new TypeError('network')) : real(url, o);
+  const jan = s.describeOnly([b]).people.find((p) => p.first_name === 'Jan').id;
+  await assert.rejects(s.transfer({ ids: [jan], from: [b], to: [a] }), (error) => error.isPartial);
+  assert.ok(s.hidden.has(b));
+  globalThis.fetch = real;
+  log.length = 0;
+  await s.finishTransfer();
+  assert.ok(!log.some(({ method, path }) => method === 'POST' && path.includes(a)));
+  assert.deepEqual(await seen(), [['Adam', 'Bez', 'Jan', 'Ola'], [a], [[b, 1]]]);
+  assert.deepEqual(places(await load()), { Adam: '0', Bez: '0', Ola: '0', Jan: '0', Ewa: '1' });
+});

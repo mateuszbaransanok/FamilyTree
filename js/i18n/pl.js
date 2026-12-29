@@ -148,8 +148,8 @@ export const PL = {
   'In the same window, click a person to change or remove their access. It also shows the files they can open although they have no card there. Below are the people with an address on their card who have no access yet.':
     'W tym samym oknie kliknij osobę, żeby zmienić albo odebrać jej dostęp. Zobaczysz tam też pliki, do których ma dostęp, choć nie ma w nich swojej karty. Niżej są osoby z adresem na karcie, które nie mają jeszcze dostępu.',
   'Many people at once': 'Wiele osób naraz',
-  'With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose them as in the other windows: a person alone, or with their relatives.':
-    'Gdy masz kilka plików, „Przenieś osoby” w „Plikach” przenosi, kopiuje albo usuwa wiele osób naraz. Wybierasz je jak w innych oknach: samą osobę albo razem z krewnymi.',
+  'With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose them as in the other windows: a person alone, or with their relatives. It works for files hidden in the tree too.':
+    'Gdy masz kilka plików, „Przenieś osoby” w „Plikach” przenosi, kopiuje albo usuwa wiele osób naraz. Wybierasz je jak w innych oknach: samą osobę albo razem z krewnymi. Działa to też dla plików ukrytych w drzewie.',
   'Google Sheet': 'Arkusz Google',
   'All the data is in an ordinary Google Sheet, but change it only on this site. In the sheet you can restore an earlier version (File > Version history), make a copy or download an Excel file.':
     'Wszystkie dane są w zwykłym arkuszu Google, ale zmieniaj je tylko na tej stronie. W arkuszu przywrócisz wcześniejszą wersję (ikona zegara w prawym górnym rogu), zrobisz kopię albo pobierzesz plik Excela.',
@@ -426,6 +426,11 @@ export const PL = {
     'Ukryj. Plik zostanie na liście, ale nie będzie go w drzewie',
   'Show in the tree again': 'Pokaż znowu w drzewie',
   hidden: 'ukryty',
+  'hidden in the tree': 'ukryty w drzewie',
+  'Leave out the people of this file': 'Pomiń osoby z tego pliku',
+  'Choose also from the people of this file': 'Wybieraj też spośród osób z tego pliku',
+  'The eye says whose people you choose from. People can also be added to a file with the eye off.':
+    'Oko decyduje, z których plików wybierasz osoby. Dodać je można też do pliku z wyłączonym okiem.',
   'Remove from the list. The file stays on Drive': 'Usuń z listy. Plik zostanie na Dysku',
   Share: 'Udostępnij',
   'Move: {0}. Up and down arrows change the order.':
