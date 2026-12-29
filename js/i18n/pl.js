@@ -318,6 +318,7 @@ export const PL = {
   'half-brother': 'brat przyrodni',
   'half-sister': 'siostra przyrodnia',
   'half-sibling': 'rodzeństwo przyrodnie',
+  me: 'ja',
   brother: 'brat',
   sister: 'siostra',
   sibling: 'rodzeństwo',

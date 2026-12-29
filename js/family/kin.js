@@ -107,7 +107,7 @@ export function coupleWord(ix, id, other) {
 }
 
 // ---- Captions ----
-/** Captions relative to `me`: id → word. The closest tie wins, and people with no close tie are left out. */
+/** What others are to `me`: id → word. The closest tie wins, and people with no close tie are left out. */
 export function relations(ix, me) {
   const out = new Map();
   if (!ix.byId.has(me)) return out;
@@ -150,4 +150,10 @@ export function relations(ix, me) {
     for (const id of ix.siblings(spouse)) add(id, kinOf(siblingWord(ix, spouse, id), whose));
   }
   return out;
+}
+
+/** What is written under people in a chart: relatives of `me`, and `me`, so that it is clear whose relatives they are. */
+export function captionsFor(ix, me) {
+  const out = relations(ix, me);
+  return ix.byId.has(me) ? out.set(me, tr`me`) : out;
 }

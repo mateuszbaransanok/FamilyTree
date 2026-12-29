@@ -1,5 +1,5 @@
 import { defaultRoot } from '../family/family-index.js';
-import { relations } from '../family/kin.js';
+import { captionsFor } from '../family/kin.js';
 import { scopeOf } from '../person/scope.js';
 import { $, $$, html, put } from '../ui/dom.js';
 import { treeCard } from './card.js';
@@ -71,7 +71,7 @@ export class TreeView {
   /** `home`: who the generations are counted from when nobody is selected. The places are counted from the founder, so that everyone in the family sees the same tree, whichever card has their account. */
   setData(ix, home) {
     Object.assign(this, { ix, home, founder: defaultRoot(ix) });
-    this.captions = relations(ix, this.selected);
+    this.captions = captionsFor(ix, this.selected);
   }
 
   /** The selected person stays in the same place on screen, unless the whole tree fits itself to the window. */
@@ -92,7 +92,7 @@ export class TreeView {
   /** The person whose card is open. The scope stays as it is. */
   select(id) {
     this.selected = id;
-    this.captions = relations(this.ix, id);
+    this.captions = captionsFor(this.ix, id);
     this.drawSelection();
   }
 

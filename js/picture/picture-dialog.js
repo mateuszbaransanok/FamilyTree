@@ -1,5 +1,5 @@
 // The picture of the family, to save, send or print: whom it shows, in which view, whose relatives they are and in what format.
-import { relations } from '../family/kin.js';
+import { captionsFor } from '../family/kin.js';
 import { tr } from '../i18n/i18n.js';
 import {
   connectNarrowing,
@@ -211,7 +211,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
         const content = {
           ix,
           selected: from,
-          captions: relations(ix, from),
+          captions: captionsFor(ix, from),
           layoutWith,
           cards: choice,
         };
