@@ -41,7 +41,7 @@ function reachOf(ix, ids, isHere) {
  * alone in the youngest row is narrow too, but the rest of the family does not meet there. Out of equal ones it is the
  * oldest, so that as many people as possible are among the leaves.
  */
-export function trunkRow(ix, rows) {
+function trunkRow(ix, rows) {
   const here = new Set(rows.flat(2));
   const reach = rows.map((cards) => reachOf(ix, cards.flat(), (id) => here.has(id)));
   const enough = Math.max(...reach) * NEARLY_ALL;

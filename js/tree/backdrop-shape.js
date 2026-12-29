@@ -1,4 +1,5 @@
 const STEP = 18;
+const APART = STEP * 0.45; // between points
 const REACHED = 19;
 const MAX_ROUNDS = 130;
 const SMOOTHING = 3;
@@ -62,16 +63,41 @@ export function cloud(random, count, { cy, rx, ry, below, above }) {
   });
 }
 
+/** Says whether a place is far enough from all the points. They are divided into squares, so that only the nearest ones are checked. */
+function roomAround(points) {
+  const squares = new Map();
+  const squareOf = (place) => Math.floor(place / APART);
+  const add = (p) => {
+    const key = `${squareOf(p.x)},${squareOf(p.y)}`;
+    if (squares.has(key)) squares.get(key).push(p);
+    else squares.set(key, [p]);
+  };
+  const isFree = (x, y) => {
+    const [column, row] = [squareOf(x), squareOf(y)];
+    for (let i = column - 1; i <= column + 1; i++)
+      for (let j = row - 1; j <= row + 1; j++)
+        if (squares.get(`${i},${j}`)?.some((p) => Math.hypot(p.x - x, p.y - y) < APART)) return false;
+    return true;
+  };
+  points.forEach(add);
+  return { add, isFree };
+}
+
 /** Branches grow towards the targets, so they fill the whole space and do not cross. */
 export function grow(points, starts, goals, random, direction) {
   const bend = direction === 'up' ? UPWARDS : DOWNWARDS;
+  const room = roomAround(points);
   let tips = starts;
   let left = goals.map((goal) => ({ ...goal, nearest: -1, distance: Infinity }));
   for (let round = 0; round < MAX_ROUNDS && left.length && tips.length; round++) {
     for (const goal of left)
       for (const i of tips) {
-        const distance = Math.hypot(goal.x - points[i].x, goal.y - points[i].y);
-        if (distance < goal.distance) Object.assign(goal, { distance, nearest: i });
+        const [dx, dy] = [goal.x - points[i].x, goal.y - points[i].y];
+        if (Math.abs(dx) >= goal.distance || Math.abs(dy) >= goal.distance) continue; // the root is slow, and this runs millions of times
+        const distance = Math.hypot(dx, dy);
+        if (distance >= goal.distance) continue;
+        goal.distance = distance;
+        goal.nearest = i;
       }
     left = left.filter((goal) => goal.distance > REACHED);
     const pulls = new Map();
@@ -87,8 +113,10 @@ export function grow(points, starts, goals, random, direction) {
       const angle = Math.atan2(pull.y / strength + bend, pull.x / strength) + (random() - 0.5) * 0.6;
       const x = points[i].x + Math.cos(angle) * STEP;
       const y = points[i].y + Math.sin(angle) * STEP;
-      const isFree = points.every((p) => Math.hypot(p.x - x, p.y - y) >= STEP * 0.45);
-      if (isFree) tips.push(points.push({ x, y, up: i }) - 1);
+      if (!room.isFree(x, y)) continue;
+      const point = { x, y, up: i };
+      room.add(point);
+      tips.push(points.push(point) - 1);
     }
   }
 }

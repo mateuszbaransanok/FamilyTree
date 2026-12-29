@@ -18,6 +18,14 @@ const WIDTH = TILE + SIDES;
 /** `years`: from the layout, because a stretched one has more room for a year. */
 export const heightOfYear = (year, { room }) => -year * room;
 
+const lastPlaces = new WeakMap(); // family index → { key, places }: the last ones found for it
+
+/** Finding the places takes long, and they do not depend on the stretch. A chart that is being fitted to the screen is laid out several times with the same ones. */
+function placesFor(everyone, key, find) {
+  if (lastPlaces.get(everyone)?.key !== key) lastPlaces.set(everyone, { key, places: find() });
+  return lastPlaces.get(everyone).places;
+}
+
 /** Person → x. Families with no ties stand one after another. */
 function placeFamilies({ ix, home, couples, families, years, gap }) {
   const isClose = (a, b) => Math.abs(years.get(a) - years.get(b)) * YEAR < H + ROW_GAP;
@@ -61,7 +69,10 @@ export function timeline(everyone, home, options = {}) {
 
   const [couples, families] = [couplesOf(ix), familiesOf(ix)];
   const room = YEAR * stretch.y;
-  const nodes = [...placeFamilies({ ix, home, couples, families, years, gap })].map(([id, x]) => ({
+  const places = placesFor(everyone, String([home, gap, ...shown]), () =>
+    placeFamilies({ ix, home, couples, families, years, gap }),
+  );
+  const nodes = [...places].map(([id, x]) => ({
     key: `t:${id}`,
     id,
     x: x * stretch.x,

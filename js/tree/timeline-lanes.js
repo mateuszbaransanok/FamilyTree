@@ -1,10 +1,13 @@
 // The net of lanes on which the lines of the timeline run, and what already stands on it: cards and other lines.
+import { clamp } from './bough.js';
+
 const LANE = 12;
 const APART = 9; // between lines of different couples
 const BEND_ROOM = 24; // around a bend and a knot
 const BESIDE_CARD = 9;
 const TOUCH = 4; // a line this close would look like the edge of the card
 export const BELOW_CARD = 24; // room for the lines to that person
+const MOST_LANES = 100; // in one gap, so that a mistyped year, such as 0194, does not make the net huge
 const MIXED = Infinity; // lines of several couples
 
 /** Places in order, with more of them in the gaps, so that there is always a lane nearby. */
@@ -13,7 +16,7 @@ function lanesThrough(places) {
   const wide = [sorted[0] - 6 * LANE, ...sorted, sorted.at(-1) + 6 * LANE]; // room to go around everything
   return wide.flatMap((place, i) => {
     const gap = (wide[i + 1] ?? place) - place;
-    const parts = Math.max(1, Math.floor(gap / LANE));
+    const parts = clamp(Math.floor(gap / LANE), 1, MOST_LANES);
     return Array.from({ length: parts }, (_, part) => place + (gap * part) / parts);
   });
 }

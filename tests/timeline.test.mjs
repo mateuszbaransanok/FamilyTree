@@ -7,6 +7,7 @@ import { ALL, narrower, wider } from '../js/tree/generations.js';
 import { SIZES, layoutOptions } from '../js/tree/look.js';
 import { timeline } from '../js/tree/timeline.js';
 import { scopeOf } from '../js/person/scope.js';
+import { laneNet } from '../js/tree/timeline-lanes.js';
 import { drawLines } from '../js/tree/timeline-lines.js';
 
 /** All points of a path, also those inside the corners. */
@@ -289,4 +290,10 @@ test('one wrong date does not move the relatives whose year is worked out', () =
     partnerships: [{ a_id: 'mother', b_id: 'father', kind: 'marriage' }],
   });
   assert.equal(birthYears(ix).get('daughter'), 1994);
+});
+
+test('a mistyped year does not make the net of lanes huge', () => {
+  const card = (top) => ({ left: 0, right: 100, top, bottom: top + 186 });
+  const lanes = laneNet([card(0), card(70000)], [], []).lanes[1];
+  assert.ok(lanes.length < 500, `${lanes.length} lanes`);
 });

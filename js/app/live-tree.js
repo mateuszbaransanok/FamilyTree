@@ -1,4 +1,4 @@
-// The tree shows every change at once, also those in the open card, which are not on the list to save yet.
+// The tree shows every change, also those in the open card, which are not on the list to save yet. What is typed shows once the field is left (typing.js).
 import { buildIndex, defaultRoot } from '../family/family-index.js';
 import { changeMarks, draftChange } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';

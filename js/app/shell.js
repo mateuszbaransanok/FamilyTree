@@ -12,6 +12,7 @@ import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
 import { closeBySwipe } from '../ui/swipe-down.js';
 import { connectEditBar } from './edit-bar.js';
 import { preferenceButtons, widthButton } from './preferences.js';
+import { followTyping } from './typing.js';
 import { followActions } from './undo.js';
 import { visit } from './visits.js';
 import { connectWindows } from './windows.js';
@@ -123,6 +124,7 @@ export function renderShell(app) {
   });
   const main = $('main');
   followActions(main, app);
+  followTyping(main, app, () => app.showChanges());
   const tree = createTree(app);
   const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'compact']);
   app.drawViewControls = () => {

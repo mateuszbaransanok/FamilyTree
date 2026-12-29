@@ -26,6 +26,7 @@ import { drawLiveTree, homeOf } from './live-tree.js';
 import { reopenWindow, restoreView } from './place.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
+import { isTyping } from './typing.js';
 import { recordChanges, startHistory } from './undo.js';
 import { endEditVisits, leaveCard, startEditVisits, visit } from './visits.js';
 import { whoAmIDialog } from './who-am-i.js';
@@ -293,7 +294,7 @@ export class App {
     if (this.isEditing) recordChanges(this);
     drawEditBar(this.editBar, this);
     drawCardTop(this.panel, this.isEditing && isDirty(this));
-    drawLiveTree(this);
+    if (!isTyping(this)) drawLiveTree(this);
   }
 
   /** Adds the open card to the changes waiting to be saved. Returns false when something in it needs correcting. */
