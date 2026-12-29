@@ -3,6 +3,7 @@ import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { $, html, onButtons, put, redraw } from '../ui/dom.js';
 import { selectOptions } from '../ui/form.js';
+import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { ALL } from '../tree/generations.js';
 import { connectSlider, generationSlider } from './generation-slider.js';
@@ -46,6 +47,9 @@ export const personPill = (p, action, value = '') =>
     <span>${fullName(p)}</span>${icon('close')}
   </button>`;
 
+const clearButton = () =>
+  iconButton('close', tr`Remove everyone from the choice`, html`data-clear`, { className: 'clear' });
+
 /** Without anyone chosen there is nobody whose relatives could count. */
 const scopeField = ({ chosen, scope }) => {
   const current = scope || EVERYONE;
@@ -69,7 +73,7 @@ export function connectNarrowing(root, ix, choice, { onFilter, onChange, options
   const scope = $('.scope', root);
   const draw = () => {
     const pills = choice.chosen.map((id) => personPill(ix.byId.get(id), 'drop', id));
-    put($('.chosen-people', root), pills);
+    put($('.chosen-people', root), html`${pills}${pills.length > 0 && clearButton()}`);
     input.placeholder = pills.length ? tr`Add a person` : tr`Narrow down to a person`;
     redraw(scope, scopeField(choice));
     drawGenerations();
@@ -97,6 +101,7 @@ export function connectNarrowing(root, ix, choice, { onFilter, onChange, options
       draw();
     });
   onButtons(root, {
+    clear: () => filter([], null),
     ...Object.fromEntries(Object.keys(options).map((name) => [name, pickOption(name)])),
     drop: (id) =>
       filter(

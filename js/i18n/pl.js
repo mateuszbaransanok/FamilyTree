@@ -193,6 +193,7 @@ export const PL = {
   View: 'Widok',
   'Selected: {0}. Deselect everyone': 'Zaznaczono: {0}. Odznacz wszystkich',
   'Deselect everyone': 'Odznacz wszystkich',
+  'Remove everyone from the choice': 'Usuń wszystkich z wyboru',
   'Choose the type of the chart': 'Wybierz widok: drzewo, pokolenia albo oś czasu',
   Tree: 'Drzewo',
   'Generation above generation, couples together': 'Pokolenie nad pokoleniem, pary razem',

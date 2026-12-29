@@ -130,6 +130,27 @@
   flex: none;
 }
 
+/* At the end of the field, also when the people take a few lines. */
+.choice .find:has(.clear) {
+  padding-right: calc(var(--control) - 2px);
+}
+
+.chosen-people .clear {
+  position: absolute;
+  top: calc((var(--control) - 2px) / 2);
+  right: 4px;
+  justify-content: center;
+  width: calc(var(--control) - 10px);
+  min-width: 0;
+  padding: 0;
+  translate: 0 -50%;
+}
+
+/* The field has its own cross while something is typed. */
+.find:has(input:not(:placeholder-shown)) .clear {
+  display: none;
+}
+
 /* A narrower window: the scope next to the generations, and the other options below. */
 .wide .choice {
   grid-template-columns: repeat(2, minmax(0, 1fr));
