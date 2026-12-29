@@ -1,4 +1,5 @@
 // One tree made of the open files. `drive` knows where the files come from.
+import { isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { appError, messageOf } from '../lib/errors.js';
@@ -157,7 +158,19 @@ export class Store {
 
   describe(files) {
     const merged = mergeTrees(files);
-    const withoutTree = ({ tree, ...file }) => ({ ...file, count: tree.people.length });
+    /** Addresses on the cards of living people. A hidden file is not in the merged tree. */
+    const emailsOf = (tree) =>
+      tree.accounts
+        .filter(({ email, person }) => {
+          const p = merged.byId.get(merged.accounts.get(email)) ?? tree.people.find((x) => x.id === person);
+          return p && !isDead(p);
+        })
+        .map(({ email }) => email);
+    const withoutTree = ({ tree, ...file }) => ({
+      ...file,
+      count: tree.people.length,
+      emails: emailsOf(tree),
+    });
     const canEditPerson = (p) => p.sources.some((i) => files[i].canEdit);
     return {
       ...merged,

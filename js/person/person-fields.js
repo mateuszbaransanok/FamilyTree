@@ -88,10 +88,17 @@ const deathFields = (app, state, choice, relatives) =>
 
 const accountField = ({ values }, choice) =>
   html`<div class="fields" data-account>
-    <div>
+    <div class="hinted">
       ${textField('account', LABELS.account, values.account, { hint: tr`e-mail address`, type: 'email' })}
-      <button type="button" class="pill insert" data-share-with hidden>
-        Share the tree with this address
+      <button
+        type="button"
+        class="icon"
+        data-share-with
+        title="Share the tree with this address"
+        aria-label="Share the tree with this address"
+        hidden
+      >
+        ${icon('people')}
       </button>
     </div>
     ${choice('account')}

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DriveFiles } from '../js/google/drive-files.js';
-import { peopleWithAccess, sameAsIn } from '../js/files/access-list.js';
+import { filesWithoutCard, peopleWithAccess, sameAsIn } from '../js/files/access-list.js';
 import { carryOut, emailsIn, planInvites } from '../js/files/invites.js';
 import { letter } from '../js/files/letter.js';
 import { fileNamed, shareHints } from '../js/files/share-field.js';
 import { changeRole, listAccess } from '../js/google/sharing.js';
+import { start } from './helpers/fake-files.js';
 
 /** `reply`: the text Google sends back. */
 function talk(reply) {
@@ -183,4 +184,33 @@ test('the field takes the name of a file, and suggests files and addresses', () 
   assert.deepEqual(hints(''), ['Family Lis', 'Family Kos', 'Ola']);
   assert.deepEqual(hints('ol'), ['Ola', 'ola@x.pl']);
   assert.deepEqual(hints('lis'), ['Family Lis', 'ola@x.pl']);
+});
+
+test('every file gives the addresses of its living people, also when it is hidden', async () => {
+  const s = await start('writer');
+  const { accounts } = s.drive.files.ours.data;
+  accounts.push({ email: 'jan@x.pl', person: 'jan' }); // he has died
+  await s.open(['ours', 'jawor']);
+  const emails = async () => {
+    const d = await s.load();
+    return Object.fromEntries([...d.files, ...d.hidden].map((file) => [file.id, file.emails]));
+  };
+  const expected = {
+    ours: accounts.map(({ email }) => email).filter((email) => email !== 'jan@x.pl'),
+    jawor: ['halina@przyklad.pl'],
+  };
+  assert.deepEqual(await emails(), expected);
+  s.hidden.add('jawor');
+  s.files = null;
+  await s.readAll();
+  assert.deepEqual(await emails(), expected);
+});
+
+test('files someone can open but is not in are pointed out, unless they have no card at all', () => {
+  const card = { name: 'Ola', lacking: [{ id: 'B' }, { id: 'C' }] };
+  const missing = (whose, ids) => filesWithoutCard(whose, ids).map(({ id }) => id);
+  assert.deepEqual(missing(card, ['A', 'B']), ['B']);
+  assert.deepEqual(missing(card, ['A']), []);
+  assert.deepEqual(missing(null, ['A', 'B']), []);
+  assert.deepEqual(missing({}, ['A', 'B']), [], 'the card is in a hidden file');
 });

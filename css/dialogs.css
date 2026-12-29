@@ -151,6 +151,15 @@ dialog:has(.actions [data-close]) > h2 {
   color: var(--mute);
 }
 
+/* Someone can open the file, but has no card in it. */
+.no-card {
+  color: var(--warn);
+}
+
+.access li .no-card {
+  display: block;
+}
+
 /* The label and the switch in one line, the field below. */
 .add-person {
   display: flex;

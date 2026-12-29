@@ -1,4 +1,4 @@
-// The field for new people in the sharing window. It takes addresses or the name of a file, which stands for everyone with access to it.
+// The field for new people in the sharing window. It takes addresses or the name of a file, which stands for everyone with access to it or an address on a card in it.
 import { fold, matcher } from '../lib/text.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
@@ -36,7 +36,7 @@ export function shareHints({ files, contacts }, typed) {
 
 const hintContent = ({ id, name, count, email }) =>
   id
-    ? html`${icon('table')}<span>${name}<small>${tr`people with access, to add: ${count}`}</small></span>`
+    ? html`${icon('table')}<span>${name}<small>${tr`people to add: ${count}`}</small></span>`
     : html`<span>${email}${name && html`<small>${name}</small>`}</span>`;
 
 /** `sources`: gives what shareHints needs. `onPick` gets the chosen hint. */

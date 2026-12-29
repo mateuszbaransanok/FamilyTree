@@ -174,9 +174,12 @@ export const helpText = () =>
       <dd>
         In “Files” choose “Share”, tick the files, type an address and press Enter. You can add more people,
         and then send all the invitations with the “Share” button. Instead of an address you can type the name
-        of a file, to add everyone who has access to it.
+        of a file, to add everyone who has access to it or an address on their card.
       </dd>
-      <dd>In the same window, click a person to change or remove their access.</dd>
+      <dd>
+        In the same window, click a person to change or remove their access. It also shows the files they can
+        open although they have no card there.
+      </dd>
       <dt>Many people at once</dt>
       <dd>
         With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose

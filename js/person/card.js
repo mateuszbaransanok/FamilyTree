@@ -210,7 +210,7 @@ export function renderCard(el, app, id) {
     close: () => app.closeCard(),
     go: onDoubleClick((other) => app.goTo(other)),
     open: (other) => app.goTo(other),
-    shareWith: () => shareWith(app, account),
+    shareWith: () => shareWith(app, account, p),
     map: (field) => app.showWindow('map', { focusId: id, field }),
   });
 }

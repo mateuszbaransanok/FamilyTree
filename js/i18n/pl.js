@@ -146,10 +146,10 @@ export const PL = {
   'With several files, you choose on the card while editing which ones the changes go to.':
     'Gdy plików jest kilka, w edycji wybierasz na karcie, do których trafią zmiany.',
   'Sharing the tree': 'Udostępnianie drzewa',
-  'In “Files” choose “Share”, tick the files, type an address and press Enter. You can add more people, and then send all the invitations with the “Share” button. Instead of an address you can type the name of a file, to add everyone who has access to it.':
-    'W oknie „Pliki” wybierz „Udostępnij”, zaznacz pliki, wpisz adres i naciśnij Enter. Możesz dodać kolejne osoby, a potem wysłać wszystkie zaproszenia przyciskiem „Udostępnij”. Zamiast adresu możesz wpisać nazwę pliku i dodać wszystkich, którzy mają do niego dostęp.',
-  'In the same window, click a person to change or remove their access.':
-    'W tym samym oknie kliknij osobę, żeby zmienić albo odebrać jej dostęp.',
+  'In “Files” choose “Share”, tick the files, type an address and press Enter. You can add more people, and then send all the invitations with the “Share” button. Instead of an address you can type the name of a file, to add everyone who has access to it or an address on their card.':
+    'W oknie „Pliki” wybierz „Udostępnij”, zaznacz pliki, wpisz adres i naciśnij Enter. Możesz dodać kolejne osoby, a potem wysłać wszystkie zaproszenia przyciskiem „Udostępnij”. Zamiast adresu możesz wpisać nazwę pliku i dodać wszystkich, którzy mają do niego dostęp albo adres na swojej karcie.',
+  'In the same window, click a person to change or remove their access. It also shows the files they can open although they have no card there.':
+    'W tym samym oknie kliknij osobę, żeby zmienić albo odebrać jej dostęp. Zobaczysz tam też pliki, do których ma dostęp, choć nie ma w nich swojej karty.',
   'Many people at once': 'Wiele osób naraz',
   'With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose them as in the other windows: a person alone, or with their relatives.':
     'Gdy masz kilka plików, „Przenieś osoby” w „Plikach” przenosi, kopiuje albo usuwa wiele osób naraz. Wybierasz je jak w innych oknach: samą osobę albo razem z krewnymi.',
@@ -463,8 +463,11 @@ export const PL = {
   'View and edit': 'Edycja',
   'View only': 'Podgląd',
   'People with access': 'Osoby z dostępem',
-  'Search by address': 'Szukaj po adresie',
-  'No such address.': 'Nie ma takiego adresu.',
+  'Search by name or address': 'Szukaj po nazwisku lub adresie',
+  'No such person.': 'Nie ma takiej osoby.',
+  'no card with this address': 'brak karty z tym adresem',
+  'No card in this file': 'Brak karty w tym pliku',
+  'without a card: {0}': 'bez karty: {0}',
   'Access changed.': 'Zmieniono dostęp.',
   'They can': 'Uprawnienia',
   'Turn off link access?': 'Wyłączyć dostęp przez link?',
@@ -696,8 +699,8 @@ export const PL = {
   'Link to entry': 'Powiązanie z wpisem',
   Change: 'Zmień',
   'Undo link': 'Wycofaj powiązanie',
-  '{2} They will be joined when you accept the changes or click someone else.':
-    '{2} Połączą się, gdy zatwierdzisz zmiany albo klikniesz inną osobę.',
+  '{3} They will be joined when you accept the changes or click someone else.':
+    '{3} Połączą się, gdy zatwierdzisz zmiany albo klikniesz inną osobę.',
   'Same grave as': 'Ten sam grób co',
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
@@ -1022,9 +1025,8 @@ export const PL = {
   'People copied.': 'Skopiowano osoby.',
   'more files, to be sent': 'kolejne pliki, czeka na wysłanie',
   'e-mail address or file name': 'adres e-mail lub nazwa pliku',
-  'people with access, to add: {0}': 'osoby z dostępem, do dodania: {0}',
-  'Everyone from “{0}” already has access to the ticked files or is waiting on the list.':
-    'Wszyscy z „{0}” mają już dostęp do zaznaczonych plików albo czekają na liście.',
+  'people to add: {0}': 'osoby do dodania: {0}',
+  'There is no one else to add from “{0}”.': 'Z „{0}” nie ma już kogo dodać.',
   'removed: {0}': 'usunięte: {0}',
   'Will be in the new file and also stay in the old one, because they have relations with people who do not move: {0}.':
     'Będą w nowym pliku i zostaną też w starym, bo mają relacje z osobami, które się nie przenoszą: {0}.',

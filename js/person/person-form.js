@@ -191,7 +191,7 @@ export function personForm(
       fill('birth_name', birthNameInsert(state, parents()).value);
       focusWithMouse(inputs.birth_name);
     },
-    shareWith: () => shareWith(app, lower(values.account)),
+    shareWith: () => shareWith(app, lower(values.account), state.base),
     openGraveMap: () =>
       placeDialog({
         name: values.cemetery,

@@ -1,7 +1,8 @@
 // Choosing a person already in the tree: a search field with a list below it. The chosen person takes the place of both.
 import { nameWithYears } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
+import { iconButton } from '../ui/icon-button.js';
 import { personRow } from './entry.js';
 import { aboutPerson, findPeople, reasonsFor } from './find-people.js';
 
@@ -52,7 +53,7 @@ export function connectPicker(root, { ix, people, extraOf = () => '', onPick }) 
       put(
         chosen,
         html`<div class="chip">${line(p)}</div>
-          <button type="button" class="pill" data-change>${icon('edit')}<span>Change</span></button>`,
+          ${iconButton('edit', tr`Change`, html`data-change`)}`,
       );
   };
 

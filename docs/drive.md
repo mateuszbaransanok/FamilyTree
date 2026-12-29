@@ -144,7 +144,7 @@ What is written about the person decides, compared each time the files are opene
 
 ## Sharing
 
-"Share" in the "Files" dialog gives access to the ticked files by e-mail address (`js/files/share-dialog.js`). The field takes addresses or the name of an open file, which stands for everyone with access to it, each with what they can do there. New people wait on the list, each with viewing or editing, until one click sends the invitations. The e-mail has the plain address of the site and the names of the files to choose. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
+"Share" in the "Files" dialog gives access to the ticked files by e-mail address (`js/files/share-dialog.js`). Opened from the card of a person, it has their address on the list and the files they are in ticked. The field takes addresses or the name of an open file, which stands for everyone with access to it, each with what they can do there, and for the living people with an address on their card, with the access chosen above the field. New people wait on the list, each with viewing or editing, until one click sends the invitations. The e-mail has the plain address of the site and the names of the files to choose. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
 
 In files created on the site only the owner can share (`writersCanShare: false`). In older files this is changed in Google: Share > the gear icon.
 

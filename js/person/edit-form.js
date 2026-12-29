@@ -38,7 +38,7 @@ function linkSection(app, { link }) {
     <ul class="rel">
       <li>
         <span class="chip">${entryLine(app, app.ix.byId.get(link.id))}</span>
-        <button type="button" class="pill" data-link>Change</button>
+        ${iconButton('edit', tr`Change`, html`data-link`)}
         ${iconButton('close', tr`Undo link`, html`data-unlink`)}
       </li>
     </ul>

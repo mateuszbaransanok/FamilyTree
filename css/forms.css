@@ -233,7 +233,7 @@ drop-list .chip > span:has(+ small) {
   color: var(--mute);
 }
 
-.hinted[data-date] input {
+.hinted:has(> .icon:not([hidden])) input {
   padding-right: calc(var(--control) + var(--space-1));
 }
 
@@ -243,6 +243,12 @@ drop-list .chip > span:has(+ small) {
   gap: var(--space-2);
   padding: var(--space-1) var(--space-4);
   border-radius: calc(var(--control) / 2);
+  max-width: 100%;
+  height: auto;
+  min-height: var(--control-s);
+  margin-top: var(--space-2);
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .value[data-insert] {
@@ -256,15 +262,6 @@ drop-list .chip > span:has(+ small) {
   color: var(--mute);
   font-size: 12px;
   font-weight: 400;
-}
-
-:is(.insert, .value) {
-  max-width: 100%;
-  height: auto;
-  min-height: var(--control-s);
-  margin-top: var(--space-2);
-  text-align: left;
-  overflow-wrap: anywhere;
 }
 
 /* ---- The calendar ---- */

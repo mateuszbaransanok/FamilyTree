@@ -33,7 +33,7 @@ const content = (files, ticked) =>
     <form novalidate>
       <fieldset class="box">
         <legend>Files</legend>
-        ${files.map((file) => fileCheck(file, ticked.includes(file)))}
+        ${files.map((file) => fileCheck(file, ticked.includes(file.id)))}
       </fieldset>
       <div class="add-person">
         <label for="share-email">Add people</label>
@@ -88,15 +88,23 @@ const confirmSending = (people, files) =>
     { kind: 'primary' },
   );
 
-/** The files with the eye on are ticked at the start. `email`: whom to share with. */
-export async function shareDialog({ store: { drive, ids }, data }, email = '') {
+/** The files with the eye on are ticked at the start. `email`: whom to share with, `owner`: whose address it is, because their address may not be saved on the card yet. Then only the files they are in are ticked. */
+export async function shareDialog({ store: { drive, ids }, data }, { email = '', owner = null } = {}) {
   const files = [...data.files, ...data.hidden].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  const filesOf = (p) => p.sources.map((i) => data.files[i]);
+  const atStart = (owner ? filesOf(owner) : data.files).map(({ id }) => id);
   const shareable = files.filter((file) => file.canShare);
-  const el = dialog(content(files, data.files), { className: 'wide' });
+  const el = dialog(content(files, atStart), { className: 'wide' });
   const form = $('form', el);
   const publicFiles = $('[data-public]', el);
   const { email: field, message, role: newRole } = form.elements;
   const nameOf = (id) => (id ? fullName(data.byId.get(id)) : '');
+  const cardOf = (address) => {
+    const id = data.accounts.get(address);
+    const p = id ? data.byId.get(id) : address === email && owner;
+    if (p) return { name: fullName(p), lacking: data.files.filter((file) => !filesOf(p).includes(file)) };
+    return data.hidden.some(({ emails }) => emails.includes(address)) ? {} : null;
+  };
   const ticked = () => {
     const chosen = $$('[name=file]:checked', form).map((box) => box.value);
     return shareable.filter(({ id }) => chosen.includes(id));
@@ -109,6 +117,7 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
   };
   const people = accessList($('[data-people]', el), {
     ticked: () => ticked().map(({ id }) => id),
+    cardOf,
     onPending: () => drawForm(),
     onRole: async (person, { file, id }, role, control) => {
       const isSure = await (role
@@ -173,17 +182,13 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
     const roles = count ? pending.map(({ role }) => role) : [newRole.value];
     suggested = message.value = letter(ticked(), roles);
   }
-  const addFile = ({ id, name }) => {
-    if (people.peopleOf(id).length) people.addPeopleOf(id);
-    else
-      toast(
-        tr`Everyone from “${name}” already has access to the ticked files or is waiting on the list.`,
-        'note',
-      );
+  const addFile = (file) => {
+    if (people.peopleOf(file, newRole.value).length) people.addPeopleOf(file, newRole.value);
+    else toast(tr`There is no one else to add from “${file.name}”.`, 'note');
   };
   /** Returns false when something typed is neither a file nor an address. */
   const addTyped = () => {
-    const file = fileNamed(shareable, field.value);
+    const file = fileNamed(files, field.value);
     if (file) {
       field.value = '';
       addFile(file);
@@ -201,8 +206,8 @@ export async function shareDialog({ store: { drive, ids }, data }, email = '') {
   };
   connectShareField($('[data-share-field]', form), {
     sources: () => ({
-      files: shareable
-        .map(({ id, name }) => ({ id, name, count: people.peopleOf(id).length }))
+      files: files
+        .map((file) => ({ ...file, count: people.peopleOf(file, newRole.value).length }))
         .filter(({ count }) => count),
       contacts: unique([...data.accounts.keys(), ...people.emails()])
         .filter((address) => people.canAdd(address))
