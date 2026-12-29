@@ -1,7 +1,7 @@
 // The drive.file scope: the site sees only files it created or that someone picked in it.
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
-import { readJson, writeJson } from '../lib/storage.js';
+import { localStore, readJson, writeJson } from '../lib/storage.js';
 import { loadScript } from './load-script.js';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -79,7 +79,7 @@ export class GoogleClient {
   init() {
     // Nothing waits for the script here. When it fails, the sign-in button tries again and shows the error.
     loadScript(SIGN_IN_SCRIPT).catch(() => {});
-    this.session = readJson(localStorage, SESSION_KEY);
+    this.session = readJson(localStore, SESSION_KEY);
     this.knownEmail = this.session?.email;
     if (this.hasSession()) this.email = this.knownEmail;
     addEventListener('storage', ({ key, newValue }) => {
@@ -131,11 +131,11 @@ export class GoogleClient {
       });
     this.session = { token, until: Date.now() + (seconds - 60) * 1000, email };
     this.email = email;
-    writeJson(localStorage, SESSION_KEY, this.session);
+    writeJson(localStore, SESSION_KEY, this.session);
   }
 
   signOut() {
-    localStorage.removeItem(SESSION_KEY);
+    localStore.removeItem(SESSION_KEY);
     location.reload();
   }
 

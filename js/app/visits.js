@@ -1,6 +1,6 @@
 // The back button of the browser returns to the places visited on the site: the same view, card and window as then.
 // Editing has its own visits, from card to card. They are gone once it ends, so going back never leads into it.
-import { readJson, writeJson } from '../lib/storage.js';
+import { readJson, tabStore, writeJson } from '../lib/storage.js';
 import { $, $$ } from '../ui/dom.js';
 import { reach } from './bring-back.js';
 import { placeOf, showPlace } from './place.js';
@@ -9,8 +9,8 @@ const VISITS_KEY = 'familytree-visits';
 const MAX_VISITS = 50;
 
 /** Number → place. The browser keeps only the number, and this tab the rest. */
-const visits = () => readJson(sessionStorage, VISITS_KEY) || {};
-export const forgetVisits = () => sessionStorage.removeItem(VISITS_KEY);
+const visits = () => readJson(tabStore, VISITS_KEY) || {};
+export const forgetVisits = () => tabStore.removeItem(VISITS_KEY);
 
 let here = 0;
 let editedFrom = null; // the visit where editing was turned on, null outside it
@@ -21,13 +21,13 @@ let isMoving = false; // one click may do several things, which together are one
 function keep(place, { isLast = false } = {}) {
   const kept = Object.entries(visits()).filter(([n]) => n > here - MAX_VISITS && !(isLast && n > here));
   const isEditing = editedFrom !== null && here > editedFrom;
-  writeJson(sessionStorage, VISITS_KEY, { ...Object.fromEntries(kept), [here]: { ...place, isEditing } });
+  writeJson(tabStore, VISITS_KEY, { ...Object.fromEntries(kept), [here]: { ...place, isEditing } });
 }
 
 /** Without their places, the visits made while editing cannot be returned to. */
 function forgetEditing() {
   const kept = Object.entries(visits()).filter(([, place]) => !place.isEditing);
-  writeJson(sessionStorage, VISITS_KEY, Object.fromEntries(kept));
+  writeJson(tabStore, VISITS_KEY, Object.fromEntries(kept));
 }
 
 /** A new visit in the browser. Everything after the present one is gone. */

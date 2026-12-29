@@ -1,9 +1,10 @@
 // Theme and language: the same buttons on the top bar and on the first screen. The width of the page: only in the menu.
 import { LANGS, lang, setLang, tr } from '../i18n/i18n.js';
+import { localStore } from '../lib/storage.js';
 import { $, html, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 
-const THEME_KEY = 'familytree-theme'; // index.html reads it too
+const THEME_KEY = 'familytree-theme'; // js/early.js reads it too
 const page = document.documentElement;
 const isDark = () => page.dataset.theme === 'dark';
 const themeAction = () => (isDark() ? tr`Light mode` : tr`Dark mode`);
@@ -21,7 +22,7 @@ export const widthButton = () =>
 function switchWidth(button) {
   if (isLimited()) delete page.dataset.width;
   else page.dataset.width = 'limited';
-  localStorage.setItem(WIDTH_KEY, isLimited() ? 'limited' : 'full');
+  localStore.setItem(WIDTH_KEY, isLimited() ? 'limited' : 'full');
   put(button, widthFace());
 }
 
@@ -58,7 +59,7 @@ export const preferenceButtons = () =>
 function switchTheme(button) {
   if (isDark()) delete page.dataset.theme;
   else page.dataset.theme = 'dark';
-  localStorage.setItem(THEME_KEY, isDark() ? 'dark' : 'light');
+  localStore.setItem(THEME_KEY, isDark() ? 'dark' : 'light');
   button.title = button.ariaLabel = themeAction();
   put(button, themeFace());
 }

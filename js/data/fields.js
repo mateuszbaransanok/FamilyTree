@@ -30,6 +30,7 @@ export const FIELD_NAMES = Object.keys(FIELDS);
 
 // ---- The pin of the grave ----
 const COORDINATES = /^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/;
+const MAX_PIN_LENGTH = 100; // the pattern is slow on a very long text
 const isCoordinate = (value, max) => typeof value === 'number' && Math.abs(value) <= max;
 
 /** [latitude, longitude], or null when it is missing or impossible. */
@@ -40,7 +41,7 @@ export function gravePinOf(p) {
 export const gravePinPatch = (at) => Object.fromEntries(GRAVE_PIN.map((key, i) => [key, at?.[i] ?? null]));
 export const showPin = (at) => (at ? at.join(', ') : '');
 export function parsePin(text) {
-  const [lat, lng] = (COORDINATES.exec(text) || []).slice(1).map(Number);
+  const [lat, lng] = ((text.length <= MAX_PIN_LENGTH && COORDINATES.exec(text)) || []).slice(1).map(Number);
   return isCoordinate(lat, 90) && isCoordinate(lng, 180) ? [lat, lng] : null;
 }
 

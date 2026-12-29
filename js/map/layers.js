@@ -1,6 +1,6 @@
 // The looks of the map. All services work without a key and require the credits shown in the corner.
 import { tr } from '../i18n/i18n.js';
-import { readJson, writeJson } from '../lib/storage.js';
+import { localStore, readJson, writeJson } from '../lib/storage.js';
 import { POLAND } from './poland.js';
 
 const LAYER_KEY = 'familytree-map-layer';
@@ -61,12 +61,12 @@ const satellite = () => L.layerGroup([...photos(), ...labels()]);
 export function addLayers(map) {
   const layers = { street: street(), satellite: satellite(), terrain: terrain() };
   const names = { street: tr`Standard`, satellite: tr`Satellite`, terrain: tr`Terrain` };
-  const chosen = layers[readJson(localStorage, LAYER_KEY)] || layers.street;
+  const chosen = layers[readJson(localStore, LAYER_KEY)] || layers.street;
   chosen.addTo(map);
   const byName = Object.fromEntries(Object.keys(layers).map((key) => [names[key], layers[key]]));
   L.control.layers(byName, null, { position: 'topright' }).addTo(map);
   map.on('baselayerchange', ({ layer }) => {
     const key = Object.keys(layers).find((name) => layers[name] === layer);
-    writeJson(localStorage, LAYER_KEY, key);
+    writeJson(localStore, LAYER_KEY, key);
   });
 }

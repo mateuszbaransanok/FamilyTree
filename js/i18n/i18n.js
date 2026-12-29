@@ -1,5 +1,6 @@
 // Texts in the code are in English and pl.js holds their Polish translations. Users see Polish unless they choose otherwise.
 // Mark a plain string with tr`…`. html`…` templates translate themselves: text between tags plus title, aria-label, placeholder and alt.
+import { localStore } from '../lib/storage.js';
 import { PL } from './pl.js';
 
 const KEY = 'familytree-language';
@@ -9,16 +10,9 @@ const TRANSLATED_ATTRIBUTES = /\b(title|aria-label|placeholder|alt)="([^"]*)"/g;
 
 export const LANGS = { pl: 'Polski', en: 'English' };
 
-function savedLang() {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-}
-
-export const lang = Object.hasOwn(LANGS, savedLang() ?? '') ? savedLang() : DEFAULT_LANG;
-export const setLang = (code) => localStorage.setItem(KEY, code);
+const savedLang = localStore.getItem(KEY);
+export const lang = Object.hasOwn(LANGS, savedLang ?? '') ? savedLang : DEFAULT_LANG;
+export const setLang = (code) => localStore.setItem(KEY, code);
 
 const dictionary = DICTIONARIES[lang] || {};
 

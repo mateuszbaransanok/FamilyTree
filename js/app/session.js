@@ -1,5 +1,5 @@
 // Which files are open: kept only in the browser.
-import { readJson, writeJson } from '../lib/storage.js';
+import { localStore, readJson, writeJson } from '../lib/storage.js';
 import { forgetPlaces } from '../map/places.js';
 import { forgetLastPlace } from './place.js';
 import { forgetVisits } from './visits.js';
@@ -7,16 +7,16 @@ import { forgetVisits } from './visits.js';
 const LAST_KEY = 'familytree-recent-files';
 
 export function rememberFiles({ ids, hidden }) {
-  writeJson(localStorage, LAST_KEY, { ids, hidden: [...hidden] });
+  writeJson(localStore, LAST_KEY, { ids, hidden: [...hidden] });
 }
 
 export function forgetFiles() {
-  localStorage.removeItem(LAST_KEY);
+  localStore.removeItem(LAST_KEY);
 }
 
 /** The files opened last, in the same order. */
 export function filesToOpen() {
-  const { ids = [], hidden = [] } = readJson(localStorage, LAST_KEY) || {};
+  const { ids = [], hidden = [] } = readJson(localStore, LAST_KEY) || {};
   return { ids, hidden };
 }
 

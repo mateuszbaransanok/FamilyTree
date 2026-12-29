@@ -1,12 +1,12 @@
 // What is on the screen: the kind of chart, collapsed branches, zoom, position, the open card and window.
 // The last one is kept in the browser, so that the page looks the same after it is refreshed.
-import { readJson, writeJson } from '../lib/storage.js';
+import { localStore, readJson, writeJson } from '../lib/storage.js';
 import { drawSavedView, viewOf } from '../tree/saved-view.js';
 import { closeWindow, openWindow } from '../ui/dialog.js';
 
 const LAST_KEY = 'familytree-last-view';
 
-export const forgetLastPlace = () => localStorage.removeItem(LAST_KEY);
+export const forgetLastPlace = () => localStore.removeItem(LAST_KEY);
 
 /** Null when there is no tree. */
 export function placeOf({ tree, store, panel }) {
@@ -42,12 +42,12 @@ export async function showPlace(app, place) {
 
 export function saveLastPlace(app) {
   const place = placeOf(app);
-  if (place) writeJson(localStorage, LAST_KEY, place);
+  if (place) writeJson(localStore, LAST_KEY, place);
 }
 
 /** What was saved about the open files. */
 function lastPlace({ store }) {
-  const place = readJson(localStorage, LAST_KEY);
+  const place = readJson(localStore, LAST_KEY);
   return place && String(place.files) === String(store.visibleIds) ? place : null;
 }
 

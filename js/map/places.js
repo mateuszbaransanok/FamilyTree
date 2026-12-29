@@ -2,7 +2,7 @@
 import { gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
 import { unique } from '../lib/collections.js';
-import { readJson, writeJson } from '../lib/storage.js';
+import { localStore, readJson, writeJson } from '../lib/storage.js';
 import { clean, fold } from '../lib/text.js';
 
 const PLACE_FIELDS = ['cemetery', 'address', 'birth_place'];
@@ -28,8 +28,8 @@ export function townQuery(text) {
 
 // ---- Remembered places ----
 /** Remembered in the browser: address → [latitude, longitude], or null when not found. */
-export const recall = () => readJson(localStorage, PLACES_KEY) || {};
-export const remember = (text, at) => writeJson(localStorage, PLACES_KEY, { ...recall(), [text]: at });
+export const recall = () => readJson(localStore, PLACES_KEY) || {};
+export const remember = (text, at) => writeJson(localStore, PLACES_KEY, { ...recall(), [text]: at });
 
 /** Without those looked up in vain. */
 const withFound = (places) => Object.fromEntries(Object.entries(places).filter(([, at]) => at));
@@ -39,17 +39,17 @@ export function learnPlaces(found) {
   const known = recall();
   const isNew = (text) => !known[text];
   if (Object.keys(found).some(isNew))
-    writeJson(localStorage, PLACES_KEY, { ...known, ...found, ...withFound(known) });
+    writeJson(localStore, PLACES_KEY, { ...known, ...found, ...withFound(known) });
 }
 
 /** Places chosen lately from the suggestions, the newest first. */
-export const recentPlaces = () => readJson(localStorage, RECENT_KEY) || [];
+export const recentPlaces = () => readJson(localStore, RECENT_KEY) || [];
 export const noteRecent = (text) =>
-  writeJson(localStorage, RECENT_KEY, unique([text, ...recentPlaces()]).slice(0, MAX_RECENT));
+  writeJson(localStore, RECENT_KEY, unique([text, ...recentPlaces()]).slice(0, MAX_RECENT));
 
 export function forgetPlaces() {
-  localStorage.removeItem(PLACES_KEY);
-  localStorage.removeItem(RECENT_KEY);
+  localStore.removeItem(PLACES_KEY);
+  localStore.removeItem(RECENT_KEY);
 }
 
 /** What is looked up on the map: for a residence only the town. */
