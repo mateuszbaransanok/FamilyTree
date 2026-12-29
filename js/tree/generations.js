@@ -12,7 +12,7 @@ function countFrom(ix, start) {
     numbers.set(id, number);
     ix.parents(id).forEach((parent) => blood.push([parent, number - 1]));
     ix.children(id).forEach((child) => blood.push([child, number + 1]));
-    ix.partners(id).forEach((partner) => beside.push([partner, number]));
+    ix.mates(id).forEach((partner) => beside.push([partner, number]));
   }
   return numbers;
 }
@@ -38,6 +38,7 @@ export function onlyPeople(ix, isShown) {
     byId: new Map([...ix.byId].filter(([id]) => isShown(id))),
     parents: limited(ix.parents),
     partners: limited(ix.partners),
+    mates: limited(ix.mates),
     children: limited(ix.children),
     siblings: limited(ix.siblings),
   };

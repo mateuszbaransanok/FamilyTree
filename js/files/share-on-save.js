@@ -61,7 +61,7 @@ export async function sendShares({ drive }, data, shares) {
       files.map(async (file) => ({ file, access: await listAccess(drive, file.id) })),
     );
     const plan = planInvites(list, [{ email, role }]);
-    failed.push(...(await carryOut(drive, plan, message || letter(files, [role]))));
+    failed.push(...(await carryOut(drive, plan, message || letter())));
   }
   return failed;
 }

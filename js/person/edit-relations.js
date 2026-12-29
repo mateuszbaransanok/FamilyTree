@@ -30,17 +30,7 @@ import { removedSince, withRemoved } from './removed-relations.js';
 const isLocked = ({ data }, id, relation, other) =>
   (data.holders.get(relationKey(relation, id, other)) || []).some((file) => !data.files[file].canEdit);
 
-/** The tree always shows the parents of a shared child together, so for them only the kind of relationship can change. */
-function isRemovable(app, draft, relation, other) {
-  const { ix, data } = app;
-  const { id } = draft;
-  if (isLocked(app, id, relation, other)) return false;
-  if (relation !== 'partner') return true;
-  const hasSharedChild = ix
-    .children(id)
-    .some((child) => ix.together(id, other, child) && !isRemoved(draft, 'child', child));
-  return data.holders.has(relationKey(relation, id, other)) && !hasSharedChild;
-}
+const isRemovable = (app, id, relation, other) => !isLocked(app, id, relation, other);
 
 // ---- Kind of relationship ----
 function kindSelect({ ix }, draft, relation, other) {
@@ -90,7 +80,7 @@ function gapChoice(app, draft, relation, other) {
   if (!without.length) return '';
   const key = relationId(relation, other);
   const toFill = without.filter((file) => data.files[file].canEdit);
-  const canRemove = isRemovable(app, draft, relation, other);
+  const canRemove = isRemovable(app, draft.id, relation, other);
   if (!toFill.length && !canRemove) return warningLine(missingIn(data, without));
   const holders = data.holders.get(relationKey(relation, draft.id, other));
   const options = [
@@ -158,7 +148,7 @@ function currentRow(app, draft, relation, other) {
     relationWord(p.sex, relation, kindOf(ix, draft.id, relation, other));
   return html`<li>
     ${relativeChip(p, [word, lifespan(p)].filter(Boolean).join(' · '))}
-    ${isRemovable(app, draft, relation, other) && removeButton(p, key)}
+    ${isRemovable(app, draft.id, relation, other) && removeButton(p, key)}
     ${canChangeKind && kindSelect(app, draft, relation, other)}
     ${canChangeKind && kindConflict(app, draft, relation, other)} ${gapChoice(app, draft, relation, other)}
   </li>`;
@@ -174,15 +164,8 @@ export function relationEditor(app, draft, relation) {
   const fromTwin = draft.link
     ? relatives(ix, draft.link.id, relation).filter((x) => !current.includes(x))
     : [];
-  const isTied = (other) =>
-    !isRemoved(draft, relation, other) &&
-    !isLocked(app, draft.id, relation, other) &&
-    !isRemovable(app, draft, relation, other);
   return html`<section>
-    <h3>
-      ${title}
-      ${relation === 'partner' && current.some(isTied) && html`<help-tip>A partner with shared children cannot be removed. You can change the type of relationship.</help-tip>`}
-    </h3>
+    <h3>${title}</h3>
     <ul class="rel">
       ${withRemoved(app, draft.id, relation, removed).map(rowOf)}
       ${removedRelatives(app, draft.id, relation).map(removedPersonRow)}

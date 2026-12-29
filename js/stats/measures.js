@@ -73,7 +73,7 @@ const age = (ix) =>
 /** `older`: M, F or nothing when they are the same age or the sex is not known. */
 const coupleGap = (ix) =>
   collect(
-    couplesOf(ix).map(({ ids: [a, b] }) => {
+    couplesOf(ix, ix.partners).map(({ ids: [a, b] }) => {
       const [p, q] = [ix.byId.get(a), ix.byId.get(b)];
       const years = yearsBetween(p.birth_date, q.birth_date);
       const [first, second] = years >= 0 ? [p, q] : [q, p];
@@ -193,14 +193,14 @@ export const MEASURES = {
   },
   partnerCount: {
     title: tr`Number of relationships`,
-    about: tr`Marriages, partners and parents of the same child.`,
+    about: tr`Marriages and partnerships, also those that ended.`,
     read: partnerCount,
     by: [],
     isCount: true,
   },
   coupleGap: {
     title: tr`Age difference in couples`,
-    about: tr`Married couples, partners and parents of the same child.`,
+    about: tr`Marriages and partnerships, also those that ended.`,
     read: coupleGap,
     by: ['generation', 'family', 'chosen'],
     isOfCouples: true,

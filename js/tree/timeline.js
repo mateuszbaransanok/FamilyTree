@@ -30,7 +30,7 @@ function placesFor(everyone, key, find) {
 function placeFamilies({ ix, home, couples, families, years, gap }) {
   const isClose = (a, b) => Math.abs(years.get(a) - years.get(b)) * YEAR < H + ROW_GAP;
   const spaceOf = (a, b) => {
-    if (ix.partners(a).includes(b)) return WIDTH + gap + MORE.partners;
+    if (ix.mates(a).includes(b)) return WIDTH + gap + MORE.partners;
     return isClose(a, b) ? WIDTH + gap : 0;
   };
   const places = new Map();

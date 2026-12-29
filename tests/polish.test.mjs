@@ -60,7 +60,7 @@ test('Polish captions', () => {
     grandsonsWife: 'żona wnuka',
     cousinsPartner: 'partnerka kuzynki',
     halfSister: 'siostra przyrodnia',
-    fathersPartner: 'partnerka ojca',
+    fathersPartner: 'matka siostry przyrodniej',
     greatGrandson: 'prawnuk',
     wifesGrandfather: 'dziadek żony',
   });

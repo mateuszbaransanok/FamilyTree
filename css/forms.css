@@ -34,7 +34,6 @@ legend {
 label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), drop-list),
 :is(.format, .quality) > drop-list,
 .option > drop-list,
-.add-person .hinted > input,
 textarea,
 .state {
   display: block;
@@ -290,6 +289,24 @@ drop-list .chip > span:has(+ small) {
 }
 
 /* ---- The calendar ---- */
+/* The button lies inside the frame of the field. */
+[data-date] > label > input {
+  padding-right: var(--control);
+}
+
+[data-date] > .icon {
+  margin-left: calc(-1 * (var(--control) + var(--space-1)));
+}
+
+[data-date] > .icon:hover {
+  background: none;
+  color: var(--b);
+}
+
+[data-date] > .icon:focus-visible {
+  outline-offset: -5px;
+}
+
 .hinted .calendar {
   width: min(320px, 100%);
   min-width: 0;

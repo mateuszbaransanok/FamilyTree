@@ -17,11 +17,11 @@ function parentGroups(ix, child) {
   ];
 }
 
-/** [{ net, ids }] */
-export function couplesOf(ix) {
+/** [{ net, ids }]. `of`: whom to count, by default also parents of the same child with no relationship. */
+export function couplesOf(ix, of = ix.mates) {
   const couples = new Map();
   for (const id of ix.byId.keys())
-    for (const partner of ix.partners(id)) couples.set(netOf([id, partner]), [id, partner]);
+    for (const partner of of(id)) couples.set(netOf([id, partner]), [id, partner]);
   return [...couples].map(([net, ids]) => ({ net, ids }));
 }
 

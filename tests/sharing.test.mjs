@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DriveFiles } from '../js/google/drive-files.js';
-import { filesWithoutCard, peopleWithAccess, sameAsIn } from '../js/files/access-list.js';
+import { filesWithoutCard, peopleWithAccess } from '../js/files/access-list.js';
 import { carryOut, emailsIn, planInvites } from '../js/files/invites.js';
 import { letter } from '../js/files/letter.js';
-import { fileNamed, shareHints } from '../js/files/share-field.js';
 import { changeRole, listAccess } from '../js/google/sharing.js';
 import { start } from './helpers/fake-files.js';
 
@@ -128,62 +127,42 @@ test('people are listed once, with their access to every file', () => {
   );
 });
 
-test('the ending of a Gmail address may be left out', () => {
-  assert.deepEqual(emailsIn('Ola, jan@x.pl;ola@gmail.com'), ['ola@gmail.com', 'jan@x.pl']);
+test('one field takes many addresses, and does not guess the ending', () => {
+  assert.deepEqual(emailsIn('Ola@x.pl, jan@x.pl;ola@x.pl ewa'), ['ola@x.pl', 'jan@x.pl', 'ewa']);
   assert.deepEqual(emailsIn(' '), []);
 });
 
-test('the invitation has the plain address of the site and fits what people can do', () => {
-  globalThis.location = { origin: 'https://x.pl', pathname: '/tree/', search: '?old=1' };
-  const files = [{ id: 'ID-1', name: 'A' }];
-  const [reader, writer, both] = [['reader'], ['writer', 'writer'], ['reader', 'writer']].map((roles) =>
-    letter(files, roles),
-  );
-  assert.ok(reader.split('\n').includes('https://x.pl/tree/'));
-  assert.ok(!reader.includes('ID-1'));
-  assert.equal(new Set([reader, writer, both]).size, 3);
-});
-
-test('everyone from one file can get the others, and what they already have stays', () => {
-  const file = (id) => ({ id, name: id });
-  const user = (id, role) => ({ id, email: `${id}@x.pl`, role });
-  const list = [
-    { file: file('A'), access: [user('me', 'owner'), user('ola', 'writer'), user('jan', 'reader')] },
-    { file: file('B'), access: [user('me', 'owner'), user('ewa', 'reader')] },
-    { file: file('C'), access: [user('me', 'owner'), user('ola', 'reader')] },
+test('sharing from the field gives more access, never less', () => {
+  const access = [
+    { id: '1', email: 'ola@x.pl', role: 'writer' },
+    { id: '2', email: 'jan@x.pl', role: 'reader' },
   ];
-  const people = peopleWithAccess(list);
-  const given = (from, ids) => sameAsIn(people, from, ids).map(({ email, role }) => `${email} ${role}`);
-  assert.deepEqual(given('A', ['B']), ['jan@x.pl reader', 'ola@x.pl writer']);
-  assert.deepEqual(given('C', ['A', 'B']), ['ola@x.pl reader']);
-  assert.deepEqual(given('A', ['A']), []);
-  assert.deepEqual(
-    planInvites(list.slice(0, 2), sameAsIn(people, 'C', ['A', 'B'])).map((x) => `${x.file.id} ${x.email}`),
-    ['B ola@x.pl'],
-    'Ola still edits A',
-  );
-});
-
-test('the field takes the name of a file, and suggests files and addresses', () => {
-  const files = ['Family Lis', 'Family Kos', 'Ola'].map((name) => ({ id: name, name, count: 1 }));
-  const named = (typed) => fileNamed(files, typed)?.id;
-  assert.deepEqual(['family lis', 'ola', 'fam kos', 'family', 'fam ily', 'ola@x.pl', ''].map(named), [
-    'Family Lis',
-    'Ola',
-    'Family Kos',
-    undefined,
-    undefined,
-    undefined,
-    undefined,
+  const plan = (role) =>
+    planInvites(
+      [{ file: { id: 'A' }, access }],
+      ['ola@x.pl', 'jan@x.pl', 'ewa@x.pl'].map((email) => ({ email, role, isRaising: true })),
+    ).map(({ email, id }) => [email, id]);
+  assert.deepEqual(plan('reader'), [['ewa@x.pl', undefined]]);
+  assert.deepEqual(plan('writer'), [
+    ['jan@x.pl', '2'],
+    ['ewa@x.pl', undefined],
   ]);
-  const contacts = [
-    { email: 'ola@x.pl', name: 'Aleksandra Lis' },
-    { email: 'jan@x.pl', name: '' },
-  ];
-  const hints = (typed) => shareHints({ files, contacts }, typed).map((x) => x.id || x.email);
-  assert.deepEqual(hints(''), ['Family Lis', 'Family Kos', 'Ola']);
-  assert.deepEqual(hints('ol'), ['Ola', 'ola@x.pl']);
-  assert.deepEqual(hints('lis'), ['Family Lis', 'ola@x.pl']);
+});
+
+test('the message has the plain address of the site', () => {
+  globalThis.location = { origin: 'https://x.pl', pathname: '/tree/', search: '?old=1' };
+  assert.ok(letter().split('\n')[0].endsWith(' https://x.pl/tree/'));
+});
+
+test('someone who got the message is not sent another one for the next file', async () => {
+  const { io, log } = talk('{}');
+  const notified = new Set();
+  for (const id of ['A', 'B'])
+    await carryOut(io, [{ file: { id, name: id }, email: 'ola@x.pl', role: 'reader' }], 'Hi', notified);
+  assert.deepEqual(
+    log.map(({ url }) => new URL(url).searchParams.get('emailMessage')),
+    ['Hi', null],
+  );
 });
 
 test('every file gives the addresses of its living people, also when it is hidden', async () => {

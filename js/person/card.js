@@ -2,6 +2,7 @@ import { gravePinOf } from '../data/fields.js';
 import { earlierSurname } from '../data/match.js';
 import { showDate } from '../family/dates.js';
 import { coupleWord } from '../family/kin.js';
+import { parentWord } from '../family/kinds.js';
 import { fullName, isDead, knownName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { mailUrl } from '../lib/text.js';
@@ -122,13 +123,22 @@ function facts(ix, p, account, others) {
 }
 
 // ---- Family ----
+/** The other parent of a child, when they are not on the list of partners. */
+function otherParentNote(ix, id, child) {
+  const other = ix.otherParent(id, child);
+  if (!other || ix.partners(id).includes(other)) return '';
+  const p = ix.byId.get(other);
+  return `${parentWord(p.sex, ix.parentKind(other, child))}: ${fullName(p)}`;
+}
+
 function relativeRow({ ix, data }, id, relation, other) {
   const p = ix.byId.get(other);
   const word =
     relation === 'partner'
       ? coupleWord(ix, id, other)
       : relationWord(p.sex, relation, kindOf(ix, id, relation, other));
-  const note = [word, lifespan(p)].filter(Boolean).join(' · ');
+  const parent = relation === 'child' && otherParentNote(ix, id, other);
+  const note = [word, lifespan(p), parent].filter(Boolean).join(' · ');
   const without = filesWithout(data, id, relation, other);
   return html`<li>
     ${relativeChip(p, note)}

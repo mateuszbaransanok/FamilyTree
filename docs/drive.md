@@ -19,7 +19,7 @@ Status: built and checked by tests with a fake Google.
 - `relationships`: `person_id`, `relation`, `related_person_id`, `type`. It reads from the left: `5 parent 1` = person 5 is a parent of person 1.
   - `relation`: `parent` or `couple`. A child is the same relationship seen from the other side, so it has no name of its own.
   - `type` for `parent`: `biological` (default), `adoptive`, `foster`, `step`.
-  - `type` for `couple`: `marriage` (default), `partner`, `divorced`, `separated`, `widowed`.
+  - `type` for `couple`: `marriage` (default), `partner`, `divorced`, `separated`. `widowed` from older sheets is read as `marriage`: who is a widow shows from the deaths.
 - There are at most two biological parents and any number of others. In the tree a child stands above the biological ones, and is a stepchild next to a stepparent.
 - A sheet knows nothing about other sheets: it holds neither their names, nor addresses, nor numbers of people from other files.
 - A person's ID is their number and the sheet. There is no second, hidden ID. The site does not reuse the number of a removed person.
@@ -109,6 +109,7 @@ The end of the card says why the entries were joined.
 ### What happens to the family of joined people
 
 - Children, parents and partners add up: shared ones appear once, the others are added.
+- Only a relationship someone entered makes people partners. Parents of the same child without one stand together in the tree, but the card lists the other parent only next to the child, and the caption says “child’s mother” (`mates` in `js/family/family-index.js`).
 - When a file has both people but not the relationship between them, both cards and the tree show a warning. While editing you keep the relationship, which writes it to the other files too, or remove it. A file that lacks one of the two people contradicts nothing.
 - There can be two biological parents. If the files have the same parents but with different data, the other pair is skipped until the data is made equal.
 - The kind of relationship comes from the file that stands higher. A different kind in a later file shows on the card as a conflict.
@@ -158,7 +159,7 @@ The end of the card says why the entries were joined.
 
 ## Sharing
 
-"Share" in the menu and in the "Files" dialog gives access by e-mail address (`js/files/share-dialog.js`). At first all the files on screen are chosen, and the folded list lets one choose only some. The field takes addresses or the name of an open file, which stands for everyone with access to it, each with what they can do there. New people wait on a list of their own above the people with access, each with viewing or editing, until one click sends the invitations. The e-mail has the plain address of the site and the names of the files to choose. Below the people with access are those from the tree who have an address on their card and no access, each with a button that puts them on that list. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
+"Share" in the menu and in the "Files" dialog gives access by e-mail address (`js/files/share-dialog.js`). At the top is an address and a switch next to every file: editing, viewing or no access. At first it is viewing, and no access to hidden files. While typing, the address filters the list of people; Enter shares the files with it at once, and then the person opens on the list. That never takes anything away: those who can edit still can, and files set to no access are left as they are. A part of an address is never completed, only the first person who fits is opened. On the list everyone has the same switches for their own files. A change goes to Google at once, and only taking access away is asked about. Someone who is given access gets the message from the bottom of the window, once for all the files. It has the plain address of the site and no names of files, so it is the same for everyone. Access by link is not offered, because a file opened that way cannot be chosen on Drive later; where it was turned on in Google, it can be turned off here. Requests for access are made and answered on Google's pages.
 
 A simpler way is under the address on the card being edited and in the window for adding someone (`js/files/share-on-save.js`): a tick and the permissions, for the files with that person which the user may share. It waits with the other changes, stands on the list to confirm, and goes out after the save. When sharing fails, the saved changes stay.
 

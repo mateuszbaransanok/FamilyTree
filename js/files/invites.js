@@ -2,24 +2,24 @@
 import { changeRole, invite } from '../google/sharing.js';
 import { unique } from '../lib/collections.js';
 import { messageOf } from '../lib/errors.js';
-import { fullEmail, lower } from '../lib/text.js';
+import { lower } from '../lib/text.js';
 
-/** Addresses from one field, with the ending when it was left out. */
+/** Addresses from one field. */
 export const emailsIn = (text) =>
   unique(
     text
       .toLowerCase()
       .split(/[\s,;]+/)
-      .filter(Boolean)
-      .map(fullEmail),
+      .filter(Boolean),
   );
 
-/** `list`: [{ file, access }], `people`: [{ email, role, isKnown }]; with `isKnown` the access they already have stays as it is. Returns [{ file, email, role, id }], where `id` is the access someone already has, but of another kind. */
+/** `list`: [{ file, access }], `people`: [{ email, role, isRaising }]; with `isRaising` those who can edit are not limited to viewing. Returns [{ file, email, role, id }], where `id` is the access someone already has, but of another kind. */
 export function planInvites(list, people) {
   return list.flatMap(({ file, access }) =>
-    people.flatMap(({ email, role, isKnown }) => {
+    people.flatMap(({ email, role, isRaising }) => {
       const known = access.find((x) => !x.anyone && lower(x.email) === email);
-      const isSettled = known && (isKnown || known.role === role || known.role === 'owner');
+      const isSettled =
+        known && (known.role === role || known.role === 'owner' || (isRaising && known.role === 'writer'));
       return isSettled ? [] : [{ file, email, role, id: known?.id }];
     }),
   );
@@ -35,10 +35,9 @@ async function inviteQuietly(drive, file, email, role, message) {
   }
 }
 
-/** Returns descriptions of what failed. */
-export async function carryOut(drive, plan, message) {
+/** `notified`: addresses that got the e-mail already. Returns descriptions of what failed. */
+export async function carryOut(drive, plan, message, notified = new Set()) {
   const failed = [];
-  const notified = new Set();
   for (const { file, email, role, id } of plan)
     try {
       if (id) await changeRole(drive, file.id, id, role);

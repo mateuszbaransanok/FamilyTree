@@ -107,21 +107,21 @@ dialog:has(.actions [data-close]) > h2 {
   flex: none;
 }
 
+[data-share-field],
+[data-given] {
+  display: grid;
+  gap: var(--space-3);
+}
+
 /* The lists scroll by themselves, so the form above stays within reach. */
 .access .changes {
-  max-height: min(420px, 50dvh);
+  max-height: min(480px, 50dvh);
   overflow: auto;
 }
 
-.access .waiting .changes {
-  max-height: min(280px, 35dvh);
-}
-
-.waiting {
-  display: grid;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--line);
+/* The scrolled list would cut off an outline around the row. */
+.access summary:focus-visible {
+  outline-offset: -3px;
 }
 
 .access h3 {
@@ -137,35 +137,6 @@ dialog:has(.actions [data-close]) > h2 {
   flex: 1 1 150px;
 }
 
-.pending {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px dashed var(--b);
-  border-radius: var(--radius);
-}
-
-.pending > span {
-  flex: 1 1 190px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.pending > fieldset {
-  margin-right: auto;
-}
-
-.pending small {
-  display: block;
-  color: var(--mute);
-}
-
-.outsider {
-  border: 1px solid var(--line);
-}
-
 .changes h3 {
   margin-top: var(--space-2);
 }
@@ -177,27 +148,6 @@ dialog:has(.actions [data-close]) > h2 {
 
 .access li .no-card {
   display: block;
-}
-
-/* The label and the switch in one line, the field below. */
-.add-person {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.add-person .hinted {
-  flex: 1 0 100%;
-}
-
-.add-person .hinted > input {
-  margin: 0;
-}
-
-.access .btn.danger {
-  justify-self: end;
 }
 
 [data-public] {

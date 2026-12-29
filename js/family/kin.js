@@ -1,6 +1,5 @@
 import { tr } from '../i18n/i18n.js';
 import { kinOf } from '../i18n/kin-of.js';
-import { parseDate } from './dates.js';
 import { bySex, childWord, parentWord, partnerWord } from './kinds.js';
 import { isDead } from './names.js';
 
@@ -87,22 +86,14 @@ const RELATIVE_OF_SPOUSE = {
 };
 const inLawWord = (words, { up, down }, ...sexes) => words[`${up},${down}`]?.(...sexes);
 
-/** Certain only when the known parts of both dates differ: 1950 and 1950-05 do not tell. */
-function diedBefore(p, q) {
-  if (!isDead(p) || !isDead(q)) return isDead(p);
-  const [a, b] = [p, q].map((x) => parseDate(x.death_date) || '');
-  const known = Math.min(a.length, b.length);
-  return a.slice(0, known) < b.slice(0, known);
-}
-
-/** What `other` is to `id`. After a death the one who lived longer is the widow or widower. */
+/** What `other` is to `id`. When only one of a married couple has died, the other is the widow or widower. */
 export function coupleWord(ix, id, other) {
   const [me, p] = [ix.byId.get(id), ix.byId.get(other)];
   const kind = ix.kind(id, other);
-  if (kind === 'widowed' && diedBefore(me, p))
-    return bySex(p.sex, tr`widower`, tr`widow`, tr`widowed spouse`);
-  if (kind === 'widowed' && diedBefore(p, me))
-    return bySex(p.sex, tr`late husband`, tr`late wife`, tr`late spouse`);
+  if (kind === 'marriage' && isDead(me) !== isDead(p))
+    return isDead(me)
+      ? bySex(p.sex, tr`widower`, tr`widow`, tr`widowed spouse`)
+      : bySex(p.sex, tr`late husband`, tr`late wife`, tr`late spouse`);
   return partnerWord(p.sex, kind);
 }
 
@@ -112,12 +103,18 @@ export function relations(ix, me) {
   const out = new Map();
   if (!ix.byId.has(me)) return out;
   const sex = (id) => ix.byId.get(id).sex;
-  const isMarried = (a, b) => ['marriage', 'widowed'].includes(ix.kind(a, b));
+  const isMarried = (a, b) => ix.kind(a, b) === 'marriage';
   const add = (id, word) => {
     if (id !== me && word && !out.has(id)) out.set(id, word);
   };
 
-  const partners = ix.partners(me);
+  /** Someone who only has a child with a relative: "half-sister’s mother". */
+  const ofSharedChild = (id, other) => {
+    const child = !ix.kind(id, other) && ix.children(id).find((x) => ix.together(id, other, x) && out.has(x));
+    return child && kinOf(parentWord(sex(other), ix.parentKind(other, child)), out.get(child));
+  };
+
+  const partners = ix.mates(me);
   const relatives = bloodRelatives(ix, me);
   for (const id of partners) add(id, coupleWord(ix, me, id));
   for (const [id, at] of relatives) add(id, bloodWord(ix, me, id, at));
@@ -126,10 +123,13 @@ export function relations(ix, me) {
 
   const spouses = [];
   for (const [id, at] of relatives)
-    for (const spouse of ix.partners(id)) {
+    for (const spouse of ix.mates(id)) {
       if (spouse === me || relatives.has(spouse)) continue;
       const own = isMarried(id, spouse) && inLawWord(SPOUSE_OF_RELATIVE, at, sex(spouse), sex(id));
-      add(spouse, own || kinOf(partnerWord(sex(spouse), ix.kind(id, spouse)), out.get(id)));
+      add(
+        spouse,
+        own || ofSharedChild(id, spouse) || kinOf(partnerWord(sex(spouse), ix.kind(id, spouse)), out.get(id)),
+      );
       spouses.push(spouse);
     }
 

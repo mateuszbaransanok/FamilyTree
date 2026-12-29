@@ -1,4 +1,4 @@
-import { kindsOf } from '../family/kinds.js';
+import { coupleKind, kindsOf } from '../family/kinds.js';
 import { coupleLink, pairKey, parentKey, parentLink } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { lower } from '../lib/text.js';
@@ -12,7 +12,8 @@ function parseRow(row, idOf) {
   const name = lower(row[1]);
   const relation = RELATIONS.includes(name) ? NAMES[name] : undefined;
   const [a, b] = [idOf(row[0]), idOf(row[2])];
-  const type = lower(row[3]) || DEFAULT_KIND[relation];
+  const written = lower(row[3]) || DEFAULT_KIND[relation];
+  const type = relation === 'partner' ? coupleKind(written) : written;
   const isKnown = relation && Object.hasOwn(kindsOf(relation), type);
   return { relation, a, b, kind: isKnown ? type : undefined, missing: a ? row[2] : row[0] };
 }

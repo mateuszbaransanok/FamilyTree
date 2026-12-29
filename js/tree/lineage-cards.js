@@ -11,7 +11,7 @@ function couplesToSeat(ix, ids) {
   const couples = [...ids].flatMap((a) => {
     seen.add(a);
     return ix
-      .partners(a)
+      .mates(a)
       .filter((b) => !seen.has(b))
       .map((b) => [a, b]);
   });
@@ -32,11 +32,11 @@ function inLine(ix, ids) {
   }
   const sexRank = (id) => ({ M: 0, F: 1 })[ix.byId.get(id).sex] ?? 2;
   const [center] = [...ids].sort(
-    (a, b) => ix.partners(b).length - ix.partners(a).length || sexRank(a) - sexRank(b),
+    (a, b) => ix.mates(b).length - ix.mates(a).length || sexRank(a) - sexRank(b),
   );
   const isOnRight = ix.byId.get(center).sex !== 'F'; // the first partner of the one with the most of them
   const main = chainOf.get(center);
-  const first = ix.partners(center).find((id) => Math.abs(main.indexOf(id) - main.indexOf(center)) === 1);
+  const first = ix.mates(center).find((id) => Math.abs(main.indexOf(id) - main.indexOf(center)) === 1);
   const isTurned = first && main.indexOf(first) > main.indexOf(center) !== isOnRight;
   const line = isTurned ? [...main].reverse() : [...main];
   const others = [...new Set(chainOf.values())].filter((chain) => chain !== main);
@@ -49,11 +49,10 @@ function inLine(ix, ids) {
 
 /** Current partners come first, then those with children. */
 function couplesInOrder(ix) {
-  const isFormer = ([a, b]) => ['divorced', 'separated', 'widowed'].includes(ix.kind(a, b));
   const hasKids = ([a, b]) => ix.children(a).some((kid) => ix.parents(kid).includes(b));
   return couplesOf(ix)
     .map(({ ids }) => ids)
-    .sort((a, b) => isFormer(a) - isFormer(b) || hasKids(b) - hasKids(a));
+    .sort((a, b) => ix.isFormer(...a) - ix.isFormer(...b) || hasKids(b) - hasKids(a));
 }
 
 /**
@@ -85,14 +84,14 @@ export function cardsOf(ix) {
 
 /** Lists of the people of `ix` who share a card, in the order in which they stand. */
 export function groupsOf(ix, cardOf) {
-  const partners = (id) => ix.partners(id).filter((partner) => cardOf.get(partner) === cardOf.get(id));
+  const mates = (id) => ix.mates(id).filter((partner) => cardOf.get(partner) === cardOf.get(id));
   const taken = new Set();
   return [...ix.byId.keys()].flatMap((start) => {
     if (taken.has(start)) return [];
     const ids = new Set([start]);
-    for (const id of ids) partners(id).forEach((partner) => ids.add(partner));
+    for (const id of ids) mates(id).forEach((mate) => ids.add(mate));
     ids.forEach((id) => taken.add(id));
-    return [inLine({ ...ix, partners }, ids)];
+    return [inLine({ ...ix, mates }, ids)];
   });
 }
 
@@ -121,7 +120,7 @@ export function levelsOf(ix, together, years, home) {
     [...new Set(ids.flatMap(next).map((id) => cardOf.get(id)))].filter((card) => card !== ids);
   const [parents, children] = [around(ix.parents), around(ix.children)];
   const levels = generations(
-    { byId: new Map(cards.map((card) => [card, card])), parents, children, partners: () => [] },
+    { byId: new Map(cards.map((card) => [card, card])), parents, children, mates: () => [] },
     new Map(cards.map((ids) => [ids, ids.reduce((sum, id) => sum + years.get(id), 0) / ids.length])),
     cardOf.get(home),
   );

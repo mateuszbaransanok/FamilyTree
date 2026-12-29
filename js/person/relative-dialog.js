@@ -22,6 +22,8 @@ function existingPeople({ ix }, anchor, relation) {
   if (!anchor) return [];
   const { id } = anchor;
   const taken = new Set([id, ...closeRelatives(ix, id)]);
+  if (relation === 'partner')
+    for (const mate of ix.mates(id)) if (!ix.partners(id).includes(mate)) taken.delete(mate);
   return likelyFirst(
     [...ix.byId.values()].filter((p) => !taken.has(p.id)),
     anchor,
@@ -32,7 +34,7 @@ function existingPeople({ ix }, anchor, relation) {
 /** The current partner first. */
 const otherParents = ({ ix }, anchor) =>
   ix
-    .partners(anchor.id)
+    .mates(anchor.id)
     .reverse()
     .map((id) => [id, fullName(ix.byId.get(id))]);
 
@@ -138,7 +140,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
   const children = anchor ? sharedChildren(app, anchor, relation) : [];
   const relatives = anchor ? [anchor.id, ...closeRelatives(app.ix, anchor.id)] : [];
   // The first partner is most likely the other parent. With another partner that has to be ticked.
-  const areTheirs = relation === 'parent' || (anchor && !app.ix.partners(anchor.id).length);
+  const areTheirs = relation === 'parent' || (anchor && !app.ix.mates(anchor.id).length);
   const parentSex = relation === 'child' ? anchor.sex : state.values.sex;
   return html`<h2>${relation ? tr`Add ${RELATIONS[relation].whom}` : title}</h2>
     ${anchor && html`<p class="muted">For: ${fullName(anchor)}</p>`} ${people.length > 0 && modeSwitch}

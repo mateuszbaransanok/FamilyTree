@@ -1,53 +1,73 @@
-// The field for new people in the sharing window. It takes addresses or the name of a file, which stands for everyone with access to it.
-import { fold, matcher } from '../lib/text.js';
+// The top of the sharing window: an address and the access it gets on Enter. While typing, the address filters the list of people.
+import { isEmail } from '../lib/text.js';
 import { tr } from '../i18n/i18n.js';
-import { html } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
-import { connectHints, hintList } from '../ui/suggestions.js';
+import { $, $$, html } from '../ui/dom.js';
+import { toast } from '../ui/feedback.js';
+import { accessRows } from './access-list.js';
+import { emailsIn } from './invites.js';
 
-const MAX_HINTS = 6;
+/** `entries`: [{ file, role }], what is chosen at the start. */
+export const shareField = (entries) =>
+  html`<div data-share-field>
+    <label
+      >E-mail address<input
+        autocomplete="off"
+        autocapitalize="off"
+        inputmode="email"
+        enterkeyhint="send"
+        placeholder="find or add a person"
+    /></label>
+    <section class="access" data-given>
+      <h3>
+        Access to give
+        <help-tip
+          >Type an address and press Enter to share the files this way at once. Someone who can already do
+          more keeps it.</help-tip
+        >
+      </h3>
+      <ul class="list">
+        ${accessRows('', entries)}
+      </ul>
+    </section>
+  </div>`;
 
-export const shareField = html`<div class="hinted" data-share-field>
-  <input
-    id="share-email"
-    name="email"
-    autocomplete="off"
-    autocapitalize="off"
-    inputmode="email"
-    enterkeyhint="enter"
-    placeholder="e-mail address or file name"
-  />${hintList}
-</div>`;
+const chosenIn = (row) => $('input:checked', row)?.value;
 
-/** The file someone typed: its whole name, or a part with a space in it, which no address has, when only one file fits. */
-export function fileNamed(files, typed) {
-  const exact = files.filter(({ name }) => fold(name) === fold(typed));
-  if (exact.length || typed.includes('@') || !/\S\s+\S/.test(typed)) return exact[0];
-  const fitting = files.filter(({ name }) => matcher(typed)(name));
-  return fitting.length === 1 ? fitting[0] : undefined;
+/** Keeps the row of all the files and the rows of single ones in step. */
+function connectRows(root) {
+  const all = $('[data-file=""]', root);
+  const single = $$('[data-file]', root).filter((row) => row !== all);
+  const choose = (row, role) =>
+    $$('input', row).forEach((input) => {
+      input.checked = input.value === role;
+    });
+  if (all)
+    root.onchange = ({ target }) => {
+      if (all.contains(target)) single.forEach((row) => choose(row, target.value));
+      else choose(all, single.every((row) => chosenIn(row) === target.value) ? target.value : null);
+    };
+  return () => new Map(single.map((row) => [row.dataset.file, chosenIn(row)]));
 }
 
-/** `files`: [{ id, name, count }], `contacts`: [{ email, name }]. Files go first. With nothing typed yet, only files. */
-export function shareHints({ files, contacts }, typed) {
-  const fits = matcher(typed);
-  const people = fold(typed) ? contacts.filter(({ email, name }) => fits(`${email} ${name}`)) : [];
-  return [...files.filter(({ name }) => fits(name)), ...people].slice(0, MAX_HINTS);
-}
-
-const hintContent = ({ id, name, count, email }) =>
-  id
-    ? html`${icon('table')}<span>${name}<small>${tr`people with access, to add: ${count}`}</small></span>`
-    : html`<span>${email}${name && html`<small>${name}</small>`}</span>`;
-
-/** `sources`: gives what shareHints needs. `onPick` gets the chosen hint. */
-export function connectShareField(root, { sources, onPick }) {
-  const { input, show } = connectHints(root, {
-    find: (typed) => shareHints(sources(), typed),
-    contentOf: hintContent,
-    onPick: (hint) => {
-      input.value = '';
-      onPick(hint);
-    },
+/** `onType` gets the text, `onShare` the addresses and a map from the id of a file to the chosen role, `openFirst` opens the first person who fits a part of an address and says whether there is one. */
+export function connectShareField(root, { onType, onShare, openFirst }) {
+  const input = $('input', root);
+  const rolesOf = connectRows($('[data-given]', root));
+  const clear = () => {
+    input.value = '';
+    input.blur(); // on a phone the keyboard would cover the list
+  };
+  input.addEventListener('input', () => onType(input.value));
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    const emails = emailsIn(input.value);
+    if (!emails.length) return;
+    // Sending cannot be undone, so an address is never guessed from its part.
+    if (emails.every(isEmail)) {
+      clear();
+      onShare(emails, rolesOf());
+    } else if (openFirst()) clear();
+    else toast(tr`Type the whole e-mail address.`, 'bad');
   });
-  input.addEventListener('click', show);
 }

@@ -74,8 +74,7 @@ export function personForm(
       part.hidden = !values.share;
     });
     const text = inputs.shareMessage;
-    if (target && !values.shareMessage && text !== document.activeElement)
-      text.value = letter(target.files, [values.share || 'writer']);
+    if (target && !values.shareMessage && text !== document.activeElement) text.value = letter();
   };
   const drawInserts = () => {
     const button = $('[data-insert]', el);

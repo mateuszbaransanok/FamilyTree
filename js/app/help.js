@@ -189,19 +189,18 @@ export const helpText = () =>
       </dd>
       <dt>Sharing the tree</dt>
       <dd>
-        Choose “Share” in the menu under your photo or in “Files”, type an address and press Enter. You share
-        all the files you see, unless you choose only some of them. You can add more people, and then send all
-        the invitations with the “Share” button. Instead of an address you can type the name of a file, to add
-        everyone who has access to it, with the same permissions.
+        Choose “Share” in the menu under your photo or in “Files”, choose the access to each file, type an
+        address and press Enter. The files are shared at once, and Google sends the message from the bottom of
+        the window. While you type, the list shows only the matching addresses. Click a person to change what
+        they can do.
       </dd>
       <dd>
         You can also tick “Share the files” under the address when you edit or add someone. They get the files
         they are in once you save.
       </dd>
       <dd>
-        In the same window, click a person to change or remove their access. It also shows the files they can
-        open although they have no card there. Below are the people with an address on their card who have no
-        access yet.
+        A person on the list also shows the files they can open although they have no card there. Below are
+        the people with an address on their card who have no access yet.
       </dd>
       <dt>Many people at once</dt>
       <dd>
