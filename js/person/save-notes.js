@@ -1,6 +1,7 @@
 // Confirming a save: where the change goes, what it replaces and what will still not be visible.
 import { FIELDS, FIELD_NAMES, equal, shownValue, valueOf } from '../data/fields.js';
 import { IDENTITY, isKnown, samePerson } from '../data/match.js';
+import { planTransfer } from '../data/transfer.js';
 import { numberOf } from '../data/tree-format.js';
 import { linkEnds, linkKey } from '../family/links.js';
 import { fullName, nameWithYears } from '../family/names.js';
@@ -11,6 +12,7 @@ import { html } from '../ui/dom.js';
 import { copiesOf, fileNames, warningLine } from './conflicts.js';
 import { saveTargets } from './draft.js';
 import { LABELS, showValue } from './labels.js';
+import { splitRelationId } from './relations.js';
 
 // ---- List of changes ----
 const oldValue = (value) => (value ? html`<span class="old">${shorten(value)}</span>` : html`<i>empty</i>`);
@@ -143,8 +145,21 @@ function identityEffects(app, p, patch, copies, targets, account) {
   };
 }
 
-export function saveNote(app, p, patch, { saveTo, removeFrom }, account) {
+/** Relatives who are in none of the files the person moves to, so no file will have the relation. */
+function relativesLost(data, p, targets, { removeFrom, removedRelations = [] }) {
+  const positions = (list) => list.map((file) => data.files.findIndex(({ id }) => id === file));
+  const added = targets.filter((target) => !target.hasPerson).map((target) => target.index);
+  if (!added.length) return [];
+  const { lost } = planTransfer(data, [p.id], positions([...removeFrom]), added, { keeping: [] });
+  const removed = new Set([...removedRelations].map((key) => splitRelationId(key)[1]));
+  return unique(lost.map(({ pair }) => pair.find((id) => id !== p.id)))
+    .filter((id) => !removed.has(id))
+    .map((id) => data.byId.get(id));
+}
+
+export function saveNote(app, p, patch, draft, account) {
   const { data } = app;
+  const { saveTo, removeFrom } = draft;
   if (data.files.length < 2) return '';
   const next = { ...p, ...patch };
   const targets = chosenTargets(data, p, saveTo);
@@ -154,7 +169,14 @@ export function saveNote(app, p, patch, { saveTo, removeFrom }, account) {
   const replaced = replacedValues(data, p, next, chosenCopies, fields);
   const hidden = hiddenChanges(p, next, patch, copies, targets, fields);
   const { separated, joined } = identityEffects(app, p, patch, copies, targets, account);
+  const lost = relativesLost(data, p, targets, draft);
   return html`${
+    lost.length > 0 &&
+    warningLine(
+      tr`Relations with these people will be lost, because they are not in the new file: ${lost.map(fullName).join(', ')}. To keep them, use “Move people” in “Files”.`,
+    )
+  }
+  ${
     replaced.length > 0 &&
     html`<p><b>It will also replace other data:</b></p>
       <ul class="plain">

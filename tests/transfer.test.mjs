@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { cleanTree } from '../js/data/tree-format.js';
 import { decide, effectsOf, sensibleActions } from '../js/files/transfer-effects.js';
 import { planTransfer } from '../js/data/transfer.js';
+import { saveNote } from '../js/person/save-notes.js';
 import { drive, T } from './helpers/google.js';
+import { save } from './helpers/save.js';
 
 /** Jan and Ewa > Adam > Ola, and Adam's partner without a year of birth. */
 const FAMILY = [
@@ -56,6 +58,31 @@ test('a person without data can be moved to one file, but not copied', async () 
   await s.transfer({ ids: [id(1)], from: [a], to: [b] });
   const d = await load();
   assert.deepEqual([places(d), d.parentChild.length], [{ Bez: '1', Tez: '0' }, 0]);
+});
+
+test('the card moves a person without data too, warns about lost relations, but does not copy them', async () => {
+  const { s, a, b, id, load } = await open(T(['a|Bez|Roku', 'b|Tez|Bez'], 'a>b'));
+  const d = await load();
+  const note = (out, more) =>
+    saveNote(
+      { data: d, access: d.access },
+      d.byId.get(id(1)),
+      {},
+      {
+        saveTo: new Set([b]),
+        removeFrom: new Set(out),
+        ...more,
+      },
+    ).toString();
+  assert.match(note([a]), /will be lost.*Tez Bez/);
+  assert.doesNotMatch(note([]), /will be lost/);
+  assert.doesNotMatch(note([a], { removedRelations: new Set([`child ${id(2)}`]) }), /will be lost/);
+  await assert.rejects(save(s, id(1), { files: [a, b] }), /year of birth/);
+  s.discardEdits();
+  await save(s, id(1), { patch: { bio: 'x' }, files: [b], out: [a] });
+  const after = await load();
+  assert.deepEqual([places(after), after.parentChild.length], [{ Bez: '1', Tez: '0' }, 0]);
+  assert.equal(after.people.find((p) => p.first_name === 'Bez').bio, 'x');
 });
 
 test('someone already in the new file gets the data and address only the old one had', async () => {

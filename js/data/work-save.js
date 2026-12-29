@@ -92,7 +92,9 @@ export function saveCard(work, personId, card, leaving = []) {
   let id = personId;
   if (hasPatch) for (const i of chosen.at) work.patch(i, id, patch);
   for (const i of add) {
-    copyTo(work, [id], i);
+    // Moving, not copying: nobody has to recognise them in the files they are leaving.
+    const isAlone = work.person(id).sources.every((source) => leaving.includes(source));
+    copyTo(work, [id], i, { isAlone });
     id = work.canon(id);
     if (hasPatch) work.patch(i, id, patch);
   }

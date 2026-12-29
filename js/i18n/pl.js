@@ -825,6 +825,8 @@ export const PL = {
   'Missing relations will also be added to: {0}.': 'Brakujące relacje dopiszą się też do: {0}.',
   'You can only view {0}, so the relations missing there cannot be added.':
     'Plik {0} możesz tylko przeglądać, więc brakujących tam relacji nie da się dopisać.',
+  'Relations with these people will be lost, because they are not in the new file: {0}. To keep them, use “Move people” in “Files”.':
+    'Znikną relacje z tymi osobami, bo nie ma ich w nowym pliku: {0}. Aby je zachować, użyj „Przenieś osoby” w „Plikach”.',
   'Only one of them will keep: {0}. To keep them in both, first fill in their year of birth or e-mail address.':
     'Tylko przy jednej z nich zostaną: {0}. Aby były przy obu, najpierw uzupełnij ich rok urodzenia lub adres e-mail.',
   'They will be two separate people, because the current data stays in the {0} {1}.':
