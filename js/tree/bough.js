@@ -25,6 +25,15 @@ export function bough(places, from, to, random, taper = 0.8) {
   return line;
 }
 
+/** The same line with a narrower beginning, up to half of the width `first`, or with a narrower end, up to `last`. Each takes one bend. */
+export function narrowed(line, { first = Infinity, last = Infinity }) {
+  const part = (k) => Math.min(1, k / STEPS);
+  return line.map((point, k) => {
+    const start = mix(Math.min(first, point.half), point.half, part(k));
+    return { ...point, half: mix(Math.min(last, start), start, part(line.length - 1 - k)) };
+  });
+}
+
 /** A curve through the middles between the points, so that there are no corners. */
 function curve(line) {
   const at = ({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`;

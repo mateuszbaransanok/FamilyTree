@@ -12,7 +12,7 @@ export const VIEWS = {
     about: tr`Photos on the branches and roots of a real tree`,
     layout: illustration,
     leastGap: 14,
-    leastRoom: 0.6,
+    leastRoom: 0.57,
   },
   generations: {
     icon: 'treeView',

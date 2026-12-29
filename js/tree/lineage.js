@@ -181,7 +181,7 @@ function linksOf(families, tops) {
       const to = (tie) => [...way, [way.at(-1)[0], y], [endOf(tie), y]];
       const lines = kids.map(({ id, tie }) => {
         const points = cornersOf([...to(tie), [endOf(tie), tops[tie.high.row] + H]]);
-        return { net, people: [...ids, id], look, points, d: roundedPath(points) };
+        return { net, people: [...ids, id], look, points, end: points.at(-1), d: roundedPath(points) };
       });
       const onward = ties.find(({ high }) => high.isLine);
       if (onward) way = to(onward);
@@ -190,7 +190,7 @@ function linksOf(families, tops) {
   });
 }
 
-/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points`, and `ix` has only the people shown. */
+/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. */
 export function lineage(everyone, home, options = {}) {
   const { range = ALL, only = null, stretch = NO_STRETCH, gap = GAP } = options;
   const together = cardsOf(everyone);

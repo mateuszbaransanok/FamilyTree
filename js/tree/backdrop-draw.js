@@ -8,6 +8,8 @@ const SHADE = 0.3;
 const SHADE_FROM = 5;
 const GROOVE_SPACE = 9;
 const BARK_FROM = 20;
+const SHADE_STARTS = 6; // points in which the shade of a branch appears, so that its start is not seen on the one it grows from
+const TWIG_END = 0.3; // thin branches end almost in a point
 
 const shifted = (dot) => ({ x: dot.x + dot.dx, y: dot.y + dot.dy });
 
@@ -18,7 +20,8 @@ function spine({ points }, dots, scale, chain) {
     const [from, to] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]];
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
     const { w } = points[chain[k]];
-    const width = k ? w : Math.min(w, points[chain[1]].w * COLLAR);
+    const isEnd = k === line.length - 1 && w < BARK_FROM;
+    const width = k ? w * (isEnd ? TWIG_END : 1) : Math.min(w, points[chain[1]].w * COLLAR);
     return {
       ...at,
       half: Math.max(MIN_HALF_WIDTH, (width * scale) / 2),
@@ -98,7 +101,9 @@ function drawWood(context, tree, dots, scale) {
     if (line[1].half * 2 < SHADE_FROM) continue;
     // The light comes from the top left.
     const isLitOnLeft = line[1].nx + line[1].ny < 0;
-    strip(context, line, isLitOnLeft ? 0.25 : -1, isLitOnLeft ? 1 : -0.25);
+    const count = Math.min(SHADE_STARTS, line.length - 1);
+    const shaded = line.map((dot, k) => ({ ...dot, half: dot.half * Math.min(1, k / count) }));
+    strip(context, shaded, isLitOnLeft ? 0.25 : -1, isLitOnLeft ? 1 : -0.25);
   }
   context.fill();
   drawBark(context, tree, lines, scale);

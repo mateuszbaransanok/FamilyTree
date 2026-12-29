@@ -387,10 +387,11 @@ body:has(.tree.illustration) .backdrop {
   stroke-width: 7;
 }
 
-/* Marked for the scope: a hint of green on the whole card and a thin edge. Of an open one only the avatar stands out. */
+/* Marked for the scope: the colour of the limbs on the whole card and a light edge. Of an open one only the avatar stands out. */
 .card.marked {
   --card: var(--marked);
-  outline: 2px solid color-mix(in srgb, var(--b) 60%, transparent);
+  --mute: var(--ink); /* the years would be too pale */
+  outline: 2px solid var(--marked-edge);
 }
 
 .far .card.marked {

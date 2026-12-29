@@ -11,13 +11,13 @@ import {
   smooth,
   taperOf,
 } from './backdrop-shape.js';
-import { bough, clamp, mix } from './bough.js';
+import { bough, clamp, mix, narrowed } from './bough.js';
 import { BELOW_CARD, limbsOfFamily } from './illustration-limbs.js';
 import { FORK, placeNodes } from './illustration-places.js';
 import { FACE, GAP, NO_STRETCH } from './layout.js';
 import { lineage } from './lineage.js';
 
-const AROUND = 230; // leaves and roots beyond the outermost people
+const AROUND = 100; // leaves and roots beyond the outermost people
 const EDGE = 30;
 /** The size of twigs and leaves follows the size of the tree, because a larger one is seen from further away. */
 const UNIT = { width: 1700, least: 1.1, most: 4 };
@@ -42,16 +42,18 @@ const FEET = [
 /** One person or couple is on the trunk itself. More of them stand above it, each on a limb. */
 const trunkSize = (isOne, half) =>
   isOne
-    ? { width: clamp(190 + half * 0.07, 220, 380), ground: BELOW_CARD + clamp(half * 0.25, 190, 420) }
-    : { width: clamp(80 + half * 0.1, 120, 700), ground: BELOW_CARD + clamp(half * 0.32, 230, 1500) };
+    ? { width: clamp(190 + half * 0.07, 220, 380), ground: BELOW_CARD + clamp(half * 0.2, 170, 340) }
+    : { width: clamp(80 + half * 0.1, 120, 700), ground: BELOW_CARD + clamp(half * 0.25, 200, 1200) };
 
-/** `isSplit`: branches start beside its top, so it narrows to nothing between them. */
+/** `isSplit`: branches start beside its top, so it narrows to nothing between them. Otherwise it is only a little narrower there, without corners. */
 function trunkLine({ width, ground, top, narrow }, isSplit) {
   return Array.from({ length: TRUNK_POINTS + 1 }, (_, i) => {
     const t = i / TRUNK_POINTS;
     const flare = 1 + 0.7 * (1 - t) ** 3.2;
-    const split = isSplit ? 1 - clamp((t - 0.72) / 0.28, 0, 1) ** 1.6 : 1;
-    const wedge = Math.min(1, 0.2 + i * 0.4); // it ends between the roots
+    const split = isSplit
+      ? 1 - clamp((t - 0.72) / 0.28, 0, 1) ** 1.6
+      : 1 - 0.5 * clamp((t - 0.82) / 0.18, 0, 1) ** 2;
+    const wedge = 0.15 + 0.85 * Math.sin((Math.min(1, i / 5) * Math.PI) / 2); // it ends between the roots, without corners
     return {
       x: Math.sin(t * 3.4) * width * 0.1 * (1 - t),
       y: mix(ground + width * 0.32, top, t),
@@ -74,7 +76,7 @@ const surfaceRoots = ({ width, ground }, { reach, taken, room, deep }, random) =
       { x: side * width * 0.72, y: ground + 8 },
       { x: side * width * 0.22, y: ground - 100 },
     ];
-    return bough([...line, ...start], 2, width * 0.21, random, 1.5);
+    return narrowed(bough([...line, ...start], 2, width * 0.21, random, 1.5), { last: width * 0.05 }); // its end is hidden in the trunk
   });
 
 /** The lines, all in units: `points` and `chains` as in backdrop-shape.js. */
@@ -169,8 +171,8 @@ export function illustration(
     below: 0.62,
   };
   const depth = Math.max(
-    lowest > ground ? lowest + BELOW_CARD - ground : 280,
-    Math.min(rx * 0.35, 1500) * stretch.y,
+    lowest > ground ? lowest + BELOW_CARD - ground : 240,
+    Math.min(rx * 0.27, 1200) * stretch.y,
   );
   const under = {
     rx: Math.max(lowest > ground ? spans.roots.half + AROUND : 0, rx * 0.8),

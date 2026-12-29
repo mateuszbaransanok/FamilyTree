@@ -1,9 +1,12 @@
 // The limbs and roots of the illustrated tree that connect people.
-import { bough, clamp, middleOf, mix, outlineOf } from './bough.js';
+import { bough, clamp, middleOf, mix, narrowed, outlineOf } from './bough.js';
 import { FORK } from './illustration-places.js';
 
 export const BELOW_CARD = 170;
 const LABEL_END = 150; // a branch comes to a person from below, so that it is clear whose it is
+const BEHIND_PHOTO = 26; // half of the width at which a branch ends there, so that nothing sticks out
+const HIDDEN = 0.5; // how much of its width a branch has where it starts inside the trunk
+const TIP = 2; // the same for the end of a root
 const LIMBS_SHARE = 0.17; // how much of the width of a generation its limbs may take
 /** When more people stand above the trunk, a few main limbs hold them, and divide further up. */
 const FEW = 4;
@@ -13,6 +16,9 @@ const endAt = ({ x, y }) => [
   { x, y: y + LABEL_END },
   { x, y },
 ];
+
+/** A line that ends at a person. */
+const toPerson = (line) => narrowed(line, { last: BEHIND_PHOTO });
 
 /** The youngest of each family below the trunk that no line connects with it. */
 function looseBelow({ nodes, lines, nodeOf }) {
@@ -91,6 +97,34 @@ function familyLines(ix, places, { trunk, unit, random, hubs }) {
     return [...intoTrunk(from), ...limbStart(node, places, trunk, hubs, width * 0.2), ...endAt(end)];
   };
 
+  const rootsTo = (id, row) => thickness(count(ix.ancestors(id)) * 2, row);
+  const held = new Map(); // people with their own branch or root: ID → half of its width
+  for (const { people, look } of lines) {
+    const end = placeOf(people.at(-1));
+    if (!look)
+      held.set(end.id, end.row < 0 ? rootsTo(end.id, end.row) : thickness(descendants(end.id), end.row));
+  }
+  /**
+   * What the line from these parents grows out of, still below their names: the branch that holds one of them, or the whole
+   * card. That is why it forks like a real one, also in a picture without cards. Nothing holds the oldest people, so
+   * their root has a tip there.
+   */
+  const stemOf = ([{ x, y, row }], parents) => {
+    const node = parents.map(nodeOf).find((card) => card?.row === row && card.y === y);
+    const low = y + LABEL_END;
+    const known = node.rows.map(({ id }) => id).filter((id) => row && held.has(id));
+    const own = known.filter((id) => parents.includes(id));
+    const [id] = (own.length ? own : known).sort(
+      (a, b) => Math.abs(placeOf(a).x - x) - Math.abs(placeOf(b).x - x) || held.get(b) - held.get(a),
+    );
+    if (id) return { at: { x: placeOf(id).x, y: low }, half: held.get(id) };
+    if (row < 0) return { at: { x, y: low }, half: Infinity, first: TIP };
+    return {
+      at: { x: node.x, y: low },
+      half: thickness(Math.max(...node.rows.map((p) => descendants(p.id))), row),
+    };
+  };
+
   const starting = lines.filter(({ look, ways }) => !look && ways[0].row <= 0);
   const inTrunk = sum(starting.map(({ people }) => descendants(people.at(-1))));
 
@@ -103,34 +137,46 @@ function familyLines(ix, places, { trunk, unit, random, hubs }) {
     }
     const isStep = look === 'step';
     const isRoot = ways[0].row < 0;
+    const startsAtTrunk = isRoot || (isOne && ways[0].row === 0);
+    const stem = isRoot || !startsAtTrunk ? stemOf(ways, people.slice(0, -1)) : null;
     if (isRoot) {
-      const to = isStep || !leadsUp.has(id) ? 5 : thickness(count(ix.ancestors(id)) * 2, end.row);
-      const from = isStep ? 3 : to * 0.72;
+      const to = isStep || !leadsUp.has(id) ? 5 : rootsTo(id, end.row);
+      const from = Math.min(isStep ? 3 : to * 0.72, stem.half);
       const below = ways.filter(({ row }) => row < 0);
       const goal = end.row < 0 ? endAt(end) : throughTrunk(ways[0], end);
       add(
         roots,
-        bough([...below, ...goal], from, end.row < 0 ? to : Math.min(to * 1.5, width * 0.17), random),
+        toPerson(
+          narrowed(
+            bough(
+              [stem.at, ...below, ...goal],
+              from,
+              end.row < 0 ? to : Math.min(to * 1.5, width * 0.17),
+              random,
+            ),
+            stem,
+          ),
+        ),
         people,
       );
       if (end.row <= 0) continue;
     }
     // From the trunk itself, a branch starts as thick as its part of the family.
-    const startsAtTrunk = isRoot || (isOne && ways[0].row === 0);
     const to = isStep ? 4 : thickness(descendants(id), end.row);
-    const from = to * 1.5;
+    const from = startsAtTrunk ? to * 1.5 : clamp(stem.half, to, to * 1.5);
     const share = startsAtTrunk ? descendants(id) / inTrunk : 0;
     const side = sideOf(end.x, spans.crown) * 0.34 * (1 - share);
-    const start = startsAtTrunk ? { x: side, y: isOne ? 20 : trunk.top } : ways[0];
+    const start = startsAtTrunk ? [{ x: side, y: isOne ? 20 : trunk.top }] : [stem.at, ways[0]];
     const neck = startsAtTrunk && isOne ? [{ x: side * 1.3, y: FORK + 20 }] : [];
     const above = ways.slice(1).filter(({ row }) => row > 0);
     const half =
       startsAtTrunk && !isStep ? Math.max(from, width * (isOne ? 0.46 : 0.38) * Math.sqrt(share)) : from;
     const taper = startsAtTrunk ? 1.5 : 0.8;
-    add(branches, bough([start, ...neck, ...above, ...endAt(end)], half, to, random, taper), people);
+    const line = toPerson(bough([...start, ...neck, ...above, ...endAt(end)], half, to, random, taper));
+    add(branches, startsAtTrunk ? narrowed(line, { first: half * HIDDEN }) : line, people);
   }
   for (const node of looseBelow(places))
-    roots.push(bough([{ x: node.x, y: node.y }, ...intoTrunk(node)], 9, 18, random));
+    roots.push(narrowed(bough([...endAt(node), ...intoTrunk(node)], 9, 18, random), { first: TIP }));
   return { branches, roots, links, descendants, thickness };
 }
 

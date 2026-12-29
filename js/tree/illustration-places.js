@@ -12,7 +12,7 @@ const APART = 40; // from one row to the next one, at least, with what they sway
 const FILLED = { crown: 0.62, roots: 0.5 };
 const LEAST_CROWN = 760; // half of the width
 const CROWN_WIDTH = 0.85; // for its height
-const AROUND = 230; // leaves and roots beyond the outermost people
+const AROUND = 100; // leaves and roots beyond the outermost people
 const EMPTY = { crown: 200, roots: 90 }; // the widest place without anyone in any generation
 const SWAY = 13;
 const UNDER_GROUND = [270, 520]; // from the ground to the first photos among the roots, more in a wide tree
@@ -22,7 +22,7 @@ const NEARLY_ALL = 0.8;
 /** With nobody high in the crown, it is this high for half of its width, up to a limit, so that people are never lost below it. */
 const CROWN_HEIGHT = 0.9;
 const LOW_CROWN = 1500;
-const OVER_PEOPLE = 322; // leaves above the highest photo
+const OVER_PEOPLE = 240; // leaves above the highest photo
 export const FORK = -150; // where the trunk divides above its people, and the crown begins
 const CARD_MIDDLE = 50; // below the photo
 

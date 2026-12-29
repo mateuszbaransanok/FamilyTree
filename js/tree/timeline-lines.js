@@ -185,7 +185,8 @@ export function drawLines(nodes, couples, families) {
     if (way) dots.push({ net, d: `M${knot.join(' ')}h0.01`, people: ids, look: 'knot' });
     return kids.map(({ id }, n) => {
       routes.keep(lines[n], number);
-      return { net, people: [...ids, id], look: isStep ? 'step' : '', d: roundedPath(lines[n]) };
+      const look = isStep ? 'step' : '';
+      return { net, people: [...ids, id], look, end: lines[n].at(-1), d: roundedPath(lines[n]) };
     });
   });
 
