@@ -62,7 +62,7 @@ The site is made of ES modules and starts in `js/main.js`. Locally it runs witho
 | `js/person/` | people: the card, search, editing, relationships, linking and conflicting data |
 | `js/files/` | dialogs: files, new file, moving and copying people, sharing |
 | `js/stats/` | family statistics: counting, comparing groups and charts |
-| `js/picture/` | the picture of the tree to save or print |
+| `js/picture/` | the picture of the tree to save or send |
 | `js/map/` | map, setting the coordinates of a place and looking up addresses |
 | `js/ui/` | shared parts: dialogs, fields, icons, avatar, photo cropping |
 | `js/family/` | people and relationships: dates, surnames, kinship |

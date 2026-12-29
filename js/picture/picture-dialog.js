@@ -1,4 +1,4 @@
-// The picture of the family, to save, send or print: whom it shows, in which view, whose relatives they are and in what format.
+// The picture of the family, to save or send: whom it shows, in which view, whose relatives they are and in what format.
 import { captionsFor } from '../family/kin.js';
 import { tr } from '../i18n/i18n.js';
 import {
@@ -16,16 +16,16 @@ import { dialog } from '../ui/dialog.js';
 import { $, html, onButtons, put, redraw } from '../ui/dom.js';
 import { busy, showFailure, showMessage, toast } from '../ui/feedback.js';
 import { selectOptions } from '../ui/form.js';
-import { PHOTO_SIDE, toJpeg } from '../ui/images.js';
+import { toJpeg } from '../ui/images.js';
 import { SIZES } from '../tree/look.js';
 import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, hasBackground } from './card-styles.js';
 import { followZooming, zoomButtons } from './zooming.js';
 import { chartRatioOf, drawPicture } from './draw-picture.js';
-import { CHART, FORMATS, TURNS, hasTurn, ratioOf, turnOf } from './formats.js';
+import { CHART, FORMATS, QUALITIES, TURNS, USUAL_QUALITY, hasTurn, ratioOf, turnOf } from './formats.js';
 
 const JPEG_QUALITY = 0.92;
 
-function save({ url, file }) {
+function download({ url, file }) {
   const link = document.createElement('a');
   link.href = url;
   link.download = file.name;
@@ -33,31 +33,38 @@ function save({ url, file }) {
 }
 
 /** Closing the menu of the device without choosing anything is not an error. */
-const send = ({ file }) =>
+const share = ({ file }) =>
   navigator.share({ files: [file] }).catch((error) => {
     // The browser opens the menu only soon after a click, and a large picture takes longer. The second time it is ready.
-    if (error.name === 'NotAllowedError') toast(tr`The picture is ready. Press “Send” again.`, 'note');
+    if (error.name === 'NotAllowedError') toast(tr`The picture is ready. Press “Save” again.`, 'note');
     else if (error.name !== 'AbortError') throw error;
   });
 
-const canSend = () =>
+/** The menu of a phone saves the picture among the photos, which a page cannot do, and also sends it. A computer saves the file at once. */
+const hasMenu = () =>
+  matchMedia('(pointer: coarse)').matches &&
   !!navigator.canShare?.({ files: [new File([''], 'picture.jpg', { type: 'image/jpeg' })] });
+
+const save = (picture) => (hasMenu() ? share(picture) : download(picture));
 
 async function makePicture(content, options) {
   const { canvas, photoSide } = await drawPicture(content, options);
-  const isWide = canvas.width > canvas.height;
   const canvasRatio = canvas.width / canvas.height;
   const blob = await toJpeg(canvas, JPEG_QUALITY);
   canvas.width = canvas.height = 0; // phones have little memory for pictures
   if (!blob) throw new Error(tr`The picture could not be made. Choose fewer people and try again.`);
   const file = new File([blob], `${tr`family-tree`}.jpg`, { type: blob.type });
-  return { isWide, ratio: canvasRatio, photoSide, file, url: URL.createObjectURL(blob) };
+  return { ratio: canvasRatio, photoSide, file, url: URL.createObjectURL(blob) };
 }
 
 const forget = (picture) => picture && setTimeout(() => URL.revokeObjectURL(picture.url), 60_000); // saving may still be reading it
 
-/** Lets the page show that it is working before the drawing stops it for a while. */
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+/** Lets the page show that it is working before the drawing stops it for a while. A page in the background has no frames, so it does not wait long. */
+const nextFrame = () =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve));
+    setTimeout(resolve, 200);
+  });
 
 // ---- Options ----
 const formatField = ({ format, turn }) =>
@@ -90,6 +97,19 @@ const formatField = ({ format, turn }) =>
         </div>`
       }
     </div>`;
+
+const qualityField = (quality) =>
+  html`<div class="quality" title="How large the photos of people are in the picture">
+    <span>Quality</span>
+    <drop-list aria-label="Quality">
+      ${Object.entries(QUALITIES).map(
+        ([key, { name, photoSide }]) =>
+          html`<option value="${key}" data-note="${photoSide} px" ${key === quality && html`selected`}>
+            ${name}
+          </option>`,
+      )}
+    </drop-list>
+  </div>`;
 
 /** The background of the cards. */
 const CARD_FIELDS = {
@@ -132,6 +152,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     format: CHART,
     turn: null,
     size: 1,
+    quality: USUAL_QUALITY,
     ...USUAL_CARDS,
     kin: tree.selected,
     ...state,
@@ -139,6 +160,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
   const choice = startingChoice(ix, filter, start);
   if (!ix.byId.has(choice.kin)) choice.kin = null;
   if (!FORMATS[choice.format]) choice.format = CHART; // the window may remember one that is no longer there
+  if (!QUALITIES[choice.quality]) choice.quality = USUAL_QUALITY;
   const el = dialog(
     html`<h2>Picture</h2>
       ${narrowingFields(
@@ -157,23 +179,19 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
         ${zoomButtons()}
       </div>
       <div class="actions">
-        <button type="button" class="btn" data-print>Print</button>
-        ${canSend() && html`<button type="button" class="btn" data-send>Send</button>`}
+        ${qualityField(choice.quality)}
         <button type="button" class="btn primary" data-save>Save</button>
       </div>`,
     {
       className: 'page',
       name: 'picture',
       stateOf: () => {
-        const { view, format, turn: chosenTurn, size, fill, effect, extent, kin: person } = choice;
-        return { view, format, turn: chosenTurn, size, fill, effect, extent, kin: person };
+        const { view, format, turn: chosenTurn, size, quality, fill, effect, extent, kin: person } = choice;
+        return { view, format, turn: chosenTurn, size, quality, fill, effect, extent, kin: person };
       },
     },
   );
   const [preview, actions] = [$('.picture', el), $('.actions', el)];
-  const sheet = new Image(); // printed instead of the page, see css/print.css
-  sheet.alt = '';
-  document.body.append(sheet);
   let picture = null;
   const hasCaptions = () => choice.view !== 'timeline';
   const layoutWith = (stretch, isSketch) =>
@@ -186,28 +204,31 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     const isSameShape = picture && Math.abs(picture.ratio / next.ratio - 1) < 0.02;
     forget(picture);
     picture = next;
-    sheet.src = next.url;
-    await sheet.decode(); // so that the preview is never empty for a moment
+    const image = new Image();
+    image.src = next.url;
+    await image.decode(); // so that the preview is never empty for a moment
     await crossfade(() => {
       $('img', preview).src = next.url;
       preview.ariaBusy = false;
       if (!isSameShape) showWhole();
       return $('img', preview).decode();
     });
-    sheet.className = `print-sheet ${next.isWide ? 'across' : 'upright'}`;
   };
 
   // ---- Drawing: one picture at a time, and only the last of those asked for ----
   let round = 0;
   let last = Promise.resolve();
-  let best = null;
+  let made = null; // the picture to save, when the preview is too small for that
+  const wantedSide = () => QUALITIES[choice.quality].photoSide;
+  /** The preview shows a low quality as it is, but not a high one, because that takes much time and memory. */
+  const previewSide = () => Math.min(wantedSide(), QUALITIES[USUAL_QUALITY].photoSide);
   const contentNow = () => {
     const selected = hasCaptions() ? choice.kin : null;
     return { ix, selected, captions: captionsFor(ix, selected), layoutWith, cards: choice };
   };
   const draw = () => {
     round += 1;
-    forgetBest();
+    forgetMade();
     const mine = round;
     const isCurrent = () => el.isConnected && mine === round;
     preview.ariaBusy = true;
@@ -215,8 +236,8 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     last = last.then(async () => {
       if (!isCurrent()) return;
       try {
-        const options = { ratio: ratioOf(choice.format, turn), quality: 'preview' };
-        const next = await makePicture(contentNow(), options);
+        const size = { ratio: ratioOf(choice.format, turn), photoSide: previewSide(), use: 'preview' };
+        const next = await makePicture(contentNow(), size);
         if (isCurrent()) await show(next);
         else forget(next);
       } catch (error) {
@@ -228,42 +249,49 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     });
   };
 
-  // ---- The best quality: only for saving, sending and printing, because it takes much time and memory ----
-  const makeBest = async () => {
-    const done = showMessage(tr`Preparing the picture in the best quality…`, 'working');
+  // ---- The picture to save: the preview, or one drawn for this, when the photos should be larger ----
+  const makeLarger = async (photoSide) => {
+    const done = showMessage(tr`Preparing the picture…`, 'working');
     try {
       await nextFrame();
-      const options = { ratio: ratioOf(choice.format, turn), quality: 'best' };
-      const made = await makePicture(contentNow(), options);
-      if (made.photoSide < PHOTO_SIDE)
+      const size = { ratio: ratioOf(choice.format, turn), photoSide, use: 'saved' };
+      const larger = await makePicture(contentNow(), size);
+      if (larger.photoSide < photoSide)
         toast(
-          tr`The picture is too large for this device, so the photos on it are ${made.photoSide} px wide instead of ${PHOTO_SIDE}. With fewer people they will be sharper.`,
+          tr`The picture is too large for this device, so the photos on it are ${larger.photoSide} px wide instead of ${photoSide}. With fewer people they will be sharper.`,
           'note',
         );
-      return made;
+      return larger;
     } finally {
       done();
     }
   };
-  /** Kept until something changes, so that saving and printing the same picture draws it once. */
-  const bestPicture = () => {
-    if (!best) {
-      const making = makeBest();
-      best = making;
+  /** Kept until something changes, so that saving the same picture again does not draw it again. */
+  const pictureToSave = () => {
+    if (picture.photoSide === wantedSide()) return picture;
+    if (!made) {
+      const making = makeLarger(wantedSide());
+      made = making;
       // The next preview waits, because two pictures at once could be too much.
       last = making.then(
         () => {},
         () => {
-          if (best === making) best = null;
+          if (made === making) made = null;
         },
       );
     }
-    return best;
+    return made;
   };
-  const forgetBest = () => {
-    best?.then(forget, () => {}); // the button that asked for it shows the error
-    best = null;
+  const forgetMade = () => {
+    made?.then(forget, () => {}); // the button that asked for it shows the error
+    made = null;
   };
+  $('.quality', actions).addEventListener('change', ({ target }) => {
+    const before = previewSide();
+    choice.quality = target.value;
+    if (previewSide() === before) forgetMade();
+    else draw();
+  });
 
   // ---- Whose relatives they are ----
   const kin = $('.kin', el);
@@ -334,21 +362,11 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
   });
 
   onButtons(actions, {
-    print: (_, button) =>
-      busy(button, async () => {
-        const { url } = await bestPicture();
-        if (!el.isConnected) return;
-        sheet.src = url;
-        await sheet.decode();
-        print();
-      }),
-    send: (_, button) => busy(button, async () => send(await bestPicture())),
-    save: (_, button) => busy(button, async () => save(await bestPicture())),
+    save: (_, button) => busy(button, async () => save(await pictureToSave())),
   });
   el.addEventListener('close', () => {
     closed.abort();
-    sheet.remove();
     forget(picture);
-    forgetBest();
+    forgetMade();
   });
 }

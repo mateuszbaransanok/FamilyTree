@@ -1,4 +1,4 @@
-/* The window with the picture of the family, and printing it: js/picture/picture-dialog.js adds the sheet to the page. */
+/* The window with the picture of the family. */
 .picture {
   position: relative;
   flex: 1 0 280px;
@@ -79,44 +79,35 @@
   padding-inline: var(--space-1);
 }
 
-.print-sheet {
-  display: none;
+/* About the file, so it stands by the buttons that make it. */
+.quality {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: auto;
 }
 
-@page across {
-  size: landscape;
-  margin: 8mm;
+.quality > span {
+  color: var(--mute);
+  font-weight: 600;
+  font-size: var(--text-s);
 }
 
-@page upright {
-  size: portrait;
-  margin: 8mm;
+.quality drop-list {
+  width: 180px;
+  margin: 0;
 }
 
-@media print {
-  html:has(.print-sheet),
-  body:has(> .print-sheet) {
-    height: auto;
-    overflow: visible;
-    background: #fff;
+/* On a phone the list takes the rest of the row. */
+@media (max-width: 559px) {
+  .quality {
+    flex: 1;
+    min-width: 0;
   }
 
-  body:has(> .print-sheet) > :not(.print-sheet) {
-    display: none !important;
-  }
-
-  .print-sheet {
-    display: block;
-    max-width: 100%;
-    max-height: 96vh;
-    margin: 0 auto;
-  }
-
-  .print-sheet.across {
-    page: across;
-  }
-
-  .print-sheet.upright {
-    page: upright;
+  .quality drop-list {
+    flex: 1;
+    width: auto;
+    min-width: 0;
   }
 }

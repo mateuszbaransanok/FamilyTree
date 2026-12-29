@@ -1,5 +1,6 @@
 // The proportions a picture may have. Its size does not matter, because the printer fits it to the paper that is in it.
 import { tr } from '../i18n/i18n.js';
+import { PHOTO_SIDE } from '../ui/images.js';
 
 /** The proportions of the chart itself. */
 export const CHART = 'chart';
@@ -7,6 +8,16 @@ export const TURNS = {
   across: { name: tr`Landscape`, about: tr`Wider than high` },
   upright: { name: tr`Portrait`, about: tr`Higher than wide` },
 };
+
+/** `photoSide`: how large the photos of people are, in pixels. The highest one shows them in their own size. */
+export const QUALITIES = {
+  lowest: { name: tr`Very low`, photoSide: 32 },
+  low: { name: tr`Low`, photoSide: 64 },
+  medium: { name: tr`Medium`, photoSide: 128 },
+  high: { name: tr`High`, photoSide: 192 },
+  highest: { name: tr`Very high`, photoSide: PHOTO_SIDE },
+};
+export const USUAL_QUALITY = 'medium';
 
 /** `ratio`: the longer side to the shorter one, `note`: what has such proportions, `turn`: how it usually stands, if there is one way. */
 export const FORMATS = {

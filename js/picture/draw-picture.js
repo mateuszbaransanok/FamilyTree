@@ -202,11 +202,11 @@ export const chartRatioOf = (layout) => ratioOf(edgesOf(layout));
 
 /**
  * `layoutWith(stretch, isSketch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
- * `cards`: the background, see card-styles.js. `ratio`: width to height, when the picture has to have a given shape. `quality`: one of QUALITIES. Returns { canvas, photoSide }.
+ * `cards`: the background, see card-styles.js. `ratio`: width to height, when the picture has to have a given shape. `photoSide` and `use`: see canvasFor. Returns { canvas, photoSide }.
  */
 export async function drawPicture(
   { ix, layoutWith, selected, captions, cards = USUAL_CARDS },
-  { ratio, quality },
+  { ratio, ...size },
 ) {
   const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio, MOST_ROOM.picture) : layoutWith();
   const { nodes, links, years, wood } = layout;
@@ -217,7 +217,7 @@ export async function drawPicture(
     FONTS,
   );
   const edges = ratio ? padded(edgesOf(layout), ratio) : edgesOf(layout);
-  const { canvas, context, photoSide } = canvasFor(edges, quality);
+  const { canvas, context, photoSide } = canvasFor(edges, size);
   const colors = { ...lightColors(), bg: '#ffffff' }; // no background, to save ink
   if (wood) drawWood(context, layout, colors.b, edges);
   if (isTimeline) drawAxis(context, colors, years, edges);

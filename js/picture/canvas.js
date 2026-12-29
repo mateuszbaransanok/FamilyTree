@@ -3,7 +3,7 @@ import { fullName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { initials } from '../ui/avatar.js';
 import { iconPath } from '../ui/icons.js';
-import { PHOTO_SIDE, photoUrl, whiteCanvas } from '../ui/images.js';
+import { photoUrl, whiteCanvas } from '../ui/images.js';
 import { linesOfText } from './text-lines.js';
 
 export const HEAD = "'Bricolage Grotesque', system-ui, sans-serif";
@@ -13,21 +13,19 @@ export const BODY = 'Figtree, system-ui, sans-serif';
 export const RADIUS = 34;
 
 const MAX_SIDE = 16000;
-/**
- * `sharpness`: how many pixels a point of the tree takes at most, in the best quality as many as show the photos in their own size.
- * `areas`: the largest pictures in pixels, the next one for a device that refuses the one before.
- */
-export const QUALITIES = {
-  preview: { sharpness: 2, areas: { phone: [16e6], computer: [60e6] } },
-  best: {
-    sharpness: PHOTO_SIDE / (2 * RADIUS),
-    areas: { phone: [64e6, 16e6], computer: [256e6, 60e6] },
-  },
+/** The largest pictures in pixels, the next one for a device that refuses the one before. The preview is drawn often, so it is smaller. */
+export const AREAS = {
+  preview: { phone: [16e6], computer: [60e6] },
+  saved: { phone: [64e6, 16e6], computer: [256e6, 60e6] },
 };
 
-/** How many pixels a point of the tree takes. */
-export function scaleFor(width, height, { sharpness, maxArea }) {
-  return Math.min(sharpness, MAX_SIDE / Math.max(width, height), Math.sqrt(maxArea / (width * height)));
+/** How many pixels a point of the tree takes. `photoSide`: how large the photos of people should be, in pixels. */
+export function scaleFor(width, height, { photoSide, maxArea }) {
+  return Math.min(
+    photoSide / (2 * RADIUS),
+    MAX_SIDE / Math.max(width, height),
+    Math.sqrt(maxArea / (width * height)),
+  );
 }
 
 /** A canvas too large for the device stays empty, without any error. */
@@ -39,13 +37,12 @@ function isDrawn(context) {
   }
 }
 
-/** `edges`: { x0, x1, y0, y1 }, the part of the plane to draw. `photoSide`: how large the photos of people are on it, in pixels. */
-export function canvasFor({ x0, x1, y0, y1 }, quality) {
+/** `edges`: { x0, x1, y0, y1 }, the part of the plane to draw. `use`: one of AREAS. The returned `photoSide` is smaller than the wanted one, when the picture would be too large. */
+export function canvasFor({ x0, x1, y0, y1 }, { photoSide, use }) {
   const [width, height] = [x1 - x0, y1 - y0];
-  const { sharpness, areas } = QUALITIES[quality];
   const isPhone = matchMedia('(pointer: coarse)').matches;
-  for (const maxArea of isPhone ? areas.phone : areas.computer) {
-    const scale = scaleFor(width, height, { sharpness, maxArea });
+  for (const maxArea of AREAS[use][isPhone ? 'phone' : 'computer']) {
+    const scale = scaleFor(width, height, { photoSide, maxArea });
     const { canvas, context } = whiteCanvas(Math.floor(width * scale), Math.floor(height * scale));
     if (isDrawn(context)) {
       context.scale(scale, scale);

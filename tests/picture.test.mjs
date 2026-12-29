@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { QUALITIES, RADIUS, scaleFor } from '../js/picture/canvas.js';
+import { AREAS, RADIUS, scaleFor } from '../js/picture/canvas.js';
 import { EFFECTS, EXTENTS, FILLS, USUAL_CARDS, cardStyle } from '../js/picture/card-styles.js';
-import { ratioOf as ratioOfFormat, turnOf } from '../js/picture/formats.js';
+import { QUALITIES, ratioOf as ratioOfFormat, turnOf } from '../js/picture/formats.js';
 import { padded } from '../js/picture/page-shape.js';
 import { WHOLE, movedBy, zoomedBy } from '../js/picture/zooming.js';
 import { linesOfText } from '../js/picture/text-lines.js';
@@ -26,20 +26,22 @@ test('names on the picture break after a space or a hyphen, and long words anywh
 });
 
 test('a large tree makes a picture the device can still draw', () => {
-  assert.equal(scaleFor(500, 500, { sharpness: 2, maxArea: 16e6 }), 2);
+  assert.equal(scaleFor(500, 500, { photoSide: 4 * RADIUS, maxArea: 16e6 }), 2);
   for (const [w, h] of [
     [30000, 1500],
     [9000, 6000],
   ]) {
-    const scale = scaleFor(w, h, { sharpness: 2, maxArea: 16e6 });
+    const scale = scaleFor(w, h, { photoSide: 4 * RADIUS, maxArea: 16e6 });
     assert.ok(w * h * scale ** 2 <= 16e6 + 1 && Math.max(w, h) * scale <= 16000);
   }
 });
 
-test('in the best quality photos keep their own size', () => {
-  const [maxArea] = QUALITIES.best.areas.computer;
-  const scale = scaleFor(3000, 2000, { sharpness: QUALITIES.best.sharpness, maxArea });
-  assert.ok(Math.abs(2 * RADIUS * scale - 256) < 1e-9);
+test('photos are as large as the quality says, up to their own size', () => {
+  const [maxArea] = AREAS.saved.computer;
+  const sides = Object.values(QUALITIES).map(
+    ({ photoSide }) => 2 * RADIUS * scaleFor(3000, 2000, { photoSide, maxArea }),
+  );
+  assert.deepEqual(sides.map(Math.round), [32, 64, 128, 192, 256]);
 });
 
 test('in every view the family fills the chosen format, and nobody covers anyone', () => {

@@ -38,7 +38,7 @@
 }
 
 /* As quiet as the search next to them, and as high. */
-.choice drop-list {
+:is(.choice, .quality) drop-list {
   display: flex;
   height: var(--control);
   margin: 0;

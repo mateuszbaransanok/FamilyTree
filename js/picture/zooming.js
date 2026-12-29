@@ -1,4 +1,4 @@
-// Looking closer at the picture before it is saved or printed: with the wheel, two fingers, a double click, the keyboard or the buttons.
+// Looking closer at the picture before it is saved: with the wheel, two fingers, a double click, the keyboard or the buttons.
 import { clamp } from '../tree/bough.js';
 import { followGestures } from '../tree/gestures.js';
 import { $, html, onButtons } from '../ui/dom.js';

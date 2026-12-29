@@ -201,17 +201,24 @@ export const PL = {
   'Everyone by year of birth': 'Wszyscy według roku urodzenia',
   'Photos on the branches and roots of a real tree': 'Zdjęcia na gałęziach i korzeniach prawdziwego drzewa',
   Everyone: 'Wszyscy',
-  '“Picture” at the top makes a picture of the family. You choose the people, the view, and the person whose relatives the captions name. You can save it, print it or send it.':
-    '„Obrazek” na górze tworzy obrazek rodziny. Wybierasz osoby, widok i osobę, z którą pokrewieństwo pokazują podpisy. Możesz go zapisać, wydrukować albo wysłać.',
+  '“Picture” at the top makes a picture of the family. You choose the people, the view, and the person whose relatives the captions name. On a phone “Save” opens a menu, from which it can go to your photos or to someone.':
+    '„Obrazek” na górze tworzy obrazek rodziny. Wybierasz osoby, widok i osobę, z którą pokrewieństwo pokazują podpisy. Na telefonie „Zapisz” otwiera menu, z którego obrazek można dodać do zdjęć albo wysłać.',
   'Choose the proportions, for example 7:5 for an A4 sheet, and turn the picture to landscape or portrait. The cards move apart to fill it, so also a very wide family looks good in print.':
     'Wybierz proporcje, na przykład 7:5 dla kartki A4, i ustaw obrazek poziomo lub pionowo. Karty rozsuną się tak, żeby go wypełnić, więc nawet bardzo szeroka rodzina dobrze wygląda w druku.',
-  'Picture to save or print': 'Obrazek do zapisania albo wydruku',
-  'Preparing the picture in the best quality…': 'Przygotowuję obrazek w najlepszej jakości…',
+  'Picture to save or send': 'Obrazek do zapisania albo wysłania',
+  'Preparing the picture…': 'Przygotowuję obrazek…',
   'The picture is too large for this device, so the photos on it are {0} px wide instead of {1}. With fewer people they will be sharper.':
     'Obrazek jest za duży dla tego urządzenia, więc zdjęcia mają na nim {0} px szerokości zamiast {1}. Przy mniejszej liczbie osób będą ostrzejsze.',
-  'The picture is ready. Press “Send” again.': 'Obrazek jest gotowy. Naciśnij „Wyślij” jeszcze raz.',
-  Print: 'Drukuj',
-  Send: 'Wyślij',
+  'The picture is ready. Press “Save” again.': 'Obrazek jest gotowy. Naciśnij „Zapisz” jeszcze raz.',
+  Quality: 'Jakość',
+  'How large the photos of people are in the picture': 'Jak duże są zdjęcia osób na obrazku',
+  'Very low': 'Bardzo niska',
+  Low: 'Niska',
+  Medium: 'Średnia',
+  High: 'Wysoka',
+  'Very high': 'Bardzo wysoka',
+  'The quality says how large the photos of people are, from 32 to 256 pixels. Medium is enough for most uses. The highest one is for large prints, but the file is larger and takes a while.':
+    'Jakość mówi, jak duże są zdjęcia osób: od 32 do 256 pikseli. Średnia zwykle wystarcza. Najwyższa jest do dużych wydruków, ale plik jest większy i powstaje chwilę dłużej.',
   'family-tree': 'drzewo-rodziny',
   Picture: 'Obrazek',
   'Picture of the family': 'Obrazek rodziny',

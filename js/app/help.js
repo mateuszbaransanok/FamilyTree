@@ -146,10 +146,11 @@ export const helpText = () =>
         or only for chosen people. You can also compare women and men, generations or families.
       </dd>
       <dd>Click a bar to see who is behind it, and double-click a person to find them in the tree.</dd>
-      <dt>Picture to save or print</dt>
+      <dt>Picture to save or send</dt>
       <dd>
         “Picture” at the top makes a picture of the family. You choose the people, the view, and the person
-        whose relatives the captions name. You can save it, print it or send it.
+        whose relatives the captions name. On a phone “Save” opens a menu, from which it can go to your photos
+        or to someone.
       </dd>
       <dd>
         Choose the proportions, for example 7:5 for an A4 sheet, and turn the picture to landscape or
@@ -163,6 +164,10 @@ export const helpText = () =>
         With the slider you make the cards smaller or larger against the tree and the room between them. Zoom
         in on the preview, with the wheel, two fingers or the buttons, to check the details. That does not
         change the picture.
+      </dd>
+      <dd>
+        The quality says how large the photos of people are, from 32 to 256 pixels. Medium is enough for most
+        uses. The highest one is for large prints, but the file is larger and takes a while.
       </dd>
     </dl>
     <h3>Files and sharing</h3>
