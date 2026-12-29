@@ -6,6 +6,8 @@ import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { connectGenerations, drawGenerationsButton, generationsMenu } from './generations-menu.js';
 
+const MARGIN = 8; // around a menu, as in its --width
+
 const option =
   (name, current) =>
   ([key, choice]) =>
@@ -55,11 +57,13 @@ export function drawBarButtons(tree) {
   $('b', marked).textContent = group.length;
 }
 
-/** Puts the menu above the bar with its button, at one `side` of it. */
+/** Puts the menu above the bar with its button, at one `side` of it, but never beyond the screen: on a phone the bar can be shorter than the menu. */
 function placeMenu(menu, side) {
   const { left, right, top } = $(`[popovertarget="${menu.id}"]`).closest('.toolbar').getBoundingClientRect();
-  menu.style[side] = `${side === 'left' ? left : document.documentElement.clientWidth - right}px`;
-  menu.style.bottom = `${innerHeight - top + 8}px`;
+  const inset = side === 'left' ? left : document.documentElement.clientWidth - right;
+  menu.style[side] = `min(${inset}px, 100vw - var(--width) - ${MARGIN}px)`;
+  menu.style.bottom = `${innerHeight - top + MARGIN}px`;
+  menu.style.maxHeight = `${top - 2 * MARGIN}px`;
 }
 
 /** `side`: see placeMenu(). */
