@@ -1,12 +1,12 @@
 // The limbs and roots of the illustrated tree that connect people.
 import { bough, clamp, middleOf, mix, narrowed, outlineOf } from './bough.js';
-import { FORK } from './illustration-places.js';
+import { BELOW_CARD, limbStarts, sideBySide } from './illustration-trunk.js';
 
-export const BELOW_CARD = 170;
 const LABEL_END = 150; // a branch comes to a person from below, so that it is clear whose it is
 const BEHIND_PHOTO = 26; // half of the width at which a branch ends there, so that nothing sticks out
 const HIDDEN = 0.5; // how much of its width a branch has where it starts inside the trunk
 const TIP = 2; // the same for the end of a root
+const AT_FORK = 0.85; // how much of its width a main limb has where it divides
 const LIMBS_SHARE = 0.17; // how much of the width of a generation its limbs may take
 /** When more people stand above the trunk, a few main limbs hold them, and divide further up. */
 const FEW = 4;
@@ -48,10 +48,8 @@ function looseBelow({ nodes, lines, nodeOf }) {
 }
 
 /** The lines from parents to children, as `branches` above the trunk and `roots` below it, and the `links` with their people. */
-function familyLines(ix, places, { trunk, unit, random, hubs }) {
+function familyLines(ix, places, { trunk, unit, random, starts, count, descendants }) {
   const { lines, nodes, placeOf, nodeOf, isOne, ground, spans } = places;
-  const count = (ids) => 1 + [...ids].filter(nodeOf).length;
-  const descendants = (id) => count(ix.descendants(id));
   const full = (weight) => Math.min(40, 7 + 4 * Math.sqrt(weight)) * clamp(unit / 1.4, 1, 1.4);
   /** In a crowded generation the limbs are thinner, so that they do not merge into one. */
   const roomIn = new Map();
@@ -94,7 +92,7 @@ function familyLines(ix, places, { trunk, unit, random, hubs }) {
       ];
     }
     const node = nodeOf(end.id);
-    return [...intoTrunk(from), ...limbStart(node, places, trunk, hubs, width * 0.2), ...endAt(end)];
+    return [...intoTrunk(from), ...waysTo(node, starts), ...endAt(end)];
   };
 
   const rootsTo = (id, row) => thickness(count(ix.ancestors(id)) * 2, row);
@@ -124,9 +122,6 @@ function familyLines(ix, places, { trunk, unit, random, hubs }) {
       half: thickness(Math.max(...node.rows.map((p) => descendants(p.id))), row),
     };
   };
-
-  const starting = lines.filter(({ look, ways }) => !look && ways[0].row <= 0);
-  const inTrunk = sum(starting.map(({ people }) => descendants(people.at(-1))));
 
   for (const { people, look, ways } of lines) {
     const id = people.at(-1);
@@ -164,24 +159,21 @@ function familyLines(ix, places, { trunk, unit, random, hubs }) {
     // From the trunk itself, a branch starts as thick as its part of the family.
     const to = isStep ? 4 : thickness(descendants(id), end.row);
     const from = startsAtTrunk ? to * 1.5 : clamp(stem.half, to, to * 1.5);
-    const share = startsAtTrunk ? descendants(id) / inTrunk : 0;
-    const side = sideOf(end.x, spans.crown) * 0.34 * (1 - share);
-    const start = startsAtTrunk ? [{ x: side, y: isOne ? 20 : trunk.top }] : [stem.at, ways[0]];
-    const neck = startsAtTrunk && isOne ? [{ x: side * 1.3, y: FORK + 20 }] : [];
+    const limb = startsAtTrunk && starts.get(id);
+    const start = limb ? limb.places : [stem.at, ways[0]];
     const above = ways.slice(1).filter(({ row }) => row > 0);
-    const half =
-      startsAtTrunk && !isStep ? Math.max(from, width * (isOne ? 0.46 : 0.38) * Math.sqrt(share)) : from;
-    const taper = startsAtTrunk ? 1.5 : 0.8;
-    const line = toPerson(bough([...start, ...neck, ...above, ...endAt(end)], half, to, random, taper));
+    const half = limb && !isStep ? limb.half : from;
+    const shape = startsAtTrunk ? { taper: 1.1, straight: 1 } : {};
+    const line = toPerson(bough([...start, ...above, ...endAt(end)], half, to, random, shape));
     add(branches, startsAtTrunk ? narrowed(line, { first: half * HIDDEN }) : line, people);
   }
   for (const node of looseBelow(places))
     roots.push(narrowed(bough([...endAt(node), ...intoTrunk(node)], 9, 18, random), { first: TIP }));
-  return { branches, roots, links, descendants, thickness };
+  return { branches, roots, links, thickness };
 }
 
 /** Nodes next to each other share a main limb: node → { x, y } where it divides, and `towards` the middle of the nodes. */
-function hubsFor(loose, { fork }) {
+function hubsFor(loose, { neck }) {
   const hubs = new Map();
   if (loose.length <= FEW) return hubs;
   const sorted = [...loose].sort((a, b) => a.x - b.x);
@@ -193,23 +185,40 @@ function hubsFor(loose, { fork }) {
     );
     const x = sum(group.map((node) => node.x)) / group.length;
     const low = Math.max(...group.map(({ y }) => y)) + BELOW_CARD;
-    const hub = { x: x * 0.68, y: mix(fork, low, 0.58), towards: { x, y: low } };
+    const hub = { x: x * 0.68, y: mix(neck, low, 0.5), towards: { x, y: low } };
     group.forEach((node) => hubs.set(node, hub));
   }
   return hubs;
 }
 
-/** Where the limb of a node leaves the trunk, and where it leaves the main limb. */
-function limbStart(node, places, trunk, hubs, thick) {
-  const hub = hubs.get(node);
-  const start = trunkSide(hub ? { x: hub.towards.x, row: 0 } : node, places, trunk, thick);
-  return hub ? [start, hub] : [start];
+/** From the trunk to a node above it that no branch holds: through the start of its limb, and the place where a main limb divides. */
+function waysTo(node, starts) {
+  const hub = starts.hubs.get(node);
+  if (!hub) return starts.get(node).places;
+  return [...starts.get(hub).places, { x: starts.forks.get(node).x, y: hub.y }];
 }
 
-function trunkSide(node, { half, spans, isOne }, { width, fork }, thick) {
-  const side = clamp(node.x / Math.max(1, node.row ? half : spans.trunk.half), -1, 1);
-  if (isOne) return { x: side * width * 0.3, y: FORK + 50 };
-  return { x: side * Math.max(0, width * 0.4 - thick), y: fork + Math.abs(side) * width * 0.3 };
+/** Everything that leaves the trunk: main limbs, limbs of single nodes, and the branches to the children of the only person or couple there. */
+function startsFor(loose, places, { trunk, hubs, descendants }) {
+  const { lines, placeOf, isOne } = places;
+  const limbs = new Map();
+  const add = (key, x, weight) => limbs.set(key, { x, weight: (limbs.get(key)?.weight ?? 0) + weight });
+  for (const node of loose) {
+    const hub = hubs.get(node);
+    add(hub ?? node, hub ? hub.towards.x : node.x, weightOf(node, descendants));
+  }
+  for (const { people, look, ways } of lines)
+    if (look !== 'apart' && (ways[0].row < 0 || (isOne && !ways[0].row)) && placeOf(people.at(-1)).row > 0)
+      limbs.set(people.at(-1), { x: placeOf(people.at(-1)).x, weight: descendants(people.at(-1)) });
+  const starts = limbStarts([...limbs], trunk);
+  const forks = new Map(); // node → its part of the main limb, where that divides
+  for (const hub of new Set(hubs.values())) {
+    const group = loose.filter((node) => hubs.get(node) === hub);
+    const parts = group.map((node) => [node, { x: node.x, weight: weightOf(node, descendants) }]);
+    const wood = { x: hub.x, half: starts.get(hub).half * AT_FORK };
+    for (const [node, part] of sideBySide(parts, wood)) forks.set(node, part);
+  }
+  return Object.assign(starts, { hubs, forks });
 }
 
 /** Everyone above the trunk who has no parents here. */
@@ -220,25 +229,32 @@ function looseAbove({ nodes, lines, nodeOf, isOne }) {
   return nodes.filter((node) => (node.row ? node.row > 0 && !held.has(node) : !isOne));
 }
 
+/** The end of a limb between those that it divides into. */
+const wedgeAt = ({ x, y }, half) =>
+  [0.2, 0.4, 0.6, 0.8, 1].map((part) => ({ x, y: y - half * part, half: half * (1 - part ** 1.6) }));
+
+const weightOf = ({ rows }, descendants) => Math.max(...rows.map(({ id }) => descendants(id)));
+
 /** Limbs from the trunk to these nodes. */
-function limbsTo(loose, places, { trunk, random, hubs, descendants, thickness }) {
-  const weightOf = ({ rows }) => Math.max(...rows.map(({ id }) => descendants(id)));
-  const total = sum(loose.map(weightOf));
-  const partOf = (nodes) => trunk.width * 0.4 * Math.sqrt(sum(nodes.map(weightOf)) / total);
+function limbsTo(loose, places, { random, starts, descendants, thickness }) {
+  const { hubs } = starts;
+  const thick = (node) => thickness(weightOf(node, descendants), node.row);
+  const fromTrunk = (key) => ({ first: starts.get(key).half * HIDDEN });
   const mains = [...new Set(hubs.values())].map((hub) => {
-    const group = loose.filter((node) => hubs.get(node) === hub);
-    const thick = Math.max(...group.map((node) => thickness(weightOf(node), node.row) * 1.15));
-    const from = Math.max(thick, partOf(group));
-    const [start] = limbStart(group[0], places, trunk, hubs, from);
-    const tip = { x: mix(hub.x, hub.towards.x, 0.6), y: mix(hub.y, hub.towards.y, 0.6) }; // it ends among the limbs that grow out of it
-    return bough([start, hub, tip], from, 3, random, 2.2);
+    const { places: start, half } = starts.get(hub);
+    const line = bough([...start, hub], half, half * AT_FORK, random, { straight: 1 });
+    return narrowed([...line, ...wedgeAt(hub, half * AT_FORK)], fromTrunk(hub));
   });
   const own = loose.map((node) => {
-    const end = thickness(weightOf(node), node.row);
+    const end = thick(node);
+    const way = [...places.upTo(node), ...endAt(node)];
     const hub = hubs.get(node);
-    const from = hub ? end * 1.15 : Math.max(end * 1.1, partOf([node]));
-    const start = hub ? [hub] : limbStart(node, places, trunk, hubs, from);
-    return bough([...start, ...places.upTo(node), ...endAt(node)], from, end, random);
+    if (!hub) {
+      const { places: start, half } = starts.get(node);
+      return narrowed(bough([...start, ...way], half, end, random, { straight: 1 }), fromTrunk(node));
+    }
+    const { x, half } = starts.forks.get(node);
+    return bough([{ x, y: hub.y }, ...way], Math.max(half, end), end, random);
   });
   return [...mains, ...own];
 }
@@ -247,9 +263,14 @@ function limbsTo(loose, places, { trunk, random, hubs, descendants, thickness })
 export function limbsOfFamily(ix, places, { trunk, unit, random }) {
   const loose = looseAbove(places);
   const hubs = hubsFor(loose, trunk);
-  const { branches, roots, links, ...sizes } = familyLines(ix, places, { trunk, unit, random, hubs });
+  const count = (ids) => 1 + [...ids].filter(places.nodeOf).length;
+  const descendants = (id) => count(ix.descendants(id));
+  const starts = startsFor(loose, places, { trunk, hubs, descendants });
+  const { branches, roots, links, thickness } = familyLines(ix, places, {
+    ...{ trunk, unit, random, starts, count, descendants },
+  });
   return {
-    above: [...limbsTo(loose, places, { trunk, random, hubs, ...sizes }), ...branches],
+    above: [...limbsTo(loose, places, { random, starts, descendants, thickness }), ...branches],
     roots,
     links: links.map(({ people, look, line }) => ({
       people,

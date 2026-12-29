@@ -3,21 +3,21 @@ const STEPS = 12; // points of each bend
 export const clamp = (x, least, most) => Math.min(most, Math.max(least, x));
 export const mix = (a, b, t) => a + (b - a) * t;
 
-/** A bent line through the places, which grows upwards from each of them. `from` and `to`: half widths of its ends, the larger `taper`, the longer it stays like the first one. */
-export function bough(places, from, to, random, taper = 0.8) {
+/** A bent line through the places, which goes upwards through each of them, so that it has no corners there, unless it should `lean` towards the next one. `from` and `to`: half widths of its ends, the larger `taper`, the longer it stays like the first one. `straight`: how many bends at the beginning keep the first width, without waves. */
+export function bough(places, from, to, random, { taper = 0.8, straight = 0, lean = 0 } = {}) {
   const line = [];
-  const last = (places.length - 1) * STEPS;
+  const last = (places.length - 1 - straight) * STEPS;
   const phase = random() * 6;
   places.slice(1).forEach((b, i) => {
     const a = places[i];
-    const [rise, side] = [a.y - b.y, b.x - a.x];
-    const first = { x: a.x + side * 0.2, y: a.y - rise * 0.42 };
-    const second = { x: b.x - side * 0.16, y: b.y + rise * 0.36 };
+    const rise = a.y - b.y;
+    const first = { x: a.x + (b.x - a.x) * lean, y: a.y - rise * 0.42 };
+    const second = { x: b.x - (b.x - a.x) * lean * 0.8, y: b.y + rise * 0.36 };
     for (let k = i ? 1 : 0; k <= STEPS; k++) {
       const [t, u] = [k / STEPS, 1 - k / STEPS];
       const at = (axis) =>
         u ** 3 * a[axis] + 3 * u * u * t * first[axis] + 3 * u * t * t * second[axis] + t ** 3 * b[axis];
-      const done = (i * STEPS + k) / last;
+      const done = Math.max(0, (i - straight) * STEPS + k) / last;
       const wave = Math.sin(done * 9 + phase) * 6 * Math.sin(done * Math.PI);
       line.push({ x: at('x') + wave, y: at('y'), half: mix(from, to, done ** taper) });
     }

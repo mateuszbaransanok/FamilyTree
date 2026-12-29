@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { scopeOf } from '../js/person/scope.js';
 import { illustration } from '../js/tree/illustration.js';
+import { sideBySide } from '../js/tree/illustration-trunk.js';
 import { FACE, personX } from '../js/tree/layout.js';
 import { bigFamily, ourTree } from './helpers/families.js';
 
@@ -80,4 +81,22 @@ test('the only child above the trunk is in the middle of the height of the crown
   const bottom = -150; // where the trunk divides
   const place = (child.y + child.h / 2 - bottom) / (top - bottom);
   assert.ok(place > 0.4 && place < 0.6, String(place));
+});
+
+test('limbs side by side fill the trunk from edge to edge, in the order of where they lead', () => {
+  const wood = { x: 10, half: 100 };
+  const limbs = [
+    ['right', { x: 900, weight: 1 }],
+    ['left', { x: -50, weight: 6 }],
+    ['middle', { x: 40, weight: 2 }],
+  ];
+  const starts = [...sideBySide(limbs, wood)];
+  assert.deepEqual(
+    starts.map(([key]) => key),
+    ['left', 'middle', 'right'],
+  );
+  const edges = starts.map(([, { x, half }]) => [x - half, x + half]);
+  assert.ok(Math.abs(edges[0][0] + 90) < 1e-6 && Math.abs(edges.at(-1)[1] - 110) < 1e-6);
+  edges.slice(1).forEach(([left], i) => assert.ok(left <= edges[i][1], 'no gap between them'));
+  assert.deepEqual([...sideBySide([limbs[0]], wood)], [['right', { x: 10, half: 100 }]]);
 });

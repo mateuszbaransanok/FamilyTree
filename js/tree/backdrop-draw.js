@@ -68,7 +68,7 @@ function drawBark(context, { points, chains }, lines, scale) {
     for (let g = 1; g < count; g++) {
       const side = (g / count) * 2 - 1;
       for (let k = g % 2; k < line.length - 1; k++) {
-        if ((k * 5 + g * 3) % 7 === 0) continue;
+        if ((k * 5 + g * 3) % 7 === 0 || points[chain[k]].isHidden) continue;
         const [a, b] = [line[k], line[k + 1]];
         const [from, to] = [side + 0.07 * Math.sin(k * 2.1 + g), side + 0.07 * Math.sin(k * 2.1 + 2.1 + g)];
         const bend = side + 0.12 * Math.sin(k * 3.7 + g * 1.9);
@@ -87,6 +87,17 @@ function drawBark(context, { points, chains }, lines, scale) {
   context.globalCompositeOperation = 'source-over';
 }
 
+const clampPart = (part) => Math.min(1, Math.max(0, part));
+
+/** From which point a branch can be told from the trunk that it starts in. */
+const seenFrom = ({ points, chains }, n) =>
+  n && points[chains[n][0]].isHidden
+    ? Math.max(
+        0,
+        chains[n].findIndex((i) => !points[i].isHidden),
+      )
+    : 0;
+
 /** Branches and roots: the whole shape first, then the side away from the light and the bark. */
 function drawWood(context, tree, dots, scale) {
   const lines = tree.chains.map((chain) => spine(tree, dots, scale, chain));
@@ -97,14 +108,15 @@ function drawWood(context, tree, dots, scale) {
 
   context.globalAlpha = SHADE;
   context.beginPath();
-  for (const line of lines) {
-    if (line[1].half * 2 < SHADE_FROM) continue;
+  lines.forEach((line, n) => {
+    if (line[1].half * 2 < SHADE_FROM) return;
+    const start = seenFrom(tree, n);
     // The light comes from the top left.
     const isLitOnLeft = line[1].nx + line[1].ny < 0;
     const count = Math.min(SHADE_STARTS, line.length - 1);
-    const shaded = line.map((dot, k) => ({ ...dot, half: dot.half * Math.min(1, k / count) }));
+    const shaded = line.map((dot, k) => ({ ...dot, half: dot.half * clampPart((k - start) / count) }));
     strip(context, shaded, isLitOnLeft ? 0.25 : -1, isLitOnLeft ? 1 : -0.25);
-  }
+  });
   context.fill();
   drawBark(context, tree, lines, scale);
 }

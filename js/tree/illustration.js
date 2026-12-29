@@ -12,8 +12,9 @@ import {
   taperOf,
 } from './backdrop-shape.js';
 import { bough, clamp, mix, narrowed } from './bough.js';
-import { BELOW_CARD, limbsOfFamily } from './illustration-limbs.js';
+import { limbsOfFamily } from './illustration-limbs.js';
 import { FORK, placeNodes } from './illustration-places.js';
+import { BELOW_CARD, groundBelow, trunkLine, trunkOf } from './illustration-trunk.js';
 import { FACE, GAP, NO_STRETCH } from './layout.js';
 import { lineage } from './lineage.js';
 
@@ -23,7 +24,6 @@ const EDGE = 30;
 const UNIT = { width: 1700, least: 1.1, most: 4 };
 const GOAL_AREA = 330;
 const GOALS = [120, 2400];
-const TRUNK_POINTS = 24;
 /** Finer branches start only here and there, so they grow long and divide, instead of standing side by side like a comb. */
 const START_EVERY = 9;
 /** The crown is fuller than an ellipse, for which this would be 2. */
@@ -39,29 +39,6 @@ const FEET = [
   [0.92, 9, 2],
 ];
 
-/** One person or couple is on the trunk itself. More of them stand above it, each on a limb. */
-const trunkSize = (isOne, half) =>
-  isOne
-    ? { width: clamp(190 + half * 0.07, 220, 380), ground: BELOW_CARD + clamp(half * 0.2, 170, 340) }
-    : { width: clamp(80 + half * 0.1, 120, 700), ground: BELOW_CARD + clamp(half * 0.25, 200, 1200) };
-
-/** `isSplit`: branches start beside its top, so it narrows to nothing between them. Otherwise it is only a little narrower there, without corners. */
-function trunkLine({ width, ground, top, narrow }, isSplit) {
-  return Array.from({ length: TRUNK_POINTS + 1 }, (_, i) => {
-    const t = i / TRUNK_POINTS;
-    const flare = 1 + 0.7 * (1 - t) ** 3.2;
-    const split = isSplit
-      ? 1 - clamp((t - 0.72) / 0.28, 0, 1) ** 1.6
-      : 1 - 0.5 * clamp((t - 0.82) / 0.18, 0, 1) ** 2;
-    const wedge = 0.15 + 0.85 * Math.sin((Math.min(1, i / 5) * Math.PI) / 2); // it ends between the roots, without corners
-    return {
-      x: Math.sin(t * 3.4) * width * 0.1 * (1 - t),
-      y: mix(ground + width * 0.32, top, t),
-      half: (width / 2) * flare * mix(1, narrow, t) * split * wedge,
-    };
-  });
-}
-
 /** Thick roots to both sides. Above the people they stay just below the ground, and beyond them they go down. */
 const surfaceRoots = ({ width, ground }, { reach, taken, room, deep }, random) =>
   [-1, 1].map((side) => {
@@ -73,17 +50,30 @@ const surfaceRoots = ({ width, ground }, { reach, taken, room, deep }, random) =
       return { x: side * x, y: ground + (x < taken ? Math.min(above, free) : free) };
     });
     const start = [
-      { x: side * width * 0.72, y: ground + 8 },
-      { x: side * width * 0.22, y: ground - 100 },
+      { x: side * width * 0.62, y: ground + 4 },
+      { x: side * width * 0.2, y: ground - width * 0.4 },
     ];
-    return narrowed(bough([...line, ...start], 2, width * 0.21, random, 1.5), { last: width * 0.05 }); // its end is hidden in the trunk
+    return narrowed(bough([...line, ...start], 2, width * 0.21, random, { taper: 1.5, lean: 0.2 }), {
+      last: width * 0.05,
+    }); // its end is hidden in the trunk
   });
 
-/** The lines, all in units: `points` and `chains` as in backdrop-shape.js. */
-function framework(lines, unit) {
+/** The lines, all in units: `points` and `chains` as in backdrop-shape.js. What `isHidden` in the trunk has no bark of its own. */
+function framework(lines, unit, isHidden) {
   const points = [];
   const chains = lines.map((line) =>
-    line.map(({ x, y, half }) => points.push({ x: x / unit, y: y / unit, w: (half * 2) / unit, up: -1 }) - 1),
+    line.map((place) => {
+      const { x, y, half } = place;
+      return (
+        points.push({
+          x: x / unit,
+          y: y / unit,
+          w: (half * 2) / unit,
+          up: -1,
+          isHidden: isHidden(place, line),
+        }) - 1
+      );
+    }),
   );
   return { points, chains };
 }
@@ -153,13 +143,10 @@ export function illustration(
   const layout = lineage(everyone, home, { ...options, gap, isAgeFirm: true }); // limbs that cross look natural
   const { ix } = layout;
   const random = randomFrom(29);
-  const places = placeNodes(ix, layout, { stretch, gap }, (isOne, half) => trunkSize(isOne, half).ground);
+  const places = placeNodes(ix, layout, { stretch, gap }, groundBelow);
   const { nodes, spans, half, ground, isOne, rx, under: room } = places;
-  const size = trunkSize(isOne, half);
-  const fork = ground - (ground - BELOW_CARD) * 0.5;
   const isBare = isOne && nodes.every(({ row }) => row <= 0);
-  const narrow = isOne ? 0.45 : 0.78; // how much of its width is left at the top
-  const trunk = { ...size, ground, fork, narrow, top: isOne ? FORK : fork - size.width * 0.25 };
+  const trunk = trunkOf({ isOne, half, ground, isBare });
   const heights = nodes.map(({ y }) => y);
   const lowest = Math.max(...heights);
   const unit = clamp((rx * 2) / UNIT.width, UNIT.least, UNIT.most);
@@ -186,7 +173,10 @@ export function illustration(
   }
   const { above, roots, links } = limbsOfFamily(ix, places, { trunk, unit, random });
   roots.push(...surfaceRoots(trunk, { reach: rx * 0.62, taken, room: room - 170, deep: rx * 0.2 }, random));
-  const { points, chains } = framework([trunkLine(trunk, isOne && !isBare), ...above, ...roots], unit);
+  const middle = trunkLine(trunk);
+  const isHidden = ({ y }, line) =>
+    !isBare && (line === middle ? y < trunk.neck : y > trunk.neck && y < ground);
+  const { points, chains } = framework([middle, ...above, ...roots], unit, isHidden);
   const wood = growAround(
     { points, chains },
     {
@@ -196,7 +186,9 @@ export function illustration(
       unit,
       trunk,
       starts: {
-        crown: above.length ? startsOn(chains.slice(1, 1 + above.length)) : [chains[0].at(-1)],
+        crown: above.length
+          ? startsOn(chains.slice(1, 1 + above.length)).filter((i) => !points[i].isHidden)
+          : [chains[0].at(-1)],
         roots: startsOn(chains.slice(1 + above.length)).filter((i) => points[i].y * unit > ground),
       },
     },
