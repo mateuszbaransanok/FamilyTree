@@ -1,9 +1,19 @@
 /* Choosing whom a window is about, and its other options: every field under its name, all of the same height. */
 .choice {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px 180px max-content;
+  grid-template-columns: repeat(3, 1fr);
   align-items: start;
   gap: var(--space-3) var(--space-4);
+}
+
+/* The chosen people have a whole row, so that a few of them fit in one line. */
+.choice > :first-child {
+  grid-column: 1 / -1;
+}
+
+/* A column is wider than the others only when its buttons need that. */
+.choice :is(.option, .kin):has(.seg) {
+  min-width: min-content;
 }
 
 .option {
@@ -23,46 +33,23 @@
 }
 
 .option .seg > * {
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
+  white-space: nowrap;
 }
 
-/* As quiet as the search next to them. */
+/* As quiet as the search next to them, and as high. */
 .choice drop-list {
+  display: flex;
+  height: var(--control);
   margin: 0;
+  padding-block: 0;
   border-color: transparent;
   background-color: var(--soft);
 }
 
-/* In the picture the format takes the place under the scope and the view. */
-.choice .shape {
-  grid-column: 2 / -1;
-}
-
-/* The size and the background of the cards: one row, or more of them when there is no room. */
+/* The size and the background of the cards: in the same columns as the rest. */
 .choice .cards {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-}
-
-.cards > .option {
-  flex: 1 0 auto;
-}
-
-.cards > .size {
-  flex: 100 1 150px;
-}
-
-.choice .size input {
-  width: 100%;
-  min-height: 0;
-  height: var(--control);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  accent-color: var(--b);
+  display: contents;
 }
 
 .choice .size output {
@@ -143,13 +130,9 @@
   flex: none;
 }
 
-/* A narrower window: the people, below them the scope next to the generations, and then the other options. */
+/* A narrower window: the scope next to the generations, and the other options below. */
 .wide .choice {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.wide .choice > :first-child {
-  grid-column: 1 / -1;
 }
 
 @media (max-width: 899px) {
@@ -157,13 +140,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .choice > :is(:first-child, .extra, .kin, .shape) {
+  .choice > :is(.extra, .kin, .shape, .cards) {
     grid-column: 1 / -1;
+  }
+
+  .choice .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  /* In pairs, or one below another when their buttons do not fit. */
+  .cards > .option {
+    flex: 1 0 calc(50% - var(--space-4));
   }
 }
 
 @media (max-width: 559px) {
   .option .seg > * {
-    padding-inline: var(--space-1);
+    padding-inline: 2px;
   }
 }

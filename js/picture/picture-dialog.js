@@ -105,13 +105,15 @@ const percent = (size) => Math.round(size * 100);
 const sizeField = (size) =>
   html`<label class="option size" title="Smaller cards have more room around, larger ones are easier to read">
     <span>Size of the cards <output>${percent(size)}%</output></span>
-    <input
-      type="range"
-      min="${percent(SIZES[0])}"
-      max="${percent(SIZES[1])}"
-      step="5"
-      value="${percent(size)}"
-    />
+    <div class="slider">
+      <input
+        type="range"
+        min="${percent(SIZES[0])}"
+        max="${percent(SIZES[1])}"
+        step="5"
+        value="${percent(size)}"
+      />
+    </div>
   </label>`;
 
 /**
@@ -259,7 +261,13 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
 
   // ---- Size of the cards: the picture is drawn after the slider is let go, because that takes a while ----
   const sizes = $('.size', el);
-  sizes.addEventListener('input', ({ target }) => ($('output', sizes).textContent = `${target.value}%`));
+  const drawSize = () => {
+    const { value, min, max } = $('input', sizes);
+    $('output', sizes).textContent = `${value}%`;
+    $('.slider', sizes).style.setProperty('--to', (value - min) / (max - min));
+  };
+  drawSize();
+  sizes.addEventListener('input', drawSize);
   sizes.addEventListener('change', ({ target }) => {
     choice.size = target.value / 100;
     drawShape();

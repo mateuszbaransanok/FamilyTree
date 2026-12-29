@@ -220,13 +220,13 @@ fieldset:disabled .seg input {
   cursor: progress;
 }
 
-/* ---- A slider with two handles, js/person/generation-slider.js ---- */
+/* ---- A slider with one handle or with two, js/person/generation-slider.js ---- */
 .about-range output {
   font-variant-numeric: tabular-nums;
 }
 
-/* Two sliders on one track. Only their handles take the pointer. */
-.two-handles {
+/* With two handles these are two inputs on one track, and only the handles take the pointer. */
+.slider {
   --handle: 26px;
   --way: calc(100% - var(--handle)); /* of the middle of a handle */
   position: relative;
@@ -234,26 +234,31 @@ fieldset:disabled .seg input {
   cursor: pointer;
 }
 
-.two-handles::before,
-.two-handles::after {
+.slider::before,
+.slider::after {
   content: '';
   position: absolute;
   top: calc(50% - 2px);
-  left: calc(var(--handle) / 2);
-  width: var(--way);
+  left: 0;
+  width: 100%;
   height: 4px;
   border-radius: 2px;
   background: var(--line);
   pointer-events: none;
 }
 
-.two-handles::after {
+.slider::after {
   left: calc(var(--handle) / 2 + var(--way) * var(--from));
   width: calc(var(--way) * (var(--to) - var(--from)));
   background: var(--b);
 }
 
-.two-handles input {
+.slider:has(input:only-child)::after {
+  left: 0;
+  width: calc(var(--handle) / 2 + var(--way) * var(--to));
+}
+
+.slider input {
   appearance: none;
   position: absolute;
   z-index: 1;
@@ -268,25 +273,30 @@ fieldset:disabled .seg input {
   pointer-events: none;
 }
 
-.two-handles input:focus-visible {
+.slider input:only-child {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.slider input:focus-visible {
   outline: none;
 }
 
-.two-handles.at-end [data-end='from'] {
+.slider.at-end [data-end='from'] {
   z-index: 2;
 }
 
-.two-handles input::-webkit-slider-runnable-track {
+.slider input::-webkit-slider-runnable-track {
   height: var(--handle);
   background: none;
 }
 
-.two-handles input::-moz-range-track {
+.slider input::-moz-range-track {
   background: none;
 }
 
 /* Two rules, because a browser drops a whole rule with a selector it does not know. */
-.two-handles input::-webkit-slider-thumb {
+.slider input::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
   width: var(--handle);
@@ -298,7 +308,7 @@ fieldset:disabled .seg input {
   pointer-events: auto;
 }
 
-.two-handles input::-moz-range-thumb {
+.slider input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--handle);
   height: var(--handle);
@@ -309,12 +319,12 @@ fieldset:disabled .seg input {
   pointer-events: auto;
 }
 
-.two-handles input:focus-visible::-webkit-slider-thumb {
+.slider input:focus-visible::-webkit-slider-thumb {
   outline: 3px solid var(--b);
   outline-offset: 2px;
 }
 
-.two-handles input:focus-visible::-moz-range-thumb {
+.slider input:focus-visible::-moz-range-thumb {
   outline: 3px solid var(--b);
   outline-offset: 2px;
 }

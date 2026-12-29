@@ -10,7 +10,7 @@ export const numbersShown = ({ numbers, from, to }) => spanOf(numbers[from], num
 
 export const generationSlider = () =>
   html`<span class="about-range">Generations <output></output></span>
-    <div class="two-handles">
+    <div class="slider">
       <input type="range" data-end="from" min="0" step="1" aria-label="The oldest generation shown" />
       <input type="range" data-end="to" min="0" step="1" aria-label="The youngest generation shown" />
     </div>`;
@@ -20,7 +20,7 @@ export const generationSlider = () =>
  * Returns a function that draws the scale again.
  */
 export function connectSlider(root, { scaleNow, onRange, isLive = false }) {
-  const slider = $('.two-handles', root);
+  const slider = $('.slider', root);
   let scale = null;
 
   const drawScale = () => {
