@@ -390,7 +390,7 @@ body:has(.tree.illustration) .backdrop {
 /* Marked for the scope: a hint of green on the whole card and a thin edge. Of an open one only the avatar stands out. */
 .card.marked {
   --card: var(--marked);
-  outline: 2px solid color-mix(in srgb, var(--b) 35%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--b) 60%, transparent);
 }
 
 .far .card.marked {
