@@ -40,7 +40,7 @@ const content = (files, ticked) =>
         ${smallSwitch('role', tr`They can`, ROLE_OPTIONS, 'writer')} ${shareField}
       </div>
       <section class="access" data-people></section>
-      <details>
+      <details name="sharing">
         <summary>Text of the invitation</summary>
         <textarea name="message" rows="16" maxlength="1500" aria-label="Text of the invitation"></textarea>
       </details>
@@ -118,6 +118,8 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
   const people = accessList($('[data-people]', el), {
     ticked: () => ticked().map(({ id }) => id),
     cardOf,
+    onCards: unique(shareable.flatMap(({ emails }) => emails)),
+    newRole: () => newRole.value,
     onPending: () => drawForm(),
     onRole: async (person, { file, id }, role, control) => {
       const isSure = await (role
@@ -182,13 +184,17 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
     const roles = count ? pending.map(({ role }) => role) : [newRole.value];
     suggested = message.value = letter(ticked(), roles);
   }
-  const addFile = (file) => {
-    if (people.peopleOf(file, newRole.value).length) people.addPeopleOf(file, newRole.value);
-    else toast(tr`There is no one else to add from “${file.name}”.`, 'note');
+  const addFile = ({ id, name }) => {
+    if (people.peopleOf(id).length) people.addPeopleOf(id);
+    else
+      toast(
+        tr`Everyone from “${name}” already has access to the ticked files or is waiting on the list.`,
+        'note',
+      );
   };
   /** Returns false when something typed is neither a file nor an address. */
   const addTyped = () => {
-    const file = fileNamed(files, field.value);
+    const file = fileNamed(shareable, field.value);
     if (file) {
       field.value = '';
       addFile(file);
@@ -206,8 +212,8 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
   };
   connectShareField($('[data-share-field]', form), {
     sources: () => ({
-      files: files
-        .map((file) => ({ ...file, count: people.peopleOf(file, newRole.value).length }))
+      files: shareable
+        .map(({ id, name }) => ({ id, name, count: people.peopleOf(id).length }))
         .filter(({ count }) => count),
       contacts: unique([...data.accounts.keys(), ...people.emails()])
         .filter((address) => people.canAdd(address))

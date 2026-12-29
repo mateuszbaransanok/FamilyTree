@@ -107,10 +107,21 @@ dialog:has(.actions [data-close]) > h2 {
   flex: none;
 }
 
-/* The list scrolls by itself, so the form above stays within reach. */
-.access [data-list] {
+/* The lists scroll by themselves, so the form above stays within reach. */
+.access .changes {
   max-height: min(420px, 50dvh);
   overflow: auto;
+}
+
+.access .waiting .changes {
+  max-height: min(280px, 35dvh);
+}
+
+.waiting {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
 }
 
 .access h3 {
@@ -149,6 +160,14 @@ dialog:has(.actions [data-close]) > h2 {
 .pending small {
   display: block;
   color: var(--mute);
+}
+
+.outsider {
+  border: 1px solid var(--line);
+}
+
+.changes h3 {
+  margin-top: var(--space-2);
 }
 
 /* Someone can open the file, but has no card in it. */

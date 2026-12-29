@@ -34,7 +34,7 @@ const withoutAccess = (people, ids) =>
 /** Everyone with access to the file `from` who lacks some of the files `ids`, with what they can do in that file. */
 export const sameAsIn = (people, from, ids) =>
   withoutAccess(people, ids).flatMap(({ email, files }) => {
-    const role = files.find(({ file }) => file.id === from)?.role;
+    const { role } = files.find(({ file }) => file.id === from);
     return role ? [{ email, role: role === 'owner' ? 'writer' : role, isKnown: true }] : [];
   });
 
@@ -84,16 +84,22 @@ const pendingRow = ({ email, role, isKnown }, card, ids) =>
   html`<div class="pending" data-pending="${email}">
     <span
       ><b>${email}</b
-      ><small
-        >${inOneLine(whose(card), isKnown ? tr`more files, to be sent` : tr`to be sent`, beyondCard(card, ids))}</small
-      ></span
+      ><small>${inOneLine(whose(card), isKnown && tr`more files`, beyondCard(card, ids))}</small></span
     >
     ${smallSwitch(`pending ${email}`, tr`They can`, ROLE_OPTIONS, role)}
     ${iconButton('trash', tr`Remove from the list`, html`data-drop="${email}"`, { label: tr`Remove from the list: ${email}` })}
   </div>`;
 
-const personRow = ({ email, files }, card, isOpen) =>
-  html`<details class="change" data-person="${email}" ${isOpen && html`open`}>
+/** Someone from the tree who cannot open any of the files. */
+const outsiderRow = (email, card) =>
+  html`<div class="pending outsider">
+    <span><b>${email}</b><small>${card?.name}</small></span>
+    ${iconButton('plus', tr`Add to the list to share with`, html`data-invite="${email}"`, { label: tr`Add to the list to share with: ${email}` })}
+  </div>`;
+
+/** With the same `name` as the text of the invitation, so that only one of them is open at a time. */
+const personRow = ({ email, files }, card) =>
+  html`<details class="change" name="sharing" data-person="${email}">
     <summary>
       <span
         ><b>${email}</b
@@ -116,14 +122,19 @@ const personRow = ({ email, files }, card, isOpen) =>
 /**
  * Fills `el`. `onRole(person, entry, role, control)`: someone chose another access to a file, '' for none,
  * `onRemove(person, button)`: to all of them, `onPending()`: the people to be sent have changed,
- * `ticked()`: IDs of the files to share, `cardOf(email)`: { name, lacking } from the card with this address, if there is one, where `lacking` are the files without that person.
+ * `ticked()`: IDs of the files to share, `cardOf(email)`: { name, lacking } from the card with this address, if there is one, where `lacking` are the files without that person,
+ * `onCards`: addresses on the cards of living people, `newRole()`: what the people being added can do.
  */
-export function accessList(el, { onRole, onRemove, onPending, ticked, cardOf }) {
+export function accessList(el, { onRole, onRemove, onPending, ticked, cardOf, onCards, newRole }) {
   let people = null; // until Google answers
   let pending = [];
   put(
     el,
-    html`<h3>People with access<span data-count></span></h3>
+    html`<div class="waiting" data-waiting hidden>
+        <h3>To be sent<span data-waiting-count></span></h3>
+        <div class="changes" data-waiting-list></div>
+      </div>
+      <h3>People with access<span data-count></span></h3>
       <label data-search hidden
         >Search by name or address<input name="find" type="search" autocomplete="off"
       /></label>
@@ -131,42 +142,58 @@ export function accessList(el, { onRole, onRemove, onPending, ticked, cardOf }) 
   );
   const find = $('input', el);
   const list = $('[data-list]', el);
+  const waiting = $('[data-waiting-list]', el);
+  const rowOf = (email) => $$('[data-person]', list).find(({ dataset }) => dataset.person === email);
   const byEmail = (wanted) => people?.find(({ email }) => email === wanted);
-  const isShown = ({ email }) =>
-    people.length <= LONG || matcher(find.value)(`${email} ${cardOf(email)?.name ?? ''}`);
-  const peopleRows = (open) => {
+  const isWaiting = ({ email }) => pending.some((x) => x.email === email);
+  const outsiders = () => (people ? onCards.filter((email) => !byEmail(email)) : []);
+  const isLong = () => (people?.length ?? 0) + outsiders().length > LONG;
+  const isShown = (email) => !isLong() || matcher(find.value)(`${email} ${cardOf(email)?.name ?? ''}`);
+  const peopleRows = () => {
     if (!people) return html`<p class="muted">Checking who has access…</p>`;
-    const rows = people
-      .filter(isShown)
-      .map((person) => personRow(person, cardOf(person.email), open.includes(person.email)));
-    return rows.length || !people.length ? rows : html`<p class="muted">No such person.</p>`;
+    const inside = people.filter(({ email }) => isShown(email));
+    const outside = outsiders().filter((email) => isShown(email) && !isWaiting({ email }));
+    if (find.value && !inside.length && !outside.length) return html`<p class="muted">No such person.</p>`;
+    return html`${inside.map((person) => personRow(person, cardOf(person.email)))}
+    ${
+      outside.length > 0 &&
+      html`<h3>${tr`In the tree, without access`} (${outside.length})</h3>
+        ${outside.map((email) => outsiderRow(email, cardOf(email)))}`
+    }`;
   };
-  const draw = (alsoOpen = []) => {
-    const open = $$('details[open]', list).map((row) => row.dataset.person);
-    $('[data-count]', el).textContent = people ? ` (${people.length})` : '';
-    $('[data-search]', el).hidden = !(people?.length > LONG);
+  const drawWaiting = () => {
+    $('[data-waiting]', el).hidden = !pending.length;
+    $('[data-waiting-count]', el).textContent = ` (${pending.length})`;
     put(
-      list,
-      html`${pending.map((person) => pendingRow(person, cardOf(person.email), ticked()))}${peopleRows([...open, ...alsoOpen])}`,
+      waiting,
+      pending.map((person) => pendingRow(person, cardOf(person.email), ticked())),
     );
   };
+  /** `toOpen`: whose files to show now, instead of those shown so far. */
+  const draw = (toOpen = $('details[open]', list)?.dataset.person) => {
+    $('[data-count]', el).textContent = people ? ` (${people.length})` : '';
+    $('[data-search]', el).hidden = !isLong();
+    drawWaiting();
+    put(list, peopleRows());
+    const row = toOpen && rowOf(toOpen);
+    if (row) row.open = true; // closes the one open so far
+  };
   const missing = () => withoutAccess(people ?? [], ticked()).map(({ email }) => email);
-  const isWaiting = ({ email }) => pending.some((x) => x.email === email);
   /** Those who can already open every ticked file have nothing to wait for. */
-  const setPending = (next, alsoOpen) => {
+  const setPending = (next, toOpen) => {
     const lacking = missing();
     pending = next.filter(({ email, isKnown }) => !isKnown || lacking.includes(email));
-    draw(alsoOpen);
+    draw(toOpen);
     onPending();
   };
 
   find.oninput = () => draw();
+  /** The change goes on to the form, which reads the list again. */
+  waiting.onchange = ({ target }) => {
+    const { pending: added } = target.closest('[data-pending]').dataset;
+    pending.find(({ email }) => email === added).role = target.value;
+  };
   list.onchange = async ({ target }) => {
-    const { pending: added } = target.closest('[data-pending]')?.dataset ?? {};
-    if (added) {
-      pending.find(({ email }) => email === added).role = target.value;
-      return; // the change goes on to the form, which reads the list again
-    }
     const person = byEmail(target.closest('[data-person]').dataset.person);
     const entry = person.files.find(({ file }) => file.id === target.closest('[data-file]').dataset.file);
     await onRole(person, entry, target.value, target.closest('fieldset'));
@@ -174,6 +201,9 @@ export function accessList(el, { onRole, onRemove, onPending, ticked, cardOf }) 
   };
   onButtons(list, {
     remove: (email, button) => onRemove(byEmail(email), button),
+    invite: (email) => setPending([{ email, role: newRole(), isKnown: false }, ...pending]),
+  });
+  onButtons(waiting, {
     drop: (dropped) => setPending(pending.filter(({ email }) => email !== dropped)),
   });
   draw();
@@ -192,24 +222,16 @@ export function accessList(el, { onRole, onRemove, onPending, ticked, cardOf }) 
         find.value = '';
         toast(tr`Already on the list: ${settled.join(', ')}.`, 'note');
       }
-      setPending([...added, ...others], settled);
-      const row = $$('[data-person]', list).find(({ dataset }) => dataset.person === settled[0]);
+      setPending([...added, ...others], settled[0]);
+      const row = rowOf(settled[0]);
       if (row) row.scrollIntoView({ block: 'nearest' });
-      else list.scrollTop = 0;
+      else waiting.scrollTop = 0;
     },
-    /** Everyone with access to the file or an address on a card in it (`emails`) who lacks some of the ticked files. Those only on cards get `role`. */
-    peopleOf({ id, emails }, role) {
-      if (!people) return [];
-      const known = sameAsIn(people, id, ticked()).filter((person) => !isWaiting(person));
-      const isListed = (email) => known.some((person) => person.email === email);
-      const onCards = unique(emails)
-        .filter((email) => !isListed(email) && this.canAdd(email))
-        .map((email) => ({ email, role, isKnown: !!byEmail(email) }));
-      return [...known, ...onCards];
-    },
-    addPeopleOf(file, role) {
-      setPending([...this.peopleOf(file, role), ...pending]);
-      list.scrollTop = 0;
+    /** Everyone with access to the file `id` who lacks some of the ticked ones. */
+    peopleOf: (id) => sameAsIn(people ?? [], id, ticked()).filter((person) => !isWaiting(person)),
+    addPeopleOf(id) {
+      setPending([...this.peopleOf(id), ...pending]);
+      waiting.scrollTop = 0;
     },
     /** Whether it makes sense to suggest this address. */
     canAdd: (email) => !isWaiting({ email }) && (!byEmail(email) || missing().includes(email)),
