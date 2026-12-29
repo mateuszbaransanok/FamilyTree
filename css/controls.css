@@ -63,15 +63,6 @@ button:disabled {
   border-color: currentColor;
 }
 
-.btn.quiet {
-  background: none;
-  border-color: transparent;
-}
-
-.btn.quiet:hover {
-  background: var(--soft);
-}
-
 .btn.small {
   min-height: var(--control-s);
   padding: var(--space-1) var(--space-3);

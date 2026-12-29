@@ -58,7 +58,7 @@ The site is made of ES modules and starts in `js/main.js`. Locally it runs witho
 |---|---|
 | `img/` | the logo: `logo.svg` for the site, `logo.png` for phones and the Google sign-in screen |
 | `js/app/` | main screen: signing in, top bar, edit mode, help |
-| `js/tree/` | tree layout, collapsing, panning and the background tree |
+| `js/tree/` | layout of the timeline and the tree, hiding generations, panning and the background tree |
 | `js/person/` | people: the card, search, editing, relationships, linking and conflicting data |
 | `js/files/` | dialogs: files, new file, moving and copying people, sharing |
 | `js/map/` | map, setting the coordinates of a place and looking up addresses |

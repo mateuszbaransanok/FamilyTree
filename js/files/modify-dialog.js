@@ -5,13 +5,15 @@ import { byName, fullName, knownName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
 import { fileNames } from '../person/conflicts.js';
+import { connectNarrowing, narrowingFields, startingChoice } from '../person/narrowing.js';
 import { confirmFinishing } from '../person/save.js';
+import { peopleIn } from '../person/scope.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, $$, html } from '../ui/dom.js';
+import { $, $$, html, put } from '../ui/dom.js';
 import { busy, showError, toast } from '../ui/feedback.js';
 import { smallSwitch } from '../ui/form.js';
 import { during } from '../ui/progress.js';
-import { connectPool, peoplePool } from './people-pool.js';
+import { peopleList } from './people-list.js';
 import { decide, isChanged, sensibleActions } from './transfer-effects.js';
 
 const ACTIONS = [
@@ -35,17 +37,11 @@ const fileChoice = (file, i) =>
     }
   </li>`;
 
-const content = (data, access) =>
+const content = (data) =>
   html`<h2>Move, copy or remove people</h2>
+    ${narrowingFields()}
     <form>
-      ${peoplePool([...data.people].sort(byName), {
-        noteOf: (p) =>
-          [earlierSurname(p) && knownName(p) && tr`born ${p.birth_name}`, fileNames(data, p.sources)]
-            .filter(Boolean)
-            .join(' · '),
-        warningOf: (p) =>
-          !isKnown(p) && !access.accounts[p.id] && tr`Incomplete data: can be moved, but not copied`,
-      })}
+      <div data-people></div>
       <h3>Files</h3>
       <ul class="list targets">
         ${data.files.map(fileChoice)}
@@ -57,13 +53,23 @@ const content = (data, access) =>
       </div>
     </form>`;
 
+const listOf = (people, data, access) =>
+  peopleList([...people].sort(byName), {
+    noteOf: (p) =>
+      [earlierSurname(p) && knownName(p) && tr`born ${p.birth_name}`, fileNames(data, p.sources)]
+        .filter(Boolean)
+        .join(' · '),
+    warningOf: (p) =>
+      !isKnown(p) && !access.accounts[p.id] && tr`Incomplete data: can be moved, but not copied`,
+  });
+
 /** Always in the same order: how many people before and after, then what makes the difference. */
 function aboutFile(effect) {
   const { ticked, added, relatives, updated, related, removed, stay, kept, lost } = effect;
   const [before, after] = [stay + removed, stay + added];
   return [
     before === after ? tr`people: ${before}` : tr`people: ${before} → ${after}`,
-    !isChanged(effect) && ticked > 0 && tr`ticked: ${ticked}`,
+    !isChanged(effect) && ticked > 0 && tr`chosen: ${ticked}`,
     added > 0 && tr`added: ${added}`,
     relatives > 0 && tr`relatives among them: ${relatives}`,
     updated > 0 && tr`updated: ${updated}`,
@@ -145,8 +151,9 @@ async function save(store, run) {
   }
 }
 
-export function modifyDialog({ data, ix, store, access }, onDone) {
-  const el = dialog(content(data, access), { className: 'wide' });
+/** The filter is the one from the tree. `onDone` runs after every save. */
+export function modifyDialog({ data, ix, store, access, tree }, onDone) {
+  const el = dialog(content(data), { className: 'wide' });
   const form = $('form', el);
   const rows = $$('[data-target]', form);
   const filesTo = (action) =>
@@ -183,10 +190,20 @@ export function modifyDialog({ data, ix, store, access }, onDone) {
     });
     $('[data-go]', form).disabled = !now.effects.some(isChanged);
   };
-  const chosen = connectPool(form, {
-    branchOf: (id) => new Set([id, ...ix.descendants(id)].flatMap((x) => [x, ...ix.partners(x)])),
-    nameOf: (id) => fullName(data.byId.get(id)),
-    onChange: draw,
+  const narrowing = startingChoice(ix, tree.filter);
+  const chosen = () => {
+    const covered = peopleIn(ix, narrowing.chosen, narrowing.scope);
+    return data.people.map(({ id }) => id).filter((id) => covered.has(id));
+  };
+  connectNarrowing($('.choice', el), ix, narrowing, {
+    onFilter: (filter) => tree.setFilter(filter),
+    onChange: () => {
+      const ids = chosen();
+      const people = ids.map((id) => data.byId.get(id));
+      put($('[data-people]', form), listOf(people, data, access));
+      showError(form, '');
+      draw(ids);
+    },
   });
   $('.targets', form).onchange = ({ target }) => {
     const i = target.closest('[data-target]').dataset.target;

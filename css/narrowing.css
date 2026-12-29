@@ -1,15 +1,88 @@
-/* Choosing whom the statistics and the map are about. */
-/* People on the left, the options on the right: how to compare or which place to show, and below it whose relatives count. */
+/* Choosing whom a window is about, and its other options: every field under its name, all of the same height. */
 .choice {
   display: grid;
-  grid-template-columns: 1fr max-content;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
+  grid-template-columns: minmax(0, 1fr) 170px max-content;
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
 }
 
+.option {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.option:empty {
+  display: none;
+}
+
+.option > span {
+  color: var(--mute);
+  font-weight: 600;
+  font-size: var(--text-s);
+}
+
+.option .seg > * {
+  padding-inline: var(--space-3);
+}
+
+/* As quiet as the search next to them. */
+.choice select {
+  margin: 0;
+  border-color: transparent;
+  background-color: var(--soft);
+}
+
+/* In the picture the format takes the place under the scope and the view. */
+.choice .shape {
+  grid-column: 2 / -1;
+}
+
+/* ---- The search with the chosen people in it ---- */
 .choice .find {
   z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: var(--control);
   margin: 0;
+  padding: 4px var(--space-1) 4px 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--soft);
+  cursor: text;
+}
+
+/* The first search is above it, so its list covers this one. */
+.choice .kin .find {
+  z-index: 1;
+}
+
+.choice .kin[inert] {
+  opacity: 0.45;
+}
+
+.choice .find:hover {
+  border-color: var(--line);
+}
+
+.choice .find:has(input:focus) {
+  outline: 3px solid var(--b);
+  outline-offset: 1px;
+  background: var(--card);
+}
+
+.choice .find input {
+  flex: 1 1 130px;
+  width: 0;
+  min-width: 0;
+  height: calc(var(--control) - 10px);
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  outline: none;
+  background: none;
 }
 
 .choice .dropdown {
@@ -17,23 +90,15 @@
   max-height: min(50dvh, var(--room, 50dvh));
 }
 
-.choice .extra {
-  grid-area: 1 / 2;
-}
-
-.choice :is(.chosen-people, .option):empty {
-  display: none;
-}
-
 .chosen-people {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: contents;
 }
 
 .chosen-people .pill {
   gap: var(--space-1);
   max-width: 100%;
+  height: calc(var(--control) - 10px);
+  padding: 0 var(--space-2) 0 var(--space-3);
 }
 
 .chosen-people span {
@@ -46,42 +111,25 @@
   flex: none;
 }
 
-/* The names of both options have the same width, so their buttons start and end together. */
-.option {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  align-items: center;
-  gap: var(--space-2);
+/* A narrower window: the people and the scope, and the other options below. */
+.wide .choice {
+  grid-template-columns: minmax(0, 1fr) 170px;
 }
 
-.option > span {
-  color: var(--mute);
-  font-weight: 600;
-  font-size: var(--text-m);
-}
-
-.option .seg > * {
-  padding-inline: var(--space-3);
-}
-
-@media (max-width: 859px) {
+@media (max-width: 899px) {
   .choice {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 170px;
   }
 
-  .choice .extra {
-    grid-area: auto;
+  .choice :is(.extra, .kin, .shape) {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 679px) {
-  .option {
+@media (max-width: 559px) {
+  .choice,
+  .wide .choice {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
-
-  .option .seg {
-    flex-wrap: wrap;
   }
 
   .option .seg > * {

@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildIndex } from '../js/family/family-index.js';
+import { scopeOf } from '../js/person/scope.js';
+import { illustration } from '../js/tree/illustration.js';
+import { FACE, personX } from '../js/tree/layout.js';
+import { bigFamily, ourTree } from './helpers/families.js';
+
+const placesOf = ({ nodes }) =>
+  nodes.flatMap((node) =>
+    node.rows.map(({ id }) => ({ id, x: personX(node, id), y: node.y + FACE, row: node.row })),
+  );
+
+test('nobody covers anyone, children are above their parents, and branches reach them', () => {
+  const ours = buildIndex(ourTree());
+  const wide = bigFamily(300);
+  const cases = [
+    [ours, [...ours.byId.keys()][0]],
+    [wide, 'p0'],
+    ...['line', 'relatives', 'ancestors', 'chosen'].map((scope) => [
+      wide,
+      'p150',
+      scopeOf(wide, ['p150'], scope),
+    ]),
+  ];
+  for (const [ix, home, only = null] of cases) {
+    const { nodes, links, wood, bounds } = illustration(ix, home, { only });
+    const people = placesOf({ nodes });
+    assert.deepEqual(people.map(({ id }) => id).sort(), [...(only || ix.byId.keys())].sort());
+    const at = new Map(people.map((place) => [place.id, place]));
+    for (const [i, a] of nodes.entries())
+      for (const b of nodes.slice(i + 1))
+        assert.ok(
+          Math.abs(a.x - b.x) * 2 >= a.cw + b.cw - 1 || Math.abs(a.y - b.y) > a.h,
+          `${a.key} ${b.key}`,
+        );
+    for (const a of people) {
+      assert.ok(a.x > bounds.x0 && a.x < bounds.x1 && a.y > bounds.y0 && a.y < bounds.y1);
+      for (const child of ix.children(a.id))
+        if (at.has(child)) {
+          assert.ok(at.get(child).y < a.y, `${child} above ${a.id}`);
+          assert.ok(
+            links.some(({ people: ids }) => ids.at(-1) === child),
+            `a branch to ${child}`,
+          );
+        }
+    }
+    assert.ok(wood.points.every(({ x, y, w }) => [x, y, w].every(Number.isFinite) && w >= 0));
+    assert.ok(wood.chains.every((chain) => chain.length > 1 && chain.every((i) => wood.points[i])));
+    assert.ok(links.every(({ d }) => !/NaN|undefined/.test(d)));
+  }
+});
+
+test('the trunk is at the generation with the fewest cards that nearly everyone comes from or leads to', () => {
+  const trunkOf = (ix, home, only = null) =>
+    placesOf(illustration(ix, home, { only }))
+      .filter(({ row }) => !row)
+      .map(({ id }) => id)
+      .sort();
+  const ix = bigFamily(300);
+  // One card each: the couple is the trunk, and the child is in the crown.
+  assert.deepEqual(trunkOf(ix, 'p150', scopeOf(ix, ['p150'], 'ancestors')), [...ix.parents('p150')].sort());
+  assert.ok(trunkOf(ix, 'p150', scopeOf(ix, ['p150'], 'descendants')).includes('p150'));
+
+  // The only great-grandchild is no trunk, though the generation is the narrowest.
+  const pairs = 'a-b1 a-b2 a-b3 a2-b1 a2-b2 a2-b3 b1-c'.split(' ').map((pair) => pair.split('-'));
+  const small = buildIndex({
+    people: ['a', 'a2', 'b1', 'b2', 'b3', 'c'].map((id) => ({ id, first_name: id })),
+    parentChild: pairs.map(([parent_id, child_id]) => ({ parent_id, child_id })),
+    partnerships: [{ a_id: 'a', b_id: 'a2', kind: 'marriage' }],
+  });
+  assert.deepEqual(trunkOf(small, 'a'), ['a', 'a2']);
+});
+
+test('the only child above the trunk is in the middle of the height of the crown', () => {
+  const ix = bigFamily(300);
+  const { nodes, wood } = illustration(ix, 'p150', { only: scopeOf(ix, ['p150'], 'ancestors') });
+  const child = nodes.find(({ rows }) => rows.some(({ id }) => id === 'p150'));
+  const top = Math.min(...wood.points.map(({ y }) => y * wood.unit));
+  const bottom = -150; // where the trunk divides
+  const place = (child.y + child.h / 2 - bottom) / (top - bottom);
+  assert.ok(place > 0.4 && place < 0.6, String(place));
+});

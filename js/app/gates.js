@@ -39,10 +39,12 @@ export function loginGate(app) {
         Build a family tree together: people, photos, relationships and graves on a map. The tree is stored on
         your Google Drive.
       </p>
-      <button class="btn primary" data-google>
-        ${knownEmail ? tr`Continue as ${knownEmail}` : tr`Sign in with Google`}
-      </button>
-      ${knownEmail && html`<button class="btn quiet" data-other>Use another account</button>`}
+      <div class="stack">
+        <button class="btn primary" data-google>
+          ${knownEmail ? tr`Continue as ${knownEmail}` : tr`Sign in with Google`}
+        </button>
+        ${knownEmail && html`<button class="btn" data-other>Use another account</button>`}
+      </div>
       <p class="muted">This site can only see tree files, not the rest of your Drive.</p>
       ${pageLinks}`,
     {
@@ -79,7 +81,7 @@ export function filesGate(app) {
       <div class="stack">
         <button class="btn primary" data-pick>Open files from Drive</button>
         <button class="btn" data-new>Create a new file</button>
-        <button class="btn quiet" data-out>Sign out</button>
+        <button class="btn" data-out>Sign out</button>
       </div>`,
     {
       pick: (_, button) => pickAndOpen(app, button),

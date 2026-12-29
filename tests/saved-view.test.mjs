@@ -15,9 +15,7 @@ function fakeTree(nodes = NODES) {
     el: { classList: { toggle: () => {} } },
     layout: { nodes },
     mode: 'timeline',
-    focus: null,
     scope: 'ancestors',
-    open: new Map([['d:1|', false]]),
     range: { from: -Infinity, to: 2 },
     group: ['1', '9'],
     setGroup(ids) {
@@ -28,13 +26,10 @@ function fakeTree(nodes = NODES) {
       size: () => ({ w: 400, h: 400 }),
       place: (...point) => placed.push(point),
     },
-    get isTimeline() {
-      return this.mode === 'timeline';
+    showMode(mode) {
+      this.mode = mode;
     },
-    arrange: () => {},
     render: () => {},
-    hasTooManyCards: () => false,
-    minFit: () => 0.2,
     fit: () => placed.push('fit'),
   };
 }
@@ -45,7 +40,7 @@ test('the view comes back the same, without people who are gone', () => {
   drawSavedView(tree, saved(fakeTree()));
   assert.deepEqual(tree.placed, [[500, 100, 2]]);
   assert.deepEqual(tree.range, { from: -Infinity, to: 2 });
-  assert.deepEqual([tree.group, [...tree.open], tree.scope], [['1'], [['d:1|', false]], 'ancestors']);
+  assert.deepEqual([tree.group, tree.scope], [['1'], 'ancestors']);
 });
 
 test('the position follows its card, and without the card the tree fits the window', () => {

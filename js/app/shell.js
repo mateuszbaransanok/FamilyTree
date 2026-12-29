@@ -1,9 +1,9 @@
 import { config } from '../config.js';
 import { tr } from '../i18n/i18n.js';
 import { loadLeaflet } from '../map/leaflet.js';
-import { pictureDialog } from '../picture/picture-dialog.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { TreeView } from '../tree/tree-view.js';
+import { crossfade } from '../ui/crossfade.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { fitBar } from '../ui/fit-bar.js';
 import { icon } from '../ui/icons.js';
@@ -24,7 +24,7 @@ const menuButton = (name, iconName, label) =>
 
 const windowButtons = () =>
   html`${menuButton('files', 'table', tr`Files`)} ${menuButton('map', 'pin', tr`Map`)}
-  ${menuButton('stats', 'chart', tr`Statistics`)}`;
+  ${menuButton('stats', 'chart', tr`Statistics`)} ${menuButton('picture', 'picture', tr`Picture`)}`;
 
 /** The windows are on the bar, and where they do not fit, at the top of the menu. */
 const topbar = () =>
@@ -51,17 +51,6 @@ const topbar = () =>
   </header>`;
 
 /** What the buttons of the bottom bar do depends on the view. */
-const HINTS = {
-  tree: {
-    fold: tr`Hide the last visible generation`,
-    unfold: tr`Show one more generation for everyone`,
-  },
-  timeline: {
-    fold: tr`Hide the generation furthest from the selected people`,
-    unfold: tr`Show one more generation of ancestors and descendants`,
-  },
-};
-
 const toolbar = () =>
   html`<div class="floating toolbar" role="toolbar" aria-label="Tree view">
     ${viewButton()}
@@ -73,38 +62,28 @@ const toolbar = () =>
     </div>
     <button class="icon" data-fit aria-label="Show everything" title="Show everything">${icon('fit')}</button>
     <hr />
-    <button data-fold aria-label="Collapse" title="${HINTS.tree.fold}">
+    <button data-fold aria-label="Collapse" title="Hide the generation furthest from the selected people">
       ${icon('fold')}<span class="label">Collapse</span>
     </button>
-    <button data-unfold aria-label="Expand" title="${HINTS.tree.unfold}">
+    <button data-unfold aria-label="Expand" title="Show one more generation of ancestors and descendants">
       ${icon('unfold')}<span class="label">Expand</span>
     </button>
     ${scopeButton()}
-    <hr />
-    <button
-      class="icon"
-      data-picture
-      aria-label="Save a picture"
-      title="Save or print a picture of the chart"
-    >
-      ${icon('save')}
-    </button>
   </div>`;
 
 function createTree(app) {
   let shown = '';
   const tree = new TreeView($('.tree'), {
     onPerson: (id) => {
-      if (id !== tree.selected || app.panel.hidden) app.leaving(() => app.open(id));
+      const isOpen = id === tree.selected && !app.panel.hidden;
+      app.leaving(() => (isOpen ? app.closeCard() : app.open(id)));
     },
-    onRoot: (id) => app.leaving(() => app.climb(id)),
     onGroup: (count) => {
       const now = [tree.scope, count].join();
       if (now === shown) return;
       shown = now;
       app.drawViewControls();
     },
-    isCovered: () => !app.isWide || app.panel.hidden,
     onFolds: ({ canFold, canUnfold }) => {
       $('[data-fold]').disabled = !canFold;
       $('[data-unfold]').disabled = !canUnfold;
@@ -148,17 +127,15 @@ export function renderShell(app) {
   const fitOverlay = fitBar($('.overlay'), ['full', 'icons', 'compact']);
   app.drawViewControls = () => {
     drawBarButtons(tree);
-    for (const [name, hint] of Object.entries(HINTS[tree.mode])) $(`.toolbar [data-${name}]`).title = hint;
     fitOverlay();
   };
   onButtons($('.toolbar'), {
     zoomOut: () => tree.zoom(0.8),
     zoomIn: () => tree.zoom(1.25),
-    fit: () => tree.fitAll(),
+    fit: () => tree.fit(),
     fold: () => tree.foldLast(),
     unfold: () => tree.unfoldNext(),
     unmark: () => visit(app, () => tree.changeGroup([])),
-    picture: (_, button) => tree.layout?.nodes.length && busy(button, () => pictureDialog(tree)),
   });
   const changeView = (change) =>
     visit(app, () => {
@@ -166,7 +143,7 @@ export function renderShell(app) {
       app.drawViewControls();
     });
   connectBarMenus(tree, {
-    onView: (mode) => changeView(() => tree.setMode(mode)),
+    onView: (mode) => crossfade(() => changeView(() => tree.setMode(mode))),
     onScope: (scope) => changeView(() => tree.setScope(scope)),
   });
   connectWindows(app);
@@ -179,7 +156,7 @@ export function renderShell(app) {
         return busy(null, () => app.refreshFiles());
       }),
     ...Object.fromEntries(
-      ['files', 'map', 'stats', 'help'].map((name) => [name, () => app.showWindow(name)]),
+      ['files', 'map', 'stats', 'picture', 'help'].map((name) => [name, () => app.showWindow(name)]),
     ),
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),

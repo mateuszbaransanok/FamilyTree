@@ -37,8 +37,8 @@ function moveOn() {
 }
 
 /** Whether there is a reason to go back: moving or zooming the tree is not one. */
-const whatIsShown = ({ selected, hasCard, mode, scope, focus, window }) =>
-  JSON.stringify([selected, hasCard, mode, scope, focus, window?.name, window?.state?.list]);
+const whatIsShown = ({ selected, hasCard, mode, scope, window }) =>
+  JSON.stringify([selected, hasCard, mode, scope, window?.name, window?.state?.list]);
 
 /** Runs a `change` of what is on the screen, so that the back button can undo it. */
 export async function visit(app, change) {
@@ -104,6 +104,12 @@ async function reachPlace(app, place) {
   return isRemoved ? { ...place, selected: await reach(app, place.selected) } : place;
 }
 
+/** The filter chosen on the map or in the statistics stays after going back from there. */
+function withFilterOf({ group, scope }, place) {
+  const isSame = String([group, scope]) === String([place.group, place.scope]);
+  return isSame ? place : { ...place, group, scope, range: {}, anchor: null };
+}
+
 async function move(app, to) {
   if (to === undefined || to === here || !app.tree) return;
   const top = $$('dialog[open]').at(-1);
@@ -120,11 +126,13 @@ async function move(app, to) {
     return;
   }
   if (now) keep(now);
+  const isLeavingWindow = to < here && now?.window;
   here = to;
   if (!place || String(place.files) !== String(app.store.visibleIds)) return; // other files, other people
   isMoving = true;
   try {
-    await showPlace(app, app.isEditing ? await reachPlace(app, place) : place);
+    const next = isLeavingWindow ? withFilterOf(now, place) : place;
+    await showPlace(app, app.isEditing ? await reachPlace(app, next) : next);
   } finally {
     isMoving = false;
   }

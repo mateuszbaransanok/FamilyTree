@@ -121,11 +121,11 @@ function listOf(ix, { name, entries }, measure) {
 }
 
 /**
- * With nobody chosen the statistics are about everyone. `state`: what they showed before, `onStep` runs a change that the
+ * `filter`: whom the statistics are about, `onFilter` gets every change of it. `state`: what they showed before, `onStep` runs a change that the
  * back button of the browser undoes.
  */
-export function statsDialog(ix, { state, onPerson, onStep }) {
-  const choice = startingChoice(ix, { compare: 'none' }, state?.choice);
+export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
+  const choice = startingChoice(ix, filter, { compare: state?.compare || 'none' });
   let list = null; // the open list of people: { card, row }, or { card, edge }
   const measured = Object.fromEntries(Object.entries(MEASURES).map(([key, { read }]) => [key, read(ix)]));
   const el = dialog(
@@ -135,7 +135,12 @@ export function statsDialog(ix, { state, onPerson, onStep }) {
     {
       className: 'page',
       name: 'stats',
-      stateOf: () => ({ choice, list, scroll: body.scrollTop, listScroll: openList()?.scrollTop }),
+      stateOf: () => ({
+        compare: choice.compare,
+        list,
+        scroll: body.scrollTop,
+        listScroll: openList()?.scrollTop,
+      }),
     },
   );
   const body = $('.dialog-body', el);
@@ -249,7 +254,11 @@ export function statsDialog(ix, { state, onPerson, onStep }) {
     },
     person: onDoubleClick(onPerson),
   });
-  connectNarrowing($('.choice', el), ix, choice, { onChange: drawStats, options: { compare: drawCompare } });
+  connectNarrowing($('.choice', el), ix, choice, {
+    onFilter,
+    onChange: drawStats,
+    options: { compare: drawCompare },
+  });
   if (state?.list) showList(state.list);
   if (state) body.scrollTop = state.scroll;
   if (list) openList().scrollTop = state.listScroll;

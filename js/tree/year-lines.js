@@ -15,11 +15,11 @@ export function drawYears(el, years, { y, scale }) {
     show('', '');
     return;
   }
-  const perYear = Math.abs(heightOfYear(1)) * scale;
+  const perYear = years.room * scale;
   const step = STEPS.find((n) => n * perYear >= MIN_DISTANCE) || STEPS.at(-1);
   const shown = [];
   for (let year = Math.floor(years.from / step) * step; year <= years.to + step; year += step)
-    shown.push({ year, top: heightOfYear(year) * scale + y });
+    shown.push({ year, top: heightOfYear(year, years) * scale + y });
   show(
     shown.map(({ top }) => html`<i style="top:${top}px"></i>`),
     shown.map(({ year, top }) => html`<span style="top:${top}px">${year}</span>`),

@@ -27,7 +27,6 @@ function drawPeople(app, data, removed) {
   tree.update(ix, {
     home: removedMe?.id ?? homeOf(data, ix),
     selected: now(app.selected),
-    focus: now(tree.focus),
   });
 }
 

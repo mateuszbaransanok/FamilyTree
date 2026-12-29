@@ -56,13 +56,18 @@ function fakeApp() {
     layout: { nodes: [node] },
     view: { size: () => ({ w: 10, h: 10 }), x: 0, y: 0, scale: 1, place() {} },
     el: { classList: { toggle() {} } },
-    ...{ mode: 'tree', focus: null, scope: null, open: new Map(), range: {}, group: [] },
+    ...{ mode: 'tree', scope: null, range: {}, group: [] },
+    showMode(mode) {
+      this.mode = mode;
+    },
     selected: null,
     select: (id) => (tree.selected = id),
-    setGroup() {},
+    setGroup(ids) {
+      tree.group = ids;
+    },
+    fit() {},
     arrange() {},
     render() {},
-    hasTooManyCards: () => false,
   };
   const app = {
     tree,
@@ -178,4 +183,25 @@ test('going back shows the previous card and forward the next one, and editing i
   history.go(-1);
   await settle();
   assert.equal(app.tree.selected, 'a', 'a place of other files is not shown');
+});
+
+test('the filter chosen on the map stays after going back to the tree', async () => {
+  const app = fakeApp();
+  const window = {
+    dataset: { window: 'map' },
+    stateOf: () => ({ place: 'last' }),
+    close: () => (open = null),
+  };
+  let open = null;
+  document.querySelector = (selector) => (selector.startsWith('dialog[open]') ? open : null);
+  listeners.clear();
+  connectVisits(app);
+  app.tree.ix.byId.set('c', {});
+  await visit(app, () => app.select('c'));
+  await visit(app, () => (open = window));
+  Object.assign(app.tree, { group: ['a'], scope: 'ancestors' }); // what the map does
+  history.go(-1);
+  await settle();
+  assert.deepEqual([open, app.tree.group, app.tree.scope], [null, ['a'], 'ancestors']);
+  document.querySelector = () => null;
 });

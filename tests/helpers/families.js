@@ -1,3 +1,5 @@
+import { buildIndex } from '../../js/family/family-index.js';
+
 // An invented family. Any resemblance of names is accidental.
 const P = (id, first_name, last_name, sex, birth_date, death_date, more = {}) => ({
   id,
@@ -235,4 +237,33 @@ export function twoLineages(seed) {
   addAncestors(partner, 1998, 3);
   born(add(2024), me, partner);
   return family;
+}
+
+/** Three generations or more of couples who marry across families. */
+export function bigFamily(size) {
+  const all = [];
+  const parentChild = [];
+  const partnerships = [];
+  let seed = 7;
+  const random = (n) => (seed = (seed * 16807) % 2147483647) % n;
+  const add = (year) => {
+    const id = `p${all.length}`;
+    all.push({ id, first_name: id, birth_date: random(8) ? String(year) : '' });
+    return id;
+  };
+  let parents = Array.from({ length: 10 }, () => add(1880 + random(12)));
+  for (let year = 1905; all.length < size; year += 26) {
+    const next = [];
+    for (let i = 0; i + 1 < parents.length; i += 2) {
+      const [a, b] = [parents[i], parents[i + 1]];
+      partnerships.push({ a_id: a, b_id: b, kind: 'marriage' });
+      for (let k = 0; k < 1 + random(4); k++) {
+        const child = add(year + random(16));
+        next.push(child);
+        parentChild.push({ parent_id: a, child_id: child }, { parent_id: b, child_id: child });
+      }
+    }
+    parents = next.sort(() => random(3) - 1);
+  }
+  return buildIndex({ people: all, parentChild, partnerships });
 }

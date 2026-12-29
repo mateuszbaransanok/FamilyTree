@@ -47,13 +47,18 @@ function mapInfo(spots, { isSeeking, error, focusId }) {
 
 // ---- Dialog ----
 /**
- * With nobody chosen the map shows everyone. `state`: whom to show right away (`focusId`) and at which of their places
- * (`field`), or everything that the map showed before.
+ * `filter`: whom the map shows, `onFilter` gets every change of it. `state`: whom to show right away (`focusId`) and at which of their places
+ * (`field`), or what the map showed before.
  */
-export async function mapDialog(ix, { onPerson, state = {} }) {
+export async function mapDialog(ix, { filter, onFilter, onPerson, state = {} }) {
   const { focusId, field } = state;
   await loadLeaflet();
-  const choice = startingChoice(ix, { place: 'last' }, state.choice);
+  const choice = startingChoice(ix, filter, { place: state.place || 'last' });
+  // Someone outside the filter is found by going back to everyone, as in the tree.
+  if (focusId && !peopleIn(ix, choice.chosen, choice.scope).has(focusId)) {
+    choice.scope = null;
+    onFilter({ chosen: choice.chosen, scope: null });
+  }
   const el = dialog(
     html`<h2>Map</h2>
       ${narrowingFields(html`<div class="option extra"></div>`)}
@@ -143,7 +148,7 @@ export async function mapDialog(ix, { onPerson, state = {} }) {
   function stateOf() {
     const person = $('.leaflet-popup [data-person]', el)?.dataset.person;
     const view = map && wasMoved && { at: Object.values(map.getCenter()), zoom: map.getZoom() };
-    return { choice, focusId, field, person, view };
+    return { place: choice.place, focusId, field, person, view };
   }
 
   // ---- Moving the map ----
@@ -204,6 +209,7 @@ export async function mapDialog(ix, { onPerson, state = {} }) {
   map.invalidateSize();
   let isFirst = true;
   connectNarrowing($('.choice', el), ix, choice, {
+    onFilter,
     options: {
       place: () => put($('.extra', el), segments('place', tr`Place`, Object.entries(PLACES), choice.place)),
     },

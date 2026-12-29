@@ -1,27 +1,9 @@
-// The menus opened from the bottom bar: how the family is drawn, and whom the timeline shows.
+// The menus opened from the bottom bar: how the family is drawn, and whom it shows.
 import { tr } from '../i18n/i18n.js';
-import { SCOPES } from '../person/scope.js';
+import { EVERYONE, SCOPE_CHOICES, scopeFrom } from '../person/scope.js';
+import { VIEWS } from '../tree/views.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-
-const VIEWS = {
-  timeline: {
-    icon: 'timeline',
-    name: tr`Timeline`,
-    about: tr`Everyone by year of birth`,
-  },
-  tree: {
-    icon: 'treeView',
-    name: tr`Tree`,
-    about: tr`Couples and their children`,
-  },
-};
-
-const EVERYONE = 'everyone';
-const TIMELINE_SCOPES = {
-  [EVERYONE]: { icon: 'people', name: tr`Everyone`, about: tr`All families in the open files` },
-  ...SCOPES,
-};
 
 const option =
   (name, current) =>
@@ -34,9 +16,7 @@ const option =
     </li>`;
 
 export const viewButton = () =>
-  html`<button data-views popovertarget="view-menu" aria-label="View" title="Choose the type of the chart">
-    ${icon('timeline')}<span class="label">View</span>
-  </button>`;
+  html`<button data-views popovertarget="view-menu" title="Choose the type of the chart"></button>`;
 
 export const scopeButton = () =>
   html`<div class="scoping" hidden>
@@ -45,9 +25,7 @@ export const scopeButton = () =>
       data-scopes
       popovertarget="scope-menu"
       title="Choose which relatives of the selected people to show"
-    >
-      ${icon('people')}<span class="label"></span>
-    </button>
+    ></button>
     <button class="marked-count" data-unmark title="Deselect everyone">
       ${icon('person')}<b></b>${icon('close')}
     </button>
@@ -57,15 +35,17 @@ export const barMenus = () =>
   html`<ul class="bar-menu" id="view-menu" popover></ul>
     <ul class="bar-menu" id="scope-menu" popover></ul>`;
 
-/** The scope and the count are there only while someone is marked, which is possible on the timeline. */
+/** A button that opens a menu shows what is chosen there. */
+function drawChoice(button, title, { icon: name, name: label }) {
+  button.setAttribute('aria-label', `${title}: ${label}`);
+  put(button, html`${icon(name)}<span class="label">${label}</span>`);
+}
+
+/** The scope and the count are there only while someone is marked. */
 export function drawBarButtons({ mode, scope, group }) {
-  put($('[data-views]'), html`${icon(VIEWS[mode].icon)}<span class="label">View</span>`);
+  drawChoice($('[data-views]'), tr`View`, VIEWS[mode]);
+  drawChoice($('[data-scopes]'), tr`Scope`, SCOPE_CHOICES[scope || EVERYONE]);
   $('.scoping').hidden = !group.length;
-  const button = $('[data-scopes]');
-  const name = scope ? SCOPES[scope].name : tr`Scope`;
-  button.classList.toggle('on', !!scope);
-  button.setAttribute('aria-label', scope ? `${tr`Scope`}: ${name}` : name);
-  put(button, html`${icon(TIMELINE_SCOPES[scope || EVERYONE].icon)}<span class="label">${name}</span>`);
   const marked = $('.marked-count');
   marked.setAttribute('aria-label', tr`Selected: ${group.length}. Deselect everyone`);
   $('b', marked).textContent = group.length;
@@ -93,9 +73,9 @@ function connectMenu(name, options, { side, current, onPick }) {
 
 export function connectBarMenus(tree, { onView, onScope }) {
   connectMenu('view', VIEWS, { side: 'left', current: () => tree.mode, onPick: onView });
-  connectMenu('scope', TIMELINE_SCOPES, {
+  connectMenu('scope', SCOPE_CHOICES, {
     side: 'right',
     current: () => tree.scope || EVERYONE,
-    onPick: (key) => onScope(key === EVERYONE ? null : key),
+    onPick: (key) => onScope(scopeFrom(key)),
   });
 }

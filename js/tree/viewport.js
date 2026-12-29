@@ -1,6 +1,5 @@
 import { followGestures } from './gestures.js';
 
-export const EDGE = 16;
 const MAX_SCALE = 2;
 /** How much smaller than the window the whole chart can get, for those who like some room around it. */
 const SPARE_ZOOM = 0.7;
@@ -9,12 +8,6 @@ const FAR_SCALE = 0.45;
 const MARGIN = 48;
 const TOOLBAR = 40;
 const EDIT_BAR = 24;
-
-/** The smallest shift that fits a segment in the window. */
-export function shiftInto(from, to, size) {
-  if (to > size - EDGE) return size - EDGE - to;
-  return from < EDGE ? EDGE - from : 0;
-}
 
 /** Panning and scale. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
@@ -57,7 +50,7 @@ export class Viewport {
     const whole = bounds ? this.scaleOfWhole(bounds) : 0;
     if (factor < 1 && this.scale * factor <= whole) {
       const smallest = Math.min(whole * SPARE_ZOOM, this.scale);
-      this.fit(bounds, null, 0, Math.max(smallest, this.scale * factor));
+      this.fit(bounds, { maxScale: Math.max(smallest, this.scale * factor) });
       this.fitted = false;
       return;
     }
@@ -86,19 +79,14 @@ export class Viewport {
     this.apply(true);
   }
 
-  /** When the whole does not fit at the smallest scale, the `anchor` card goes in the middle, and the oldest generation stays visible at the bottom. */
-  fit({ x0, x1, y0, y1 }, anchor, minScale, maxScale = 1) {
+  /** The whole chart in the middle of the screen, between the buttons. */
+  fit(bounds, { maxScale = 1, isSmooth = true } = {}) {
     const { w, h } = this.size();
-    const full = Math.min(this.scaleOfWhole({ x0, x1, y0, y1 }), maxScale);
-    const scale = Math.max(full, minScale);
-    const isTooWide = full < scale && (x1 - x0) * scale > w;
-    const isTooHigh = (y1 - y0) * scale > h - MARGIN * 2 - TOOLBAR - EDIT_BAR;
+    const { x0, x1, y0, y1 } = bounds;
     this.fitted = true;
-    this.scale = scale;
-    this.x = w / 2 - (isTooWide ? anchor.x : (x0 + x1) / 2) * scale;
-    this.y = isTooHigh
-      ? h - MARGIN - TOOLBAR - y1 * scale
-      : (h - TOOLBAR + EDIT_BAR) / 2 - ((y0 + y1) / 2) * scale;
-    this.apply(true);
+    this.scale = Math.min(this.scaleOfWhole(bounds), maxScale);
+    this.x = w / 2 - ((x0 + x1) / 2) * this.scale;
+    this.y = (h - TOOLBAR + EDIT_BAR) / 2 - ((y0 + y1) / 2) * this.scale;
+    this.apply(isSmooth);
   }
 }

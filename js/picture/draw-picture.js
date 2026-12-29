@@ -1,42 +1,33 @@
-// The whole tree or timeline as it is arranged now, drawn as a picture. The sizes are the same as in css/tree.css.
+// The family drawn as a picture. The sizes are the same as in css/tree.css.
 import { fullName, lifespan } from '../family/names.js';
 import { FACE, PAD, TILE } from '../tree/layout.js';
 import { heightOfYear } from '../tree/timeline.js';
-import { initials } from '../ui/avatar.js';
-import { iconPath } from '../ui/icons.js';
-import { photoUrl, whiteCanvas } from '../ui/images.js';
-import { linesOfText } from './text-lines.js';
+import { fillWood } from '../tree/wood.js';
+import { layoutInShape, padded } from './page-shape.js';
+import { BODY, HEAD, canvasFor, circle, drawPortrait, linesFor, prepare } from './canvas.js';
 
-const HEAD = "'Bricolage Grotesque', system-ui, sans-serif";
-const BODY = 'Figtree, system-ui, sans-serif';
 const FONTS = {
   first: `700 16px ${HEAD}`,
   last: `500 14px ${HEAD}`,
   years: `400 12px ${BODY}`,
   caption: `600 12px ${BODY}`,
   initials: `500 22px ${HEAD}`,
-  fold: `700 13px ${HEAD}`,
   axis: `700 18px ${HEAD}`,
 };
 const RADIUS = 34;
 const MARGIN = 48;
 const AXIS = 72; // room for the years on the left
 const YEARS_STEP = 10;
-const SHARPNESS = 2;
-const MAX_SIDE = 16000;
-/** Phones refuse to draw larger pictures. */
-const MAX_AREA = { phone: 16e6, computer: 60e6 };
+/** The same as in css/tree.css. */
+const WOOD_OPACITY = 0.42;
+const WOOD_SIDE = 8000;
 
-const TIMELINE_LINES = {
+const LOOKS = {
   halo: { color: 'bg', width: 11, cap: 'butt' },
   step: { width: 3, alpha: 0.5 },
   knot: { width: 12 },
+  apart: { width: 3, dash: [5, 9] },
 };
-
-/** How many pixels a point of the tree takes. */
-export function scaleFor(width, height, maxArea) {
-  return Math.min(SHARPNESS, MAX_SIDE / Math.max(width, height), Math.sqrt(maxArea / (width * height)));
-}
 
 /** The light palette from css/base.css, also in dark mode, because the picture may be printed. */
 function lightColors() {
@@ -44,40 +35,10 @@ function lightColors() {
   el.className = 'light-palette';
   document.body.append(el);
   const style = getComputedStyle(el);
-  const names = [
-    'bg',
-    'card',
-    'ink',
-    'mute',
-    'line',
-    'trunk',
-    'b',
-    'on-b',
-    'tint',
-    'ghost',
-    'on-ghost',
-    'ghost-line',
-  ];
+  const names = ['bg', 'card', 'ink', 'mute', 'line', 'trunk', 'b', 'on-b', 'tint'];
   const colors = Object.fromEntries(names.map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
   el.remove();
   return colors;
-}
-
-/** A photo that does not open is replaced with initials, as if there was none. */
-async function openPhoto(p) {
-  const image = new Image();
-  image.src = photoUrl(p.photo);
-  try {
-    await image.decode();
-    return [p.id, image];
-  } catch {
-    return [p.id, null];
-  }
-}
-
-function circle(context, x, y, radius) {
-  context.beginPath();
-  context.arc(x, y, radius, 0, Math.PI * 2);
 }
 
 function box(context, x, y, width, height, radius) {
@@ -85,15 +46,8 @@ function box(context, x, y, width, height, radius) {
   context.roundRect(x, y, width, height, radius);
 }
 
-function drawLink(context, colors, { d, ghost, look }, isTimeline) {
-  const usual = { width: isTimeline ? 3 : 2 };
-  const {
-    color = 'trunk',
-    width,
-    cap = 'round',
-    dash = [],
-    alpha = 1,
-  } = ghost ? { width: 2, dash: [5, 6], alpha: 0.7 } : TIMELINE_LINES[look] || usual;
+function drawLink(context, colors, { d, look }) {
+  const { color = 'trunk', width = 3, cap = 'round', dash = [], alpha = 1 } = LOOKS[look] || {};
   context.save();
   context.strokeStyle = colors[color];
   context.lineWidth = width;
@@ -104,76 +58,72 @@ function drawLink(context, colors, { d, ghost, look }, isTimeline) {
   context.restore();
 }
 
-function drawFace(context, colors, p, { x, y, photo, isPartner, isGhost, isSelected }) {
+/** The tree of the illustration, as pale as on the screen. */
+function drawWood(context, layout, color, sharpness) {
+  const { x0, x1, y0, y1 } = layout.bounds;
+  const layer = document.createElement('canvas');
+  const scale = Math.min(1, WOOD_SIDE / Math.max(x1 - x0, y1 - y0)) * sharpness;
+  layer.width = (x1 - x0) * scale;
+  layer.height = (y1 - y0) * scale;
+  fillWood(layer, layout, color);
+  context.save();
+  context.globalAlpha = WOOD_OPACITY;
+  context.drawImage(layer, x0, y0, x1 - x0, y1 - y0);
+  context.restore();
+  layer.width = layer.height = 0; // phones have little memory for pictures
+}
+
+function drawFace(context, colors, p, { x, y, photo, isSelected }) {
   if (isSelected) {
     circle(context, x, y, RADIUS + 11);
-    context.fillStyle = `${colors.b}33`;
+    context.fillStyle = `${colors.b}73`;
     context.fill();
     circle(context, x, y, RADIUS + 5);
     context.fillStyle = colors.card;
     context.fill();
   }
   const [back, front] = isSelected ? ['b', 'on-b'] : ['tint', 'ink'];
-  circle(context, x, y, RADIUS);
-  context.fillStyle = colors[isGhost ? 'ghost' : back];
-  context.fill();
-  context.save();
-  if (photo) {
-    context.clip();
-    context.globalAlpha = isGhost ? 0.5 : 1;
-    context.drawImage(photo, x - RADIUS, y - RADIUS, RADIUS * 2, RADIUS * 2);
-  } else {
-    const letters = initials(p);
-    context.fillStyle = context.strokeStyle = colors[isGhost ? 'on-ghost' : front];
-    context.font = FONTS.initials;
-    context.textBaseline = 'middle';
-    if (letters) context.fillText(letters, x, y + 1);
-    else {
-      const size = RADIUS * 2 * 0.56;
-      context.translate(x - size / 2, y - size / 2);
-      context.scale(size / 24, size / 24);
-      context.lineWidth = 2;
-      context.lineCap = context.lineJoin = 'round';
-      context.stroke(new Path2D(iconPath('person')));
-    }
-  }
-  context.restore();
+  const font = FONTS.initials;
+  drawPortrait(context, p, { x, y, radius: RADIUS, photo, font, back: colors[back], front: colors[front] });
   circle(context, x, y, RADIUS + 3.75);
   context.save();
-  context.strokeStyle = colors[isGhost ? 'ghost-line' : 'b'];
+  context.strokeStyle = colors.b;
   context.lineWidth = 2.5;
-  if (isPartner) context.setLineDash([6, 4.5]);
   context.stroke();
   context.restore();
 }
 
-function drawTexts(context, colors, p, { x, top, isGhost, isTimeline, caption }) {
-  let y = top;
-  /** `height` of a line, `least`: room taken also when there is less text. */
-  const write = (text, { font, color, height, least = 0, maxLines = 2 }) => {
-    context.font = font;
-    context.fillStyle = colors[isGhost ? 'mute' : color];
-    const lines = linesOfText(text || '', (line) => context.measureText(line).width <= TILE - 8, maxLines);
-    lines.forEach((line, i) => context.fillText(line, x, y + height * (i + 0.8)));
-    y += Math.max(least, lines.length * height);
+/** What is written under a photo, with the height of each part. */
+function textsOf(context, p, { isTimeline, caption }) {
+  /** `least`: room taken also when there is less text. */
+  const part = (text, { least = 0, maxLines = 2, ...look }) => {
+    const lines = linesFor(context, text, { font: look.font, width: TILE - 8, maxLines });
+    return { ...look, lines, room: Math.max(least, lines.length * look.height) };
   };
-  y += isTimeline ? 10 : 12;
-  write(p.first_name || fullName(p), { font: FONTS.first, color: 'ink', height: 18.4 });
-  write(p.first_name && p.last_name, { font: FONTS.last, color: 'ink', height: 16.1, least: 18 });
-  write(lifespan(p), { font: FONTS.years, color: 'mute', height: 14.4, least: 15, maxLines: 1 });
-  y += 3;
-  if (!isTimeline) write(caption, { font: FONTS.caption, color: 'ink', height: 14.4 });
+  return [
+    part(p.first_name || fullName(p), { font: FONTS.first, color: 'ink', height: 18.4 }),
+    part(p.first_name && p.last_name, { font: FONTS.last, color: 'ink', height: 16.1, least: 18 }),
+    part(lifespan(p), { font: FONTS.years, color: 'mute', height: 14.4, least: 15, maxLines: 1 }),
+    part(isTimeline ? '' : caption, { font: FONTS.caption, color: 'ink', height: 14.4 }),
+  ];
 }
 
-function drawCard(context, colors, node, { ix, photos, selected, captions, isTimeline }) {
-  const left = node.x - node.cw / 2;
+function drawTexts(context, colors, texts, { x, top }) {
+  let y = top;
+  texts.forEach(({ lines, font, color, height, room }, i) => {
+    if (i === 3) y += 3; // the caption
+    context.font = font;
+    context.fillStyle = colors[color];
+    lines.forEach((line, k) => context.fillText(line, x, y + height * (k + 0.8)));
+    y += room;
+  });
+}
+
+function drawBox(context, colors, node, left) {
   context.save();
-  if (node.ghost) context.globalAlpha = 0.45;
-  else {
-    context.shadowColor = '#14403b26';
-    context.shadowBlur = 16;
-    context.shadowOffsetY = 4;
-  }
+  context.shadowColor = '#14403b26';
+  context.shadowBlur = 16;
+  context.shadowOffsetY = 4;
   box(context, left, node.y, node.cw, node.h, 18);
   context.fillStyle = colors.card;
   context.fill();
@@ -181,47 +131,31 @@ function drawCard(context, colors, node, { ix, photos, selected, captions, isTim
   context.strokeStyle = colors.line; // white cards on white paper need an edge
   context.lineWidth = 1;
   context.stroke();
+}
+
+function drawCard(context, colors, node, { ix, photos, selected, captions, isTimeline }) {
+  const left = node.x - node.cw / 2;
+  drawBox(context, colors, node, left);
   const padding = isTimeline ? (node.cw - TILE) / 2 : PAD;
-  node.rows.forEach(({ id, mate }, i) => {
+  node.rows.forEach(({ id }, i) => {
     const p = ix.byId.get(id);
-    const place = {
-      x: left + padding + TILE * (i + 0.5),
-      isGhost: node.ghost,
-      isTimeline,
-    };
-    const isSelected = id === selected;
-    drawFace(context, colors, p, {
-      ...place,
-      y: node.y + FACE,
-      photo: photos.get(id),
-      isPartner: mate,
-      isSelected,
-    });
-    drawTexts(context, colors, p, { ...place, top: node.y + FACE + RADIUS, caption: captions.get(id) });
+    const x = left + padding + TILE * (i + 0.5);
+    const y = node.y + FACE;
+    const top = y + RADIUS + (isTimeline ? 10 : 12);
+    const texts = textsOf(context, p, { isTimeline, caption: captions.get(id) });
+    drawFace(context, colors, p, { x, y, photo: photos.get(id), isSelected: id === selected });
+    drawTexts(context, colors, texts, { x, top });
   });
 }
 
-/** Only the pluses, which tell how many people are hidden. A minus means nothing on paper. */
-function drawFolds(context, colors, node) {
-  for (const { port, hidden } of node.folds.filter((fold) => !fold.open)) {
-    context.font = FONTS.fold;
-    const text = `+${hidden}`;
-    const width = Math.max(28, context.measureText(text).width + 20);
-    box(context, node.x + port - width / 2, node.y - 18, width, 28, 14);
-    context.fillStyle = colors.b;
-    context.fill();
-    context.fillStyle = colors['on-b'];
-    context.fillText(text, node.x + port, node.y - 3.5);
-  }
-}
-
-function drawAxis(context, colors, { from, to }, { x0, x1, y0, y1 }) {
+function drawAxis(context, colors, years, { x0, x1, y0, y1 }) {
+  const { from, to } = years;
   context.save();
   context.font = FONTS.axis;
   context.textAlign = 'left';
   context.textBaseline = 'middle';
   for (let year = Math.floor(from / YEARS_STEP) * YEARS_STEP; year <= to + YEARS_STEP; year += YEARS_STEP) {
-    const y = heightOfYear(year);
+    const y = heightOfYear(year, years);
     if (y < y0 || y > y1) continue;
     context.fillStyle = colors.line;
     context.fillRect(x0 + AXIS, y - 0.5, x1 - x0 - AXIS, 1);
@@ -231,40 +165,32 @@ function drawAxis(context, colors, { from, to }, { x0, x1, y0, y1 }) {
   context.restore();
 }
 
-/** Letters of these people, so that the right part of each font is there. Without the internet the font of the device is used. */
-function loadFonts(people) {
-  const letters = [...new Set(people.flatMap((p) => [...fullName(p), ...lifespan(p)]))].join('');
-  return Promise.all(Object.values(FONTS).map((font) => document.fonts.load(font, letters))).catch(() => {});
-}
+const edgesOf = ({ bounds, years }) => ({
+  x0: bounds.x0 - MARGIN - (years ? AXIS : 0),
+  x1: bounds.x1 + MARGIN,
+  y0: bounds.y0 - MARGIN,
+  y1: bounds.y1 + MARGIN,
+});
 
-/** Everything the `tree` shows now, also what is beyond the edges of the screen. Returns a canvas. */
-export async function drawPicture(tree) {
-  const { ix, layout, isTimeline, selected, captions } = tree;
-  const { nodes, links, bounds, years } = layout;
-  const people = nodes.flatMap((node) => node.rows.map(({ id }) => ix.byId.get(id)));
-  const [opened] = await Promise.all([
-    Promise.all([...new Set(people)].filter((p) => p.photo).map(openPhoto)),
-    loadFonts(people),
-  ]);
-  const edges = {
-    x0: bounds.x0 - MARGIN - (isTimeline ? AXIS : 0),
-    x1: bounds.x1 + MARGIN,
-    y0: bounds.y0 - MARGIN,
-    y1: bounds.y1 + MARGIN,
-  };
-  const [width, height] = [edges.x1 - edges.x0, edges.y1 - edges.y0];
-  const isPhone = matchMedia('(pointer: coarse)').matches;
-  const scale = scaleFor(width, height, isPhone ? MAX_AREA.phone : MAX_AREA.computer);
-  const { canvas, context } = whiteCanvas(Math.floor(width * scale), Math.floor(height * scale));
+/**
+ * `layoutWith(stretch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
+ * `ratio`: width to height, when the picture has to have a given shape. Returns a canvas.
+ */
+export async function drawPicture({ ix, layoutWith, selected, captions }, ratio = null) {
+  const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio) : layoutWith();
+  const { nodes, links, years, wood } = layout;
+  const isTimeline = !!years;
+  const photos = await prepare(
+    nodes.flatMap((node) => node.rows.map(({ id }) => ix.byId.get(id))),
+    FONTS,
+  );
+  const edges = ratio ? padded(edgesOf(layout), ratio) : edgesOf(layout);
+  const { canvas, context } = canvasFor(edges);
   const colors = { ...lightColors(), bg: '#ffffff' }; // no background, to save ink
-  context.scale(scale, scale);
-  context.translate(-edges.x0, -edges.y0);
-  context.textAlign = 'center';
-  if (years) drawAxis(context, colors, years, edges);
-  links.forEach((link) => drawLink(context, colors, link, isTimeline));
-  const about = { ix, photos: new Map(opened), selected, captions, isTimeline };
+  if (isTimeline) drawAxis(context, colors, years, edges);
+  if (wood) drawWood(context, layout, colors.b, canvas.width / (edges.x1 - edges.x0));
+  links.filter(({ look }) => look !== 'bough').forEach((link) => drawLink(context, colors, link));
+  const about = { ix, photos, selected, captions, isTimeline };
   nodes.forEach((node) => drawCard(context, colors, node, about));
-  context.textBaseline = 'middle';
-  nodes.forEach((node) => drawFolds(context, colors, node));
   return canvas;
 }

@@ -32,8 +32,9 @@ legend {
 
 /* ---- Fields ---- */
 label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), select),
+.format > select,
+.option > select,
 .add-person .hinted > input,
-.pool-tools > input,
 textarea,
 .state {
   display: block;
@@ -48,7 +49,7 @@ textarea,
   font-size: 16px; /* with less, an iPhone zooms the whole page */
 }
 
-:is(label > input, label > select, textarea, .state):hover {
+:is(label > input, label > select, .format > select, .option > select, textarea, .state):hover {
   border-color: var(--trunk);
 }
 
@@ -60,7 +61,7 @@ input:placeholder-shown {
   text-overflow: ellipsis;
 }
 
-:is(label > select, .state) {
+:is(label > select, .format > select, .option > select, .state) {
   appearance: none;
   padding-right: 34px;
   background-image: var(--arrow);
@@ -317,28 +318,6 @@ input:is([type='radio'], [type='checkbox']) {
   cursor: pointer;
 }
 
-/* Searching and the setting for ticking in one line, on a phone one below the other. */
-.pool-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.pool-tools > input {
-  flex: 1 1 260px;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.branch-switch {
-  flex-direction: row;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0 0 0 var(--space-1);
-  background: none;
-}
-
 .switch.small {
   gap: var(--space-2);
   min-height: var(--control-s);
@@ -440,8 +419,7 @@ input:is([type='radio'], [type='checkbox']) {
 }
 
 /* ---- A frame with a list to tick ---- */
-.box,
-.pool {
+.box {
   display: block;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--line);
@@ -454,30 +432,30 @@ input:is([type='radio'], [type='checkbox']) {
   font-weight: 600;
 }
 
-.pool {
-  max-height: min(320px, 38dvh);
-  padding-top: 0;
+/* ---- Whom the choice covers ---- */
+.people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: var(--space-2) var(--space-4);
+  max-height: min(300px, 34dvh);
+  margin: var(--space-2) 0 0;
+  padding: 0;
   overflow: auto;
+  list-style: none;
 }
 
-.pool .every {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin: 0 calc(-1 * var(--space-3)) var(--space-1);
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--line);
-  background: var(--soft);
-  font-weight: 600;
-}
-
-.pool .warning {
+.people-list li {
   display: flex;
-  margin-left: auto;
-  padding: var(--space-2);
-  color: var(--warn);
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.pool .check:has(input:disabled) span {
-  opacity: 0.75;
+.people-list small {
+  display: block;
+  color: var(--mute);
+}
+
+.people-list .warning {
+  display: flex;
+  color: var(--warn);
 }

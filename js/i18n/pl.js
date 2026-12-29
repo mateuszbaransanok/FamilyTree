@@ -73,6 +73,8 @@ export const PL = {
     'Przeciągaj drzewo, żeby je przesuwać. Przybliżasz kółkiem myszy albo dwoma palcami.',
   'The button with a frame at the bottom shows everyone at once. The logo at the top does the same and also loads what others have changed.':
     'Przycisk z ramką na dole pokazuje wszystkich naraz. Logo na górze też wraca do całości, a przy okazji wczytuje zmiany innych osób.',
+  'Click the same person again to close the card. Selecting with Ctrl or Cmd is undone the same way.':
+    'Kliknij tę samą osobę jeszcze raz, żeby zamknąć kartę. Zaznaczenie z Ctrl lub Cmd cofa się tak samo.',
   'Click the circle with a photo or initials. The card shows what we know about the person, and their parents, partners and children.':
     'Kliknij kółko ze zdjęciem lub inicjałami. Karta pokazuje, co wiemy o osobie, oraz jej rodziców, partnerów i dzieci.',
   'To move on to one of them, double-click them on the card. On a phone, close the card with the cross or by pulling it down.':
@@ -109,25 +111,25 @@ export const PL = {
   '“Remove person” is at the end of the card while editing. Until you save, you can change your mind: click the person in the tree and choose “Restore the person”.':
     '„Usuń osobę” jest na końcu karty w edycji. Do zapisania możesz się rozmyślić: kliknij tę osobę w drzewie i wybierz „Przywróć osobę”.',
   'Views of the family': 'Widoki rodziny',
-  'Timeline and tree': 'Oś czasu i drzewo',
-  '“View” is the first button at the bottom. The timeline shows everyone at the height of their year of birth. The tree shows couples and their children: parents at the bottom, children above them.':
-    '„Widok” to pierwszy przycisk na dole. Oś czasu pokazuje wszystkich na wysokości roku urodzenia. Drzewo pokazuje pary i ich dzieci: rodzice są na dole, a dzieci nad nimi.',
-  'In the tree a member of the family has a solid circle, and a partner from another family a dashed one.':
-    'W drzewie osoba z rodu ma kółko z linii ciągłej, a partner z innej rodziny z przerywanej.',
+  'Tree, generations and timeline': 'Drzewo, pokolenia i oś czasu',
+  '“Generations” shows the same people in straight rows: parents at the bottom, children above them, and couples side by side on one card. The timeline shows everyone at the height of their year of birth.':
+    '„Pokolenia” pokazują te same osoby w równych rzędach: rodzice są na dole, dzieci nad nimi, a pary stoją obok siebie na jednej karcie. Oś czasu pokazuje wszystkich na wysokości roku urodzenia.',
+  'The first button at the bottom shows the present view and lets you choose another one. In the tree the generation with the fewest cards is at the trunk, its descendants are above it among the leaves, and its ancestors below it on the roots.':
+    'Pierwszy przycisk na dole pokazuje obecny widok i pozwala wybrać inny. W drzewie przy pniu jest pokolenie z najmniejszą liczbą kart, jego potomkowie nad nim wśród liści, a przodkowie pod nim na korzeniach.',
+  'When someone had several partners, the line to a child starts above the mother, or above the father when the mother is not given.':
+    'Gdy ktoś miał kilku partnerów, linia do dziecka wychodzi od matki, a jeśli matka nie jest podana, od ojca.',
   'Only part of the family': 'Tylko część rodziny',
-  'On the timeline, double-click one or more people to select them. “Scope” then appears at the bottom: choose their relatives, line, ancestors or descendants. The number with a cross deselects everyone.':
-    'Na osi czasu zaznacz jedną lub kilka osób, klikając je dwa razy. Na dole pojawi się wtedy „Zakres”: wybierz ich krewnych, linię, przodków albo potomków. Liczba z krzyżykiem odznacza wszystkich.',
-  'In the tree, double-click a person to see only them and their descendants. Click the greyed-out parents below to go back one generation, or the logo to see everyone.':
-    'W drzewie kliknij osobę dwa razy, żeby zobaczyć tylko ją i jej potomków. Kliknij wyszarzonych rodziców pod nią, żeby cofnąć się o pokolenie, albo logo, żeby zobaczyć wszystkich.',
+  'Click one or more cards with Ctrl held down (Cmd on a Mac) to select the people on them, or on a phone hold your finger on a card. Selected cards get a thin green edge. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their family, relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
+    'Kliknij jedną lub kilka kart z wciśniętym Ctrl (na Macu Cmd), żeby zaznaczyć osoby na nich, a na telefonie przytrzymaj kartę palcem. Zaznaczone karty mają cienką zieloną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich rodzina, krewni, linia, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
   'Who is who to whom': 'Kto jest kim dla kogo',
-  'In the tree, click a person and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew.':
-    'W drzewie kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek.',
+  'In the tree and in “Generations”, click a person and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew.':
+    'W drzewie i w „Pokoleniach” kliknij osobę, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek.',
+  'Point at a card with the mouse to see its lines to the parents, partners and children.':
+    'Najedź myszą na kartę, a podświetlone linie pokażą rodziców, partnerów i dzieci.',
   'Collapsing and expanding': 'Zwijanie i rozwijanie',
-  'In the tree, the minus by a couple hides their children and the plus shows them. When a marriage joins two families, the children are drawn in one of them, and in the other the couple has a plus.':
-    'W drzewie minus przy parze chowa jej dzieci, a plus je pokazuje. Gdy małżeństwo łączy dwa rody, dzieci są narysowane w jednym z nich, a w drugim para ma plus.',
-  '“Collapse” and “Expand” at the bottom hide and show a generation at a time.':
-    '„Zwiń” i „Rozwiń” na dole chowają i pokazują po jednym pokoleniu.',
-  'Map, statistics and picture': 'Mapa, statystyki i obrazek',
+  '“Collapse” hides the generation furthest from the selected people, and “Expand” brings it back.':
+    '„Zwiń” chowa pokolenie najdalsze od zaznaczonych osób, a „Rozwiń” je przywraca.',
+  'Map, statistics and pictures': 'Mapa, statystyki i obrazki',
   'It shows where people are buried, live or were born. You choose the place and the people, and the colour of the pin tells which place it is. Only the names of places are sent to the map search, never the names of people.':
     'Pokazuje, gdzie kto jest pochowany, mieszka albo się urodził. Wybierasz miejsce i osoby, a kolor pinezki mówi, które to miejsce. Do wyszukiwarki map trafiają tylko nazwy miejsc, nigdy nazwiska.',
   'You can mark the exact spot of a grave: while editing, use the button below the place of burial.':
@@ -136,8 +138,6 @@ export const PL = {
     'Wykresy długości życia, różnic wieku, dzieci, imion, miejsc i innych danych: dla całej rodziny albo tylko dla wybranych osób. Możesz też porównać kobiety i mężczyzn, pokolenia albo rody.',
   'Click a bar to see who is behind it, and double-click a person to find them in the tree.':
     'Kliknij słupek, żeby zobaczyć, kogo dotyczy. Kliknij osobę dwa razy, żeby znaleźć ją w drzewie.',
-  'The last button at the bottom makes a picture of the present view, also of the part beyond the edges of the screen. You can save it, print it or send it.':
-    'Ostatni przycisk na dole robi obrazek z obecnego widoku, także z tego, co wystaje poza ekran. Możesz go zapisać, wydrukować albo wysłać.',
   'Files and sharing': 'Pliki i udostępnianie',
   'A tree can be made of several files on Google Drive, for example one for each family. In “Files” you add them, create new ones and set their order. When they give different data, the tree shows the data from the higher one.':
     'Drzewo może składać się z kilku plików na Dysku Google, na przykład po jednym na rodzinę. W oknie „Pliki” dodajesz je, tworzysz nowe i ustawiasz kolejność. Gdy pliki podają różne dane, widać te z pliku wyżej.',
@@ -151,8 +151,8 @@ export const PL = {
   'In the same window, click a person to change or remove their access.':
     'W tym samym oknie kliknij osobę, żeby zmienić albo odebrać jej dostęp.',
   'Many people at once': 'Wiele osób naraz',
-  'With several files, “Move people” in “Files” moves, copies or removes many people at once, also together with their family.':
-    'Gdy plików jest kilka, „Przenieś osoby” w oknie „Pliki” przenosi, kopiuje albo usuwa wiele osób naraz, także razem z rodziną.',
+  'With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose them as in the other windows: a person alone, or with their relatives.':
+    'Gdy masz kilka plików, „Przenieś osoby” w „Plikach” przenosi, kopiuje albo usuwa wiele osób naraz. Wybierasz je jak w innych oknach: samą osobę albo razem z krewnymi.',
   'Google Sheet': 'Arkusz Google',
   'All the data is in an ordinary Google Sheet, but change it only on this site. In the sheet you can restore an earlier version (File > Version history), make a copy or download an Excel file.':
     'Wszystkie dane są w zwykłym arkuszu Google, ale zmieniaj je tylko na tej stronie. W arkuszu przywrócisz wcześniejszą wersję (ikona zegara w prawym górnym rogu), zrobisz kopię albo pobierzesz plik Excela.',
@@ -183,30 +183,49 @@ export const PL = {
   'Zoom level': 'Powiększenie',
   'Zoom in': 'Przybliż',
   'Show everything': 'Pokaż całość',
-  'Hide the last visible generation': 'Schowaj ostatnie widoczne pokolenie',
   Collapse: 'Zwiń',
   View: 'Widok',
   'Selected: {0}. Deselect everyone': 'Zaznaczono: {0}. Odznacz wszystkich',
   'Deselect everyone': 'Odznacz wszystkich',
-  'Choose the type of the chart': 'Wybierz widok: oś czasu albo drzewo',
+  'Choose the type of the chart': 'Wybierz widok: drzewo, pokolenia albo oś czasu',
   Tree: 'Drzewo',
-  'Couples and their children': 'Pary i ich dzieci',
+  'Generation above generation, couples together': 'Pokolenie nad pokoleniem, pary razem',
   Timeline: 'Oś czasu',
   'Everyone by year of birth': 'Wszyscy według roku urodzenia',
-  'Show one more generation for everyone': 'Pokaż wszystkim o jedno pokolenie więcej',
+  'Photos on the branches and roots of a real tree': 'Zdjęcia na gałęziach i korzeniach prawdziwego drzewa',
   Expand: 'Rozwiń',
   Everyone: 'Wszyscy',
+  '“Picture” at the top makes a picture of the family. You choose the people, the view, and the person whose relatives the captions name. You can save it, print it or send it.':
+    '„Obrazek” na górze tworzy obrazek rodziny. Wybierasz osoby, widok i osobę, z którą pokrewieństwo pokazują podpisy. Możesz go zapisać, wydrukować albo wysłać.',
+  'Choose the format for paper, a photo or a screen, and turn it to landscape or portrait. The cards move apart to fill it, so also a very wide family looks good in print.':
+    'Wybierz format papieru, zdjęcia albo ekranu i ustaw go poziomo lub pionowo. Karty rozsuną się tak, żeby go wypełnić, więc nawet bardzo szeroka rodzina dobrze wygląda w druku.',
   'Picture to save or print': 'Obrazek do zapisania albo wydruku',
-  'Save a picture': 'Zapisz obrazek',
-  'Save or print a picture of the chart': 'Zapisz albo wydrukuj obrazek drzewa',
-  'Everyone who is in the chart now. To change that, collapse branches or choose others.':
-    'Są na nim wszyscy z obecnego widoku. Aby to zmienić, zwiń gałęzie albo wybierz inne osoby.',
-  'Picture of the tree': 'Obrazek drzewa',
   Print: 'Drukuj',
   Send: 'Wyślij',
   'family-tree': 'drzewo-rodziny',
-  'The picture could not be made. Collapse some branches and try again.':
-    'Nie udało się zrobić obrazka. Zwiń część gałęzi i spróbuj ponownie.',
+  Picture: 'Obrazek',
+  'Picture of the family': 'Obrazek rodziny',
+  'Relationships to a person': 'Pokrewieństwo z osobą',
+  'Choose a person': 'Wybierz osobę',
+  'Choose someone else': 'Wybierz inną osobę',
+  'There are no captions on the timeline': 'Na osi czasu nie ma podpisów',
+  'Generations collapsed in the chart are not in the picture. Expand them there to have everyone.':
+    'Na obrazku nie ma pokoleń zwiniętych na wykresie. Rozwiń je tam, aby byli wszyscy.',
+  Format: 'Format',
+  'Like the chart': 'Jak wykres',
+  Landscape: 'Poziomo',
+  Portrait: 'Pionowo',
+  'Wider than high': 'Szerokość większa od wysokości',
+  'Higher than wide': 'Wysokość większa od szerokości',
+  Paper: 'Papier',
+  'Photos and frames': 'Zdjęcia i ramki',
+  Screens: 'Ekrany',
+  'Computer or TV (16:9)': 'Komputer lub telewizor (16:9)',
+  'Phone (9:20)': 'Telefon (9:20)',
+  'Tablet (4:3)': 'Tablet (4:3)',
+  'Square (1:1)': 'Kwadrat (1:1)',
+  'The picture could not be made. Choose fewer people and try again.':
+    'Nie udało się zrobić obrazka. Wybierz mniej osób i spróbuj ponownie.',
   'All families in the open files': 'Wszystkie rodziny z otwartych plików',
   'Choose which relatives of the selected people to show':
     'Wybierz, których krewnych zaznaczonych osób pokazać',
@@ -395,8 +414,6 @@ export const PL = {
   'e.g. The Smith family': 'np. Rodzina Kowalskich',
   'A file with this name will be created on your Drive.': 'Na Twoim Dysku powstanie plik o tej nazwie.',
   Create: 'Utwórz',
-  'Tick everyone found': 'Zaznacz znalezionych',
-  'Tick everyone': 'Zaznacz wszystkich',
   'These files cannot be opened': 'Tych plików nie da się otworzyć',
   'This file cannot be opened': 'Tego pliku nie da się otworzyć',
   'Open on Drive': 'Otwórz na Dysku',
@@ -821,16 +838,8 @@ export const PL = {
   'The files have conflicting data': 'Pliki podają sprzeczne dane',
   'unsaved changes': 'niezapisane zmiany',
   'new person, not saved yet': 'nowa osoba, jeszcze niezapisana',
-  'Click: person card. Double-click: tree starting from this person':
-    'Kliknij: karta osoby. Kliknij dwa razy: drzewo od tej osoby',
-  'Click: person card. Double-click: select for the scope':
-    'Kliknij: karta osoby. Kliknij dwa razy: zaznacz osobę',
-  'Click: tree starting from this person': 'Kliknij: drzewo od tej osoby',
-  'Collapse children': 'Zwiń dzieci',
-  'Expand children, hidden people: {0}': 'Rozwiń dzieci, ukryte osoby: {0}',
-  ', relationship: {0}': ', związek: {0}',
-  'At most {0} cards are shown at once to keep the page fast. Collapse some branches or double-click the person you want to start from.':
-    'Naraz widać najwyżej {0} kart, żeby strona działała płynnie. Zwiń część gałęzi albo kliknij dwa razy osobę, od której chcesz zacząć drzewo.',
+  'Click: person card. Click with Ctrl or Cmd: select for the scope':
+    'Kliknij: karta osoby. Z Ctrl albo Cmd: zaznacz osobę',
 
   // Statistics
   'Generation {0}': 'Pokolenie {0}',
@@ -841,7 +850,7 @@ export const PL = {
   'Sex not given': 'Bez podanej płci',
   Scope: 'Zakres',
   'The whole kin, also siblings and cousins, but no partners from other families':
-    'Cała rodzina, też rodzeństwo i kuzyni, ale bez partnerów z innych rodzin',
+    'Przodkowie, potomkowie, rodzeństwo i kuzyni, ale bez partnerów z innych rodzin',
   Line: 'Linia',
   'Ancestors and descendants, with their partners': 'Przodkowie i potomkowie razem z partnerami',
   'Parents, grandparents and all the earlier generations':
@@ -890,11 +899,18 @@ export const PL = {
   Least: 'Najmniej',
   Most: 'Najwięcej',
   Relatives: 'Krewni',
+  Family: 'Rodzina',
+  'Relatives and their partners, but without the partners’ own families':
+    'Krewni i ich partnerzy, ale bez rodzin tych partnerów',
+  'Only chosen': 'Tylko wybrani',
+  'The chosen people alone, without relatives': 'Same wybrane osoby, bez krewnych',
   Ancestors: 'Przodkowie',
   'All together': 'Razem',
   Families: 'Rody',
   People: 'Osoby',
   'Narrow down to a person': 'Zawęź do wybranej osoby',
+  'Add a person': 'Dodaj osobę',
+  'Choose a person first': 'Najpierw wybierz osobę',
   'Back to the chart': 'Wróć do wykresu',
   'Length of life': 'Długość życia',
   'People who have died, with both dates known.': 'Zmarli, u których znane są obie daty.',
@@ -979,10 +995,7 @@ export const PL = {
     'Będą w nowym pliku i zostaną też w starym, bo mają relacje z osobami, które się nie przenoszą: {0}.',
   'Will also be in the new file, because their relative with incomplete data moves there: {0}.':
     'Będą też w nowym pliku, bo przenosi się tam ich krewny z niepełnymi danymi: {0}.',
-  'Ticked together with: {0}': 'Zaznaczono razem z: {0}',
-  'Together with family': 'Razem z rodziną',
   'Move, copy or remove people': 'Przenieś, skopiuj lub usuń osoby',
-  'Name, year or file': 'Nazwisko, rok lub plik',
   'Remove people?': 'Usunąć osoby?',
   Remove: 'Usuń',
   'People removed.': 'Usunięto osoby.',
@@ -993,9 +1006,10 @@ export const PL = {
     'Po zapisaniu ta osoba zostanie tylko w plikach, których nie możesz zmieniać: {0}.',
   'Will disappear from the tree together with their relations: {0}.':
     'Znikną z drzewa razem ze swoimi relacjami: {0}.',
+  'People: {0}': 'Osoby: {0}',
   'people: {0}': 'osób: {0}',
   'people: {0} → {1}': 'osób: {0} → {1}',
-  'ticked: {0}': 'zaznaczone: {0}',
+  'chosen: {0}': 'wybrane: {0}',
   'added: {0}': 'dodane: {0}',
   'relatives among them: {0}': 'w tym krewni: {0}',
   'staying because of relations: {0}': 'zostają przez relacje: {0}',

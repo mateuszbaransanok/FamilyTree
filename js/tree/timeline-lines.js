@@ -121,7 +121,7 @@ function routesFor(nodes, pairs, sides, homes) {
 }
 
 /** A halo in the colour of the background goes under each net, so that at a crossing one line passes over the other. */
-const withHalos = (lines) =>
+export const withHalos = (lines) =>
   [...groupBy(lines, (line) => line.net).values()].flatMap((net) => [
     ...net.map(({ d }) => ({ d, look: 'halo' })),
     ...net,

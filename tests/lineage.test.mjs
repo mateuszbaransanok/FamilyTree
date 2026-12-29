@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildIndex } from '../js/family/family-index.js';
+import { lineage } from '../js/tree/lineage.js';
+import { personX } from '../js/tree/layout.js';
+import { ourTree, twoLineages } from './helpers/families.js';
+import { assertNoOverlap } from './helpers/layout.js';
+
+const charts = [ourTree(), twoLineages()].map((data) => {
+  const ix = buildIndex(data);
+  return { ix, chart: lineage(ix, [...ix.byId.keys()][0]) };
+});
+const cardWith = ({ nodes }, id) => nodes.find((node) => node.rows.some((row) => row.id === id));
+
+test('in the tree everyone stands once, with their partners, above their parents', () => {
+  for (const { ix, chart } of charts) {
+    assertNoOverlap(chart);
+    const drawn = chart.nodes.flatMap((node) => node.rows.map(({ id }) => id));
+    assert.deepEqual([...drawn].sort(), [...ix.byId.keys()].sort());
+    for (const id of drawn) {
+      for (const parent of ix.parents(id)) assert.ok(cardWith(chart, parent).y > cardWith(chart, id).y);
+    }
+  }
+});
+
+test('partners share a card, unless one of them was also with a parent or a child of the other', () => {
+  const [{ ix, chart }] = charts;
+  const apart = [...ix.byId.keys()].flatMap((id) =>
+    ix
+      .partners(id)
+      .filter((mate) => id < mate && cardWith(chart, mate) !== cardWith(chart, id))
+      .map((mate) => [id, mate]),
+  );
+  assert.equal(apart.length, 1);
+  assert.ok(apart[0].includes('barbara'));
+  const line = chart.links.find(({ look }) => look === 'apart');
+  assert.deepEqual([...line.people].sort(), apart[0].sort());
+});
+
+test('a father stands to the left of the mother', () => {
+  for (const { ix, chart } of charts)
+    for (const node of chart.nodes.filter(({ rows }) => rows.length === 2)) {
+      const sexes = node.rows.map(({ id }) => ix.byId.get(id).sex);
+      assert.notDeepEqual(sexes, ['F', 'M']);
+    }
+});
+
+test('in the tree a line leads to every child and goes over no card', () => {
+  for (const { ix, chart } of charts) {
+    const lines = chart.links.filter((link) => link.people);
+    for (const id of ix.byId.keys())
+      if (ix.parents(id).length)
+        assert.ok(
+          lines.some(({ people }) => people.at(-1) === id),
+          id,
+        );
+    for (const { d, people } of lines) {
+      const numbers = d.match(/-?[\d.]+(e-?\d+)?/g).map(Number);
+      const node = cardWith(chart, people.at(-1));
+      assert.ok(Math.abs(numbers.at(-2) - personX(node, people.at(-1))) < 70);
+      for (let i = 2; i < numbers.length; i += 2) {
+        const [x0, y0, x1, y1] = numbers.slice(i - 2, i + 2);
+        for (const { x, y, cw, h, key } of chart.nodes) {
+          const isApart =
+            Math.max(x0, x1) <= x - cw / 2 || Math.min(x0, x1) >= x + cw / 2 ||
+            Math.max(y0, y1) <= y + 0.01 || Math.min(y0, y1) >= y + h - 0.01; // prettier-ignore
+          assert.ok(isApart, `a line of ${people} goes over ${key}`);
+        }
+      }
+    }
+  }
+});
+
+test('ties that go in a circle do not stop the chart', () => {
+  const people = ['a', 'b', 'c'].map((id) => ({ id, first_name: id }));
+  const parentChild = [['a', 'b'], ['b', 'c'], ['c', 'a']].map(([parent_id, child_id]) => ({ parent_id, child_id })); // prettier-ignore
+  assert.equal(lineage(buildIndex({ people, parentChild, partnerships: [] }), 'a').nodes.length, 3);
+});
+
+/** A small family. `people`: ids with the sex, `ties`: [parent, child, kind]. */
+function small(people, ties, couples = []) {
+  const ix = buildIndex({
+    people: Object.entries(people).map(([id, sex]) => ({ id, first_name: id, sex })),
+    parentChild: ties.map(([parent_id, child_id, kind]) => ({ parent_id, child_id, kind })),
+    partnerships: couples.map(([a_id, b_id]) => ({ a_id, b_id, kind: 'marriage' })),
+  });
+  const chart = lineage(ix, ix.byId.keys().next().value);
+  assertNoOverlap(chart);
+  return chart;
+}
+/** Where the lines to a child start: one place for each line, counted from the person given. */
+const startsOf = (chart, child, person) =>
+  chart.links
+    .filter(({ people }) => people?.at(-1) === child)
+    .map(({ d }) => Math.round(+/^M(\S+)/.exec(d)[1] - personX(cardWith(chart, person), person)));
+
+test('a line to a child starts between two parents, and above the mother when there are more partners', () => {
+  const kid = [['dad', 'kid'], ['mum', 'kid']]; // prettier-ignore
+  assert.deepEqual(startsOf(small({ dad: 'M', mum: 'F', kid: 'F' }, kid), 'kid', 'mum'), [-64]);
+  const people = { dad: 'M', mum: 'F', kid: 'F', wife: 'F', other: 'M' };
+  const more = [...kid, ['dad', 'other'], ['wife', 'other']];
+  const chart = small(people, more, [['dad', 'wife']]);
+  assert.deepEqual([startsOf(chart, 'kid', 'mum'), startsOf(chart, 'other', 'wife')], [[0], [0]]);
+});
+
+test('a biological father goes before a foster mother or a step-mother, and stands in when there is no mother', () => {
+  for (const kind of ['adoptive', 'foster', 'step']) {
+    const ties = [['dad', 'kid', 'biological'], ['wife', 'kid', kind]]; // prettier-ignore
+    const chart = small({ dad: 'M', wife: 'F', kid: 'M' }, ties, [['dad', 'wife']]);
+    assert.deepEqual(startsOf(chart, 'kid', 'dad'), [0], kind);
+  }
+});
+
+test('a marriage of cousins and a large family still fit in rows', () => {
+  const data = ourTree();
+  data.partnerships.push({ a_id: 'magda', b_id: 'tomek' });
+  data.people.push({ id: 'x' });
+  data.parentChild.push({ parent_id: 'magda', child_id: 'x' }, { parent_id: 'tomek', child_id: 'x' });
+  assertNoOverlap(lineage(buildIndex(data), 'jan'));
+
+  const ties = [];
+  let parents = ['r'];
+  for (let row = 0; row < 4; row++)
+    parents = parents.flatMap((id) =>
+      [1, 2, 3, 4, 5].map((i) => (ties.push([id, `${id}.${i}`]), `${id}.${i}`)),
+    );
+  const start = performance.now();
+  const chart = small(Object.fromEntries(['r', ...ties.map(([, kid]) => kid)].map((id) => [id, ''])), ties);
+  assert.equal(chart.nodes.length, 781);
+  assert.ok(performance.now() - start < 3000);
+});
+
+test('hiding generations and people outside the scope leaves the others in their rows', () => {
+  const [{ ix }] = charts;
+  const { levels, generations } = lineage(ix, 'jan');
+  const part = lineage(ix, 'jan', { range: { from: levels[1], to: levels[2] } });
+  const shown = part.nodes.flatMap(({ rows }) => rows.map(({ id }) => id));
+  assert.ok(shown.length && shown.every((id) => [levels[1], levels[2]].includes(generations.get(id))));
+  assert.equal(new Set(part.nodes.map(({ y }) => y)).size, 2);
+  assert.equal(lineage(ix, 'jan', { only: new Set(['jan', 'maria']) }).nodes.length, 2);
+});
+
+test('the person found is in the middle, not their whole card', () => {
+  const node = { x: 100, rows: [{ id: 'a' }, { id: 'b' }] };
+  assert.deepEqual([personX(node, 'a'), personX(node, 'b')], [36, 164]);
+});

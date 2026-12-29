@@ -1,8 +1,11 @@
-// Marking people on the timeline.
+// Marking cards for the scope. A card in the tree has a whole couple, so they are marked together.
 
-/** The list with one more person, or without them when they were already there. */
-export const toggled = (ids, id) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+/** The list with all these people added, or without them when every one was already there. */
+export function toggled(ids, people) {
+  const others = ids.filter((id) => !people.includes(id));
+  const isMarked = people.every((id) => ids.includes(id));
+  return isMarked ? others : [...others, ...people];
+}
 
-/** The person whose card on the timeline this is. There the whole card can be clicked, not only the avatar. */
-export const markableAt = (target) =>
-  target.closest('.timeline .card')?.querySelector('[data-person]').dataset.person;
+/** The person clicked anywhere on their part of a card, not only on the avatar. */
+export const personAt = (target) => target.closest('.tile')?.querySelector('[data-person]').dataset.person;

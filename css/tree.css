@@ -61,24 +61,21 @@ main:has(.panel[hidden]) {
 .links path {
   fill: none;
   stroke: var(--trunk);
-  stroke-width: 2;
+  stroke-width: 3;
   stroke-linecap: round;
-}
-
-.links .ghost {
-  stroke-dasharray: 5 6;
-  opacity: 0.7;
 }
 
 /* ---- Card. js/tree/layout.js also knows the sizes of cards and tiles ---- */
 .card {
   position: absolute;
   display: flex;
+  --side: 12px;
   height: 208px;
-  padding: 0 12px;
+  padding: 0 var(--side);
   border-radius: var(--radius-l);
   background: var(--card);
   box-shadow: var(--shadow);
+  cursor: pointer;
   animation: appear 0.3s;
 }
 
@@ -86,11 +83,6 @@ main:has(.panel[hidden]) {
   from {
     opacity: 0;
   }
-}
-
-.card.ghost {
-  background: color-mix(in srgb, var(--card) 45%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .tile {
@@ -103,6 +95,19 @@ main:has(.panel[hidden]) {
   line-height: 1.2;
   text-align: center;
   flex: none;
+}
+
+/* The edges of the card belong to the people who stand next to them, for pointing and for clicking. */
+.tile:first-child::before,
+.tile:last-child::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 calc(-1 * var(--side));
+}
+
+.tile:last-child::after {
+  inset: 0 calc(-1 * var(--side)) 0 0;
 }
 
 .tile > :where(:not(.who)) {
@@ -149,11 +154,6 @@ main:has(.panel[hidden]) {
   -webkit-line-clamp: 2;
 }
 
-.ghost .tile > :not(.who) {
-  color: var(--mute);
-  font-weight: 500;
-}
-
 .far .tile > small:not(.caption) {
   display: none;
 }
@@ -162,7 +162,7 @@ main:has(.panel[hidden]) {
   font-size: 15px;
 }
 
-/* ---- Avatar: solid ring = family line, dashed = partner, filled = selected, grey = parent below the root ---- */
+/* ---- Avatar: filled = selected ---- */
 .who {
   --ring: var(--b);
   --halo: transparent;
@@ -198,10 +198,6 @@ main:has(.panel[hidden]) {
   pointer-events: none;
 }
 
-.mate .who::after {
-  border-style: dashed;
-}
-
 .who .av {
   position: relative;
   width: 100%;
@@ -210,23 +206,9 @@ main:has(.panel[hidden]) {
   transition: background 0.15s;
 }
 
-.ghost .who {
-  --ring: var(--ghost-line);
-}
-
-.ghost .av {
-  background: var(--ghost);
-  color: var(--on-ghost);
-  filter: grayscale(1);
-}
-
-.ghost img.av {
-  opacity: 0.5;
-}
-
 .who.sel {
   --ring: var(--b);
-  --halo: color-mix(in srgb, var(--b) 20%, transparent);
+  --halo: color-mix(in srgb, var(--b) 45%, transparent);
 }
 
 .who.sel .av {
@@ -243,17 +225,17 @@ main:has(.panel[hidden]) {
 }
 
 @media (hover: hover) {
-  .who:hover {
+  .tile:hover .who {
     --ring: var(--b);
     --halo: color-mix(in srgb, var(--b) 28%, transparent);
     transform: scale(1.05);
   }
 
-  .who:hover .av {
+  .tile:hover .av {
     filter: none;
   }
 
-  .who:not(.sel):hover .av {
+  .tile:hover .who:not(.sel) .av {
     background: var(--hover);
     color: var(--ink);
   }
@@ -297,34 +279,6 @@ main:has(.panel[hidden]) {
   stroke-width: 2.5;
 }
 
-/* ---- Minus and plus above a couple ---- */
-.fold {
-  position: absolute;
-  top: -18px;
-  z-index: 1;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 var(--space-2);
-  transform: translateX(-50%);
-  border: 2px solid var(--trunk);
-  border-radius: 99px;
-  background: var(--card);
-  font: 700 13px/1 var(--head);
-}
-
-.fold[aria-expanded='false'] {
-  border-color: var(--b);
-  background: var(--b);
-  color: var(--on-b);
-}
-
-/* A larger area for a finger. */
-.fold::after {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
 /* ---- Timeline: everyone at once, by year of birth ---- */
 :is(.year-lines, .year-labels) {
   position: absolute;
@@ -353,9 +307,8 @@ main:has(.panel[hidden]) {
 }
 
 .timeline .card {
+  --side: 8px;
   height: 186px;
-  cursor: pointer;
-  padding: 0 8px;
 }
 
 .timeline .tile > b {
@@ -366,57 +319,84 @@ main:has(.panel[hidden]) {
   display: none;
 }
 
-.timeline .links path {
-  stroke-width: 3;
-}
-
 /* Under each line, so that at a crossing one clearly passes over the other. */
-.timeline .links .halo {
+.links .halo {
   stroke: var(--bg);
   stroke-width: 11;
   stroke-linecap: butt;
 }
 
-.timeline .links .step {
+.links .step {
   opacity: 0.5;
 }
 
-.timeline .links .knot {
+/* ---- The view called “Tree”: the family on the tree that is in the background of the other views ---- */
+body:has(.tree.illustration) .backdrop {
+  display: none;
+}
+
+.wood {
+  position: absolute;
+  max-width: none;
+  opacity: 0.42; /* js/picture/draw-picture.js has the same */
+  color: var(--b);
+}
+
+/* The wood itself shows who comes from whom. These are the outlines of its limbs, there only to light up. */
+.links .bough {
+  stroke: none;
+}
+
+.links .bough.lit {
+  fill: var(--b);
+  fill-opacity: 0.62; /* the bark shows through */
+}
+
+/* Partners who stand on separate cards. */
+.links .apart {
+  stroke-dasharray: 5 9;
+}
+
+.links .knot {
   stroke-width: 12;
 }
 
-.timeline .links .lit {
+.links .lit:not(.bough) {
   stroke: var(--b);
-  stroke-width: 5;
+  stroke-width: 4;
   opacity: 1;
 }
 
-.timeline .links .knot.lit {
-  stroke-width: 16;
+.links .knot.lit {
+  stroke-width: 13;
 }
 
 /* Zoomed out, thin lines would disappear. */
-.timeline.far .links path:not(.halo, .knot) {
+.far .links path:not(.halo, .knot) {
   stroke-width: 5;
 }
 
-.timeline.far .links .lit:not(.knot) {
-  stroke-width: 9;
+.far .links .lit:not(.knot) {
+  stroke-width: 7;
 }
 
-@media (hover: hover) {
-  .timeline .card:not(.marked):hover {
-    outline: 4px solid var(--hover);
-  }
+/* Marked for the scope: a hint of green on the whole card and a thin edge. Of an open one only the avatar stands out. */
+.card.marked {
+  --card: var(--marked);
+  outline: 2px solid color-mix(in srgb, var(--b) 35%, transparent);
 }
 
-/* Marked for the scope: an edge, so that it differs from the filled avatar of an open card. */
-.timeline .card.marked {
-  outline: 4px solid var(--b);
+.far .card.marked {
+  outline-width: 4px;
 }
 
-.timeline.far .card.marked {
-  outline-width: 8px;
+/* The card pointed at, with the cards of the parents, partners and children. */
+.card.near {
+  outline: 2.5px solid var(--b);
+}
+
+.far .card.near {
+  outline-width: 5px;
 }
 
 /* ---- Choice of the view and of the scope, js/app/view-menu.js places them above the bar ---- */
@@ -593,6 +573,10 @@ main:has(.panel[hidden]) {
   min-width: 84px;
 }
 
+.overlay[data-measuring] [data-views] .label {
+  min-width: 72px;
+}
+
 /* How many people are marked on the timeline. One button on a common background: a click deselects them all. */
 .overlay .toolbar button.marked-count:not(.icon) {
   position: relative;
@@ -631,19 +615,6 @@ main:has(.panel[hidden]) {
   width: 13px;
   height: 13px;
   margin-left: 4px;
-}
-
-.toolbar .on:not(.icon) {
-  background: var(--b);
-  color: var(--on-b);
-}
-
-.toolbar .on:hover:not(:disabled) {
-  background: var(--b);
-}
-
-.toolbar .on .i {
-  color: var(--on-b);
 }
 
 @media (max-width: 679px) {

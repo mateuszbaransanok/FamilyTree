@@ -12,9 +12,7 @@ function anchorOf({ layout, view }) {
 
 export const viewOf = (tree) => ({
   mode: tree.mode,
-  focus: tree.focus,
   scope: tree.scope,
-  open: [...tree.open],
   range: tree.range,
   group: tree.group,
   scale: tree.view.scale,
@@ -22,21 +20,16 @@ export const viewOf = (tree) => ({
 });
 
 /** The view fits itself to the window when it did so before, or when the card holding the position is gone. */
-export function drawSavedView(tree, { mode, focus, scope, open, range, group, scale, anchor }) {
+export function drawSavedView(tree, { mode, scope, range, group, scale, anchor }) {
   const isKnown = (id) => tree.ix.byId.has(id);
+  tree.showMode(mode);
   Object.assign(tree, {
-    mode,
     scope: scope || null,
-    focus: isKnown(focus) ? focus : null,
-    open: new Map(open),
     range: { from: range.from ?? -Infinity, to: range.to ?? Infinity }, // JSON has no infinity
   });
   tree.setGroup(group.filter(isKnown));
-  tree.el.classList.toggle('timeline', tree.isTimeline);
-  tree.arrange();
-  if (!tree.isTimeline && tree.hasTooManyCards()) tree.open.clear();
   tree.render();
   const node = anchor && tree.layout.nodes.find(({ key }) => key === anchor.key);
   if (node) tree.view.place(node.x + anchor.dx, node.y + anchor.dy, scale);
-  else tree.fit(tree.minFit());
+  else tree.fit();
 }

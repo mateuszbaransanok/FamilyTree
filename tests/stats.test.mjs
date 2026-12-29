@@ -122,7 +122,10 @@ test('whom to count: ancestors, descendants, both, all relatives', () => {
   assert.deepEqual(ids(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
   assert.deepEqual(ids(['Adam'], 'line'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina']); // with his wife
   assert.deepEqual(ids(['Ola'], 'relatives'), ['Adam', 'Ewa', 'Jan', 'Leon', 'Nina', 'Ola']);
+  assert.deepEqual(ids(['Ola'], 'family'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina', 'Ola']); // with the wife of Adam
+  assert.ok(!ids(['Iga'], 'family').includes('Jan'), 'no family of a partner');
   assert.equal(ids([], 'relatives').length, people.length);
+  assert.equal(ids(['Ola'], null).length, people.length);
 });
 
 test('groups to compare', () => {
@@ -143,8 +146,8 @@ test('groups to compare', () => {
   ]);
   // Zamojski and Zamojska are one family; a wife without a birth surname would not count.
   assert.deepEqual(groups('family')[0], ['Zamojski', 5]);
-  assert.equal(isPossible('chosen', { chosen: ['Jan'] }), false);
-  assert.equal(isPossible('chosen', { chosen: ['Jan', 'Ola'] }), true);
+  assert.equal(isPossible('chosen', { chosen: ['Jan'], scope: 'line' }), false);
+  assert.equal(isPossible('chosen', { chosen: ['Jan', 'Ola'], scope: 'line' }), true);
 });
 
 test('counts of births and names', () => {

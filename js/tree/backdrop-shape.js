@@ -41,7 +41,7 @@ const ROOTS = [
 const TONES = 3;
 
 /** A fixed seed, so that the tree looks the same every time. */
-const randomFrom = (seed) => {
+export const randomFrom = (seed) => {
   let state = seed;
   return () => {
     state = (state * 16807) % 2147483647;
@@ -50,7 +50,7 @@ const randomFrom = (seed) => {
 };
 
 /** Evenly scattered targets in an ellipse with a wavy edge. `below`, `above`: how much to flatten it at the bottom and at the top. */
-function cloud(random, count, { cy, rx, ry, below, above }) {
+export function cloud(random, count, { cy, rx, ry, below, above }) {
   return Array.from({ length: count }, (_, i) => {
     const turn = i * GOLDEN_ANGLE + random() * 0.5;
     const r = Math.sqrt((i + 0.5) / count) * (0.9 + 0.06 * Math.sin(turn * 5) + 0.04 * Math.sin(turn * 11));
@@ -63,7 +63,8 @@ function cloud(random, count, { cy, rx, ry, below, above }) {
 }
 
 /** Branches grow towards the targets, so they fill the whole space and do not cross. */
-function grow(points, starts, goals, random, bend) {
+export function grow(points, starts, goals, random, direction) {
+  const bend = direction === 'up' ? UPWARDS : DOWNWARDS;
   let tips = starts;
   let left = goals.map((goal) => ({ ...goal, nearest: -1, distance: Infinity }));
   for (let round = 0; round < MAX_ROUNDS && left.length && tips.length; round++) {
@@ -92,17 +93,17 @@ function grow(points, starts, goals, random, bend) {
   }
 }
 
-/** The thickest continuation of every point, or -1 at an end. */
-function findHeirs(points, ends) {
+/** The thickest continuation of every point, or -1 at an end. Points before `first` do not count. */
+export function findHeirs(points, ends, first = 0) {
   const heirs = points.map(() => -1);
   points.forEach(({ up }, i) => {
-    if (up >= 0 && (heirs[up] < 0 || ends[i] > ends[heirs[up]])) heirs[up] = i;
+    if (up >= first && (heirs[up] < 0 || ends[i] > ends[heirs[up]])) heirs[up] = i;
   });
   return heirs;
 }
 
 /** Rounds off the zigzags: every point moves towards the middle between its neighbours along the thickest branch. */
-function smooth(points, heirs) {
+export function smooth(points, heirs) {
   for (let round = 0; round < SMOOTHING; round++) {
     const before = points.map(({ x, y }) => ({ x, y }));
     points.forEach((p, i) => {
@@ -114,19 +115,19 @@ function smooth(points, heirs) {
   }
 }
 
-/** Whole branches from the fork to the tip, each as a list of points. */
-function findChains(points, heirs) {
+/** Whole branches from the fork to the tip, each as a list of points. Those from `first` on grow out of the earlier ones. */
+export function findForks(points, heirs, first = 1) {
   const chainFrom = (i) => {
     const chain = [];
     for (let next = i; next >= 0; next = heirs[next]) chain.push(next);
     return chain;
   };
-  const forks = points.map((_, i) => i).filter((i) => i > 0 && heirs[points[i].up] !== i);
-  return [chainFrom(0), ...forks.map((i) => [points[i].up, ...chainFrom(i)])];
+  const forks = points.map((_, i) => i).filter((i) => i >= first && heirs[points[i].up] !== i);
+  return forks.map((i) => [points[i].up, ...chainFrom(i)]);
 }
 
 /** Clusters at the tips and single leaves along the twigs, divided by tone. */
-function addLeaves(points, ends, heirs, [from, to], random) {
+export function addLeaves(points, ends, heirs, [from, to], random) {
   const leaves = Array.from({ length: TONES }, () => []);
   const add = (at, spread, scatter) => {
     const { x, y, up } = points[at];
@@ -146,14 +147,21 @@ function addLeaves(points, ends, heirs, [from, to], random) {
   return leaves;
 }
 
-/** How many ends grow from each segment. Ends have 1. */
-function countEnds(points) {
+/** How many ends grow from each segment. Ends have 1. Points before `first` do not count. */
+export function countEnds(points, first = 1) {
   const ends = points.map(() => 0);
-  for (let i = points.length - 1; i > 0; i--) {
+  for (let i = points.length - 1; i >= first; i--) {
     ends[i] ||= 1;
     ends[points[i].up] += ends[i];
   }
   return ends;
+}
+
+/** The width of a branch with this many ends, or of a root when it is `away` from the trunk. */
+export function taperOf(ends, away = null) {
+  if (away === null) return BRANCH_WIDTH * ends ** BRANCH_TAPER;
+  const closeness = Math.max(0, 1 - away / ROOT_FLARE_LENGTH);
+  return ROOT_WIDTH * ends ** ROOT_TAPER * (1 + ROOT_FLARE * closeness ** 1.5);
 }
 
 /**
@@ -170,14 +178,14 @@ export function shape(ratio) {
   const firstBranch = points.length;
   const crownSize = Math.round(300 + (620 * width) / 1000);
   const crown = { cy: -430, rx: width * 0.49, ry: 270, below: 0.62, above: 1 };
-  grow(points, [firstBranch - 1], cloud(random, crownSize, crown), random, UPWARDS);
+  grow(points, [firstBranch - 1], cloud(random, crownSize, crown), random, 'up');
 
   const firstRoot = points.length;
   const feet = ROOTS.map(([x, y, up]) => points.push({ x, y, up }) - 1);
   const rootSize = Math.round(170 + (300 * width) / 1000);
   const ground = { cy: 60, rx: width * 0.4, ry: 190, below: 1, above: 0 };
   const rootGoals = cloud(random, rootSize, ground).filter((g) => g.y > 45 + Math.abs(g.x) * 0.03);
-  grow(points, feet, rootGoals, random, DOWNWARDS);
+  grow(points, feet, rootGoals, random, 'down');
 
   const ends = countEnds(points);
   const crownEnds = ends[firstBranch - 1];
@@ -185,17 +193,19 @@ export function shape(ratio) {
   smooth(points, heirs);
   points.forEach((p, i) => {
     if (i >= firstRoot) {
-      const closeness = Math.max(0, 1 - Math.hypot(p.x, p.y) / ROOT_FLARE_LENGTH);
-      p.w = ROOT_WIDTH * ends[i] ** ROOT_TAPER * (1 + ROOT_FLARE * closeness ** 1.5);
+      p.w = taperOf(ends[i], Math.hypot(p.x, p.y));
       return;
     }
     const flare = 1 + FLARE * Math.max(0, 1 + p.y / FLARE_HEIGHT) ** 2;
-    p.w = BRANCH_WIDTH * (i < firstBranch ? crownEnds : ends[i]) ** BRANCH_TAPER * (i ? flare : WEDGE_WIDTH);
+    p.w = taperOf(i < firstBranch ? crownEnds : ends[i]) * (i ? flare : WEDGE_WIDTH);
   });
+
+  const trunk = [0];
+  while (heirs[trunk.at(-1)] >= 0) trunk.push(heirs[trunk.at(-1)]);
 
   return {
     points,
-    chains: findChains(points, heirs).filter(
+    chains: [trunk, ...findForks(points, heirs)].filter(
       (chain) => chain[1] < firstRoot || chain.length >= MIN_ROOT_POINTS,
     ),
     leaves: addLeaves(points, ends, heirs, [firstBranch, firstRoot], random),

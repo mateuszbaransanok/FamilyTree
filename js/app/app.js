@@ -348,7 +348,6 @@ export class App {
       const renamed = await writeChanges(this.store);
       if (!renamed) return;
       this.selected = renamed.get(this.selected) ?? this.selected;
-      this.tree.focus = renamed.get(this.tree.focus) ?? this.tree.focus;
     }
     await this.endEdit();
   }
@@ -361,54 +360,35 @@ export class App {
   }
 
   // ---- Moving around the tree ----
-  /** `isNext`: to another place of the same person. On a phone the card would cover it, so it stays closed. */
-  goTo(person, options) {
+  /** `isPlace`: it is about the place in the tree. On a phone the card would cover it, so it stays closed. */
+  goTo(person, { isPlace = false } = {}) {
     return visit(this, async () => {
       const id = await reach(this, person);
       if (!id) return;
-      if (options?.isNext && !this.isWide) {
+      if (isPlace && !this.isWide) {
         this.closePanel();
         this.tree.select(id);
       } else this.select(id);
-      this.reveal(id, options);
+      this.tree.reveal(id);
     });
-  }
-
-  reveal(id, options) {
-    if (this.tree.reveal(id, options)) return;
-    this.tree.setFocus(null); // someone outside a single-person tree is found by going back to the whole one
-    if (!this.tree.reveal(id)) this.tree.setFocus(id);
   }
 
   /** Leaves the view alone when the whole tree is on the screen. */
   bringIntoView(id) {
-    if (!this.tree.view.fitted || !this.tree.visibleIds().includes(id)) this.reveal(id);
-  }
-
-  /** Changes the root and shows that person's card. On a phone the card stays closed. */
-  climb(person) {
-    return visit(this, async () => {
-      // Without a card on the screen the removal stays on the list to save.
-      const removed = this.removed.has(person) && person;
-      const id = this.isCardPinned ? await reach(this, person) : this.current(person) || removed;
-      if (!id) return;
-      if (this.isCardPinned) this.select(id);
-      else this.closePanel();
-      this.tree.setFocus(id);
-    });
+    if (!this.tree.view.fitted || !this.tree.visibleIds().includes(id)) this.tree.reveal(id);
   }
 
   /** Everyone at once, with nobody selected: after signing in and after a click on the logo. */
   showEveryone() {
     this.closePanel({ force: true });
     this.tree.setGroup([]);
-    this.tree.setFocus(null);
+    this.tree.showAll();
     this.drawViewControls();
   }
 
   showMe() {
     const { me } = this.access;
-    if (me) this.goTo(me, { isNext: true });
+    if (me) this.goTo(me, { isPlace: true });
     else whoAmIDialog(this);
   }
 }

@@ -1,41 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ourTree, twoLineages } from './helpers/families.js';
+import { bigFamily, ourTree, twoLineages } from './helpers/families.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { birthYears } from '../js/tree/timeline-years.js';
 import { ALL, narrower, wider } from '../js/tree/generations.js';
 import { timeline } from '../js/tree/timeline.js';
 import { scopeOf } from '../js/person/scope.js';
 import { drawLines } from '../js/tree/timeline-lines.js';
-
-/** Three generations or more of couples who marry across families. */
-function bigFamily(size) {
-  const people = [];
-  const parentChild = [];
-  const partnerships = [];
-  let seed = 7;
-  const random = (n) => (seed = (seed * 16807) % 2147483647) % n;
-  const add = (year) => {
-    const id = `p${people.length}`;
-    people.push({ id, first_name: id, birth_date: random(8) ? String(year) : '' });
-    return id;
-  };
-  let parents = Array.from({ length: 10 }, () => add(1880 + random(12)));
-  for (let year = 1905; people.length < size; year += 26) {
-    const next = [];
-    for (let i = 0; i + 1 < parents.length; i += 2) {
-      const [a, b] = [parents[i], parents[i + 1]];
-      partnerships.push({ a_id: a, b_id: b, kind: 'marriage' });
-      for (let k = 0; k < 1 + random(4); k++) {
-        const child = add(year + random(16));
-        next.push(child);
-        parentChild.push({ parent_id: a, child_id: child }, { parent_id: b, child_id: child });
-      }
-    }
-    parents = next.sort(() => random(3) - 1);
-  }
-  return buildIndex({ people, parentChild, partnerships });
-}
 
 /** All points of a path, also those inside the corners. */
 function pointsOf(d) {
@@ -205,7 +176,7 @@ test('the timeline of some generations, or of the relatives of some people', () 
   const both = idsOf({ only: scopeOf(ix, ['andrzej', 'danuta'], 'line') });
   assert.ok(both.has('danuta'));
   for (const id of line) assert.ok(both.has(id), 'the second person only adds');
-  for (const scope of ['descendants', 'ancestors', 'relatives']) {
+  for (const scope of ['descendants', 'ancestors', 'relatives', 'family']) {
     const people = scopeOf(ix, ['andrzej'], scope);
     assert.deepEqual(idsOf({ only: people }), people, scope);
   }

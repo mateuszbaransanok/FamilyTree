@@ -20,6 +20,9 @@ export const helpText = () =>
         To move on to one of them, double-click them on the card. On a phone, close the card with the cross or
         by pulling it down.
       </dd>
+      <dd>
+        Click the same person again to close the card. Selecting with Ctrl or Cmd is undone the same way.
+      </dd>
       <dt>Finding someone</dt>
       <dd>
         In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the
@@ -82,36 +85,39 @@ export const helpText = () =>
     </dl>
     <h3>Views of the family</h3>
     <dl>
-      <dt>Timeline and tree</dt>
+      <dt>Tree, generations and timeline</dt>
       <dd>
-        “View” is the first button at the bottom. The timeline shows everyone at the height of their year of
-        birth. The tree shows couples and their children: parents at the bottom, children above them.
+        The first button at the bottom shows the present view and lets you choose another one. In the tree the
+        generation with the fewest cards is at the trunk, its descendants are above it among the leaves, and
+        its ancestors below it on the roots.
       </dd>
       <dd>
-        In the tree a member of the family has a solid circle, and a partner from another family a dashed one.
+        “Generations” shows the same people in straight rows: parents at the bottom, children above them, and
+        couples side by side on one card. The timeline shows everyone at the height of their year of birth.
+      </dd>
+      <dd>
+        When someone had several partners, the line to a child starts above the mother, or above the father
+        when the mother is not given.
       </dd>
       <dt>Only part of the family</dt>
       <dd>
-        On the timeline, double-click one or more people to select them. “Scope” then appears at the bottom:
-        choose their relatives, line, ancestors or descendants. The number with a cross deselects everyone.
-      </dd>
-      <dd>
-        In the tree, double-click a person to see only them and their descendants. Click the greyed-out
-        parents below to go back one generation, or the logo to see everyone.
+        Click one or more cards with Ctrl held down (Cmd on a Mac) to select the people on them, or on a phone
+        hold your finger on a card. Selected cards get a thin green edge. In the tree a couple is selected
+        together. A button with the scope then appears at the bottom: everyone, or only their family,
+        relatives, line, ancestors or descendants. The number with a cross deselects everyone, and a click on
+        the logo shows the whole family again. The choice stays when you change the view or open the map, the
+        statistics or the picture.
       </dd>
       <dt>Who is who to whom</dt>
       <dd>
-        In the tree, click a person and the captions under the others say who they are to them, e.g. wife,
-        father-in-law or nephew.
+        In the tree and in “Generations”, click a person and the captions under the others say who they are to
+        them, e.g. wife, father-in-law or nephew.
       </dd>
+      <dd>Point at a card with the mouse to see its lines to the parents, partners and children.</dd>
       <dt>Collapsing and expanding</dt>
-      <dd>
-        In the tree, the minus by a couple hides their children and the plus shows them. When a marriage joins
-        two families, the children are drawn in one of them, and in the other the couple has a plus.
-      </dd>
-      <dd>“Collapse” and “Expand” at the bottom hide and show a generation at a time.</dd>
+      <dd>“Collapse” hides the generation furthest from the selected people, and “Expand” brings it back.</dd>
     </dl>
-    <h3>Map, statistics and picture</h3>
+    <h3>Map, statistics and pictures</h3>
     <dl>
       <dt>Map</dt>
       <dd>
@@ -130,8 +136,12 @@ export const helpText = () =>
       <dd>Click a bar to see who is behind it, and double-click a person to find them in the tree.</dd>
       <dt>Picture to save or print</dt>
       <dd>
-        The last button at the bottom makes a picture of the present view, also of the part beyond the edges
-        of the screen. You can save it, print it or send it.
+        “Picture” at the top makes a picture of the family. You choose the people, the view, and the person
+        whose relatives the captions name. You can save it, print it or send it.
+      </dd>
+      <dd>
+        Choose the format for paper, a photo or a screen, and turn it to landscape or portrait. The cards move
+        apart to fill it, so also a very wide family looks good in print.
       </dd>
     </dl>
     <h3>Files and sharing</h3>
@@ -155,8 +165,8 @@ export const helpText = () =>
       <dd>In the same window, click a person to change or remove their access.</dd>
       <dt>Many people at once</dt>
       <dd>
-        With several files, “Move people” in “Files” moves, copies or removes many people at once, also
-        together with their family.
+        With several files, “Move people” in “Files” moves, copies or removes many people at once. You choose
+        them as in the other windows: a person alone, or with their relatives.
       </dd>
       <dt>Google Sheet</dt>
       <dd>

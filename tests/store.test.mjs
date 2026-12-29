@@ -4,7 +4,7 @@ import { ourTree, jaworTree } from './helpers/families.js';
 import { mergeTrees } from '../js/data/merge.js';
 import { Store } from '../js/data/store.js';
 import { cleanTree, emptyTree } from '../js/data/tree-format.js';
-import { layout } from '../js/tree/layout.js';
+import { lineage } from '../js/tree/lineage.js';
 import { start, load, raw } from './helpers/fake-files.js';
 import { remove, save } from './helpers/save.js';
 
@@ -44,7 +44,7 @@ test('two files are joined through a shared person', async () => {
     ['1953-04-18', 'Świdnica', [0, 1], []],
     'only the second file knows the place of birth',
   );
-  layout(ix, 'j-edward', () => true);
+  lineage(ix, 'j-edward');
   assert.deepEqual(await raw(s, 'jawor'), jaworTree(), 'the attached file stays untouched');
   s.close('jawor');
   const alone = await s.load();

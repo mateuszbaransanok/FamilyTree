@@ -6,9 +6,15 @@ import { connectHints } from '../ui/suggestions.js';
 
 const MAX_RESULTS = 8;
 
-export const searchField = (icon, label) =>
+/** `isHolding`: the people already chosen stand in the field, before the text. */
+export const searchField = (icon, label, { isHolding = false } = {}) =>
   html`<div class="find">
-    ${icon}<input type="search" placeholder="${label}" aria-label="${label}" autocomplete="off" />
+    ${icon}${isHolding && html`<div class="chosen-people"></div>`}<input
+      type="search"
+      placeholder="${label}"
+      aria-label="${label}"
+      autocomplete="off"
+    />
     <ul class="dropdown" hidden></ul>
   </div>`;
 

@@ -48,7 +48,8 @@
 .stack {
   display: grid;
   gap: var(--space-3);
-  width: min(100%, 300px);
+  min-width: min(100%, 300px); /* wider for a long e-mail address */
+  max-width: 100%;
 }
 
 .account {

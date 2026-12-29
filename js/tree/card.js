@@ -12,20 +12,13 @@ const CHANGES = {
 
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 
-function hintOf({ isGhost, canMark }) {
-  if (isGhost) return tr`Click: tree starting from this person`;
-  return canMark
-    ? tr`Click: person card. Double-click: select for the scope`
-    : tr`Click: person card. Double-click: tree starting from this person`;
-}
-
-const tile = (p, { isPartner, isGhost, canMark, hasConflict, change }) =>
-  html`<div class="tile${isPartner ? ' mate' : ''}${change === 'removed' ? ' removed' : ''}">
+const tile = (p, { hasConflict, change }) =>
+  html`<div class="tile${change === 'removed' ? ' removed' : ''}">
     <button
       class="who"
       data-person="${p.id}"
       aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}"
-      title="${hintOf({ isGhost, canMark })}"
+      title="Click: person card. Click with Ctrl or Cmd: select for the scope"
     >
       ${avatar(p)}${
         hasConflict &&
@@ -36,21 +29,6 @@ const tile = (p, { isPartner, isGhost, canMark, hasConflict, change }) =>
     <small>${lifespan(p)}</small><small class="caption"></small>
   </div>`;
 
-function foldButton(ix, node, { key, open, hidden, mate, port }) {
-  const label = open ? tr`Collapse children` : tr`Expand children, hidden people: ${hidden}`;
-  const pair = node.folds.length > 1 && mate ? tr`, relationship: ${fullName(ix.byId.get(mate))}` : '';
-  return html`<button
-    class="fold"
-    style="left:${node.cw / 2 + port}px"
-    data-toggle="${key}"
-    aria-expanded="${String(open)}"
-    aria-label="${label}${pair}"
-  >
-    ${open ? '−' : `+${hidden}`}
-  </button>`;
-}
-
-/** Without what depends on the selected and marked people: the tree adds that itself. `canMark`: on the timeline. */
-export const treeCard = (ix, node, { marksOf, canMark }) =>
-  html`${node.rows.map(({ id, mate }) => tile(ix.byId.get(id), { isPartner: mate, isGhost: node.ghost, canMark, ...marksOf(id) }))}
-  ${node.folds.map((fold) => foldButton(ix, node, fold))}`;
+/** Without what depends on the selected and marked people: the tree adds that itself. */
+export const treeCard = (ix, node, marksOf) =>
+  html`${node.rows.map(({ id }) => tile(ix.byId.get(id), marksOf(id)))}`;

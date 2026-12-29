@@ -24,6 +24,8 @@ const browser = [
   'ResizeObserver',
   'MutationObserver',
   'addEventListener',
+  'Event',
+  'EventTarget',
   'getComputedStyle',
   'matchMedia',
   'requestAnimationFrame',

@@ -1,5 +1,5 @@
 // Everyone at once, each person in one place, at the height of the year of birth. The oldest are at the bottom.
-import { FACE, TILE, boundsOf } from './layout.js';
+import { FACE, NO_STRETCH, TILE, boundsOf } from './layout.js';
 import { ALL, generations, isWithin, onlyPeople } from './generations.js';
 import { couplesOf, familiesOf } from './timeline-families.js';
 import { drawLines } from './timeline-lines.js';
@@ -12,7 +12,8 @@ const YEAR = 13;
 const ROW_GAP = 76;
 const GAP = { people: 28, partners: 48, families: 180 };
 
-export const heightOfYear = (year) => -year * YEAR;
+/** `years`: from the layout, because a stretched one has more room for a year. */
+export const heightOfYear = (year, { room }) => -year * room;
 
 /** Person → x. Families with no ties stand one after another. */
 function placeFamilies(ix, home, couples, families, years) {
@@ -40,10 +41,10 @@ function placeFamilies(ix, home, couples, families, years) {
 }
 
 /**
- * The same shape as from layout(), plus `years`: the oldest and the youngest, and the `generations` of people with all their `levels`.
+ * The `nodes` are the cards, and the `links` the lines between them. `years`: the oldest and the youngest with the `room` for one year, and the `generations` of people with all their `levels`.
  * `range`: which generations to show, `only`: a set of the only people to show, if not everyone.
  */
-export function timeline(everyone, home, { range = ALL, only = null } = {}) {
+export function timeline(everyone, home, { range = ALL, only = null, stretch = NO_STRETCH } = {}) {
   const years = birthYears(everyone);
   const numbers = generations(everyone, years, home);
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
@@ -55,17 +56,15 @@ export function timeline(everyone, home, { range = ALL, only = null } = {}) {
   const ix = onlyPeople(everyone, (id) => shown.has(id));
 
   const [couples, families] = [couplesOf(ix), familiesOf(ix)];
+  const room = YEAR * stretch.y;
   const nodes = [...placeFamilies(ix, home, couples, families, years)].map(([id, x]) => ({
     key: `t:${id}`,
     id,
-    x,
-    depth: 0,
-    kids: [],
-    folds: [],
+    x: x * stretch.x,
     rows: [{ id }],
     cw: CARD.w,
     h: CARD.h,
-    y: heightOfYear(years.get(id)) - FACE, // the year is at the middle of the photo
+    y: heightOfYear(years.get(id), { room }) - FACE, // the year is at the middle of the photo
   }));
   const links = drawLines(nodes, couples, families);
   const all = nodes.map(({ id }) => years.get(id));
@@ -73,7 +72,7 @@ export function timeline(everyone, home, { range = ALL, only = null } = {}) {
     nodes,
     links,
     bounds: boundsOf(nodes),
-    years: { from: Math.min(...all), to: Math.max(...all) },
+    years: { from: Math.min(...all), to: Math.max(...all), room },
     generations: numbers,
     levels,
   };

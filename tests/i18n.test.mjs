@@ -9,11 +9,11 @@ import { PL } from '../js/i18n/pl.js';
 const POLISH = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/;
 // Names of keys and selectors.
 const ACCEPTED = {
-  'picture/draw-picture.js': ["'Bricolage Grotesque', system-ui, sans-serif"],
+  'tree/tree-view.js': ['Enter'],
+  'picture/canvas.js': ["'Bricolage Grotesque', system-ui, sans-serif"],
   'app/preferences.js': ['Escape', '.lang summary'],
   'app/shell.js': ['.toolbar output'],
   'lib/errors.js': ['Error'],
-  'files/people-pool.js': ['Enter'],
   'files/share-dialog.js': ['Enter'],
   'main.js': ['Escape', '.find input'],
   'ui/suggestions.js': ['Enter', 'Escape', 'Tab'],
@@ -21,7 +21,7 @@ const ACCEPTED = {
   'map/map-dialog.js': ['page map-dialog'],
   'map/pin-picker.js': ['pin town'],
   'person/person-picker.js': ['Enter'],
-  'tree/tree-view.js': ['card ghost'],
+  'person/narrowing.js': ['Backspace', '.find input'],
   'ui/form-keys.js': ['Enter', 'Tab'],
   'ui/progress.js': ['cover progress'],
 };

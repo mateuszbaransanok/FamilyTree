@@ -1,23 +1,30 @@
-// Choosing whom the statistics and the map are about: a search, the chosen people below it and which of their relatives count.
+// Choosing whom a window is about: a search with the chosen people in it, and which of their relatives count.
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
+import { $, html, onButtons, put, redraw } from '../ui/dom.js';
+import { selectOptions } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
-import { SCOPES } from './scope.js';
+import { EVERYONE, SCOPE_CHOICES, scopeFrom } from './scope.js';
 import { connectSearch, searchField } from './search.js';
+
+/** A search with the chosen people in it, under its name. */
+export const peopleField = (title, hint) =>
+  html`<div class="option">
+    <span>${title}</span>
+    ${searchField(icon('search'), hint, { isHolding: true })}
+  </div>`;
 
 /** `more`: other options, next to the search. */
 export const narrowingFields = (more = '') =>
   html`<div class="choice">
-    ${searchField(icon('search'), tr`Narrow down to a person`)}
-    <div class="chosen-people"></div>
+    ${peopleField(tr`People`, tr`Narrow down to a person`)}
     <div class="option scope"></div>
     ${more}
   </div>`;
 
 export const segments = (name, title, options, current) =>
   html`<span>${title}</span>
-    <div class="seg">
+    <div class="seg" role="group" aria-label="${title}">
       ${options.map(
         ([key, { name: label, about }]) =>
           html`<button
@@ -31,50 +38,73 @@ export const segments = (name, title, options, current) =>
       )}
     </div>`;
 
-const chosenPills = (ix, chosen) =>
-  chosen.map(
-    (id) =>
-      html`<button type="button" class="pill" data-drop="${id}" title="Remove from the choice">
-        <span>${fullName(ix.byId.get(id))}</span>${icon('close')}
-      </button>`,
-  );
+export const personPill = (p, action, value = '') =>
+  html`<button type="button" class="pill" data-${action}="${value}" title="Remove from the choice">
+    <span>${fullName(p)}</span>${icon('close')}
+  </button>`;
 
-/** `options`: { name: value } besides the people, `saved`: a choice to go back to. */
-export function startingChoice(ix, options, saved) {
-  const choice = { chosen: [], scope: 'line', ...options, ...saved };
-  return { ...choice, chosen: choice.chosen.filter((id) => ix.byId.has(id)) };
+/** Without anyone chosen there is nobody whose relatives could count. */
+const scopeField = ({ chosen, scope }) => {
+  const current = scope || EVERYONE;
+  const entries = Object.entries(SCOPE_CHOICES).map(([key, { name }]) => [key, name]);
+  const about = chosen.length ? SCOPE_CHOICES[current].about : tr`Choose a person first`;
+  return html`<span>Scope</span>
+    <select aria-label="Scope" title="${about}" ${!chosen.length && html`disabled`}>
+      ${selectOptions(entries, current)}
+    </select>`;
+};
+
+/** The present filter with other options of the window. The people may have been removed since then. */
+export function startingChoice(ix, { chosen, scope }, options) {
+  const known = chosen.filter((id) => ix.byId.has(id));
+  return { ...options, chosen: known, scope: known.length ? scope : null };
 }
 
-/** `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`. */
-export function connectNarrowing(root, ix, choice, { onChange, options = {} }) {
+/** `onFilter` gets every new filter. `onChange` runs after every change, and at once. `options`: { name: draw } for the buttons in `more`. */
+export function connectNarrowing(root, ix, choice, { onFilter, onChange, options = {} }) {
+  const input = $('.find input', root);
+  const scope = $('.scope', root);
   const draw = () => {
-    const isNarrowed = choice.chosen.length > 0;
-    put($('.chosen-people', root), chosenPills(ix, choice.chosen));
-    put($('.scope', root), isNarrowed && segments('scope', tr`Scope`, Object.entries(SCOPES), choice.scope));
+    const pills = choice.chosen.map((id) => personPill(ix.byId.get(id), 'drop', id));
+    put($('.chosen-people', root), pills);
+    input.placeholder = pills.length ? tr`Add a person` : tr`Narrow down to a person`;
+    redraw(scope, scopeField(choice));
     for (const drawOption of Object.values(options)) drawOption();
     onChange();
   };
-  /** The pressed button is drawn again, so it needs the focus back. */
-  const pick = (name) => (value) => {
-    choice[name] = value;
+  const filter = (chosen, wanted) => {
+    Object.assign(choice, { chosen, scope: chosen.length ? wanted : null });
+    onFilter({ chosen, scope: choice.scope });
     draw();
+  };
+  /** The pressed button is drawn again, so it needs the focus back. */
+  const pick = (name, change) => (value) => {
+    change(value);
     $(`[data-${name}="${value}"]`, root).focus();
   };
-  const names = ['scope', ...Object.keys(options)];
-  onButtons(root, {
-    ...Object.fromEntries(names.map((name) => [name, pick(name)])),
-    drop: (id) => {
-      choice.chosen = choice.chosen.filter((x) => x !== id);
+  const pickOption = (name) =>
+    pick(name, (value) => {
+      choice[name] = value;
       draw();
-    },
+    });
+  onButtons(root, {
+    ...Object.fromEntries(Object.keys(options).map((name) => [name, pickOption(name)])),
+    drop: (id) =>
+      filter(
+        choice.chosen.filter((x) => x !== id),
+        choice.scope,
+      ),
+  });
+  scope.addEventListener('change', ({ target }) => filter(choice.chosen, scopeFrom(target.value)));
+  input.addEventListener('keydown', ({ key, repeat }) => {
+    if (key === 'Backspace' && !repeat && !input.value && choice.chosen.length)
+      filter(choice.chosen.slice(0, -1), choice.scope);
   });
   connectSearch($('.find', root), {
     ix: () => ix,
     people: () => [...ix.byId.values()].filter(({ id }) => !choice.chosen.includes(id)),
-    onPick: (id) => {
-      choice.chosen = [...choice.chosen, id];
-      draw();
-    },
+    // Looking for a person here means only their family, so everyone would be a surprise.
+    onPick: (id) => filter([...choice.chosen, id], choice.scope || 'line'),
   });
   draw();
 }

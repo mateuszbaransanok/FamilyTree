@@ -90,7 +90,7 @@ export const COMPARISONS = {
     name: tr`People`,
     about: tr`The chosen people next to one another, each with their own descendants, ancestors or relatives`,
     of: byChosen,
-    isPossible: ({ chosen }) => chosen.length > 1,
+    isPossible: ({ chosen, scope }) => chosen.length > 1 && !!scope,
   },
 };
 
