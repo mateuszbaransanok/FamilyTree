@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { Store } from '../data/store.js';
 import { buildIndex } from '../family/family-index.js';
 import { fullName } from '../family/names.js';
+import { sendShares, sharesOf } from '../files/share-on-save.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError, messageOf } from '../lib/errors.js';
@@ -343,6 +344,7 @@ export class App {
   /** One save for everyone who was changed. */
   async save() {
     if (!(await this.commit())) return;
+    const shares = sharesOf(this.store.steps); // the save clears the list
     if (this.store.steps.length) {
       if (!(await confirmSave(this.store))) return;
       const renamed = await writeChanges(this.store);
@@ -350,6 +352,18 @@ export class App {
       this.selected = renamed.get(this.selected) ?? this.selected;
     }
     await this.endEdit();
+    if (shares.length) await this.share(shares);
+  }
+
+  /** The changes are saved by now, so a failure here takes nothing back. */
+  async share(shares) {
+    try {
+      const failed = await during(tr`Sharing…`, () => sendShares(this.store, this.data, shares));
+      if (failed.length) throw new Error(failed.join(' '));
+      toast(tr`Shared.`);
+    } catch (error) {
+      toast(tr`Changes are saved, but sharing failed: ${messageOf(error)} Try again in “Share”.`, 'bad');
+    }
   }
 
   async endEdit() {

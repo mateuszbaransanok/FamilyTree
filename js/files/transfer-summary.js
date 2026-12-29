@@ -45,11 +45,7 @@ export function copySummary(data, plans) {
         </details>`
       }`;
   };
-  return html`${plans.map(aboutFile)}
-    <p class="muted">
-      Nobody disappears from the other files. You can restore the previous version in the sheet: File >
-      Version history.
-    </p>`;
+  return html`${plans.map(aboutFile)}`;
 }
 
 export function removalSummary(data, files, { staying, gone, lost, removedFrom }) {
@@ -65,6 +61,5 @@ export function removalSummary(data, files, { staying, gone, lost, removedFrom }
         <span>Will disappear from the tree together with their relations: ${namesOf(data, gone)}.</span>
       </p>`
     }
-    ${lost.length > 0 && html`<p class="warn"><span>These relations will be lost: ${pairs}.</span></p>`}
-    <p class="muted">You can restore the previous version in the sheet: File > Version history.</p>`;
+    ${lost.length > 0 && html`<p class="warn"><span>These relations will be lost: ${pairs}.</span></p>`} `;
 }

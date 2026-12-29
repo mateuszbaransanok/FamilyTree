@@ -261,22 +261,25 @@
   gap: var(--space-4);
 }
 
-.relations section,
-.panel [data-files] {
+.relations section {
   gap: var(--space-2);
 }
 
-.doubts[open] {
+.entries > :not(summary) {
+  margin: var(--space-3) 0 0;
+}
+
+.entries .hint b {
+  color: var(--ink);
+}
+
+.entries .twice {
   display: grid;
-  gap: var(--space-2);
-}
-
-.doubts .chip {
-  margin-left: calc(-1 * var(--space-2));
-}
-
-.doubts .hint {
-  margin: 0;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--tint);
+  font-size: var(--text-m);
 }
 
 .removal .btn {

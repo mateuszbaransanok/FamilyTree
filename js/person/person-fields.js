@@ -1,9 +1,10 @@
 // The fields about one person, the same when editing the card and when adding someone. person-form.js brings them to life.
 // `state`: { base, values, newPhotos }, `choice(field)`: what to show below a field when files differ.
 import { fullName } from '../family/names.js';
+import { ROLE_OPTIONS } from '../files/roles.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
-import { sexField, textField } from '../ui/form.js';
+import { sexField, smallSwitch, textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { hintList } from '../ui/suggestions.js';
 import { calendar } from './date-field.js';
@@ -90,16 +91,27 @@ const accountField = ({ values }, choice) =>
   html`<div class="fields" data-account>
     <div class="hinted">
       ${textField('account', LABELS.account, values.account, { hint: tr`e-mail address`, type: 'email' })}
-      <button
-        type="button"
-        class="icon"
-        data-share-with
-        title="Share the tree with this address"
-        aria-label="Share the tree with this address"
-        hidden
-      >
-        ${icon('people')}
-      </button>
+    </div>
+    <div class="sharing" data-share hidden>
+      <div>
+        <label class="check"
+          ><input type="checkbox" name="share" ${values.share && html`checked`} />Share the files</label
+        >
+        <help-tip
+          >After you save, Google sends an invitation to this address. Someone who already has access gets no
+          message, only the permissions chosen here. To take access away, choose “Share” in the
+          menu.</help-tip
+        >
+        <div data-share-chosen hidden>
+          ${smallSwitch('shareRole', tr`They can`, ROLE_OPTIONS, values.share || 'writer')}
+        </div>
+      </div>
+      <small data-share-files></small>
+      <details data-share-chosen hidden>
+        <summary>Text of the invitation</summary>
+        <textarea name="shareMessage" rows="12" maxlength="1500" aria-label="Text of the invitation">
+${values.shareMessage}</textarea>
+      </details>
     </div>
     ${choice('account')}
   </div>`;

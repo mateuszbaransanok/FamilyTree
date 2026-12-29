@@ -195,6 +195,10 @@ export const helpText = () =>
         everyone who has access to it, with the same permissions.
       </dd>
       <dd>
+        You can also tick “Share the files” under the address when you edit or add someone. They get the files
+        they are in once you save.
+      </dd>
+      <dd>
         In the same window, click a person to change or remove their access. It also shows the files they can
         open although they have no card there. Below are the people with an address on their card who have no
         access yet.

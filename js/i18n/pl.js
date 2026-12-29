@@ -615,8 +615,6 @@ export const PL = {
   Removed: 'Usunięcie z pliku',
   'Changes: {0}': 'Zmiany: {0}',
   'The changes cancel each other out.': 'Zmiany się znoszą, więc nic się nie zmieni.',
-  'People: {0}. Click a person to see or hide the details.':
-    'Osoby: {0}. Kliknij osobę, aby pokazać albo ukryć szczegóły.',
   'born {0}': 'z domu {0}',
   'not given': 'nie podano',
   'On the map': 'Na mapie',
@@ -677,13 +675,10 @@ export const PL = {
   'Link to entry': 'Powiązanie z wpisem',
   Change: 'Zmień',
   'Undo link': 'Wycofaj powiązanie',
-  '{3} They will be joined when you accept the changes or click someone else.':
-    '{3} Połączą się, gdy zatwierdzisz zmiany albo klikniesz inną osobę.',
   'Same grave as': 'Ten sam grób co',
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
   'e-mail address': 'adres e-mail',
-  'Share the tree with this address': 'Udostępnij drzewo temu adresowi',
   'Surname after the father': 'Nazwisko po ojcu',
   'Surname after the mother': 'Nazwisko po matce',
   'Surname after the parent': 'Nazwisko po rodzicu',
@@ -725,7 +720,6 @@ export const PL = {
   'will come from the other entry': 'dojdzie z drugiego wpisu',
   'A partner with shared children cannot be removed. You can change the type of relationship.':
     'Partnera, z którym są wspólne dzieci, nie da się odłączyć. Możesz zmienić rodzaj związku.',
-  'Add {6}': 'Dodaj {6}',
   'There can be at most two biological parents. Change the type or remove one of them.':
     'Biologicznych rodziców może być najwyżej dwoje. Zmień rodzaj albo usuń jednego z nich.',
   parents: 'rodzice',
@@ -1000,7 +994,6 @@ export const PL = {
   'One person, because the files have the same relatives.': 'Połączono, bo w plikach są ci sami krewni.',
   'the same child as its biological mother or father, or':
     'to samo dziecko, dla którego są biologiczną matką lub ojcem, albo',
-  'Is something wrong with this person?': 'Coś się nie zgadza z tą osobą?',
   'Saved in:': 'Zapis w:',
   'hidden in the tree, so first show it in “Files”': 'ukryty w drzewie, najpierw pokaż go w oknie „Pliki”',
   'We will also copy to {0}: {1}.': 'Skopiujemy też do {0}: {1}.',
@@ -1041,7 +1034,6 @@ export const PL = {
   'Copy or remove people': 'Skopiuj lub usuń osoby',
   'Also people from the files hidden in the tree': 'Także osoby z plików ukrytych w drzewie',
   'The other files already have the same.': 'Pozostałe pliki mają już to samo.',
-  'From where': 'Skąd',
   'To where': 'Dokąd',
   'The first file that knows something decides, and the next ones fill in the rest. Drag to change the order.':
     'Decyduje pierwszy plik, w którym coś wpisano, a kolejne uzupełniają resztę. Przeciągnij, aby zmienić kolejność.',
@@ -1066,4 +1058,21 @@ export const PL = {
     'Aby przenieść gałąź rodziny, wybierz osobę i zakres „Gałąź”, skopiuj ją do nowego pliku, a potem usuń ze starego. Zostaw w nim osoby łączące, żeby relacje nie przepadły.',
   Closest: 'Najbliżsi',
   'Children, partners and parents, as on the card': 'Dzieci, partnerzy i rodzice, tak jak na karcie',
+  Explanation: 'Wyjaśnienie',
+  'Click a person to see or hide the details.': 'Kliknij osobę, aby zobaczyć lub ukryć szczegóły.',
+  'From where {0}': 'Skąd {0}',
+  '{0} They will be joined when you accept the changes or click someone else.':
+    '{0} Połączą się, gdy zatwierdzisz zmiany albo klikniesz inną osobę.',
+  'Add {7}': 'Dodaj {7}',
+  'Share the files': 'Udostępnij pliki',
+  'After you save, Google sends an invitation to this address. Someone who already has access gets no message, only the permissions chosen here. To take access away, choose “Share” in the menu.':
+    'Po zapisie Google wyśle zaproszenie na ten adres. Kto ma już dostęp, nie dostanie wiadomości, tylko wybrane tu uprawnienia. Dostęp odbierzesz w menu, w oknie „Udostępnij”.',
+  'Share with {0}': 'Udostępnienie: {0}',
+  'Sharing…': 'Udostępniam…',
+  'Changes are saved, but sharing failed: {0} Try again in “Share”.':
+    'Zmiany są zapisane, ale nie udało się udostępnić: {0} Spróbuj ponownie w oknie „Udostępnij”.',
+  'Files and links': 'Pliki i powiązania',
+  'Linking entries': 'Powiązanie wpisów',
+  'You can also tick “Share the files” under the address when you edit or add someone. They get the files they are in once you save.':
+    'Możesz też zaznaczyć „Udostępnij pliki” pod adresem, gdy edytujesz lub dodajesz osobę. Dostanie ona pliki, w których jest, dopiero po zapisie.',
 };

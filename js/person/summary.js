@@ -70,7 +70,7 @@ export function changesSummary(steps) {
   const places = unique(steps.map((step) => step.info.files).filter(Boolean));
   const hasOnePlace = places.length === 1;
   const isOpen = people.reduce((sum, { count }) => sum + count, 0) <= MAX_OPEN_LINES;
-  return html`${people.length > 1 && html`<p class="muted">People: ${people.length}. Click a person to see or hide the details.</p>`}
+  return html`${people.length > 1 && html`<p class="muted">${tr`People: ${people.length}`} <help-tip>Click a person to see or hide the details.</help-tip></p>`}
     <div class="changes">${people.map((summary) => personSummary(summary, { isOpen, hasOnePlace }))}</div>
     ${hasOnePlace && placeLine(places[0])}`;
 }

@@ -179,7 +179,10 @@ export function relationEditor(app, draft, relation) {
     !isLocked(app, draft.id, relation, other) &&
     !isRemovable(app, draft, relation, other);
   return html`<section>
-    <h3>${title}</h3>
+    <h3>
+      ${title}
+      ${relation === 'partner' && current.some(isTied) && html`<help-tip>A partner with shared children cannot be removed. You can change the type of relationship.</help-tip>`}
+    </h3>
     <ul class="rel">
       ${withRemoved(app, draft.id, relation, removed).map(rowOf)}
       ${removedRelatives(app, draft.id, relation).map(removedPersonRow)}
@@ -190,12 +193,5 @@ export function relationEditor(app, draft, relation) {
         </button>
       </li>
     </ul>
-    ${
-      relation === 'partner' &&
-      current.some(isTied) &&
-      html`<p class="hint">
-        A partner with shared children cannot be removed. You can change the type of relationship.
-      </p>`
-    }
   </section>`;
 }

@@ -236,10 +236,10 @@
   touch-action: manipulation; /* a double tap must not zoom the page */
 }
 
-.popup + .hint {
+.hint:has(+ .popup) {
   margin: 0;
   padding: var(--space-2);
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .popup .map-key {

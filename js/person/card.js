@@ -3,7 +3,6 @@ import { earlierSurname } from '../data/match.js';
 import { showDate } from '../family/dates.js';
 import { coupleWord } from '../family/kin.js';
 import { fullName, isDead, knownName, lifespan } from '../family/names.js';
-import { canShareWith, shareWith } from '../files/share-with.js';
 import { tr } from '../i18n/i18n.js';
 import { mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
@@ -49,13 +48,13 @@ const fact = (label, value, extra = '') =>
 
 const withButton = (value, button) => html`<span class="with-button"><span>${value}</span>${button}</span>`;
 
-const accountValue = (email, canShare) =>
+const accountValue = (email) =>
   withButton(
     email,
     html`${iconLink('mail', tr`Write an e-mail`, mailUrl(email), {
       label: tr`Write an e-mail: ${email}`,
       isOutside: false,
-    })}${canShare && iconButton('people', tr`Share the tree with this address`, html`data-share-with`)}`,
+    })}`,
   );
 
 /** Only the name of the town. The full one shows on hover and on the map. `fallback`: what to show when there is no name. */
@@ -84,7 +83,7 @@ const gravePhoto = (photo, others) =>
     html`<img src="${photoUrl(photo)}" alt="Photo of the grave" loading="lazy" />`,
   )}${others('grave_photo')}`;
 
-function facts(ix, p, account, canShare, others) {
+function facts(ix, p, account, others) {
   const dead = isDead(p);
   const gravePin = gravePinOf(p);
   const buried = html`${others('cemetery', 'grave_pin')}
@@ -96,7 +95,7 @@ function facts(ix, p, account, canShare, others) {
         (!dead || account) &&
         html`<div>
           <dt>Linked Google account</dt>
-          <dd>${account ? accountValue(account, canShare) : html`<span class="none">none</span>`}</dd>
+          <dd>${account ? accountValue(account) : html`<span class="none">none</span>`}</dd>
         </div>`
       }
       ${fact(tr`Date of birth`, showDate(p.birth_date), [...others('birth_date'), ...yearWarnings(p, ['birth_date']), ...ageWarnings(ix, p.id)])}
@@ -206,7 +205,7 @@ export function renderCard(el, app, id) {
         ${icon('warn')}${conflictText(app.conflictCounts.get(id), conflicts, canEdit)}
       </div>`
     }
-    ${facts(ix, p, account, account && canShareWith(app, account), others)}
+    ${facts(ix, p, account, others)}
     ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,
   );
   el.onchange = el.oninput = null;
@@ -214,7 +213,6 @@ export function renderCard(el, app, id) {
     close: () => app.closeCard(),
     go: onDoubleClick((other) => app.goTo(other)),
     open: (other) => app.goTo(other),
-    shareWith: () => shareWith(app, account, p),
     map: (field) => app.showWindow('map', { focusId: id, field }),
   });
 }

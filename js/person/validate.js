@@ -20,8 +20,9 @@ function readDate(field, text, base) {
 
 /** Form values ready to save. Nothing is required, but at least one thing has to be known. `base`: the person before the changes. Throws an error with the name of the field to correct. */
 export function readPersonForm(values, { base = {}, newPhotos = {} } = {}) {
+  const { share: _, shareMessage: __, ...own } = values; // not about the person
   const person = Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]),
+    Object.entries(own).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]),
   );
   if (!person.deceased) person.death_date = '';
   for (const field of ['birth_date', 'death_date']) person[field] = readDate(field, person[field], base);

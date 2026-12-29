@@ -26,8 +26,9 @@ function cutOut(bitmap, crop) {
   return canvas;
 }
 
-const content = html`<h2>Crop the photo</h2>
-  <p class="muted">Move and zoom the photo until the face is inside the circle.</p>
+const content = html`<h2>
+    Crop the photo <help-tip>Move and zoom the photo until the face is inside the circle.</help-tip>
+  </h2>
   <div
     class="crop"
     tabindex="0"

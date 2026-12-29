@@ -8,8 +8,8 @@ export function newPersonDialog(app) {
   relativeDialog(app, {
     title: tr`New person`,
     files: editable.length === 1 ? [editable[0].id] : [], // nothing tells which of many
-    onDone: async ({ person }, files) => {
-      const id = commitNewPerson(app, person, files);
+    onDone: async ({ person, sharing }, files) => {
+      const id = commitNewPerson(app, person, files, sharing);
       app.draft = null;
       app.selected = id;
       await app.reload();

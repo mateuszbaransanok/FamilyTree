@@ -594,3 +594,55 @@ button[aria-busy='true']::after {
     transform: none;
   }
 }
+
+/* ---- An explanation behind a question mark, js/ui/help-tip.js ---- */
+help-tip {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+help-tip:not(:has(> button)) {
+  display: none; /* until the page has loaded the code */
+}
+
+help-tip > button {
+  position: relative;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+  font-size: 18px;
+  cursor: help;
+}
+
+/* Larger for a finger than it looks. */
+help-tip > button::after {
+  position: absolute;
+  inset: -11px;
+  content: '';
+}
+
+help-tip:hover > button {
+  color: var(--ink);
+}
+
+help-tip > [popover] {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(320px, 100vw - 16px);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-l);
+  color: var(--ink);
+  font: 400 var(--text-m) / 1.45 var(--body, Figtree, sans-serif);
+  text-align: left;
+  text-wrap: wrap;
+  letter-spacing: normal;
+  cursor: auto;
+}

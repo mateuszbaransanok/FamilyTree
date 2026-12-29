@@ -1,9 +1,10 @@
 // Turns the card draft into a change waiting for the shared save. The tree shows it right away.
 import { fullName } from '../family/names.js';
+import { shareChange } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
-import { isDirty, isLeaving, ownFiles } from './draft.js';
+import { filesOf, isDirty, isLeaving, ownFiles } from './draft.js';
 import { LABELS } from './labels.js';
 import { linkNote, saveNote, savedIn } from './save-notes.js';
 
@@ -18,9 +19,14 @@ function removal(app, draft) {
 function cardChange(app, draft) {
   const { base, link } = draft;
   const { card, lines } = collectChanges(app, draft);
+  const sharing = shareChange(app, draft.values, filesOf(app.data, base));
+  if (sharing) lines.push(...sharing.lines);
   if (!lines.length) return null;
   const note = link ? linkNote(app, draft) : saveNote(app, base, card.patch, card.files, card.account);
-  return { card, info: { person: base, lines, note, files: savedIn(app.data, card.files) } };
+  return {
+    card,
+    info: { person: base, lines, note, files: savedIn(app.data, card.files), share: sharing?.share },
+  };
 }
 
 /** The open card as a change to save, or null when there is none. Throws an error with the name of the field (`field`) to correct. */
@@ -47,6 +53,14 @@ function nameCreated(store, info) {
   info.person.id = created.find((entry) => !entry.source).id;
 }
 
+/** Sharing with a new person, chosen while adding them. */
+function addSharing(app, info, values, files) {
+  const sharing = shareChange(app, values, files);
+  if (!sharing) return;
+  info.share = sharing.share;
+  info.lines.push(...sharing.lines);
+}
+
 /** People already in the tree whom the last change wrote into another file, because a relation needs both of them there. */
 function placedLines({ store, data, ix }) {
   const origins = new Map();
@@ -61,7 +75,7 @@ function placedLines({ store, data, ix }) {
 }
 
 /** `files`: IDs of the files to write the relation to, together with everyone it is about. */
-export function commitRelative(app, id, relative, files) {
+export function commitRelative(app, id, { sharing, ...relative }, files) {
   const { store, data } = app;
   const anchor = app.ix.byId.get(id);
   const { existing, person } = relative;
@@ -73,6 +87,7 @@ export function commitRelative(app, id, relative, files) {
     files: savedIn(data, files),
     touched: existing ? [id, existing] : [],
   };
+  if (!existing) addSharing(app, info, { ...person, ...sharing }, files);
   app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files }, info);
   if (!existing) nameCreated(store, info);
   info.lines.push(...placedLines(app));
@@ -91,13 +106,15 @@ export function commitAccount(app, p, account) {
   return store.edit(p.id, { base: p, account, files }, info);
 }
 
-export function commitNewPerson({ store, data }, person, files) {
+export function commitNewPerson(app, person, files, sharing) {
+  const { store, data } = app;
   const info = {
     person: { ...person },
     isNew: true,
     lines: newPersonLines(person),
     files: savedIn(data, files),
   };
+  addSharing(app, info, { ...person, ...sharing }, files);
   const id = store.edit(null, { create: person, files }, info);
   nameCreated(store, info);
   return id;

@@ -3,9 +3,10 @@ import { gravePinOf, gravePinPatch } from '../data/fields.js';
 import { parseDate, showDate, yearOf } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName, knownName } from '../family/names.js';
-import { canShareWith, shareWith } from '../files/share-with.js';
+import { letter } from '../files/letter.js';
+import { shareTarget } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
-import { fullEmail, isEmail, lower } from '../lib/text.js';
+import { fullEmail } from '../lib/text.js';
 import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
 import { avatar } from '../ui/avatar.js';
@@ -31,12 +32,12 @@ function birthNameInsert({ values }, parents) {
   return surname && { value: surname, source: SURNAME_AFTER[parent.sex] || tr`Surname after the parent` };
 }
 
-/** `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
+/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
 export function personForm(
   el,
   app,
   state,
-  { isNew = false, parents = () => [], onChange = () => {}, onSelect = () => {} },
+  { isNew = false, files, parents = () => [], onChange = () => {}, onSelect = () => {} },
 ) {
   const { ix } = app;
   const { values, newPhotos, initial } = state;
@@ -63,14 +64,25 @@ export function personForm(
     $('[data-name]', el).textContent = isNew && !knownName(values) ? tr`New person` : fullName(values);
     if (!newPhotos.photo && !values.photo) drawFace();
   };
+  const drawShare = () => {
+    const row = $('[data-share]', el);
+    if (!row) return;
+    const target = shareTarget(app, values, files());
+    row.hidden = !target;
+    $('[data-share-files]', row).textContent = target?.files.map(({ name }) => name).join(', ') ?? '';
+    $$('[data-share-chosen]', row).forEach((part) => {
+      part.hidden = !values.share;
+    });
+    const text = inputs.shareMessage;
+    if (target && !values.shareMessage && text !== document.activeElement)
+      text.value = letter(target.files, [values.share || 'writer']);
+  };
   const drawInserts = () => {
     const button = $('[data-insert]', el);
     const insert = birthNameInsert(state, parents());
     button.hidden = !insert;
     put(button, insert && sourced(insert.source, insert.value));
-    const share = $('[data-share-with]', el);
-    const email = lower(values.account);
-    if (share) share.hidden = !isEmail(email) || !canShareWith(app, email);
+    drawShare();
   };
 
   // ---- Changes ----
@@ -123,6 +135,12 @@ export function personForm(
   // ---- Events ----
   el.oninput = ({ target }) => {
     const { name, type } = target;
+    if (name === 'share' || name === 'shareRole') {
+      values.share = inputs.share.checked ? inputs.shareRole.value : '';
+      drawShare();
+      onChange('share');
+      return;
+    }
     if (type === 'file' || !(name in values)) return;
     values[name] = type === 'checkbox' ? target.checked : target.value;
     if (name === 'sex') canGuessSex = false;
@@ -185,13 +203,13 @@ export function personForm(
     drawGravePhoto,
     drawDeath,
     drawInserts,
+    drawShare,
     setGravePin,
     setText,
     insert: () => {
       fill('birth_name', birthNameInsert(state, parents()).value);
       focusWithMouse(inputs.birth_name);
     },
-    shareWith: () => shareWith(app, lower(values.account), state.base),
     openGraveMap: () =>
       placeDialog({
         name: values.cemetery,

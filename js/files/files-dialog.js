@@ -17,15 +17,18 @@ const canModify = (data) => {
   return files.length > 1 && files.some((file) => file.canEdit);
 };
 
-const content = (data, ids, hidden) =>
-  html`<p class="muted">
-      ${
+const heading = (data) =>
+  html`Files
+    <help-tip
+      >${
         data.files.length + data.hidden.length > 1
           ? tr`The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.`
           : tr`You can add more files and the site will show them together as one tree.`
-      }
-    </p>
-    <ul class="list files">
+      }</help-tip
+    >`;
+
+const content = (data, ids, hidden) =>
+  html`<ul class="list files">
       ${fileRows(data, ids, hidden)} ${data.lost.map(lostRow)}
     </ul>
     <div class="actions">
@@ -58,6 +61,7 @@ export function filesDialog(app) {
   const changedEyes = () => store.ids.filter((id) => hidden.has(id) !== store.hidden.has(id));
 
   const draw = () => {
+    put($('h2', el), heading(app.data));
     put(body, content(app.data, store.ids, hidden));
     sortable($('.files', body), (movedId) => busy(null, () => saveOrder(movedId)));
   };

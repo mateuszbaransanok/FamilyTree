@@ -6,10 +6,17 @@ import { toast } from '../ui/feedback.js';
 import { ageWarnings, yearWarnings } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf } from './conflicts.js';
-import { biologicalParentCount, linkedDraft, ownFiles, removeEverywhere, unlinkedDraft } from './draft.js';
+import {
+  biologicalParentCount,
+  filesOf,
+  linkedDraft,
+  ownFiles,
+  removeEverywhere,
+  unlinkedDraft,
+} from './draft.js';
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
-import { doubtsSection, filesSection, removalSection } from './files-section.js';
+import { filesSection, removalSection } from './files-section.js';
 import { inputOf, toInput } from './labels.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
@@ -29,10 +36,7 @@ export function renderEdit(el, app) {
   const inputs = form.elements;
 
   // ---- Refreshing parts ----
-  const drawFiles = () => {
-    put($('[data-files]', el), filesSection(app.data, draft));
-    put($('[data-doubts]', el), doubtsSection(app, draft));
-  };
+  const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
   const drawAges = () => {
     const warnings = [...yearWarnings(values), ...ageWarnings(ix, id, draft)];
@@ -72,6 +76,7 @@ export function renderEdit(el, app) {
 
   // ---- Fields ----
   const fields = personForm(el, app, draft, {
+    files: () => filesOf(app.data, draft.base),
     parents: () => ix.biological(id).map((parent) => ix.byId.get(parent)),
     onChange: (field) => {
       hideError();
@@ -196,7 +201,6 @@ export function renderEdit(el, app) {
     add: addRelative,
     go: onDoubleClick((other) => app.leaving(() => app.goTo(other))),
     insert: fields.insert,
-    shareWith: fields.shareWith,
     toggleRelation,
     restorePerson: (other) => app.leaving(() => app.restorePerson(other)),
     gravePin: openGraveMap,

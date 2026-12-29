@@ -8,14 +8,10 @@ export function newFileDialog({ create, onCreated }) {
     html`<h2>New file</h2>
       <form>
         <label
-          >Name<input
-            name="name"
-            required
-            maxlength="60"
-            autocomplete="off"
-            placeholder="e.g. The Smith family"
+          >Name <help-tip>A file with this name will be created on your Drive.</help-tip
+          ><input name="name" required maxlength="60" autocomplete="off" placeholder="e.g. The Smith family"
         /></label>
-        <p class="hint">A file with this name will be created on your Drive.</p>
+
         <div class="actions">
           <button type="button" class="btn" data-close>Cancel</button>
           <button class="btn primary">Create</button>

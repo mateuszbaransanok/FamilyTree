@@ -92,10 +92,10 @@ function countCard(ix, { title, about, groups, chart, detailOf = () => ({}) }) {
 
 const drawCard = ({ title, about, figures, chart }, i) =>
   html`<section class="stat" data-card="${i}">
-    <h3>${title}</h3>
+    <h3>${title} ${about && html`<help-tip>${about}</help-tip>`}</h3>
     ${figures}
     <div class="chart">${chart}</div>
-    ${about && html`<p class="hint">${about}</p>`}
+
     <div class="behind" hidden></div>
   </section>`;
 
@@ -109,7 +109,7 @@ function listOf(ix, { name, entries }, measure) {
       <button type="button" class="icon" data-back aria-label="Back to the chart" title="Back to the chart">
         ${icon('back')}
       </button>
-      <h4>${name}</h4>
+      <h4>${name} <help-tip>Double-click a person to find them in the tree.</help-tip></h4>
     </header>
     <ul class="list">
       ${sorted.map(
@@ -120,8 +120,7 @@ function listOf(ix, { name, entries }, measure) {
           </li>`,
       )}
     </ul>
-    ${entries.length > MAX_LISTED && html`<p class="hint">And others: ${entries.length - MAX_LISTED}</p>`}
-    <p class="hint">Double-click a person to find them in the tree.</p>`;
+    ${entries.length > MAX_LISTED && html`<p class="hint">And others: ${entries.length - MAX_LISTED}</p>`} `;
 }
 
 /**
@@ -133,7 +132,13 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
   let list = null; // the open list of people: { card, row }, or { card, edge }
   const measured = Object.fromEntries(Object.entries(MEASURES).map(([key, { read }]) => [key, read(ix)]));
   const el = dialog(
-    html`<h2>Family statistics</h2>
+    html`<h2>
+        Family statistics
+        <help-tip
+          >Only people with the needed dates are counted, so the more complete the tree, the better the
+          numbers.</help-tip
+        >
+      </h2>
       ${narrowingFields(html`<div class="option extra"></div>`)}
       <div class="stats"></div>`,
     {
@@ -214,11 +219,7 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
     put(
       $('.stats', el),
       html`<div class="stat-cards">${cards.map(drawCard)}</div>
-        ${!cards.length && html`<p>There is not enough data to show.</p>`}
-        <p class="hint">
-          Only people with the needed dates are counted, so the more complete the tree, the better the
-          numbers.
-        </p>`,
+        ${!cards.length && html`<p>There is not enough data to show.</p>`} `,
     );
   };
   const drawCompare = () => {

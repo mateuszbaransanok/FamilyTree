@@ -90,11 +90,11 @@ const confirmSending = (people, files) =>
     { kind: 'primary' },
   );
 
-/** The files with the eye on are ticked at the start. `email`: whom to share with, `owner`: whose address it is, because their address may not be saved on the card yet. Then only the files they are in are ticked. */
-export async function shareDialog({ store: { drive, ids }, data }, { email = '', owner = null } = {}) {
+/** The files with the eye on are ticked at the start. */
+export async function shareDialog({ store: { drive, ids }, data }) {
   const files = [...data.files, ...data.hidden].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
   const filesOf = (p) => p.sources.map((i) => data.files[i]);
-  const atStart = (owner ? filesOf(owner) : data.files).map(({ id }) => id);
+  const atStart = data.files.map(({ id }) => id);
   const shareable = files.filter((file) => file.canShare);
   const el = dialog(content(files, atStart), { className: 'wide' });
   const form = $('form', el);
@@ -102,8 +102,7 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
   const { email: field, message, role: newRole } = form.elements;
   const nameOf = (id) => (id ? fullName(data.byId.get(id)) : '');
   const cardOf = (address) => {
-    const id = data.accounts.get(address);
-    const p = id ? data.byId.get(id) : address === email && owner;
+    const p = data.byId.get(data.accounts.get(address));
     if (p) return { name: fullName(p), lacking: data.files.filter((file) => !filesOf(p).includes(file)) };
     return data.hidden.some(({ emails }) => emails.includes(address)) ? {} : null;
   };
@@ -283,5 +282,4 @@ export async function shareDialog({ store: { drive, ids }, data }, { email = '',
   $('.file-choice', form).open = !ticked().length;
   drawForm();
   await refresh();
-  if (email) people.add([email], newRole.value);
 }

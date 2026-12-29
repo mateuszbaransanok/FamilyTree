@@ -1,9 +1,12 @@
 // A draft of the changes in the open card. When the user moves on, it becomes one change on the list to save.
 import { FIELDS, TEXT_FIELDS, gravePinOf, gravePinPatch } from '../data/fields.js';
+import { shareWaiting } from '../files/share-on-save.js';
 import { showDate } from '../family/dates.js';
 import { isDead } from '../family/names.js';
 import { pairUp } from './pair-up.js';
 import { relationId, splitRelationId } from './relations.js';
+
+export const filesOf = (data, p) => p.sources.map((i) => data.files[i].id);
 
 /** IDs of the files with the person that may be edited. Every change of their card goes to all of them. */
 export const ownFiles = (data, p) =>
@@ -41,7 +44,7 @@ const noChoices = () => Object.fromEntries(Object.entries(CHOICES).map(([key, Ki
 const relationChoices = (draft) =>
   Object.fromEntries(Object.keys(RELATION_CHOICES).map((key) => [key, draft[key]]));
 
-function formValues(p, account) {
+function formValues(p, account, sharing = { share: '', shareMessage: '' }) {
   return {
     ...Object.fromEntries(TEXT_FIELDS.map((key) => [key, p[key] || ''])),
     birth_date: showDate(p.birth_date),
@@ -52,11 +55,13 @@ function formValues(p, account) {
     photo: p.photo || '',
     grave_photo: p.grave_photo || '',
     account,
+    /** `share`: whether to share the files with this address after the save: '' or what they can do. */
+    ...sharing,
   };
 }
 
 export function createDraft(app, p, account = app.access.accounts[p.id] || '') {
-  const values = formValues(p, account);
+  const values = formValues(p, account, shareWaiting(app.store.steps, account));
   return {
     id: p.id,
     base: p,

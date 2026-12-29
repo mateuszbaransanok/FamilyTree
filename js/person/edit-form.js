@@ -34,7 +34,10 @@ function linkSection(app, { link }) {
     ? tr`Under the fields where the entries differ, click the correct value or type another one.`
     : tr`The entries do not differ.`;
   return html`<section>
-    <h3>Link to entry</h3>
+    <h3>
+      Link to entry
+      <help-tip>${hint} They will be joined when you accept the changes or click someone else.</help-tip>
+    </h3>
     <ul class="rel">
       <li>
         <span class="chip">${entryLine(app, app.ix.byId.get(link.id))}</span>
@@ -42,7 +45,6 @@ function linkSection(app, { link }) {
         ${iconButton('close', tr`Undo link`, html`data-unlink`)}
       </li>
     </ul>
-    <p class="hint">${hint} They will be joined when you accept the changes or click someone else.</p>
   </section>`;
 }
 
@@ -54,7 +56,6 @@ export function editForm(app, draft, conflicts) {
     ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
     <div class="relations" data-relations></div>
     <section data-files></section>
-    <section data-doubts></section>
     <section class="removal" data-removal></section>
     <p class="err" role="alert" hidden></p>
   </form>`;

@@ -9,9 +9,11 @@ import { $ } from './ui/dom.js';
 import { defineDropList } from './ui/drop-list.js';
 import { showFailure } from './ui/feedback.js';
 import { connectFormKeys } from './ui/form-keys.js';
+import { defineHelpTip } from './ui/help-tip.js';
 
 $('#fonts').media = 'all';
 defineDropList();
+defineHelpTip();
 const root = $('#app');
 const app = new App(root);
 connectPreferences(root, () => app.leaveEdit());

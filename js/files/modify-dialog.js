@@ -151,14 +151,10 @@ export function modifyDialog(app, onDone, start = null) {
     put(
       $('[data-files]', form),
       html`<section>
-          <h3>From where</h3>
-          ${
-            from.length > 1 &&
-            html`<p class="hint">
-              The first file that knows something decides, and the next ones fill in the rest. Drag to change
-              the order.
-            </p>`
-          }
+          <h3>
+            From where
+            ${from.length > 1 && html`<help-tip>The first file that knows something decides, and the next ones fill in the rest. Drag to change the order.</help-tip>`}
+          </h3>
           <ul class="list files" data-from>
             ${from.map((i) => sourceRow(data.files[i], countIn(i), from.length === 1))}
           </ul>
@@ -202,11 +198,13 @@ export function modifyDialog(app, onDone, start = null) {
     put(
       $('[data-connecting]', form),
       plan.connecting.size > 0 &&
-        html`<h3>Leave the people who connect the files</h3>
-          <p class="hint">
-            They have relatives here who are not chosen. Without them in both files these relations will be
-            lost.
-          </p>
+        html`<h3>
+            Leave the people who connect the files
+            <help-tip
+              >They have relatives here who are not chosen. Without them in both files these relations will be
+              lost.</help-tip
+            >
+          </h3>
           <ul class="list">
             ${[...plan.connecting].map(connectingRow)}
           </ul>`,
@@ -310,7 +308,16 @@ export function modifyDialog(app, onDone, start = null) {
     const plans = copies().filter(({ i }) => choice.to.has(i));
     return {
       transfer: { ids, to: idsOf(plans.map(({ i }) => i)), order: idsOf(sources()) },
-      question: [tr`Copy people?`, copySummary(data, plans), tr`Copy`, { kind: 'primary' }],
+      question: [
+        html`Copy people?
+          <help-tip
+            >Nobody disappears from the other files. You can restore the previous version in the sheet: File >
+            Version history.</help-tip
+          >`,
+        copySummary(data, plans),
+        tr`Copy`,
+        { kind: 'primary' },
+      ],
       done: tr`Copied.`,
     };
   }
@@ -319,7 +326,13 @@ export function modifyDialog(app, onDone, start = null) {
     const stay = [...plan.connecting.keys()].filter((id) => !choice.apart.has(id));
     return {
       transfer: { ids, from: idsOf(files()), stay },
-      question: [tr`Remove people?`, removalSummary(data, files(), plan), tr`Remove`, { kind: 'danger' }],
+      question: [
+        html`Remove people?
+          <help-tip>You can restore the previous version in the sheet: File > Version history.</help-tip>`,
+        removalSummary(data, files(), plan),
+        tr`Remove`,
+        { kind: 'danger' },
+      ],
       done: tr`People removed.`,
     };
   }

@@ -11,12 +11,6 @@ export const filesLine = (data, p) =>
   data.files.length > 1 &&
   html`<p>${p.sources.length > 1 ? tr`In files` : tr`In file`}: <b>${fileNames(data, p.sources)}</b></p>`;
 
-export const filesSection = (data, draft) =>
-  data.files.length > 1 &&
-  !draft.link &&
-  html`<h3>Files</h3>
-    ${filesLine(data, draft.base)}`;
-
 // ---- One person or two ----
 /** Why entries from different files are shown as one person. */
 function reasonFor(data, p) {
@@ -29,10 +23,10 @@ function reasonFor(data, p) {
   return tr`One person, because the files have the same relatives.`;
 }
 
-const howRecognised = html`<details>
-  <summary>How do we know it is the same person?</summary>
-  <p class="hint">It joins entries from different files when they have:</p>
-  <ul class="plain hint">
+const howRecognised = html`<div class="hint">
+  <b>How do we know it is the same person?</b>
+  <p>It joins entries from different files when they have:</p>
+  <ul class="plain">
     <li>the same e-mail address, or</li>
     <li>
       the same first name (the second one may be missing), birth surname, and at least the year of birth or
@@ -41,27 +35,33 @@ const howRecognised = html`<details>
     <li>the same child as its biological mother or father, or</li>
     <li>the same first name and the same partner, parent or child.</li>
   </ul>
-</details>`;
+</div>`;
 
-/** Rarely needed, so it is folded. */
-export function doubtsSection({ data }, draft) {
-  if (draft.link || data.people.length < 2) return '';
+/** Where the person is saved and how their entries are joined. Rarely needed, so it is folded. */
+export function filesSection({ data }, draft) {
+  const hasManyFiles = data.files.length > 1;
+  const canLink = data.people.length > 1;
+  if (draft.link || (!hasManyFiles && !canLink)) return '';
   const p = draft.base;
-  const isJoined = p.sources.length > 1;
-  return html`<details class="doubts">
-    <summary>Is something wrong with this person?</summary>
+  return html`<details class="entries">
+    <summary>${hasManyFiles ? tr`Files and links` : tr`Linking entries`}</summary>
+    ${filesLine(data, p)}
     ${
-      isJoined &&
+      p.sources.length > 1 &&
       html`<p class="hint">
         ${reasonFor(data, p)} If these are two people, correct the data of one of them in the sheet.
       </p>`
     }
-    <button type="button" class="chip add" data-link>
-      <span
-        >Link to another entry of this person<small>When the same person is in the tree twice</small></span
-      >
-    </button>
-    ${data.files.length > 1 && howRecognised}
+    ${hasManyFiles && howRecognised}
+    ${
+      canLink &&
+      html`<div class="twice">
+        <b>When the same person is in the tree twice</b>
+        <button type="button" class="btn primary" data-link>
+          ${icon('link')}<span>Link to another entry of this person</span>
+        </button>
+      </div>`
+    }
   </details>`;
 }
 

@@ -19,7 +19,7 @@ async function open() {
     ids.push(await s.drive.create({ ...T(['a|Jan|Lis|1950|M', 'b|Ola|Lis|1980|F'], 'a>b'), name }));
   await s.open(ids);
   const data = await s.load();
-  const app = { data, access: data.access, ix: buildIndex(data) };
+  const app = { store: s, data, access: data.access, ix: buildIndex(data) };
   app.draft = createDraft(
     app,
     data.people.find((p) => p.first_name === 'Jan'),

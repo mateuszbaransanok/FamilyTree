@@ -49,7 +49,7 @@ test('keeping writes the relation to every file, and removing takes it out', asy
   const jan = await who(kept.s, 'Jan');
   const ola = await who(kept.s, 'Ola');
   const { d, ix } = await load(kept.s);
-  const app = { data: d, ix, access: d.access };
+  const app = { store: kept.s, data: d, ix, access: d.access };
   const draft = createDraft(app, d.byId.get(jan));
   draft.keptRelations.add(`child ${ola}`);
   const { card, lines } = collectChanges(app, draft);

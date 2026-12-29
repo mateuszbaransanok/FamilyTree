@@ -47,10 +47,12 @@ export function faceMarker(group) {
   const center = [0, 1].map((axis) => average(group.map(({ at }) => at[axis])));
   return L.marker(center, { icon: groupIcon(group), title: names, alt: names }).bindPopup(
     element(
-      html`<ul class="popup">
+      html`<p class="hint">
+          ${tr`People: ${group.length}`} <help-tip>Double-click a person to find them in the tree.</help-tip>
+        </p>
+        <ul class="popup">
           ${group.map(popupEntry)}
-        </ul>
-        <p class="hint">Double-click a person to find them in the tree.</p>`,
+        </ul>`,
     ),
     { maxHeight: 260, minWidth: 260, closeButton: false, autoPanPaddingTopLeft: [8, 64] },
   );

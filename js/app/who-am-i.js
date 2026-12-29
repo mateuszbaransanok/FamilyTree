@@ -49,8 +49,7 @@ export function whoAmIDialog(app) {
           Your address <b>${email}</b> will be written on the chosen card. The tree will then start with your
           family, and one click will move it to you.
         </p>
-        ${personPicker(tr`Find yourself`)}
-        <p class="hint">The list has the living people without an account whose data you can edit.</p>
+        ${personPicker(html`Find yourself <help-tip>The list has the living people without an account whose data you can edit.</help-tip>`)}
         <div class="actions">
           <button type="button" class="btn" data-close>Cancel</button>
           <button class="btn primary" data-me disabled>This is me</button>

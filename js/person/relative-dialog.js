@@ -188,7 +188,11 @@ function readRelative(el, form, about, mode, { values, newPhotos }) {
   const relative = readRelation(el, form, about, mode);
   if (mode === 'old') return relative;
   const person = readPersonForm(values, { newPhotos });
-  return { ...relative, person: { ...person, ...addedPhotos(newPhotos, person) } };
+  return {
+    ...relative,
+    person: { ...person, ...addedPhotos(newPhotos, person) },
+    sharing: { share: values.share, shareMessage: values.shareMessage },
+  };
 }
 
 /** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `files`: IDs of the files ticked at the start; `onDone` also gets the chosen ones. `isMe`: the account is known. */
@@ -279,8 +283,15 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     drawParent();
     fillSurnames();
     drawFiles();
+    fields.drawShare();
   };
-  const fields = personForm(el, app, state, { isNew: true, parents, onChange: update, onSelect: update });
+  const fields = personForm(el, app, state, {
+    isNew: true,
+    files: () => chosenFiles() ?? [],
+    parents,
+    onChange: update,
+    onSelect: update,
+  });
   const kin = anchor ? relations(app.ix, anchor.id) : new Map();
   const finder = connectPicker($('.picker', el), {
     ix: app.ix,
@@ -295,7 +306,6 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   onButtons(el, {
     gravePin: fields.openGraveMap,
     insert: fields.insert,
-    shareWith: fields.shareWith,
     mode: (next) => {
       mode = next;
       $$('[data-mode]', el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));

@@ -233,16 +233,33 @@ drop-list .chip > span:has(+ small) {
   white-space: normal;
 }
 
-/* The button lies on the field, at its right end. */
-.hinted > .icon {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+/* ---- Sharing with the address above ---- */
+.sharing > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sharing .check {
+  gap: var(--space-2);
+}
+
+.sharing [data-share-chosen]:not(details) {
+  margin-left: auto;
+}
+
+/* Under the words, not under the box to tick. */
+.sharing > :not(div) {
+  margin-left: calc(20px + var(--space-2));
+}
+
+.sharing > small {
+  display: block;
   color: var(--mute);
 }
 
-.hinted:has(> .icon:not([hidden])) input {
-  padding-right: calc(var(--control) + var(--space-1));
+.sharing > details {
+  margin-top: var(--space-2);
 }
 
 /* A value to enter with one click, below where it comes from. */

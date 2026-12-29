@@ -13,9 +13,9 @@ import { changesSummary } from './summary.js';
 
 export const confirmSave = ({ steps }) =>
   confirmDialog(
-    tr`Confirm changes`,
-    html`${changesSummary(steps)}
-      <p class="muted">You can restore the previous version in the sheet: File > Version history.</p>`,
+    html`Confirm changes
+      <help-tip>You can restore the previous version in the sheet: File > Version history.</help-tip>`,
+    changesSummary(steps),
     tr`Save`,
     { kind: 'primary', className: 'wide' },
   );

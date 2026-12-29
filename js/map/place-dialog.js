@@ -24,8 +24,9 @@ const townSearch = html`<div class="find" data-town-search>
 </div>`;
 
 const content = (at) =>
-  html`<h2>Grave on the map</h2>
-    <p class="muted">Find the town, zoom in and click the exact place of the grave.</p>
+  html`<h2>
+      Grave on the map <help-tip>Find the town, zoom in and click the exact place of the grave.</help-tip>
+    </h2>
     <div class="map-box">
       <div class="pick"></div>
       ${townSearch}
