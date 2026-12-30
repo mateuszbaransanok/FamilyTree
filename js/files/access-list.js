@@ -72,7 +72,7 @@ const fileRow = (email, { file, role }, card) =>
     }
   </li>`;
 
-/** Whose address it is. `card`: { name, lacking } from the card with this address, without a name when it is in a hidden file, or nothing. */
+/** Whose address it is. `card`: { name, lacking } from the card with this address, or nothing. */
 const whose = (card) =>
   card ? card.name : html`<span class="no-card">${tr`no card with this address`}</span>`;
 

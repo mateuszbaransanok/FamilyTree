@@ -72,7 +72,7 @@ function fakeApp() {
   const app = {
     tree,
     panel: { hidden: true, scrollTop: 0 },
-    store: { visibleIds: ['f'] },
+    store: { ids: ['f'] },
     isEditing: false,
     left: 0,
     removed: new Map(),
@@ -179,7 +179,7 @@ test('going back shows the previous card and forward the next one, and editing i
   await settle();
   assert.deepEqual([app.left, app.tree.selected, at], [1, 'a', 1], 'editing ends first');
 
-  app.store.visibleIds = ['g'];
+  app.store.ids = ['g'];
   history.go(-1);
   await settle();
   assert.equal(app.tree.selected, 'a', 'a place of other files is not shown');

@@ -2,7 +2,7 @@ import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
 import { fullName, knownName, nameWithYears } from '../family/names.js';
-import { surnameAfter } from '../family/surnames.js';
+import { surnameAfterFather } from '../family/surnames.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
@@ -104,23 +104,20 @@ const partnerKindField = (spouse) =>
     </drop-list></label
   >`;
 
-const hasFileChoice = ({ files, hidden }, chosen) =>
-  !!chosen && [...files, ...hidden].filter((file) => file.canEdit).length > 1;
+const hasFileChoice = ({ files }, chosen) => !!chosen && files.filter((file) => file.canEdit).length > 1;
 
 /** Folded, because the usual files are ticked already. `chosen`: their IDs. */
-function fileField({ files, hidden }, chosen) {
-  const row = ({ id, name }, note = '') =>
+function fileField({ files }, chosen) {
+  const row = ({ id, name }) =>
     html`<li class="row">
-      ${checkField('files', id, html`<b>${name}</b>`, note, { checked: chosen.includes(id), disabled: !!note })}
+      ${checkField('files', id, html`<b>${name}</b>`, '', { checked: chosen.includes(id) })}
     </li>`;
-  const editable = (list) => list.filter((file) => file.canEdit);
   return html`<details class="file-choice" data-part="new" ${!chosen.length && html`open`}>
     <summary>
       <span>Saved in: <b data-saved-in></b></span>
     </summary>
     <ul>
-      ${editable(files).map((file) => row(file))}
-      ${editable(hidden).map((file) => row(file, tr`hidden in the tree, so first show it in “Files”`))}
+      ${files.filter((file) => file.canEdit).map(row)}
     </ul>
   </details>`;
 }
@@ -294,8 +291,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     const { sex } = state.values;
     if (relation === 'child') {
       const other = app.ix.byId.get(inputs.other?.value);
-      const found = surnameAfter(parents(), sex) ?? surnameAfter([anchor, other].filter(Boolean), sex);
-      return found?.surname ?? '';
+      return surnameAfterFather(parents(), sex) || surnameAfterFather([anchor, other].filter(Boolean), sex);
     }
     const partner = relation === 'partner' ? anchor : spouse;
     const isMarried = !!$('[data-couple]:not([hidden])', el) && inputs.kind.value !== 'partner';
@@ -340,6 +336,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   });
   onButtons(el, {
     gravePin: fields.openGraveMap,
+    removePhoto: fields.removePhoto,
     mode: (next) => {
       mode = next;
       $$('[data-mode]', el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
@@ -361,11 +358,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     const chosen = chosenFiles();
     if (chosen && !chosen.length) {
       $('.file-choice', el).open = true;
-      showError(
-        el,
-        tr`Tick at least one file to save to.`,
-        boxes.find((box) => !box.disabled),
-      );
+      showError(el, tr`Tick at least one file to save to.`, boxes[0]);
       return;
     }
     let relative;

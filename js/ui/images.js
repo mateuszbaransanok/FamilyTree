@@ -45,13 +45,3 @@ export function whiteCanvas(width, height) {
   context.imageSmoothingQuality = 'high';
   return { canvas, context };
 }
-
-export async function shrink(file, maxSide) {
-  const image = await openImage(file);
-  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-  const width = Math.round(image.width * scale);
-  const height = Math.round(image.height * scale);
-  const { canvas, context } = whiteCanvas(width, height);
-  context.drawImage(image, 0, 0, width, height);
-  return toJpeg(canvas);
-}

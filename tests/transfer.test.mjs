@@ -221,27 +221,11 @@ test('an interrupted copying or removal can be finished without writing twice', 
     await assert.rejects(s.transfer(transfer), (error) => error.isPartial);
     repair();
     log.length = 0;
-    await s.finishTransfer();
+    await s.saveTransfer();
     assert.ok(!log.some(({ method, path }) => method === 'POST' && path.includes(written)));
   };
   await finish({ ids: [id(1)], to: [b, c], order: [a] }, c, b);
   assert.equal(places(await load([a, b, c])).Jan, '012');
   await finish({ ids: [id(1)], from: [b, c], stay: [] }, c, b);
   assert.equal(places(await load([a, b, c])).Jan, '0');
-});
-
-test('people can be copied to a hidden file and removed from it, and it stays hidden', async () => {
-  const { s, a, b, id } = await open();
-  s.setHidden(b, true);
-  const seen = async () => {
-    const d = await s.load();
-    return [d.files.map((f) => f.id), d.hidden.map((f) => [f.id, f.count])];
-  };
-  await seen();
-  await s.transfer({ ids: [id(1), id(2)], to: [b], order: [a] });
-  assert.deepEqual(await seen(), [[a], [[b, 2]]]);
-  assert.deepEqual(await seen(), [[a], [[b, 2]]], 'also after refreshing');
-  assert.deepEqual(names(s.describeOnly([b])), ['Ewa', 'Jan']);
-  await s.transfer({ ids: [id(1)], from: [b], stay: [] });
-  assert.deepEqual(await seen(), [[a], [[b, 1]]]);
 });

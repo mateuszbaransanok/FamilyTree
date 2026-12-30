@@ -11,8 +11,7 @@ import { roleName } from './roles.js';
  * from a file of someone else could have been put there to get access.
  */
 export const isOwnAddress = (data, email) =>
-  !data.accounts.has(email) ||
-  [...data.files, ...data.hidden].some((file) => file.canShare && file.emails.includes(email));
+  !data.accounts.has(email) || data.files.some((file) => file.canShare && file.emails.includes(email));
 
 /** Whom the card can share with and what, or null when there is nobody or nothing. `ids`: the files with the person. */
 export function shareTarget({ data, store }, { account, deceased }, ids) {

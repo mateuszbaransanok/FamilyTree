@@ -1,20 +1,27 @@
 const MAX_ZOOM = 8;
 
-const largestCrop = ({ w, h }) => Math.min(w, h);
+/** The width of the largest crop. `ratio`: how many times wider than high a crop is. */
+const largestCrop = ({ w, h, ratio = 1 }) => Math.min(w, h * ratio);
 
-/** A crop is a centre (x, y) and a side in photo pixels. It never leaves the photo. */
+/** A crop is a centre (x, y) and a side in photo pixels: its width. It never leaves the photo. */
 export function clamp(image, { x, y, side }) {
   const full = largestCrop(image);
   const size = Math.min(full, Math.max(full / MAX_ZOOM, side));
-  const inside = (value, max) => Math.min(max - size / 2, Math.max(size / 2, value));
-  return { x: inside(x, image.w), y: inside(y, image.h), side: size };
+  const inside = (value, max, length) => Math.min(max - length / 2, Math.max(length / 2, value));
+  const { w, h, ratio = 1 } = image;
+  return { x: inside(x, w, size), y: inside(y, h, size / ratio), side: size };
 }
 
 /** The frame point (u, v from 0 to 1) stays in place. */
 export function zoomAt(image, crop, side, u = 0.5, v = 0.5) {
   const next = clamp(image, { ...crop, side });
   const change = crop.side - next.side;
-  return clamp(image, { x: crop.x + (u - 0.5) * change, y: crop.y + (v - 0.5) * change, side: next.side });
+  const { ratio = 1 } = image;
+  return clamp(image, {
+    x: crop.x + (u - 0.5) * change,
+    y: crop.y + ((v - 0.5) * change) / ratio,
+    side: next.side,
+  });
 }
 
 /** The slider from 0 to 100 zooms evenly, so the scale is logarithmic. */

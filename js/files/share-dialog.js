@@ -77,10 +77,9 @@ const confirmClosing = (file) =>
     { kind: 'primary' },
   );
 
-export async function shareDialog({ store: { drive, ids }, data }) {
-  const files = [...data.files, ...data.hidden].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+export async function shareDialog({ store: { drive }, data }) {
   const filesOf = (p) => p.sources.map((i) => data.files[i]);
-  const shareable = files.filter((file) => file.canShare);
+  const shareable = data.files.filter((file) => file.canShare);
   // Every choice is sent at once, so only someone added without access to any file would be lost.
   const el = dialog(content, {
     className: 'wide share',
@@ -100,8 +99,7 @@ export async function shareDialog({ store: { drive, ids }, data }) {
   const nameOf = (id) => (id ? fullName(data.byId.get(id)) : '');
   const cardOf = (address) => {
     const p = data.byId.get(data.accounts.get(address));
-    if (p) return { name: fullName(p), lacking: data.files.filter((file) => !filesOf(p).includes(file)) };
-    return data.hidden.some(({ emails }) => emails.includes(address)) ? {} : null;
+    return p && { name: fullName(p), lacking: data.files.filter((file) => !filesOf(p).includes(file)) };
   };
 
   // ---- People ----

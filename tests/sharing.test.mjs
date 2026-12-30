@@ -168,23 +168,19 @@ test('the field suggests addresses only once something is typed', () => {
   assert.deepEqual(hints('lis'), ['ola@x.pl']);
 });
 
-test('every file gives the addresses of its living people, also when it is hidden', async () => {
+test('every file gives the addresses of its living people', async () => {
   const s = await start('writer');
   const { accounts } = s.drive.files.ours.data;
   accounts.push({ email: 'jan@x.pl', person: 'jan' }); // he has died
   await s.open(['ours', 'jawor']);
   const emails = async () => {
     const d = await s.load();
-    return Object.fromEntries([...d.files, ...d.hidden].map((file) => [file.id, file.emails]));
+    return Object.fromEntries(d.files.map((file) => [file.id, file.emails]));
   };
   const expected = {
     ours: accounts.map(({ email }) => email).filter((email) => email !== 'jan@x.pl'),
     jawor: ['halina@przyklad.pl'],
   };
-  assert.deepEqual(await emails(), expected);
-  s.hidden.add('jawor');
-  s.files = null;
-  await s.readAll();
   assert.deepEqual(await emails(), expected);
 });
 
@@ -194,7 +190,6 @@ test('files someone can open but is not in are pointed out, unless they have no 
   assert.deepEqual(missing(card, ['A', 'B']), ['B']);
   assert.deepEqual(missing(card, ['A']), []);
   assert.deepEqual(missing(null, ['A', 'B']), []);
-  assert.deepEqual(missing({}, ['A', 'B']), [], 'the card is in a hidden file');
 });
 
 test('owners first, then people with a card by name, then the others by address', () => {

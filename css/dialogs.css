@@ -247,10 +247,6 @@ dialog.progress {
   background: var(--card);
 }
 
-.files .hidden-file > div {
-  opacity: 0.6;
-}
-
 .files [data-issues] .i {
   color: var(--warn);
 }
@@ -513,6 +509,11 @@ dialog.progress {
   -webkit-user-select: none;
 }
 
+.crop.grave_photo {
+  width: min(432px, 100%);
+  aspect-ratio: 3 / 2; /* as on the card, see .facts in panel.css */
+}
+
 .crop:active {
   cursor: grabbing;
 }
@@ -523,7 +524,7 @@ dialog.progress {
   height: 100%;
 }
 
-.crop i {
+.crop.photo i {
   position: absolute;
   inset: 0;
   border-radius: 50%;

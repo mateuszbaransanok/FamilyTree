@@ -167,7 +167,6 @@ test('no sharing with an address that only a file of someone else gives', () => 
       { id: 'mine', canShare: true, emails: ['ola@x.pl'] },
       { id: 'theirs', canShare: false, emails: ['ola@x.pl', 'stranger@x.pl'] },
     ],
-    hidden: [],
     accounts: new Map([
       ['ola@x.pl', 'p1'],
       ['stranger@x.pl', 'p2'],

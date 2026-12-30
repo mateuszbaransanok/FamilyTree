@@ -13,9 +13,8 @@ const MAX_TRIES = 3; // when others keep saving to the same file
 const quoted = (files) => files.map((f) => tr`“${f.name}”`).join(', ');
 
 /**
- * The files, in four groups:
- * - `shown`: the visible files on screen, with the changes of edit mode;
- * - `resting`: the hidden ones, as they were read, never read again while hidden;
+ * The files, in three groups:
+ * - `shown`: the files on screen, with the changes of edit mode;
  * - `files`: what the next `load` shows without reading, or null, and then it reads;
  * - `ready`: files read a moment ago, which that reading takes instead of reading them again.
  */
@@ -24,9 +23,7 @@ export class Store {
     this.drive = drive;
     this.names = new Map();
     this.ids = [];
-    this.hidden = new Set(); // IDs of files on the list that are left out of the tree
     this.shown = [];
-    this.resting = [];
     this.files = null;
     this.ready = [];
     this.openSharing = new Set(); // files created here in which Google did not stop editors from sharing
@@ -42,12 +39,10 @@ export class Store {
   }
 
   // ---- Open files ----
-  /** `ids`: in the order in which they were chosen, which stays. `hidden`: files on the list, but not in the tree. */
-  async open(ids, { hidden = [] } = {}) {
+  /** `ids`: in the order in which they were chosen, which stays. */
+  async open(ids) {
     this.ids = unique([ids].flat());
-    this.hidden = new Set(hidden);
     this.shown = [];
-    this.resting = [];
     this.names = new Map();
     await this.readAll({ ready: this.ready });
   }
@@ -59,30 +54,12 @@ export class Store {
 
   close(id) {
     this.ids = this.ids.filter((x) => x !== id);
-    this.hidden.delete(id);
-    if (!this.visibleIds.length) this.showAll(); // something has to be in the tree
     this.useShown();
   }
 
-  get visibleIds() {
-    return this.ids.filter((id) => !this.hidden.has(id));
-  }
-
-  /** The file changes are written to: the first visible one that can be edited. Without it a change would end up somewhere else. */
+  /** The file changes are written to: the first one that can be edited. Without it a change would end up somewhere else. */
   get mainFile() {
-    return this.shown.find((f) => f.canEdit && this.ids.includes(f.id) && !this.hidden.has(f.id))?.id ?? null;
-  }
-
-  showAll() {
-    this.hidden.clear();
-    this.resting = [];
-  }
-
-  /** A hidden file stays on the list, but the tree is made as if it was not there. It comes back as it was read, so at once. */
-  setHidden(id, isHidden) {
-    if (isHidden) this.hidden.add(id);
-    else this.hidden.delete(id);
-    this.useShown();
+    return this.shown.find((f) => f.canEdit && this.ids.includes(f.id))?.id ?? null;
   }
 
   reorder(ids) {
@@ -92,7 +69,7 @@ export class Store {
 
   /** Changing the list needs no second read of the files already on screen. Saves always read fresh ones. */
   useShown() {
-    this.ready = [...this.ready, ...this.shown, ...this.resting];
+    this.ready = [...this.ready, ...this.shown];
     this.files = null;
   }
 
@@ -143,18 +120,11 @@ export class Store {
   /** `ready`: files read a moment ago, not to be read again. */
   async readAll({ ready = [] } = {}) {
     this.ready = [];
-    const isHidden = ({ id }) => this.hidden.has(id);
     const { mainFile } = this;
-    const { files: all, failed } = await this.readFiles(this.ids, [
-      ...ready,
-      ...this.resting.filter(isHidden),
-    ]);
-    if (all.every(isHidden)) this.hidden.clear(); // the visible ones cannot be opened any more
-    const files = all.filter((file) => !isHidden(file));
+    const { files, failed } = await this.readFiles(this.ids, ready);
     const blocking = failed.find((f) => f.id === mainFile) || (!files.length && failed[0]);
     if (blocking) throw blocking.error;
     this.lost = failed;
-    this.resting = all.filter(isHidden);
     this.files = files;
     return files;
   }
@@ -166,24 +136,13 @@ export class Store {
     return this.describe(files);
   }
 
-  /** Every file on the list in its order, also the hidden ones, as they were read. */
-  get everyFile() {
-    const place = ({ id }) => this.ids.indexOf(id);
-    return [...this.shown, ...this.resting].sort((a, b) => place(a) - place(b));
-  }
-
-  /** The tree of these files alone, no matter which ones are hidden. */
-  describeOnly(ids) {
-    return this.describe(this.everyFile.filter(({ id }) => ids.includes(id)));
-  }
-
   describe(files) {
     const merged = mergeTrees(files);
-    /** Addresses on the cards of living people. A hidden file is not in the merged tree. */
+    /** Addresses on the cards of living people. */
     const emailsOf = (tree) =>
       tree.accounts
-        .filter(({ email, person }) => {
-          const p = merged.byId.get(merged.accounts.get(email)) ?? tree.people.find((x) => x.id === person);
+        .filter(({ email }) => {
+          const p = merged.byId.get(merged.accounts.get(email));
           return p && !isDead(p);
         })
         .map(({ email }) => email);
@@ -197,7 +156,6 @@ export class Store {
       ...merged,
       name: files[0].name,
       files: files.map(withoutTree),
-      hidden: this.resting.map(withoutTree),
       lost: this.lost,
       differences: differences(files, merged),
       relationGaps: relationGaps(merged),
@@ -247,34 +205,10 @@ export class Store {
     });
   }
 
-  /** Runs `fn` as if no file was hidden. Afterwards the same ones are hidden again. */
-  async withEveryFile(fn) {
-    const { hidden } = this;
-    const [visible, rest] = [(file) => !hidden.has(file.id), (file) => hidden.has(file.id)];
-    this.shown = this.everyFile;
-    this.hidden = new Set();
-    this.resting = [];
-    try {
-      return await fn();
-    } finally {
-      this.hidden = hidden;
-      // Without `files` everything is read again, the hidden ones too.
-      this.resting = this.files?.filter(rest) ?? [];
-      this.files = this.files?.some(visible) ? this.files.filter(visible) : null;
-      this.shown = this.shown.filter(visible);
-    }
-  }
-
-  /** Copies or removes people outside edit mode, see `transferPeople`, also in hidden files. After an error with `isPartial`, `finishTransfer` tries again. */
-  transfer(transfer) {
-    return this.withEveryFile(async () => {
-      this.edit(undefined, { transfer }, {});
-      await this.saveTransfer();
-    });
-  }
-
-  finishTransfer() {
-    return this.withEveryFile(() => this.saveTransfer());
+  /** Copies or removes people outside edit mode, see `transferPeople`. After an error with `isPartial`, `saveTransfer` tries again. */
+  async transfer(transfer) {
+    this.edit(undefined, { transfer }, {});
+    await this.saveTransfer();
   }
 
   async saveTransfer() {

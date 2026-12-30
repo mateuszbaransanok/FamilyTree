@@ -245,39 +245,15 @@ test('changing the list reads only new files, and a save always reads all of the
   assert.deepEqual(await readDuring(() => s.saveEdits()), [mine, wife].sort());
 });
 
-test('a hidden file stays on the list, but the tree is made without it', async () => {
-  const { s, mine, cousin, wife, all } = await chain();
-  const seen = async () => {
-    const d = await s.load();
-    return [d.files.map((f) => f.id), d.hidden.map((f) => f.id), d.people.length];
-  };
-  const [, , everyone] = await seen();
-  s.setHidden(wife, true);
-  const [files, hidden, some] = await seen();
-  assert.deepEqual([files, hidden, s.ids], [[mine, cousin], [wife], all]);
-  assert.ok(some < everyone);
-  assert.deepEqual(await seen(), [files, hidden, some], 'also after refreshing');
-
-  await s.open(all, { hidden: [wife] });
-  assert.deepEqual(await seen(), [files, hidden, some], 'also when opened again');
-  s.setHidden(wife, false);
-  s.setHidden(wife, true);
-  s.setHidden(wife, false);
-  assert.deepEqual(await seen(), [all, [], everyone]);
-});
-
-test('something is always visible, and changes are not saved to a hidden file', async () => {
-  const { s, tab, mine, cousin, wife, all } = await chain();
-  s.setHidden(mine, true);
-  const before = JSON.stringify(tab(mine, 'people'));
-  const id = (await s.load()).people[0].id;
-  await save(s, id, { patch: { bio: 'new' } });
-  assert.equal(JSON.stringify(tab(mine, 'people')), before);
-
-  await s.open(all, { hidden: [cousin, wife] });
+test('a file taken off the list is not in the tree and gets no changes', async () => {
+  const { s, tab, mine, cousin, wife } = await chain();
   s.close(mine);
+  const before = JSON.stringify(tab(mine, 'people'));
   const d = await s.load();
-  assert.deepEqual([d.files.map((f) => f.id), d.hidden], [[cousin, wife], []]);
-  await s.open([cousin, 'no-such-file'], { hidden: [cousin] });
-  assert.deepEqual((await s.load()).files.map((f) => f.id), [cousin]); // prettier-ignore
+  assert.deepEqual(
+    d.files.map((f) => f.id),
+    [cousin, wife],
+  );
+  await save(s, d.people[0].id, { patch: { bio: 'new' } });
+  assert.equal(JSON.stringify(tab(mine, 'people')), before);
 });

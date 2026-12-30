@@ -1,7 +1,7 @@
-// What the form suggests: names from the family, the surname after a parent and dates from the calendar.
+// What the form suggests: names from the family, the surname after the father and dates from the calendar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { surnameAfter, surnameFor } from '../js/family/surnames.js';
+import { surnameAfterFather, surnameFor } from '../js/family/surnames.js';
 import { birthNameFor, nameHints, surnameAfterSpouse } from '../js/person/name-hints.js';
 import { calendarChoices, daysBefore } from '../js/person/date-field.js';
 
@@ -12,28 +12,24 @@ test('a surname follows the sex', () => {
   assert.equal(surnameFor('Zamojski', ''), 'Zamojski');
 });
 
-test('the birth surname is after the father, or after the mother without him', () => {
+test('the birth surname is after the father, and unknown without him', () => {
   const father = { sex: 'M', last_name: 'Zamojski' };
   const mother = { sex: 'F', last_name: 'Lis', birth_name: 'Kot' };
-  assert.equal(surnameAfter([mother, father], 'F').surname, 'Zamojska');
-  assert.equal(surnameAfter([mother], 'F').surname, 'Lis');
-  assert.equal(
-    surnameAfter([{ sex: 'M' }, mother], 'M').surname,
-    'Lis',
-    'the surname of the father is unknown',
-  );
-  const laska = { sex: 'M', last_name: 'Laska' };
-  assert.equal(surnameAfter([laska], 'M').surname, 'Laska', 'the same sex, so the surname is the same');
-  assert.equal(surnameAfter([], 'F'), null);
+  assert.equal(surnameAfterFather([mother, father], 'F'), 'Zamojska');
+  assert.equal(surnameAfterFather([mother], 'F'), '');
+  assert.equal(surnameAfterFather([{ sex: 'M' }, mother], 'M'), '', 'the surname of the father is unknown');
+  assert.equal(surnameAfterFather([{ sex: 'M', last_name: 'Laska' }], 'M'), 'Laska', 'the same for a son');
+  assert.equal(surnameAfterFather([], 'F'), '');
 });
 
-test('a birth surname is filled in only when the surname of a woman changes: after a parent, or the one she had before', () => {
+test('a birth surname is filled in only when the surname of a woman changes, and only after her father', () => {
   const father = { sex: 'M', last_name: 'Zamojski' };
   const mother = { sex: 'F', last_name: 'Lis' };
   const birthName = (last_name, before, parents = []) =>
     birthNameFor({ last_name, sex: 'F' }, parents, before);
-  assert.equal(birthName('Kot', 'Nowak'), 'Nowak');
-  assert.equal(birthName('Kot', 'Nowak', [mother, father]), 'Zamojska', 'the parents know better');
+  assert.equal(birthName('Kot', 'Nowak'), '', 'no parents');
+  assert.equal(birthName('Kot', 'Lis', [mother]), '', 'no father');
+  assert.equal(birthName('Kot', 'Nowak', [mother, father]), 'Zamojska', 'the father, not the one before');
   assert.equal(birthName('Zamojska', 'Kot', [father]), '', 'back to the surname of the father');
   assert.equal(birthName('Nowak', 'Nowak', [father]), '', 'not changed');
   assert.equal(birthName('Zamojska', 'Zamojski'), '', 'the same surname in the other form');
@@ -65,9 +61,9 @@ test('a wife gets the surname of her husband, and a husband only the one his wif
   assert.equal(afterParents('Zamojska', father, mother), 'Zamojski', 'not after her parents');
   assert.equal(afterParents('Lis', father, mother), '', 'after her father');
   assert.equal(afterParents('Kot', father, mother), '', 'after her mother');
-  assert.equal(afterParents('Zamojska', mother), 'Zamojski');
+  assert.equal(afterParents('Zamojska', mother), '', 'no father, so her maiden name is not known');
   assert.equal(afterParents('Zamojska', { sex: 'M', last_name: 'Zamojski' }), '', 'the other form');
-  assert.equal(afterParents('Zamojska', { sex: 'M', last_name: '' }), '', 'their surnames are unknown');
+  assert.equal(afterParents('Zamojska', { sex: 'M', last_name: '' }), '', 'his surname is unknown');
   assert.equal(surnameAfterSpouse({ sex: '', last_name: 'Lis' }, ''), '');
 });
 

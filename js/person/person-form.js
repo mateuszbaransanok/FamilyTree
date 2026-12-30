@@ -3,7 +3,7 @@ import { fieldOf, gravePinOf, gravePinPatch } from '../data/fields.js';
 import { readDate, showDate, yearOf } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName, knownName } from '../family/names.js';
-import { surnameAfter } from '../family/surnames.js';
+import { surnameAfterFather } from '../family/surnames.js';
 import { letter } from '../files/letter.js';
 import { shareTarget } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
@@ -15,12 +15,10 @@ import { cropDialog } from '../ui/crop-dialog.js';
 import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { keepEmailText } from '../ui/form.js';
-import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
+import { photoUrl, toDataUrl } from '../ui/images.js';
 import { connectDateField } from './date-field.js';
 import { birthNameFor, connectNameField } from './name-hints.js';
-import { gravePhotoMark, gravePinMark } from './person-fields.js';
-
-const GRAVE_PHOTO_SIZE = 800;
+import { faceTexts, gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const NAME_FIELDS = ['first_name', 'last_name'];
 
@@ -44,9 +42,24 @@ export function personForm(
   let canGuessSex = !values.sex;
 
   // ---- Refreshing parts ----
-  const drawFace = () => put($('[data-face]', el), avatar(values, photoUrl(newPhotos.photo || values.photo)));
-  const drawGravePhoto = () =>
-    put($('[data-grave-photo]', el), gravePhotoMark(photoUrl(newPhotos.grave_photo || values.grave_photo)));
+  const photoOf = (field) => newPhotos[field] || values[field];
+  const drawRemoving = (field) => {
+    const button = $(`[data-remove-photo="${field}"]`, el);
+    button.hidden = !photoOf(field);
+    button.value = photoUrl(photoOf(field)); // so that a window asks before it closes with a new photo, see formState in js/ui/dialog.js
+  };
+  const drawFace = () => {
+    const { label, hint } = faceTexts(photoOf('photo'));
+    put($('[data-face]', el), avatar(values, photoUrl(photoOf('photo'))));
+    inputs.photo.setAttribute('aria-label', label);
+    inputs.photo.parentElement.title = label;
+    $('[data-face-hint]', el).textContent = hint;
+    drawRemoving('photo');
+  };
+  const drawGravePhoto = () => {
+    put($('[data-grave-photo]', el), gravePhotoMark(photoUrl(photoOf('grave_photo'))));
+    drawRemoving('grave_photo');
+  };
   const drawDeath = () => {
     $('[data-dead]', el).hidden = !values.deceased;
     const account = $('[data-account]', el);
@@ -61,7 +74,7 @@ export function personForm(
   };
   const drawName = () => {
     $('[data-name]', el).textContent = isNew && !knownName(values) ? tr`New person` : fullName(values);
-    if (!newPhotos.photo && !values.photo) drawFace();
+    if (!photoOf('photo')) drawFace();
   };
   const drawShare = () => {
     const row = $('[data-share]', el);
@@ -93,11 +106,11 @@ export function personForm(
     drawShare();
     onChange('sex');
   };
-  /** Once a woman's surname changes, the one she had before is her birth surname, unless someone typed another one. A new person had the one of the parents. */
+  /** Once a woman's surname changes, her birth surname is the one of her father, unless someone typed another one. A new person had it at first. */
   let autoBirthName = '';
   const fillBirthName = () => {
     if (values.birth_name && values.birth_name !== autoBirthName) return;
-    const before = isNew ? surnameAfter(parents(), values.sex)?.surname : initial.last_name;
+    const before = isNew ? surnameAfterFather(parents(), values.sex) : initial.last_name;
     const birthName = birthNameFor(values, parents(), before);
     if (birthName === values.birth_name) return;
     autoBirthName = birthName;
@@ -118,19 +131,27 @@ export function personForm(
     if (!values.cemetery) inputs.cemetery.value = values.cemetery = cemetery || '';
     setGravePin(gravePinOf(ix.byId.get(other)));
   };
-  const setPhoto = async (field, input) => {
-    let [file] = input.files;
-    if (!file) return;
-    if (field === 'photo') {
-      input.value = ''; // so that the same photo can be chosen and cropped again
-      file = await cropDialog(file);
-      if (!file) return;
-    } else file = await shrink(file, GRAVE_PHOTO_SIZE);
-    newPhotos[field] = await toDataUrl(file);
-    values[field] = initial[field];
+  const drawPhoto = (field) => {
     if (field === 'photo') drawFace();
     else drawGravePhoto();
     onChange(field);
+  };
+  const setPhoto = async (field, input) => {
+    const [file] = input.files;
+    if (!file) return;
+    input.value = ''; // so that the same photo can be chosen and cropped again
+    const part = await cropDialog(file, field);
+    if (!part) return;
+    newPhotos[field] = await toDataUrl(part);
+    values[field] = initial[field];
+    drawPhoto(field);
+  };
+  /** The one just added and the saved one alike. */
+  const removePhoto = (field) => {
+    delete newPhotos[field];
+    values[field] = '';
+    drawPhoto(field);
+    inputs[field].focus({ focusVisible: false }); // the button is gone
   };
 
   // ---- Events ----
@@ -210,6 +231,7 @@ export function personForm(
     drawDeath,
     drawShare,
     setGravePin,
+    removePhoto,
     setText,
     openGraveMap: () =>
       placeDialog({

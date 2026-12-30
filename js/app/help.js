@@ -70,15 +70,16 @@ export const helpText = () =>
       <dt>Suggestions</dt>
       <dd>
         While you type a name or a place, the site suggests those already in the family. A new child gets the
-        surname after the father, or after the mother when there is no father, and a wife after her husband. A
-        husband gets the surname of his wife only when it differs from her birth surname, or from the surnames
-        of her parents when the birth surname is empty. You can change it. Only when a woman’s surname
-        changes, the earlier one goes to the birth surname by itself.
+        surname of the father, and a wife the one of her husband. A husband gets the surname of his wife only
+        when it differs from her birth surname, or from the surnames of her parents when the birth surname is
+        empty. When a woman’s surname changes, the one of her father goes to the birth surname. Without a
+        father nothing is filled in. You can change it all.
       </dd>
-      <dt>Person’s photo</dt>
+      <dt>Photos</dt>
       <dd>
         While editing, click the photo circle on the card, choose a file and set the face inside the circle.
-        Only that part is saved, so keep the original.
+        The photo of a grave is chosen below the date of death. Only the part you set is saved, so keep the
+        original. The bin next to a photo removes it.
       </dd>
       <dt>Removing people</dt>
       <dd>
@@ -186,7 +187,8 @@ export const helpText = () =>
         from the higher one.
       </dd>
       <dd>
-        The eye hides a file for a while. The bin only takes it off the list, and the file stays on Drive.
+        The bin takes a file off the list, and the file stays on Drive. Later changes do not go to it until
+        you add it again.
       </dd>
       <dd>
         What you correct on a card goes to all the files with that person. To copy someone to another file, or

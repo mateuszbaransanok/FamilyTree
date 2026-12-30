@@ -98,14 +98,14 @@ export class App {
       loginGate(this);
       return;
     }
-    const { ids, hidden } = filesToOpen();
+    const ids = filesToOpen();
     this.isStarting = ids.length > 0;
     if (!this.isStarting) {
       filesGate(this);
       return;
     }
     try {
-      await this.openTree(ids, { hidden });
+      await this.openTree(ids);
     } catch (error) {
       if (error.signedOut) {
         loginGate(this); // still starting, because replies about the other files may come later
@@ -119,12 +119,12 @@ export class App {
     reopenWindow(this);
   }
 
-  async openTree(ids, options) {
+  async openTree(ids) {
     const message = [ids].flat().length > 1 ? tr`Opening the files…` : tr`Opening the file…`;
     await during(
       message,
       async () => {
-        await this.store.open(ids, options);
+        await this.store.open(ids);
         rememberFiles(this.store);
         this.reset();
         await this.reload();

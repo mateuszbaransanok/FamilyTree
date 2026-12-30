@@ -64,7 +64,7 @@ export const PL = {
   Help: 'Pomoc',
   'Person card': 'Karta osoby',
   Editing: 'Edycja',
-  'Person’s photo': 'Zdjęcie osoby',
+  Photos: 'Zdjęcie osoby',
   Map: 'Mapa',
   'Going back': 'Powrót',
   Statistics: 'Statystyki',
@@ -113,10 +113,10 @@ export const PL = {
   'One thing about a person is enough, for example the sex or a note. Leave empty what you do not know, without “NN” or “unknown”. In a date you can give the year alone, the year and the month, or a rough year, e.g. ca. 1890. “What is missing” in the statistics shows what is left to fill in.':
     'Wystarczy jedna informacja o osobie, na przykład płeć albo notatka. Czego nie wiesz, zostaw puste, bez „NN” i „nieznana”. W dacie możesz podać sam rok, rok i miesiąc albo rok w przybliżeniu, np. ok. 1890. W statystykach „Czego brakuje” pokazuje, co jeszcze zostało do uzupełnienia.',
   Suggestions: 'Podpowiedzi',
-  'While you type a name or a place, the site suggests those already in the family. A new child gets the surname after the father, or after the mother when there is no father, and a wife after her husband. A husband gets the surname of his wife only when it differs from her birth surname, or from the surnames of her parents when the birth surname is empty. You can change it. Only when a woman’s surname changes, the earlier one goes to the birth surname by itself.':
-    'Gdy wpisujesz imię, nazwisko albo miejsce, strona podpowiada te, które już są w rodzinie. Nowe dziecko dostaje nazwisko po ojcu, a gdy go nie ma, po matce. Żona dostaje nazwisko męża, a mąż nazwisko żony tylko wtedy, gdy jest inne niż jej rodowe, a gdy rodowe jest puste, inne niż nazwiska jej rodziców. Możesz je zmienić. Nazwisko rodowe wpisuje się samo tylko wtedy, gdy kobieta zmienia nazwisko: trafia tam poprzednie.',
-  'While editing, click the photo circle on the card, choose a file and set the face inside the circle. Only that part is saved, so keep the original.':
-    'W edycji kliknij kółko ze zdjęciem na karcie, wybierz plik i ustaw twarz w kole. Zapisze się tylko ten fragment, więc zachowaj oryginał.',
+  'While you type a name or a place, the site suggests those already in the family. A new child gets the surname of the father, and a wife the one of her husband. A husband gets the surname of his wife only when it differs from her birth surname, or from the surnames of her parents when the birth surname is empty. When a woman’s surname changes, the one of her father goes to the birth surname. Without a father nothing is filled in. You can change it all.':
+    'Gdy wpisujesz imię, nazwisko albo miejsce, strona podpowiada te, które już są w rodzinie. Nowe dziecko dostaje nazwisko ojca, a żona nazwisko męża. Mąż dostaje nazwisko żony tylko wtedy, gdy jest inne niż jej rodowe, a gdy rodowe jest puste, inne niż nazwiska jej rodziców. Gdy kobieta zmienia nazwisko, do rodowego trafia nazwisko jej ojca. Bez ojca nic się nie wpisuje. Wszystko możesz zmienić.',
+  'While editing, click the photo circle on the card, choose a file and set the face inside the circle. The photo of a grave is chosen below the date of death. Only the part you set is saved, so keep the original. The bin next to a photo removes it.':
+    'W edycji kliknij kółko ze zdjęciem na karcie, wybierz plik i ustaw twarz w kole. Zdjęcie grobu wybierzesz pod datą śmierci. Zapisze się tylko ustawiony fragment, więc zachowaj oryginał. Kosz przy zdjęciu je usuwa.',
   'Removing people': 'Usuwanie osób',
   '“Remove person” is at the end of the card while editing. Until you save, you can change your mind: click the person in the tree and choose “Restore the person”.':
     '„Usuń osobę” jest na końcu karty w edycji. Do zapisania możesz się rozmyślić: kliknij tę osobę w drzewie i wybierz „Przywróć osobę”.',
@@ -148,8 +148,8 @@ export const PL = {
   'Files and sharing': 'Pliki i udostępnianie',
   'A tree can be made of several files on Google Drive, for example one for each family. In “Files” you add them, create new ones and set their order. When they give different data, the tree shows the data from the higher one.':
     'Drzewo może składać się z kilku plików na Dysku Google, na przykład po jednym na rodzinę. W oknie „Pliki” dodajesz je, tworzysz nowe i ustawiasz kolejność. Gdy pliki podają różne dane, widać te z pliku wyżej.',
-  'The eye hides a file for a while. The bin only takes it off the list, and the file stays on Drive.':
-    'Oko ukrywa plik na jakiś czas. Kosz tylko zdejmuje go z listy, a sam plik zostaje na Dysku.',
+  'The bin takes a file off the list, and the file stays on Drive. Later changes do not go to it until you add it again.':
+    'Kosz tylko zdejmuje plik z listy, a sam plik zostaje na Dysku. Późniejsze zmiany nie trafiają do niego, dopóki go znowu nie dodasz.',
   'Sharing the tree': 'Udostępnianie drzewa',
   'Many people at once': 'Wiele osób naraz',
   'Google Sheet': 'Arkusz Google',
@@ -411,12 +411,6 @@ export const PL = {
   person: 'osoba',
   people: 'osoby',
   'people|five or more': 'osób',
-  'At least one file has to be visible': 'Co najmniej jeden plik musi być widoczny',
-  'Hide. The file stays on the list, but it is not in the tree':
-    'Ukryj. Plik zostanie na liście, ale nie będzie go w drzewie',
-  'Show in the tree again': 'Pokaż znowu w drzewie',
-  hidden: 'ukryty',
-  'hidden in the tree': 'ukryty w drzewie',
   'Remove from the list. The file stays on Drive': 'Usuń z listy. Plik zostanie na Dysku',
   Share: 'Udostępnij',
   'Move: {0}. Up and down arrows change the order.':
@@ -647,6 +641,8 @@ export const PL = {
   no: 'nie',
   'New photo of the person': 'Nowe zdjęcie osoby',
   'New photo of the grave': 'Nowe zdjęcie grobu',
+  'Photo of the person removed': 'Usunięte zdjęcie osoby',
+  'Photo of the grave removed': 'Usunięte zdjęcie grobu',
   'the chosen one': 'to wybrane',
   '{0}: settled as {1}': '{0}: ustalono {1}',
   'Person will be removed from file: {0}': 'Osoba zniknie z pliku: {0}',
@@ -668,9 +664,10 @@ export const PL = {
   '{0}: values from files': '{0}: wartości z plików',
   'Change photo': 'Zmień zdjęcie',
   'Add photo': 'Dodaj zdjęcie',
-  change: 'zmienić',
-  add: 'dodać',
-  'Click the circle to {4} the photo': 'Kliknij kółko, aby {4} zdjęcie',
+  'Click the circle to change the photo': 'Kliknij kółko, aby zmienić zdjęcie',
+  'Click the circle to add a photo': 'Kliknij kółko, aby dodać zdjęcie',
+  'Remove the photo of the person': 'Usuń zdjęcie osoby',
+  'Remove the photo of the grave': 'Usuń zdjęcie grobu',
   'Under the fields where the entries differ, click the correct value or type another one.':
     'Pod polami, w których wpisy się różnią, kliknij prawidłową wartość albo wpisz inną.',
   'The entries do not differ.': 'Wpisy niczym się nie różnią.',
@@ -948,6 +945,8 @@ export const PL = {
 
   // Shared elements
   'Crop the photo': 'Wybierz fragment zdjęcia',
+  'Move and zoom the photo. The card will show just what is in the frame.':
+    'Przesuń zdjęcie i przybliż je. Na karcie będzie dokładnie to, co w ramce.',
   'Move and zoom the photo until the face is inside the circle.':
     'Przesuń zdjęcie i przybliż je, aż twarz znajdzie się w kole.',
   'Photo crop. Arrow keys move it, plus and minus zoom.':
@@ -1005,7 +1004,6 @@ export const PL = {
   'One person, because the files have a relative in common, and the names and dates do not differ.':
     'Połączono, bo w plikach jest wspólny krewny, a imię, nazwisko i daty się nie różnią.',
   'Saved in:': 'Zapis w:',
-  'hidden in the tree, so first show it in “Files”': 'ukryty w drzewie, najpierw pokaż go w oknie „Pliki”',
   'We will also copy to {0}: {1}.': 'Skopiujemy też do {0}: {1}.',
   'A relation needs everyone in one file.': 'Relacja wymaga, żeby wszyscy byli w jednym pliku.',
   '{0} The tree will still show what is there.': '{0} W drzewie nadal będzie widać to, co tam jest.',
@@ -1050,7 +1048,6 @@ export const PL = {
   'Created. Add people with “Copy or remove” or while editing a card.':
     'Plik utworzony. Osoby dodasz przyciskiem „Kopiuj lub usuń” albo podczas edycji karty.',
   'Copy or remove people': 'Skopiuj lub usuń osoby',
-  'Also people from the files hidden in the tree': 'Także osoby z plików ukrytych w drzewie',
   'The other files already have the same.': 'Pozostałe pliki mają już to samo.',
   'To where': 'Dokąd',
   'The first file that knows something decides, and the next ones fill in the rest. Drag to change the order.':

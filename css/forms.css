@@ -82,7 +82,8 @@ textarea,
 
 /* Nothing to click there then. */
 .face:has(:disabled) > i,
-.face:has(:disabled) + div > p {
+.with-bin:has(:disabled) + div > p,
+[data-remove-photo]:disabled {
   display: none;
 }
 
@@ -246,6 +247,38 @@ drop-list .chip > span:has(+ small) {
 }
 
 .face > i .i {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+/* The bin of a photo: on the edge of the circle, and at the end of the button with the photo of the grave. */
+.with-bin {
+  position: relative;
+  flex: none;
+}
+
+.photo-bin {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--red-ink);
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+
+.photo-bin:hover {
+  background: var(--hover);
+}
+
+.photo-bin .i {
   width: var(--icon-s);
   height: var(--icon-s);
 }
@@ -525,12 +558,13 @@ input:is([type='radio'], [type='checkbox']) {
 
 /* ---- Two buttons of the same width ---- */
 .pair {
-  display: flex;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: var(--space-2);
 }
 
-.pair > .btn {
-  flex: 1 1 0;
+.pair .btn {
   min-width: 0;
   padding-inline: var(--space-2);
   border-color: var(--field);
@@ -547,6 +581,29 @@ input:is([type='radio'], [type='checkbox']) {
   height: 32px;
   border-radius: var(--space-1);
   object-fit: cover;
+}
+
+.pair > .with-bin {
+  display: grid;
+}
+
+.with-bin > .btn {
+  justify-self: stretch;
+}
+
+.with-bin:has(.photo-bin:not([hidden])) > .btn {
+  padding-right: 40px;
+}
+
+.pair .photo-bin {
+  top: calc(50% - 16px);
+  right: var(--space-1);
+  background: none;
+  box-shadow: none;
+}
+
+.pair .photo-bin:hover {
+  background: var(--hover);
 }
 
 /* The grave is marked on the map. */

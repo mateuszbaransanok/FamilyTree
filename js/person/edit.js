@@ -246,6 +246,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       ),
     restorePerson: (other) => app.leaving(() => restorePerson(app, other)),
     gravePin: openGraveMap,
+    removePhoto: fields.removePhoto,
     link: () => linkDialog(app, ix.byId.get(id), linkWith),
     unlink: () => replaceDraft(unlinkedDraft(draft)),
   });

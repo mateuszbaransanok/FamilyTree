@@ -39,6 +39,6 @@ export function readPersonForm(values, { base = {}, newPhotos = {} } = {}) {
   return known;
 }
 
-/** Photos added in the form. The living have no photo of a grave. */
+/** Photos added or removed in the form. The living have no photo of a grave. */
 export const addedPhotos = (newPhotos, { deceased }) =>
   Object.fromEntries(Object.entries(newPhotos).filter(([field]) => field === 'photo' || deceased));

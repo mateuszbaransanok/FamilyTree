@@ -48,9 +48,24 @@ const photoLines = (photos) =>
     .filter((field) => photos[field])
     .map((field) => ({ text: PHOTO_LINES[field] }));
 
-function photoChanges({ newPhotos }, person) {
+const REMOVED_PHOTO_LINES = {
+  photo: tr`Photo of the person removed`,
+  grave_photo: tr`Photo of the grave removed`,
+};
+
+function photoChanges({ newPhotos, values, initial, resolved }, person) {
   const patch = addedPhotos(newPhotos, person);
-  return { patch, lines: photoLines(patch) };
+  const gone = PHOTO_FIELDS.filter(
+    (field) => !newPhotos[field] && !values[field] && initial[field] && !resolved.has(field),
+  );
+  const removals = addedPhotos(Object.fromEntries(gone.map((field) => [field, ''])), person);
+  return {
+    patch: { ...patch, ...removals },
+    lines: [
+      ...photoLines(patch),
+      ...Object.keys(removals).map((field) => removed(REMOVED_PHOTO_LINES[field])),
+    ],
+  };
 }
 
 function resolvedChanges(draft, person, patch, lines) {

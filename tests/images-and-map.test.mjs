@@ -102,6 +102,13 @@ test('cropping: the crop never leaves the photo, and the point under the cursor 
     [spot(b, 'x', 0.25), spot(b, 'y', 0.75), b.side],
     [spot(a, 'x', 0.25), spot(a, 'y', 0.75), 1000],
   );
+
+  const wide = { ...img, ratio: 3 / 2 }; // a grave: 3 wide for 2 high
+  assert.deepEqual(clamp(wide, { x: 0, y: 0, side: 9999 }), { x: 2000, y: 4000 / 3, side: 4000 });
+  assert.equal(clamp({ w: 3000, h: 4000, ratio: 3 / 2 }, { x: 0, y: 0, side: 9999 }).side, 3000);
+  const c = zoomAt(wide, a, 1000, 0.25, 0.75);
+  const down = (crop) => crop.y + (0.25 * crop.side) / 1.5;
+  assert.ok(Math.abs(down(c) - down(a)) < 1e-9);
 });
 
 test('towns with the same name are told apart, and the street or the cemetery stays in front', async () => {

@@ -1,6 +1,6 @@
 // A field with a name: while typing, it suggests the names already in the family.
 import { surnameKey } from '../data/match.js';
-import { surnameAfter, surnameFor } from '../family/surnames.js';
+import { surnameAfterFather, surnameFor } from '../family/surnames.js';
 import { clean, fold } from '../lib/text.js';
 import { $ } from '../ui/dom.js';
 import { connectHints } from '../ui/suggestions.js';
@@ -8,19 +8,19 @@ import { connectHints } from '../ui/suggestions.js';
 const MAX_HINTS = 5;
 
 /**
- * The birth surname of a woman whose usual surname has just changed from `before`: after a parent, or else that earlier one.
- * Kowalski and Kowalska are the same. Empty when there is nothing to fill in, also when there was no surname before.
+ * The birth surname of a woman whose usual surname has just changed from `before`: the one of her father.
+ * Kowalski and Kowalska are the same. Empty when there is nothing to fill in: without a father, or when there was no surname before.
  */
 export function birthNameFor({ last_name: surname, sex }, parents, before = '') {
   const isSame = (other) => surnameKey(clean(other)) === surnameKey(clean(surname));
   if (sex !== 'F' || !clean(surname) || !clean(before) || isSame(before)) return '';
-  const birthName = surnameAfter(parents, sex)?.surname || clean(before);
+  const birthName = surnameAfterFather(parents, sex);
   return isSame(birthName) ? '' : birthName;
 }
 
 /**
  * The surname of someone who marries `spouse`. A husband gets the one of his wife only when she already has it after him:
- * it differs from her birth surname, or without one from the surnames of her `parents`, and none of her other `partners`
+ * it differs from her birth surname, or without one from the surname of her father and of any of her `parents`, and none of her other `partners`
  * has it. When neither is known, it may be her maiden name. `sex`: of the new person, if known.
  */
 export function surnameAfterSpouse(spouse, sex, { partners = [], parents = [] } = {}) {
@@ -29,7 +29,7 @@ export function surnameAfterSpouse(spouse, sex, { partners = [], parents = [] } 
   if (spouse.sex === 'M') return surnameFor(surname, 'F');
   if (spouse.sex !== 'F') return '';
   const isSame = (a, b) => surnameKey(clean(a)) === surnameKey(clean(b));
-  const maiden = clean(spouse.birth_name) || surnameAfter(parents, 'F')?.surname;
+  const maiden = clean(spouse.birth_name) || surnameAfterFather(parents, 'F');
   const isAfterParent = !clean(spouse.birth_name) && parents.some((p) => isSame(p.last_name, surname));
   if (!maiden || isSame(maiden, surname) || isAfterParent) return '';
   const added = surname.split('-').filter((part) => !isSame(part, maiden)); // Nowak-Kowalska, born Nowak

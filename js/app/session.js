@@ -9,8 +9,8 @@ import { forgetVisits } from './visits.js';
 
 const LAST_KEY = 'familytree-recent-files';
 
-export function rememberFiles({ ids, hidden }) {
-  writeJson(localStore, LAST_KEY, { ids, hidden: [...hidden] });
+export function rememberFiles({ ids }) {
+  writeJson(localStore, LAST_KEY, { ids });
 }
 
 export function forgetFiles() {
@@ -18,10 +18,7 @@ export function forgetFiles() {
 }
 
 /** The files opened last, in the same order. */
-export function filesToOpen() {
-  const { ids = [], hidden = [] } = readJson(localStore, LAST_KEY) || {};
-  return { ids, hidden };
-}
+export const filesToOpen = () => readJson(localStore, LAST_KEY)?.ids ?? [];
 
 /** Only the theme, the width, the language and the kind of map survive signing out. */
 export function forgetEverything() {

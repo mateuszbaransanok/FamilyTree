@@ -10,17 +10,38 @@ import { hintList } from '../ui/suggestions.js';
 import { calendar } from './date-field.js';
 import { LABELS } from './labels.js';
 
+/** What the circle does. */
+export const faceTexts = (hasPhoto) =>
+  hasPhoto
+    ? { label: tr`Change photo`, hint: tr`Click the circle to change the photo` }
+    : { label: tr`Add photo`, hint: tr`Click the circle to add a photo` };
+
+/** A bin in the frame of the photo. Shows only when there is one. */
+const removePhotoButton = (field, label) =>
+  html`<button
+    type="button"
+    class="photo-bin"
+    data-remove-photo="${field}"
+    title="${label}"
+    aria-label="${label}"
+    hidden
+  >
+    ${icon('trash')}
+  </button>`;
+
 /** `title`: the heading with the name, marked with data-name. */
 export function personHeader({ base }, title) {
-  const label = base.photo ? tr`Change photo` : tr`Add photo`;
+  const { label, hint } = faceTexts(base.photo);
   return html`<header class="person-head">
-    <label class="file face" title="${label}"
-      ><span data-face></span><i>${icon('camera')}</i
-      ><input type="file" name="photo" accept="image/*" aria-label="${label}"
-    /></label>
+    <div class="with-bin">
+      <label class="file face" title="${label}"
+        ><span data-face></span><i>${icon('camera')}</i
+        ><input type="file" name="photo" accept="image/*" aria-label="${label}" /></label
+      >${removePhotoButton('photo', tr`Remove the photo of the person`)}
+    </div>
     <div>
       ${title}
-      <p>Click the circle to ${base.photo ? tr`change` : tr`add`} the photo</p>
+      <p data-face-hint>${hint}</p>
     </div>
   </header>`;
 }
@@ -67,9 +88,12 @@ const dateField = ({ values }, field) =>
 const graveButtons = (choice) =>
   html`<div>
       <div class="pair">
-        <label class="btn file" title="Photo of the grave"
-          ><i data-grave-photo></i><span>Photo</span><input type="file" name="grave_photo" accept="image/*"
-        /></label>
+        <div class="with-bin">
+          <label class="btn file" title="Photo of the grave"
+            ><i data-grave-photo></i><span>Photo</span
+            ><input type="file" name="grave_photo" accept="image/*" /></label
+          >${removePhotoButton('grave_photo', tr`Remove the photo of the grave`)}
+        </div>
         <button type="button" class="btn" data-grave-pin><i data-grave-mark></i><span>Location</span></button>
       </div>
     </div>

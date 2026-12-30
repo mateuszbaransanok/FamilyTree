@@ -1,8 +1,7 @@
-// Copying people between the files on the list, also those hidden in the tree, and removing them.
+// Copying people between the files on the list, and removing them.
 import { earlierSurname } from '../data/match.js';
 import { isCopying, planCopy, planRemoval } from '../data/transfer-plan.js';
 import { byName, knownName, nameWithYears } from '../family/names.js';
-import { buildIndex } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { fileNames } from '../person/conflicts.js';
@@ -21,21 +20,14 @@ import { inOneLine } from '../lib/text.js';
 
 const ACTIONS = { copy: tr`Copy`, remove: tr`Remove` };
 
-const content = (hasHidden) =>
-  html`<h2>Copy or remove people</h2>
-    ${narrowingFields('', tr`Choose a person`)}
-    <form>
-      ${
-        hasHidden &&
-        html`<label class="switch"
-          ><input type="checkbox" name="hidden" />Also people from the files hidden in the tree</label
-        >`
-      }
-      <div data-people></div>
-      ${smallSwitch('action', tr`What to do`, Object.entries(ACTIONS), 'copy')}
-      <div class="transfer" data-files></div>
-      ${formEnd('', { name: 'go', disabled: true })}
-    </form>`;
+const content = html`<h2>Copy or remove people</h2>
+  ${narrowingFields('', tr`Choose a person`)}
+  <form>
+    <div data-people></div>
+    ${smallSwitch('action', tr`What to do`, Object.entries(ACTIONS), 'copy')}
+    <div class="transfer" data-files></div>
+    ${formEnd('', { name: 'go', disabled: true })}
+  </form>`;
 
 const listOf = (people, data) =>
   peopleList([...people].sort(byName), {
@@ -54,15 +46,7 @@ const sourceRow = (file, count, isOnly) =>
   </li>`;
 
 /** Returns false when saving broke off and the user does not want to finish it. */
-const save = async (store, run) => (await saveUntilDone(store, run, () => store.finishTransfer())) !== false;
-
-/** The ID of a person in another tree, made of other files, or undefined when they are not there. `every`: the tree of all files. */
-function idIn(tree, every, id) {
-  const person = every.byId.get(every.canon(id));
-  return person?.sources
-    .map((i) => tree.canon(every.local[i].get(person.id)))
-    .find((other) => tree.byId.has(other));
-}
+const save = async (store, run) => (await saveUntilDone(store, run, () => store.saveTransfer())) !== false;
 
 /** Whom to start with. Not everyone, although the tree may show everyone around the marked people: here that would copy the whole family. */
 const startingFilter = ({ filter }) => ({ ...filter, scope: filter.scope ?? 'chosen' });
@@ -238,17 +222,13 @@ function removePart({ data, form, choice, ids, isChosenIn, countIn, notesOf, dra
 }
 
 /**
- * The people to choose from are at first those of the tree, and so are the marked people. The tree does not follow this choice.
+ * The people chosen at first are those marked in the tree. The tree does not follow this choice.
  * `onDone` runs after every save. `start`: the choice from before copying, to go on with: after it one often removes the same people.
  */
 export function modifyDialog(app, onDone, start = null) {
-  const { store, tree } = app;
-  const data = store.describeOnly(store.ids);
-  const isHidden = ({ id }) => store.hidden.has(id);
-  const el = dialog(content(data.files.some(isHidden)), { className: 'wide' });
+  const { store, tree, data, ix } = app;
+  const el = dialog(content, { className: 'wide' });
   const form = $('form', el);
-  const withHidden = form.elements.hidden;
-  if (withHidden) withHidden.checked = !!start?.withHidden;
   const action = () => form.elements.action.value;
 
   /** Files as positions on the list. `order`: where the data comes from, `apart`: who does not stay although they connect the files. */
@@ -259,7 +239,6 @@ export function modifyDialog(app, onDone, start = null) {
     apart: new Set(),
   };
   let ids = [];
-  let narrowing;
 
   const isChosenIn = (i) => ids.some((id) => data.byId.get(id).sources.includes(i));
   const shared = {
@@ -269,9 +248,8 @@ export function modifyDialog(app, onDone, start = null) {
     ids: () => ids,
     isChosenIn,
     countIn: (i) => ids.filter((id) => data.byId.get(id).sources.includes(i)).length,
-    sources: () =>
-      choice.order.filter((i) => isChosenIn(i) && (withHidden?.checked || !isHidden(data.files[i]))),
-    notesOf: (file) => [isHidden(file) && tr`hidden in the tree`, !file.canEdit && tr`view only`],
+    sources: () => choice.order.filter(isChosenIn),
+    notesOf: (file) => [!file.canEdit && tr`view only`],
     idsOf: (list) => list.map((i) => data.files[i].id),
     drawButton: (canGo) => {
       const button = $('[data-go]', form);
@@ -292,42 +270,32 @@ export function modifyDialog(app, onDone, start = null) {
   };
 
   // ---- People ----
-  /** Everything above the files again, for the people of the files to choose from. */
-  const choosePeople = (filter) => {
-    const shown = data.files.filter((file) => withHidden?.checked || !isHidden(file));
-    const whole = store.describeOnly(shown.map(({ id }) => id));
-    const ix = buildIndex(whole);
-    const known = unique(filter.chosen.map((id) => idIn(whole, data, id)).filter(Boolean));
-    narrowing = startingChoice(ix, { ...filter, chosen: known });
-    const box = document.createElement('div');
-    put(box, narrowingFields('', tr`Choose a person`));
-    $('.choice', el).replaceWith(box.firstElementChild);
-    connectNarrowing($('.choice', el), ix, narrowing, {
-      firstScope: 'chosen',
-      onChange: () => {
-        const covered = narrowing.chosen.length
-          ? new Set([...peopleIn(ix, narrowing)].map((id) => data.canon(id)))
-          : new Set();
-        const people = data.people.filter(({ id }) => covered.has(id));
-        ids = people.map(({ id }) => id);
-        choice.apart.clear();
-        put(
-          $('[data-people]', form),
-          ids.length
-            ? listOf(people, data)
-            : html`<p class="muted">Choose a person first, and then also their relatives, if you want.</p>`,
-        );
-        draw();
-      },
-    });
-  };
-  choosePeople(start?.filter ?? startingFilter(tree));
+  const filter = start?.filter ?? startingFilter(tree);
+  const narrowing = startingChoice(ix, {
+    ...filter,
+    chosen: unique(filter.chosen.map((id) => data.canon(id))),
+  });
+  connectNarrowing($('.choice', el), ix, narrowing, {
+    firstScope: 'chosen',
+    onChange: () => {
+      const covered = new Set(narrowing.chosen.length ? peopleIn(ix, narrowing) : []);
+      const people = data.people.filter(({ id }) => covered.has(id));
+      ids = people.map(({ id }) => id);
+      choice.apart.clear();
+      put(
+        $('[data-people]', form),
+        ids.length
+          ? listOf(people, data)
+          : html`<p class="muted">Choose a person first, and then also their relatives, if you want.</p>`,
+      );
+      draw();
+    },
+  });
 
   form.onchange = ({ target }) => {
     const { name, value, checked } = target;
     showError(form, '');
-    if (name === 'hidden') choosePeople(narrowing);
-    else if (name === 'action') draw();
+    if (name === 'action') draw();
     else part().change[name]?.(value, checked);
   };
 
@@ -348,7 +316,6 @@ export function modifyDialog(app, onDone, start = null) {
         modifyDialog(app, onDone, {
           filter: { ...narrowing },
           order: choice.order,
-          withHidden: withHidden?.checked,
         });
     });
   };

@@ -8,12 +8,9 @@ export function surnameFor(surname, sex) {
   return ending ? surname.replace(WITH_TWO_FORMS, `$1k${ending}`) : surname;
 }
 
-/** After the father, or after the mother when the father or his surname is not known. Returns { surname, parent } or null. */
-export function surnameAfter(parents, sex) {
-  const [parent] = parents
-    .filter((p) => p.last_name || p.birth_name)
-    .sort((a, b) => (b.sex === 'M') - (a.sex === 'M'));
-  if (!parent) return null;
-  const surname = parent.last_name || parent.birth_name;
-  return { surname: parent.sex === sex ? surname : surnameFor(surname, sex), parent }; // the son of Jan Laska is Laska too
+/** Of a child: always after the father, whose surname is not guessed from the mother. Empty when it is not known. */
+export function surnameAfterFather(parents, sex) {
+  const father = parents.find((p) => p.sex === 'M');
+  const surname = father?.last_name || father?.birth_name || '';
+  return sex === 'M' ? surname : surnameFor(surname, sex); // the son of Jan Laska is Laska too
 }

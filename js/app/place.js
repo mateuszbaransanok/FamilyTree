@@ -12,7 +12,7 @@ export const forgetLastPlace = () => localStore.removeItem(LAST_KEY);
 export function placeOf({ tree, store, panel }) {
   if (!tree?.layout?.nodes.length) return null;
   return {
-    files: store.visibleIds,
+    files: store.ids,
     selected: tree.selected,
     hasCard: !panel.hidden,
     scroll: panel.scrollTop,
@@ -48,7 +48,7 @@ export function saveLastPlace(app) {
 /** What was saved about the open files. */
 function lastPlace({ store }) {
   const place = readJson(localStore, LAST_KEY);
-  return place && String(place.files) === String(store.visibleIds) ? place : null;
+  return place && String(place.files) === String(store.ids) ? place : null;
 }
 
 /** Returns false when there is nothing saved about these files. */

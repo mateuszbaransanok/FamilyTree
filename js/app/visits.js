@@ -129,7 +129,7 @@ async function move(app, to) {
   if (now) keep(now);
   const isLeavingWindow = to < here && now?.window;
   here = to;
-  if (!place || String(place.files) !== String(app.store.visibleIds)) return; // other files, other people
+  if (!place || String(place.files) !== String(app.store.ids)) return; // other files, other people
   isMoving = true;
   try {
     const next = isLeavingWindow ? withFilterOf(now, place) : place;
