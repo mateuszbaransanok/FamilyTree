@@ -5,7 +5,7 @@ import { scopeOf } from '../js/person/scope.js';
 import { grow } from '../js/tree/backdrop-shape.js';
 import { illustration } from '../js/tree/illustration.js';
 import { sideBySide } from '../js/tree/illustration-trunk.js';
-import { FACE, personX } from '../js/tree/layout.js';
+import { FACE, H, personX } from '../js/tree/layout.js';
 import { bigFamily, ourTree } from './helpers/families.js';
 
 const placesOf = ({ nodes }) =>
@@ -117,6 +117,54 @@ test('a finer branch or root is never thicker than what it grows out of', () => 
     points.filter((p) => p.up >= 0 && p.w > points[p.up].w + 1e-9),
     [],
   );
+});
+
+/** Three generations, where a couple in the middle one has no parents, like most people who married into a family. */
+function familyWithInLaws() {
+  const people = [];
+  const parentChild = [];
+  const partnerships = [];
+  const add = (id) => people.push({ id, first_name: id }) && id;
+  const couple = (id) => {
+    partnerships.push({ a_id: add(id), b_id: add(`${id}-2`), kind: 'married' });
+    return [id, `${id}-2`];
+  };
+  const child = (parents, id) =>
+    parents.forEach((parent_id) => parentChild.push({ parent_id, child_id: id }));
+  for (let i = 0; i < 6; i++) {
+    const old = couple(`old${i}`);
+    for (let k = 0; k <= i * 2; k++) {
+      const young = couple(`young${i}-${k}`);
+      child(old, young[0]);
+      if (k % 2) child(couple(`in-laws${i}-${k}`), young[1]);
+      for (let n = 0; n < k; n++) child(young, add(`kid${i}-${k}-${n}`));
+    }
+  }
+  return buildIndex({ people, parentChild, partnerships });
+}
+
+test('a branch above a card is never thicker than the one that holds the card', () => {
+  for (const ix of [buildIndex(ourTree()), bigFamily(300), familyWithInLaws()]) {
+    const { nodes, wood } = illustration(ix, [...ix.byId.keys()][0]);
+    const limbs = wood.chains
+      .slice(1) // without the trunk
+      .map((chain) => chain.map((i) => wood.points[i]))
+      .filter((line) => line.every(({ up }) => up < 0))
+      .map((line) => line.map(({ x, y, w }) => ({ x: x * wood.unit, y: y * wood.unit, w: w * wood.unit })));
+    let checked = 0;
+    for (const { key, x, y, cw, row } of nodes.filter((node) => node.row >= 0)) {
+      const isAt = (point, height) => Math.abs(point.x - x) < cw / 2 && Math.abs(point.y - height) < 1;
+      const under = y + H - 4;
+      const below = limbs.filter((line) => isAt(line.at(-1), y + FACE)).map((line) => line.at(-13).w); // where the last bend starts
+      const above = limbs
+        .filter((line) => isAt(line[0], under) && line.at(-1).y < y)
+        .map((line) => line.find((point) => point.y < y).w);
+      if (!below.length || !above.length) continue;
+      checked++;
+      assert.ok(Math.max(...above) <= Math.max(...below) * 1.01, `${key} in row ${row}`);
+    }
+    assert.ok(checked > 5);
+  }
 });
 
 test('the tree stays the same object until its limbs change, so that it is not grown and drawn again', () => {

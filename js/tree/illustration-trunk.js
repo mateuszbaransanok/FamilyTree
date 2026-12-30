@@ -106,7 +106,9 @@ export function limbStarts(limbs, trunk) {
   const { neck, ground, isOne } = trunk;
   const at = trunkAt(trunk, neck);
   const low = Math.min(ground - 10, neck + at.half * 2.4);
-  const slots = [...sideBySide(limbs, at, !isOne)];
+  // By the area, as further up, or a limb with a small part of the family would be thinner than the branches on it.
+  const sizes = isOne ? limbs : limbs.map(([key, { x, weight }]) => [key, { x, weight: Math.sqrt(weight) }]);
+  const slots = [...sideBySide(sizes, at, !isOne)];
   return new Map(
     slots.map(([key, { x, half }]) => [
       key,
