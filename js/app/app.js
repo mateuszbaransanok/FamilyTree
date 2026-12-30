@@ -3,7 +3,7 @@ import { Store } from '../data/store.js';
 import { buildIndex } from '../family/family-index.js';
 import { fullName } from '../family/names.js';
 import { shareDialog } from '../files/share-dialog.js';
-import { sendShares, sharesOf } from '../files/share-on-save.js';
+import { savedShares, sendShares } from '../files/share-on-save.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError, messageOf } from '../lib/errors.js';
@@ -23,7 +23,7 @@ import { during } from '../ui/progress.js';
 import { reach } from './bring-back.js';
 import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
-import { drawLiveTree, homeOf } from './live-tree.js';
+import { drawLiveTree } from './live-tree.js';
 import { reopenWindow, restoreView } from './place.js';
 import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
@@ -56,11 +56,6 @@ export class App {
 
   get isWide() {
     return this.wideScreen.matches;
-  }
-
-  /** Whose card opens when there is room for one and nobody is selected: mine, or the family founder when no card has my account. */
-  get home() {
-    return homeOf(this.data, this.ix);
   }
 
   get isCardPinned() {
@@ -109,7 +104,7 @@ export class App {
       return;
     }
     try {
-      await this.openTree(ids, { keepOrder: ids.length > 1, hidden });
+      await this.openTree(ids, { hidden });
     } catch (error) {
       if (error.signedOut) {
         loginGate(this); // still starting, because replies about the other files may come later
@@ -224,13 +219,12 @@ export class App {
 
   refreshPanel() {
     if (this.selected) this.renderPanel();
-    else if (this.isCardPinned) this.select(this.home);
     else this.closePanel();
   }
 
   onWidthChange() {
     if (!this.tree) return;
-    if (this.draft || this.isCardPinned) this.select(this.selected || this.home);
+    if (this.selected && (this.draft || this.isCardPinned)) this.select(this.selected);
     else this.closePanel();
   }
 
@@ -347,12 +341,14 @@ export class App {
   /** One save for everyone who was changed. */
   async save() {
     if (!(await this.commit())) return;
-    const shares = sharesOf(this.store.steps); // the save clears the list
-    if (this.store.steps.length) {
+    const { steps } = this.store; // the save clears the list
+    let shares = [];
+    if (steps.length) {
       if (!(await confirmSave(this.store))) return;
-      const renamed = await writeChanges(this.store);
-      if (!renamed) return;
-      this.selected = renamed.get(this.selected) ?? this.selected;
+      const result = await writeChanges(this.store);
+      if (!result) return;
+      this.selected = result.renamed.get(this.selected) ?? this.selected;
+      shares = savedShares(steps, result);
     }
     await this.endEdit();
     if (shares.length) await this.share(shares);

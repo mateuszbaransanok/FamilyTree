@@ -20,8 +20,13 @@ async function linkMe(app, p) {
   if (app.isEditing) toast(tr`Added to the changes. Choose “Save” to keep it.`, 'note');
   else {
     try {
-      if (!(await writeChanges(store))) {
+      const result = await writeChanges(store);
+      if (!result) {
         store.discardEdits();
+        return false;
+      }
+      if (result.isDiscarded) {
+        await app.reload(); // some files may have the address already
         return false;
       }
     } catch (error) {

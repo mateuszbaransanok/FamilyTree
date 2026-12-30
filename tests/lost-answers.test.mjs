@@ -23,7 +23,7 @@ async function open(...trees) {
   const x = await drive();
   const ids = [];
   for (const people of trees) ids.push(await x.s.drive.create(cleanTree({ ...T(people), name: people[0] })));
-  await x.s.open(ids, { keepOrder: true });
+  await x.s.open(ids);
   await x.s.load();
   const names = (file) =>
     x

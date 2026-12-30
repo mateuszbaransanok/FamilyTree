@@ -60,9 +60,10 @@ export const copyField = (target, source, field) =>
   });
 
 // ---- Comparing ----
+/** Entries of one person in different files have to be exactly the same: any other value, even an empty one or another letter case, is a conflict. */
+export const equal = (_field, a, b) => (a || '') === (b || '');
+
 const normalized = (text) => lower(text).replace(/\s+/g, ' ');
-export const equal = (field, a, b) =>
-  a === b || (!PHOTO_FIELDS.includes(field) && normalized(a) === normalized(b));
 
 const continues = (text, start, separator) => normalized(text).startsWith(normalized(start) + separator);
 
@@ -82,11 +83,6 @@ export function fillFrom(card, mine, other) {
     if (value && lacks(field, value, valueOf(mine, field))) copyField(card, other, field);
   }
 }
-
-/** A birth surname in place of the married one is an outdated entry, not a conflicting one. */
-export const isBehind = (p, field, other) =>
-  addsNothing(field, valueOf(p, field), other) ||
-  (field === 'last_name' && !!p.birth_name && equal(field, other, p.birth_name));
 
 /** What the screen shows when a person is in several files. */
 export const shownValue = (copies, field) =>

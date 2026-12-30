@@ -8,6 +8,7 @@ import { buildIndex, defaultRoot } from '../js/family/family-index.js';
 import { parseDate, showDate } from '../js/family/dates.js';
 import { guessSex } from '../js/family/guess-sex.js';
 import { fullName } from '../js/family/names.js';
+import { cannotBe } from '../js/person/relations.js';
 import { captionsFor, relations } from '../js/family/kin.js';
 import { blankPerson } from '../js/person/draft.js';
 import { readPersonForm } from '../js/person/validate.js';
@@ -177,4 +178,19 @@ test('a widowed couple from an older sheet is read as a marriage', () => {
   assert.equal(tree.partnerships[0].kind, 'marriage');
   const { partnerships } = readRelations([[], ['1', 'couple', '2', 'widowed']], (x) => x, assert.fail);
   assert.equal(partnerships[0].kind, 'marriage');
+});
+
+test('any relative can be chosen as a partner, but nobody can become their own ancestor', () => {
+  const people = ['dad', 'mum', 'girl', 'son'].map((id) => ({ id }));
+  const parentChild = [
+    { parent_id: 'dad', child_id: 'girl' },
+    { parent_id: 'girl', child_id: 'son' },
+  ];
+  const partnerships = [{ a_id: 'dad', b_id: 'mum', kind: 'marriage' }];
+  const kin = buildIndex({ people, parentChild, partnerships });
+  const blocked = (id, relation) => [...cannotBe(kin, id, relation)].sort();
+  assert.deepEqual(blocked('girl', 'partner'), ['girl'], 'a father can be a partner of his daughter');
+  assert.deepEqual(blocked('dad', 'partner'), ['dad', 'mum'], 'already a partner');
+  assert.deepEqual(blocked('girl', 'parent'), ['dad', 'girl', 'son']);
+  assert.deepEqual(blocked('girl', 'child'), ['dad', 'girl', 'son']);
 });

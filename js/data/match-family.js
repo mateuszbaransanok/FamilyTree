@@ -10,7 +10,7 @@ export const nameKey = (name) => {
   const key = fold(name);
   return NO_NAME.test(key) ? '' : key;
 };
-/** The same for a man and a woman: Kowalski and Kowalska. */
+/** The same for a man and a woman: Kowalski and Kowalska. Only for showing surnames: people with different endings are never joined. */
 export const surnameKey = (surname) => nameKey(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
 
 /** One of the two may be missing or less exact. */
@@ -18,7 +18,7 @@ export const agree = (a, b, separator) =>
   !a || !b || a === b || a.startsWith(b + separator) || b.startsWith(a + separator);
 
 function surnamesAgree(p, q) {
-  const [birthP, birthQ, nowP, nowQ] = [p.birth_name, q.birth_name, p.last_name, q.last_name].map(surnameKey);
+  const [birthP, birthQ, nowP, nowQ] = [p.birth_name, q.birth_name, p.last_name, q.last_name].map(nameKey);
   if (birthP && birthQ) return birthP === birthQ;
   if (birthP) return !nowQ || [birthP, nowP].includes(nowQ);
   if (birthQ) return !nowP || [birthQ, nowQ].includes(nowP);
@@ -33,8 +33,7 @@ export const canBeSame = (p, q) =>
   agree(nameKey(p.first_name), nameKey(q.first_name), ' ') &&
   surnamesAgree(p, q) &&
   datesAgree(p.birth_date, q.birth_date) &&
-  datesAgree(p.death_date, q.death_date) &&
-  agree(nameKey(p.birth_place), nameKey(q.birth_place), ',');
+  datesAgree(p.death_date, q.death_date);
 
 const haveNames = (...people) => people.every((p) => nameKey(p.first_name));
 

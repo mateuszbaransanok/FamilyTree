@@ -6,12 +6,13 @@ import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { agree, joinByFamily, nameKey, surnameKey } from './match-family.js';
 
-export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'birth_place', 'death_date'];
+export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'death_date'];
 
 /** The birth surname when it differs from the usual one: there is no point in repeating it next to the name. */
 export const earlierSurname = (p) =>
   surnameKey(p.birth_name) !== surnameKey(p.last_name) ? p.birth_name : '';
-export const surnameOf = (p) => surnameKey(p.birth_name || p.last_name);
+/** Exactly as written, apart from letter case and diacritics: Kowalski and Kowalska are different. */
+export const surnameOf = (p) => nameKey(p.birth_name || p.last_name);
 
 /** What has to be the same, next to a year: see haveSameYear. The rest only must not contradict: see detailsAgree. */
 const identityKey = (p) => {
@@ -25,11 +26,9 @@ const datesToCompare = (p, q) => {
   return births.every(Boolean) ? births : datesOf(p, q, 'death_date');
 };
 const haveSameYear = (p, q) => datesToCompare(p, q).every(Boolean);
-/** Jan agrees with Jan Adam, a year with any day of it, and a town with the same name followed by the county and region. */
+/** Jan agrees with Jan Adam, and a year with any day of it. Nothing else counts, not even the place of birth. */
 const detailsAgree = (p, q) =>
-  agree(fold(p.first_name), fold(q.first_name), ' ') &&
-  agree(...datesToCompare(p, q), '-') &&
-  agree(nameKey(p.birth_place), nameKey(q.birth_place), ',');
+  agree(fold(p.first_name), fold(q.first_name), ' ') && agree(...datesToCompare(p, q), '-');
 const isMatch = (p, q) => haveSameYear(p, q) && detailsAgree(p, q);
 
 export const isKnown = (p) =>

@@ -126,7 +126,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       values.deceased = inputs.deceased.checked = true;
       drawDeath();
     }
-    fields.drawInserts();
+    fields.drawShare();
     if (field !== 'account') resolved.add(field);
     drawChoices();
     drawAges();
@@ -220,7 +220,6 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     },
     add: addRelative,
     go: (other) => app.leaving(() => app.goTo(other)),
-    insert: fields.insert,
     toggleRelation,
     restorePerson: (other) => app.leaving(() => restorePerson(app, other)),
     gravePin: openGraveMap,

@@ -45,9 +45,6 @@ export const gravePhotoMark = (url) => (url ? html`<img src="${url}" alt="" />` 
 /** Shows whether the grave is already marked on the map. */
 export const gravePinMark = (isSet) => (isSet ? html`<b>${icon('pinSet')}</b>` : icon('pin'));
 
-/** Fills an empty field with one click. person-form.js knows with what. */
-const insertButton = html`<button type="button" class="pill value" data-insert hidden></button>`;
-
 /** A place with suggestions while typing. */
 const placeField = ({ values }, choice, field) =>
   html`<div class="hinted" data-place>
@@ -57,10 +54,7 @@ const placeField = ({ values }, choice, field) =>
 
 /** A name with suggestions from the family. */
 const nameField = ({ values }, choice, field) =>
-  html`<div>
-      <div class="hinted" data-family-name>${textField(field, LABELS[field], values[field])}${hintList}</div>
-      ${field === 'birth_name' && insertButton}
-    </div>
+  html`<div class="hinted" data-family-name>${textField(field, LABELS[field], values[field])}${hintList}</div>
     ${choice(field)}`;
 
 /** A date to type or to choose from the calendar. */

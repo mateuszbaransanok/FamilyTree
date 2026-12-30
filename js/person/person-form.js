@@ -11,26 +11,17 @@ import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
 import { avatar } from '../ui/avatar.js';
 import { cropDialog } from '../ui/crop-dialog.js';
-import { $, $$, focusWithMouse, put } from '../ui/dom.js';
+import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
 import { connectDateField } from './date-field.js';
-import { fieldOf, sourced } from './labels.js';
-import { birthSurnameHint, connectNameField } from './name-hints.js';
+import { fieldOf } from './labels.js';
+import { birthNameFor, connectNameField } from './name-hints.js';
 import { gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const GRAVE_PHOTO_SIZE = 800;
 
 const NAME_FIELDS = ['first_name', 'last_name'];
-
-const SURNAME_AFTER = { M: tr`Surname after the father`, F: tr`Surname after the mother` };
-
-/** What one click can put in the empty field with the birth surname: { value, source }. */
-function birthNameInsert({ values }, parents) {
-  if (values.birth_name) return null;
-  const { surname, parent } = birthSurnameHint(values, parents) || {};
-  return surname && { value: surname, source: SURNAME_AFTER[parent.sex] || tr`Surname after the parent` };
-}
 
 /** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
 export function personForm(
@@ -77,19 +68,11 @@ export function personForm(
     if (target && !values.shareMessage && text !== document.activeElement)
       text.value = letter(target.files, [values.share || 'writer']);
   };
-  const drawInserts = () => {
-    const button = $('[data-insert]', el);
-    const insert = birthNameInsert(state, parents());
-    button.hidden = !insert;
-    put(button, insert && sourced(insert.source, insert.value));
-    drawShare();
-  };
-
   // ---- Changes ----
   const setText = (field, text) => {
     inputs[field].value = values[field] = text;
     if (NAME_FIELDS.includes(field)) drawName();
-    drawInserts();
+    drawShare();
   };
   const suggestSex = () => {
     // A surname filled in after a parent says nothing about the sex of the child.
@@ -99,8 +82,17 @@ export function personForm(
     if (!canGuessSex || sex === values.sex) return;
     values.sex = sex;
     [...inputs.sex].find((input) => input.value === sex).checked = true;
-    drawInserts();
+    drawShare();
     onChange('sex');
+  };
+  /** Once a woman's surname changes, the one she had before is her birth surname, unless someone typed another one. */
+  let autoBirthName = '';
+  const fillBirthName = () => {
+    if (values.birth_name && values.birth_name !== autoBirthName) return;
+    const birthName = birthNameFor(values, parents(), initial.last_name);
+    if (birthName === values.birth_name) return;
+    autoBirthName = birthName;
+    fill('birth_name', birthName);
   };
   /** Whatever format was typed, the field shows the usual one. An unclear date stays as typed. */
   const tidyDate = (input) => {
@@ -146,7 +138,7 @@ export function personForm(
     if (name === 'sex') canGuessSex = false;
     if (name === 'deceased') drawDeath();
     if (NAME_FIELDS.includes(name)) drawName();
-    drawInserts();
+    drawShare();
     onChange(fieldOf(name));
   };
   el.onchange = ({ target }) => {
@@ -156,6 +148,7 @@ export function personForm(
     if (target.name === 'account' && fullEmail(target.value) !== target.value)
       fill('account', fullEmail(target.value));
     if (NAME_FIELDS.includes(target.name)) suggestSex();
+    if (NAME_FIELDS.includes(target.name) || target.name === 'sex') fillBirthName();
     onSelect(target);
   };
 
@@ -181,7 +174,9 @@ export function personForm(
       sexOf: () => values.sex,
       onPick: (text) => {
         fill(name, text);
-        if (NAME_FIELDS.includes(name)) suggestSex();
+        if (!NAME_FIELDS.includes(name)) return;
+        suggestSex();
+        fillBirthName();
       },
     });
   }
@@ -197,19 +192,14 @@ export function personForm(
   drawGravePhoto();
   drawDeath();
   drawGravePin();
-  drawInserts();
+  drawShare();
   return {
     drawFace,
     drawGravePhoto,
     drawDeath,
-    drawInserts,
     drawShare,
     setGravePin,
     setText,
-    insert: () => {
-      fill('birth_name', birthNameInsert(state, parents()).value);
-      focusWithMouse(inputs.birth_name);
-    },
     openGraveMap: () =>
       placeDialog({
         name: values.cemetery,

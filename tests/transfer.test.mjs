@@ -19,7 +19,7 @@ async function open(first = T(FAMILY, 'a>c b>c c>d e>d'), second = T([])) {
   const a = await s.drive.create(cleanTree({ ...first, name: 'A' }));
   const b = await s.drive.create(cleanTree({ ...second, name: 'B' }));
   const load = async (ids = [a, b]) => {
-    await s.open(ids, { keepOrder: true });
+    await s.open(ids);
     return s.load();
   };
   await load();

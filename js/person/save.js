@@ -70,13 +70,16 @@ export async function saveUntilDone(store, run, finish = run) {
   }
 }
 
-/** Returns new IDs of people (old → new), or null when the user prefers to go back to editing. */
+/**
+ * Returns null when the user prefers to go back to editing, or { renamed, skipped, isDiscarded }: `renamed`: new IDs of
+ * people (old → new), `skipped`: the steps left out, `isDiscarded`: the rest was skipped and the changes are gone.
+ */
 export async function writeChanges(store, forced = new Set(), skipped = new Set()) {
   try {
     const renamed = await saveUntilDone(store, () => store.saveEdits({ forced, skipped }));
-    if (!renamed) return new Map();
+    if (!renamed) return { renamed: new Map(), skipped, isDiscarded: true };
     toast(tr`Changes saved.`);
-    return renamed;
+    return { renamed, skipped, isDiscarded: false };
   } catch (error) {
     if (!error.step) throw error;
     const confirmed = await (error.clash ? confirmOverwrite(error) : confirmSkip(error));

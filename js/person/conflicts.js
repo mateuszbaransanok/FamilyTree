@@ -1,4 +1,4 @@
-import { equal, isBehind, isMoreExact, valueOf } from '../data/fields.js';
+import { equal, isMoreExact, valueOf } from '../data/fields.js';
 import { numberOf } from '../data/tree-format.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
@@ -28,7 +28,6 @@ export function valueGroups(data, p, copies, field) {
   const groups = [{ value: mine, files: [], spots: [] }];
   for (const { file, copy } of copies) {
     const value = valueOf(copy, field);
-    if (isBehind(p, field, value) && !equal(field, mine, value)) continue;
     let group = groups.find((g) => equal(field, g.value, value));
     if (!group) {
       group = { value, files: [], spots: [] };
@@ -40,7 +39,7 @@ export function valueGroups(data, p, copies, field) {
   return groups;
 }
 
-const conflictFields = (differences) => unique(differences.filter((d) => d.theirs).map((d) => d.field));
+const conflictFields = (differences) => unique(differences.map((d) => d.field));
 
 /** Field → different values from the files. */
 export function conflictsOf(data, id) {

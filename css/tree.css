@@ -252,16 +252,16 @@ main:has(.panel[hidden]) {
   }
 }
 
-/* While editing: someone in no file that may be edited. Their card opens, but cannot be changed. */
-.tile.locked {
-  opacity: 0.5;
-  filter: grayscale(1);
-}
-
 /* Removed, but not saved yet: still there to be opened and restored. */
 .removed .change-mark {
   background: var(--red-bg);
   color: var(--red-ink);
+}
+
+/* While editing: someone in no file that may be edited. Their card opens, but cannot be changed. */
+.change-mark.locked {
+  background: var(--hover);
+  color: var(--mute);
 }
 
 /* The highlighted name is visible even when the whole tree is zoomed out. */

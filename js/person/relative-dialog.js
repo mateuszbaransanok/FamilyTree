@@ -14,14 +14,14 @@ import { likelyFirst } from './find-people.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
-import { RELATIONS, closeRelatives, parentWords } from './relations.js';
+import { RELATIONS, cannotBe, closeRelatives, parentWords } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 // ---- Who can be chosen ----
 function existingPeople({ ix }, anchor, relation) {
   if (!anchor) return [];
   const { id } = anchor;
-  const taken = new Set([id, ...closeRelatives(ix, id)]);
+  const taken = new Set(cannotBe(ix, id, relation));
   if (relation === 'partner')
     for (const mate of ix.mates(id)) if (!ix.partners(id).includes(mate)) taken.delete(mate);
   return likelyFirst(
@@ -286,7 +286,6 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   });
   onButtons(el, {
     gravePin: fields.openGraveMap,
-    insert: fields.insert,
     mode: (next) => {
       mode = next;
       $$('[data-mode]', el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));

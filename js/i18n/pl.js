@@ -91,8 +91,8 @@ export const PL = {
   'Changing data': 'Zmiana danych',
   'Choose “Edit” in the top right corner of the tree (on a phone it is just a pencil). Correct as many people as you like and choose “Save” at the end. Until then nothing goes to the files.':
     'Wybierz „Edytuj” w prawym górnym rogu drzewa (na telefonie to sam ołówek). Popraw tyle osób, ile chcesz, a na końcu wybierz „Zapisz”. Do tego momentu nic nie trafia do plików.',
-  'Changes in a card are kept when you close it or click someone else. People you may not edit are grey, and their card cannot be changed. The arrows next to “Save” undo and redo changes one by one.':
-    'Zmiany w karcie zostają, gdy ją zamkniesz albo klikniesz inną osobę. Osoby, których nie możesz edytować, są szare, a ich karty nie da się zmienić. Strzałki obok „Zapisz” cofają i przywracają zmiany po jednej.',
+  'Changes in a card are kept when you close it or click someone else. People you may not edit have a grey crossed-out pencil, and their card cannot be changed. The arrows next to “Save” undo and redo changes one by one.':
+    'Zmiany w karcie zostają, gdy ją zamkniesz albo klikniesz inną osobę. Osoby, których nie możesz edytować, mają szary przekreślony ołówek, a ich karty nie da się zmienić. Strzałki obok „Zapisz” cofają i przywracają zmiany po jednej.',
   'Until you save, a green pencil in the tree marks changed people, a green plus new ones and a red bin those to be removed.':
     'Do zapisania zmienione osoby mają w drzewie zielony ołówek, nowe zielony plus, a usuwane czerwony kosz.',
   'Adding people': 'Dodawanie osób',
@@ -104,8 +104,8 @@ export const PL = {
   'One thing about a person is enough, for example the sex or a note. In a date you can give the year alone, or the year and the month. “What is missing” in the statistics shows what is left to fill in.':
     'Wystarczy jedna informacja o osobie, na przykład płeć albo notatka. W dacie możesz podać sam rok albo rok i miesiąc. W statystykach „Czego brakuje” pokazuje, co jeszcze zostało do uzupełnienia.',
   Suggestions: 'Podpowiedzi',
-  'While you type a name or a place, the site suggests those already in the family. A new child gets the surname after the father, or after the mother when there is no father, and you can change it.':
-    'Gdy wpisujesz imię, nazwisko albo miejsce, strona podpowiada te, które już są w rodzinie. Nowe dziecko dostaje nazwisko po ojcu, a gdy go nie ma, po matce. Możesz je zmienić.',
+  'While you type a name or a place, the site suggests those already in the family. A new child gets the surname after the father, or after the mother when there is no father, and you can change it. When a woman’s surname changes, the earlier one goes to the birth surname by itself.':
+    'Gdy wpisujesz imię, nazwisko albo miejsce, strona podpowiada te, które już są w rodzinie. Nowe dziecko dostaje nazwisko po ojcu, a gdy go nie ma, po matce. Możesz je zmienić. Gdy kobieta zmienia nazwisko, poprzednie samo trafia do nazwiska rodowego.',
   'While editing, click the photo circle on the card, choose a file and set the face inside the circle. Only that part is saved, so keep the original.':
     'W edycji kliknij kółko ze zdjęciem na karcie, wybierz plik i ustaw twarz w kole. Zapisze się tylko ten fragment, więc zachowaj oryginał.',
   'Removing people': 'Usuwanie osób',
@@ -659,9 +659,6 @@ export const PL = {
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
   'e-mail address': 'adres e-mail',
-  'Surname after the father': 'Nazwisko po ojcu',
-  'Surname after the mother': 'Nazwisko po matce',
-  'Surname after the parent': 'Nazwisko po rodzicu',
   'Choose from the calendar': 'Wybierz z kalendarza',
   Back: 'Wstecz',
   'Which years?': 'Które lata?',
@@ -981,8 +978,8 @@ export const PL = {
   'When some of this is missing, a relative who is already recognised helps: the mother or father of the same child is the same person, even without a name, and so is a partner, parent or child with the same first name. This goes on from relative to relative. In all other cases these are separate people.':
     'Gdy czegoś brakuje, pomaga krewny, którego strona już rozpoznała: matka lub ojciec tego samego dziecka to ta sama osoba, nawet bez imienia, podobnie partner, rodzic lub dziecko o tym samym imieniu. Tak strona idzie od krewnego do krewnego. W innych przypadkach to osobne osoby.',
   'the first name and a partner, parent or child,': 'imię oraz partner, rodzic lub dziecko,',
-  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing. When something else contradicts, for example the place of birth, these are separate people.':
-    'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować. Gdy coś innego jest sprzeczne, na przykład miejsce urodzenia, to osobne osoby.',
+  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. Nothing else counts, not even the place of birth.':
+    'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Nic innego się nie liczy, nawet miejsce urodzenia.',
   'Enter the first name, surname, and at least the year of birth or death. Without them the site cannot recognise this person.':
     'Podaj imię, nazwisko i co najmniej rok urodzenia lub śmierci. Bez nich strona nie rozpozna tej osoby.',
   '{0}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.':
@@ -1033,6 +1030,9 @@ export const PL = {
   'You have no rights to the file {0} to change this value.':
     'Nie masz praw do pliku {0}, żeby zmienić tę wartość.',
   ', cannot be edited': ', bez prawa edycji',
+  'Cannot be edited': 'Bez prawa edycji',
+  'The date of death is earlier than the date of birth. Correct one of them.':
+    'Data śmierci jest wcześniejsza niż data urodzenia. Popraw jedną z nich.',
   'Show in the tree': 'Pokaż w drzewie',
   'Share the files': 'Udostępnij pliki',
   'After you save, Google sends an invitation to this address. Someone who already has access gets no message, only the permissions chosen here. To take access away, choose “Share” in “Files”.':

@@ -75,19 +75,19 @@ export class TreeView {
   }
 
   // ---- Data and selection ----
-  /** `home`: who the generations are counted from when nobody is selected. The places are counted from the founder, so that everyone in the family sees the same tree, whichever card has their account. */
-  setData(ix, home) {
-    Object.assign(this, { ix, home, founder: defaultRoot(ix) });
+  /** The places are counted from the founder, so that everyone in the family sees the same tree. */
+  setData(ix) {
+    Object.assign(this, { ix, founder: defaultRoot(ix) });
     this.captions = captionsFor(ix, this.selected);
   }
 
   /** The selected person stays in the same place on screen, unless the whole tree fits itself to the window. */
-  update(ix, { home, selected }) {
+  update(ix, { selected }) {
     const place = () => this.layout?.nodes.find(hasPerson(selected));
     const before = place();
     this.selected = selected;
     this.setGroup(this.group.filter((id) => ix.byId.has(id)));
-    this.setData(ix, home);
+    this.setData(ix);
     if (!this.layout) return;
     const { fitted, scale } = this.view;
     this.render();

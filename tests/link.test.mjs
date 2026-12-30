@@ -16,14 +16,14 @@ test('linking aligns the data in the ticked files and leaves no reference behind
     const make = (name, ...p) => x.s.drive.create(cleanTree({ ...T(p), name }));
     const a = await make('A', 'a|Ja|Lis|1980-01-01', 'b|Ewa|Lis|1982-01-01');
     const b = await make('B', 'a|Ewunia|Kos|1982-03-04', 'b|Jan|Kos|1950-01-01');
-    await x.s.open([a, b], { keepOrder: true });
+    await x.s.open([a, b]);
     return { ...x, a, b, all: [a, b] };
   };
   let x = await mk();
   let { s, a, b } = x;
   const same = { first_name: 'Ewa', birth_name: 'Kos', birth_date: '1982-03-04', birth_place: '' };
   assert.equal(await link(s, `n2-${a}`, `n1-${b}`, same, [a, b]), `n2-${a}`);
-  await s.open(x.all, { keepOrder: true });
+  await s.open(x.all);
   const d = await s.load();
   assert.deepEqual(
     [d.people.length, d.byId.get(`n2-${a}`).sources, d.byId.get(`n2-${a}`).last_name],
@@ -45,7 +45,7 @@ test('linking aligns the data in the ticked files and leaves no reference behind
   ({ s, a, b } = x);
   readOnly(x, b);
   await link(s, `n2-${a}`, `n1-${b}`, { ...same, first_name: 'Ewunia' }, [a]);
-  await s.open(x.all, { keepOrder: true });
+  await s.open(x.all);
   assert.deepEqual(
     [(await s.load()).people.length, cell(x, a, 2, 'first_name')],
     [3, 'Ewunia'],
@@ -149,7 +149,7 @@ test('linking while editing: differences show below the fields, and saving joins
   const a = await make('A', 'a|Ewa|Lis|1982', { address: 'Sanok' });
   const b = await make('B', 'a|Ewunia|Kos|1982-03-04', { address: 'Krosno', cemetery: 'X' });
   const ids = [`n1-${a}`, `n1-${b}`];
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   const d = await s.load();
   const [p, q] = ids.map((id) => d.byId.get(id));
   const u = pairUp(d, {}, p, q);
@@ -160,7 +160,7 @@ test('linking while editing: differences show below the fields, and saving joins
   assert.deepEqual(
     [[...u.conflicts.keys()], u.resolved],
     [
-      ['first_name', 'last_name', 'birth_date', 'address'],
+      ['first_name', 'last_name', 'birth_date', 'address', 'cemetery'],
       ['first_name', 'last_name', 'birth_date'],
     ],
   );
@@ -179,12 +179,12 @@ test('linking while editing: differences show below the fields, and saving joins
     birth_place: 'Sanok',
   };
   await save(s, ids[0], {
-    patch: { ...same, address: 'Krosno' },
+    patch: { ...same, address: 'Krosno', cemetery: 'X' }, // an empty field in one file is a conflict too
     files: [a, b],
     base: p,
     link: { id: ids[1], data: same },
   });
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   const now = await s.load();
   assert.deepEqual(
     [now.people.length, conflictCounts(now).size, now.people[0].last_name, now.people[0].address],
@@ -199,7 +199,7 @@ test(`linking with an entry from someone else's file accepts its identifying dat
   const a = await make('A', 'a|Ewa|Lis|1982-01-01');
   const b = await make('B', 'a|Ewunia|Kos|1983-01-01');
   readOnly(x, b);
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   const d = await s.load();
   const { card } = pairUp(d, {}, d.byId.get(`n1-${a}`), d.byId.get(`n1-${b}`));
   assert.deepEqual(
@@ -217,11 +217,11 @@ test('copying people to a file: together with relationships, and they stay in th
     T(['a|Jan|Lis|1950-01-01', 'b|Ewa|Lis|1980-01-01', 'c|Ola|Lis|2005-01-01', 'd|Bez|Roku'], 'a>b b>c'),
   );
   const b = await make('B', T(['a|Jan|Lis|1950-01-01']));
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   const was = JSON.stringify((await s.readFile(a)).tree);
   await s.load();
   await s.transfer({ ids: [`n2-${a}`, `n3-${a}`], to: [b], order: [a] });
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   const d = await s.load();
   assert.deepEqual(
     [
@@ -241,7 +241,7 @@ test('linking: a copy in my file and the same person in another join into one', 
   const make = (name, ...p) => s.drive.create(cleanTree({ ...T(p), name }));
   const a = await make('A', 'a|Ewa|Kos|1982-01-01', 'b|Ewa|Kos|1982-01-01');
   const b = await make('B', 'a|Ewa|Kos|1982-01-01');
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   assert.equal((await s.load()).people.length, 3, 'with two copies the site does not guess');
   await link(
     s,
@@ -250,7 +250,7 @@ test('linking: a copy in my file and the same person in another join into one', 
     { first_name: 'Ewa', birth_name: 'Kos', birth_date: '1982-01-01', birth_place: '' },
     [a],
   );
-  await s.open([a, b], { keepOrder: true });
+  await s.open([a, b]);
   assert.deepEqual(
     (await s.load()).people.map((p) => p.sources),
     [[0, 1]],

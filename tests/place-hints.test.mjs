@@ -33,6 +33,12 @@ test('suggestions start with places chosen lately, then those in the family', ()
   assert.deepEqual(localHints(people, 'birth_place', 'Krosno'), [], 'nothing new to suggest');
   noteRecent('Rzeszów');
   assert.equal(localHints(people, 'birth_place', '')[0], 'Rzeszów');
+  noteRecent('Szpital, Krosno');
+  assert.equal(
+    localHints(people, 'birth_place', '')[0],
+    'Szpital, Krosno',
+    'a hospital may be a place of birth',
+  );
 });
 
 test('towns from the map come in full, and only the town is sent', async () => {

@@ -6,7 +6,6 @@ import {
   TEXT_FIELDS,
   copyField,
   equal,
-  isBehind,
   isMoreExact,
   gravePinOf,
   valueOf,
@@ -159,14 +158,12 @@ export function mergeTrees(files, same = matchPeople(files)) {
 export const copyOf = (files, merged, file, id) =>
   files[file].tree.people.find((p) => p.id === merged.local[file].get(id));
 
-/** What the files hold differently from the screen (`theirs`) or lack (`theirs` empty). */
+/** What the files hold differently from the screen (`theirs`), also when they lack it (`theirs` empty). Each is a conflict. */
 export function differences(files, merged) {
   const compare = (p, file, copy, field) => {
     const mine = valueOf(p, field);
-    const raw = valueOf(copy, field);
-    const theirs = isBehind(p, field, raw) ? '' : raw;
-    const isSilent = !theirs && file === p.home;
-    if (!mine || isSilent || equal(field, mine, raw)) return [];
+    const theirs = valueOf(copy, field);
+    if (!mine || equal(field, mine, theirs)) return [];
     return [{ id: p.id, file, nr: numberOf(copy.id), field, mine, theirs }];
   };
   const copies = files.map(({ tree }) => new Map(tree.people.map((p) => [p.id, p])));

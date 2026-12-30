@@ -24,9 +24,8 @@ const gapOf = (years) => ({ value: years && Math.round(years), exact: years });
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Values outside the limits come from mistakes in dates. */
-const collect = (candidates, [least, most]) =>
-  candidates.filter(({ value }) => value !== null && value >= least && value <= most);
+/** Every known value counts, also an impossible one: it shows a mistake in the dates that has to be corrected. */
+const known = (candidates) => candidates.filter(({ value }) => value !== null);
 
 const everyone = (ix) => [...ix.byId.values()];
 const isOwnChild = (ix, parent, child) => ix.parentKind(parent, child) !== 'step';
@@ -49,30 +48,28 @@ function siblingGroups(ix) {
 }
 
 const life = (ix) =>
-  collect(
+  known(
     everyone(ix)
       .filter(isDead)
       .map((p) => {
         const years = yearsBetween(p.birth_date, p.death_date);
         return { ...ageOf(years), people: [p.id], who: p.id };
       }),
-    [0, 122],
   );
 
 const age = (ix) =>
-  collect(
+  known(
     everyone(ix)
       .filter((p) => !isDead(p))
       .map((p) => {
         const years = yearsBetween(p.birth_date, today());
         return { ...ageOf(years), people: [p.id], who: p.id };
       }),
-    [0, 110],
   );
 
 /** `older`: M, F or nothing when they are the same age or the sex is not known. */
 const coupleGap = (ix) =>
-  collect(
+  known(
     couplesOf(ix, ix.partners).map(({ ids: [a, b] }) => {
       const [p, q] = [ix.byId.get(a), ix.byId.get(b)];
       const years = yearsBetween(p.birth_date, q.birth_date);
@@ -86,34 +83,31 @@ const coupleGap = (ix) =>
         older: isMixed && gap.value ? first.sex : '',
       };
     }),
-    [0, 70],
   );
 
 const firstChild = (ix) =>
-  collect(
+  known(
     everyone(ix).flatMap((p) => {
       const child = ix.children(p.id).find((id) => ix.parentKind(p.id, id) === 'biological');
       if (!child) return [];
       const years = yearsBetween(p.birth_date, ix.byId.get(child).birth_date);
       return [{ ...ageOf(years), people: [p.id, child], who: p.id }];
     }),
-    [10, 90],
   );
 
 const siblingGap = (ix) =>
-  collect(
+  known(
     siblingGroups(ix).flatMap((ids) =>
       ids.slice(1).map((id, i) => {
         const years = yearsBetween(ix.byId.get(ids[i]).birth_date, ix.byId.get(id).birth_date);
         return { ...gapOf(years), people: [ids[i], id], who: id };
       }),
     ),
-    [0, 45],
   );
 
 /** From the oldest to the youngest child of the same parents. */
 const siblingSpan = (ix) =>
-  collect(
+  known(
     siblingGroups(ix)
       .map((ids) => ids.filter((id) => yearOf(ix.byId.get(id).birth_date)))
       .filter((ids) => ids.length > 2)
@@ -122,7 +116,6 @@ const siblingSpan = (ix) =>
         const years = yearsBetween(ix.byId.get(first).birth_date, ix.byId.get(last).birth_date);
         return { ...gapOf(years), people: [first, last], who: first };
       }),
-    [0, 45],
   );
 
 /** How many of something each person has, without those who have none. */
@@ -141,7 +134,7 @@ const endOf = (p) => (isDead(p) ? p.death_date : today());
 
 /** Only grandparents who lived to see it. */
 const firstGrandchild = (ix) =>
-  collect(
+  known(
     everyone(ix).flatMap((p) => {
       const births = grandchildrenOf(ix, p.id)
         .map((id) => ({ id, years: yearsBetween(p.birth_date, ix.byId.get(id).birth_date) }))
@@ -152,12 +145,11 @@ const firstGrandchild = (ix) =>
       const left = yearsBetween(ix.byId.get(id).birth_date, endOf(p));
       return left === null || left < 0 ? [] : [{ ...ageOf(years), people: [p.id, id], who: p.id }];
     }),
-    [20, 110],
   );
 
 /** Counted when one of the two has died, because the others still have time ahead of them. 0 also when they never met. */
 const timeTogether = (ix) =>
-  collect(
+  known(
     everyone(ix).flatMap((p) =>
       grandchildrenOf(ix, p.id).flatMap((id) => {
         const grandchild = ix.byId.get(id);
@@ -168,7 +160,6 @@ const timeTogether = (ix) =>
         return [{ ...ageOf(Math.max(0, Math.min(...lefts))), people: [p.id, id], who: p.id }];
       }),
     ),
-    [0, 90],
   );
 
 const partnerCount = countEach((ix, id) => ix.partners(id).length);

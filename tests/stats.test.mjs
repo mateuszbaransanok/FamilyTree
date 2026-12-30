@@ -92,12 +92,19 @@ test('ages count only full years, gaps go to the nearest one, and averages come 
   assert.equal(summary(read('firstChild')).average, 29); // not above what is shown for the two people
 });
 
-test('impossible values are left out', () => {
+test('impossible values stay, so that the mistakes in dates can be found and corrected', () => {
   const wrong = [
     person('a', 'M', '1950', { death_date: '1900', deceased: true }),
     person('b', 'M', '1700', { death_date: '1950', deceased: true }),
   ];
-  assert.deepEqual(MEASURES.life.read(buildIndex({ people: wrong, parentChild: [], partnerships: [] })), []);
+  const entries = MEASURES.life.read(buildIndex({ people: wrong, parentChild: [], partnerships: [] }));
+  assert.deepEqual(
+    entries.map(({ value }) => value).sort((a, b) => a - b),
+    [-50, 250],
+  );
+  const bins = ranges(entries);
+  assert.equal(bins.flatMap((bin) => bin.entries).length, 2);
+  bins.slice(1).forEach((bin, i) => assert.equal(bin.from, bins[i].to + 1));
 });
 
 test('a couple counts when one of the two is among the chosen people', () => {

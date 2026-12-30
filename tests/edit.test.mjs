@@ -270,3 +270,19 @@ test('parents written into another file with their new child come there as a cou
   const d = await s.load();
   assert.deepEqual([d.relationGaps, d.partnerships.length], [[], 1]);
 });
+
+test('a death before the birth cannot be saved', () => {
+  const values = { ...blankPerson().values, first_name: 'Jan', birth_date: '1950', deceased: true };
+  assert.throws(() => readPersonForm({ ...values, death_date: '1900' }), /earlier than the date of birth/);
+  assert.throws(() => readPersonForm({ ...values, birth_date: '1950-05-02', death_date: '1950-05-01' }));
+  assert.equal(
+    readPersonForm({ ...values, death_date: '1950' }).death_date,
+    '1950',
+    'the same year may be fine',
+  );
+  assert.equal(
+    readPersonForm({ ...values, death_date: '1950-03' }).death_date,
+    '1950-03',
+    'a year alone tells nothing',
+  );
+});

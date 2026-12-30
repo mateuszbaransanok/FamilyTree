@@ -41,14 +41,14 @@ export class Store {
   }
 
   // ---- Open files ----
-  /** `keepOrder`: this is a remembered set, so it keeps its order. `hidden`: files on the list, but not in the tree. */
-  async open(ids, { keepOrder = false, hidden = [] } = {}) {
+  /** `ids`: in the order in which they were chosen, which stays. `hidden`: files on the list, but not in the tree. */
+  async open(ids, { hidden = [] } = {}) {
     this.ids = unique([ids].flat());
     this.hidden = new Set(hidden);
     this.shown = [];
     this.resting = [];
     this.names = new Map();
-    await this.readAll({ sort: !keepOrder, ready: this.ready });
+    await this.readAll({ ready: this.ready });
   }
 
   add(ids) {
@@ -138,7 +138,7 @@ export class Store {
   }
 
   /** `ready`: files read a moment ago, not to be read again. */
-  async readAll({ sort = false, ready = [] } = {}) {
+  async readAll({ ready = [] } = {}) {
     this.ready = [];
     const isHidden = ({ id }) => this.hidden.has(id);
     const { mainFile } = this;
@@ -150,11 +150,6 @@ export class Store {
     const files = all.filter((file) => !isHidden(file));
     const blocking = failed.find((f) => f.id === mainFile) || (!files.length && failed[0]);
     if (blocking) throw blocking.error;
-    if (sort) {
-      const hasMe = (f) => f.tree.accounts.some((a) => a.email === this.email);
-      files.sort((a, b) => b.canEdit - a.canEdit || (a.canEdit && hasMe(b) - hasMe(a)));
-      this.ids = unique([...files.map((f) => f.id), ...this.ids]);
-    }
     this.lost = failed;
     this.resting = all.filter(isHidden);
     this.files = files;

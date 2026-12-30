@@ -118,7 +118,7 @@ test('every conflict gives a mark in the tree, including a note and a photo', as
   }
 });
 
-test('a birth surname in the other file is an outdated entry, not a conflict', async () => {
+test('a birth surname in the other file is a conflict too: entries have to be the same', async () => {
   const x = await chain();
   const { s, mine } = x;
   const adam = `n2-${mine}`;
@@ -126,6 +126,6 @@ test('a birth surname in the other file is an outdated entry, not a conflict', a
   const d = await s.load();
   assert.deepEqual(
     diffs(d).filter((y) => y[1] === 'last_name'),
-    [['Adam', 'last_name', 'Wrona', '']],
+    [['Adam', 'last_name', 'Wrona', 'Lis']],
   );
 });

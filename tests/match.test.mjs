@@ -65,45 +65,21 @@ test('without an e-mail address only the first name, birth surname and year of b
     ['a=A'],
     'a second marriage does not matter',
   );
-  assert.deepEqual(m(['a|Anna|Kowalska|1960-01-01'], ['A|Anna|Zięba|1960-01-01', 'Kowalski']), ['a=A']);
+  assert.deepEqual(
+    m(['a|Anna|Kowalska|1960-01-01'], ['A|Anna|Zięba|1960-01-01', 'Kowalski']),
+    [],
+    'Kowalska and Kowalski are different surnames',
+  );
+  assert.deepEqual(m(['a|Anna|Kowalska|1960-01-01'], ['A|Anna|Zięba|1960-01-01', 'Kowalska']), ['a=A']);
   assert.deepEqual(
     m(['a|Ewa|Lis|1960-01-01'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
     [],
     'the same usual surname is not enough when the birth one differs',
   );
-  assert.deepEqual(m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', 'sanok']), [
-    'a=A',
-  ]);
-  assert.deepEqual(m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', 'Gdańsk']), []);
   assert.deepEqual(
-    m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', '']),
+    m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', 'Gdańsk']),
     ['a=A'],
-    'an empty place contradicts nothing',
-  );
-  assert.deepEqual(
-    m(
-      ['a|Jan|Nowak|1900-01-01'],
-      ['A|Jan|Nowak|1900-01-01', '', 'Sanok'],
-      ['B|Jan|Nowak|1900-01-01', '', 'Gdańsk'],
-    ),
-    ['a=A'],
-  );
-  assert.deepEqual(m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', 'Sanok']), [
-    'a=A',
-  ]);
-  assert.deepEqual(
-    pairs(
-      P(['a|Jan|Nowak|1900-01-01', '', 'Brzozów']),
-      P(['b|Jan|Nowak|1900-01-01', '', 'Brzozów, podkarpackie']),
-      P(['c|Jan|Nowak|1900-01-01', '', 'Brzozów, mazowieckie']),
-    ),
-    [],
-    'two different places, so it is unclear which one the entry with the town alone belongs to',
-  );
-  assert.deepEqual(
-    m(['a|Jan|Nowak|1900', '', '?'], ['A|Jan|Nowak|1900', '', 'Sanok']),
-    ['a=A'],
-    'an unknown place',
+    'the place of birth does not count',
   );
   assert.deepEqual(
     pairs(
@@ -178,7 +154,7 @@ test('the same e-mail address joins a person despite different data', async () =
   const a = await make('A', P(['n1|Ewa|Lis', 'n2|Jan|Lis|1950-01-01'], { n1: e }));
   const b = await make('B', P(['n1|Ola|Kos|1980-01-01', 'n2|Ewunia|Lis']));
   const see = async () => {
-    await s.open([a, b], { keepOrder: true });
+    await s.open([a, b]);
     return s.load();
   };
   await see();
@@ -227,19 +203,12 @@ test('the family of a joined person adds up, but relatives join only by their ow
   );
 });
 
-test('a town alone matches its full name, and the full one is shown', () => {
+test('the place of birth does not decide who is who, and the full name of a town is more exact', () => {
   const file = (id, place) => {
     const t = T([`${id}|Jan|Nowak|1900-01-01`]);
     return cleanTree({ ...t, people: t.people.map((p) => ({ ...p, birth_place: place })) });
   };
   const full = 'Nowa Wieś, powiat rzeszowski, podkarpackie';
-  assert.deepEqual(pairs(file('a', 'nowa wieś'), file('A', full)), ['a=A']);
-  assert.deepEqual(pairs(file('a', 'Nowa'), file('A', full)), [], 'only a whole name counts');
-  assert.deepEqual(pairs(file('a', 'Nowa Wieś, powiat elbląski'), file('A', full)), []);
-  assert.deepEqual(
-    pairs(file('a', 'Nowa Wieś'), file('b', full), file('c', 'Nowa Wieś, powiat elbląski, mazowieckie')),
-    [],
-    'the name alone matches two different places, so it joins neither',
-  );
+  assert.deepEqual(pairs(file('a', 'Nowa Wieś, powiat elbląski'), file('A', full)), ['a=A']);
   assert.ok(isMoreExact('birth_place', full, 'Nowa Wieś') && !isMoreExact('birth_place', 'Nowa Wieś', full));
 });

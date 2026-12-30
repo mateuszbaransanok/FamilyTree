@@ -45,8 +45,9 @@ export const helpText = () =>
         people as you like and choose “Save” at the end. Until then nothing goes to the files.
       </dd>
       <dd>
-        Changes in a card are kept when you close it or click someone else. People you may not edit are grey,
-        and their card cannot be changed. The arrows next to “Save” undo and redo changes one by one.
+        Changes in a card are kept when you close it or click someone else. People you may not edit have a
+        grey crossed-out pencil, and their card cannot be changed. The arrows next to “Save” undo and redo
+        changes one by one.
       </dd>
       <dd>
         Until you save, a green pencil in the tree marks changed people, a green plus new ones and a red bin
@@ -68,7 +69,8 @@ export const helpText = () =>
       <dt>Suggestions</dt>
       <dd>
         While you type a name or a place, the site suggests those already in the family. A new child gets the
-        surname after the father, or after the mother when there is no father, and you can change it.
+        surname after the father, or after the mother when there is no father, and you can change it. When a
+        woman’s surname changes, the earlier one goes to the birth surname by itself.
       </dd>
       <dt>Person’s photo</dt>
       <dd>
@@ -231,8 +233,8 @@ export const helpText = () =>
       <dt>The same person in two files</dt>
       <dd>
         The tree shows such a person once. The site recognises them by the e-mail address, or by the first
-        name, birth surname and at least the year of birth or death. The second name may be missing. When
-        something else contradicts, for example the place of birth, these are separate people.
+        name, birth surname and at least the year of birth or death. The second name may be missing, but
+        Kowalska and Kowalski are different surnames. Nothing else counts, not even the place of birth.
       </dd>
       <dd>
         When some of this is missing, a relative who is already recognised helps: the mother or father of the

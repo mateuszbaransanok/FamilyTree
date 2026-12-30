@@ -47,6 +47,10 @@ export function sharesOf(steps) {
   return [...last.values()].filter(({ role }) => role);
 }
 
+/** Shares of the steps that got saved. `result`: from writeChanges(). When the changes are gone, nobody gets an invitation. */
+export const savedShares = (steps, { skipped, isDiscarded }) =>
+  isDiscarded ? [] : sharesOf(steps.filter((step) => !skipped.has(step)));
+
 /** `data`: the saved tree. An address that did not get to any card, or got to someone deceased, is left out. Returns descriptions of what failed. */
 export async function sendShares({ drive }, data, shares) {
   const wanted = shares.filter(({ email }) => {

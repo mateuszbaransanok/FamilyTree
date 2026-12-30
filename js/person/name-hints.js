@@ -7,10 +7,14 @@ import { connectHints } from '../ui/suggestions.js';
 
 const MAX_HINTS = 5;
 
-/** A birth surname worth suggesting: that of the parent, when the usual surname is different. Kowalski and Kowalska are the same. Returns { surname, parent } or null. */
-export function birthSurnameHint({ last_name: surname, sex }, parents) {
-  const after = surnameAfter(parents, sex);
-  return clean(surname) && after && surnameKey(clean(surname)) !== surnameKey(after.surname) ? after : null;
+/**
+ * The birth surname of a woman whose usual surname is different: after a parent, or else the surname `before` the change.
+ * Kowalski and Kowalska are the same. Empty when there is nothing to fill in.
+ */
+export function birthNameFor({ last_name: surname, sex }, parents, before = '') {
+  if (sex !== 'F' || !clean(surname)) return '';
+  const birthName = surnameAfter(parents, sex)?.surname || clean(before);
+  return birthName && surnameKey(birthName) !== surnameKey(clean(surname)) ? birthName : '';
 }
 
 function namesOf(p, field, sex) {

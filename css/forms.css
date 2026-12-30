@@ -287,12 +287,6 @@ drop-list .chip > span:has(+ small) {
   overflow-wrap: anywhere;
 }
 
-.value[data-insert] {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-
 .value small {
   display: block;
   color: var(--mute);

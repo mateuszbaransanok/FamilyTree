@@ -15,6 +15,17 @@ export const splitRelationId = (key) => key.split(' ');
 export const relatives = (ix, id, relation) =>
   ({ parent: ix.parents, partner: ix.partners, child: ix.children })[relation](id);
 
+const ALREADY = {
+  parent: (ix, id) => [...ix.parents(id), ...ix.descendants(id)],
+  partner: (ix, id) => ix.partners(id),
+  child: (ix, id) => [...ix.children(id), ...ix.ancestors(id)],
+};
+/**
+ * Who cannot become this `relation` of the person: they themself, those already in this very relation, and those who would
+ * become their own ancestors. Any other relative can, so a father can be a partner of his daughter.
+ */
+export const cannotBe = (ix, id, relation) => [id, ...ALREADY[relation](ix, id)];
+
 export const closeRelatives = (ix, id) =>
   [ix.mates, ix.parents, ix.children, ix.siblings].flatMap((list) => list(id));
 

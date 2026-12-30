@@ -23,7 +23,7 @@ export function shortPlace(text) {
   return [prefix, town.split(', ')[0]].filter(Boolean).join(', ');
 }
 
-/** The most frequent first. A place of birth is a town, so streets and cemeteries are left out of it. */
+/** The most frequent first. */
 function familyPlaces(people, field) {
   const counts = new Map();
   const add = (text, weight) => text && counts.set(text, (counts.get(text) || 0) + weight);
@@ -38,8 +38,7 @@ function familyPlaces(people, field) {
 
 export function localHints(people, field, typed) {
   const matches = matcher(typed);
-  const recent = recentPlaces().filter((text) => field !== 'birth_place' || !splitPlace(text).prefix);
-  return [...new Set([...recent, ...familyPlaces(people, field)])]
+  return [...new Set([...recentPlaces(), ...familyPlaces(people, field)])]
     .filter((text) => matches(text) && text !== clean(typed))
     .slice(0, MAX_LOCAL);
 }

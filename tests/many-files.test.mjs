@@ -33,14 +33,14 @@ test('sheets know nothing about each other, yet there is one tree', async () => 
   );
 });
 
-test('a new set starts with the file with my account, and a manual order stays', async () => {
+test('files stay in the order in which they were chosen, and a manual order stays', async () => {
   const { s, mine, cousin, all, tab } = await chain();
   const first = async () => (await s.load()).files[0].id;
   tab(cousin, 'people')[1][H('email')] = 'me@x.pl';
+  await s.open([...all].reverse());
+  assert.equal(await first(), all.at(-1), 'not the file with my account first');
   await s.open(all);
-  assert.equal(await first(), cousin);
-  await s.open(all, { keepOrder: true });
-  assert.equal(await first(), mine);
+  assert.equal(await first(), all[0]);
   s.reorder([cousin, mine]);
   assert.equal(await first(), cousin);
   s.close(cousin);
@@ -258,7 +258,7 @@ test('a hidden file stays on the list, but the tree is made without it', async (
   assert.ok(some < everyone);
   assert.deepEqual(await seen(), [files, hidden, some], 'also after refreshing');
 
-  await s.open(all, { keepOrder: true, hidden: [wife] });
+  await s.open(all, { hidden: [wife] });
   assert.deepEqual(await seen(), [files, hidden, some], 'also when opened again');
   s.setHidden(wife, false);
   s.setHidden(wife, true);
@@ -274,10 +274,10 @@ test('something is always visible, and changes are not saved to a hidden file', 
   await save(s, id, { patch: { bio: 'new' } });
   assert.equal(JSON.stringify(tab(mine, 'people')), before);
 
-  await s.open(all, { keepOrder: true, hidden: [cousin, wife] });
+  await s.open(all, { hidden: [cousin, wife] });
   s.close(mine);
   const d = await s.load();
   assert.deepEqual([d.files.map((f) => f.id), d.hidden], [[cousin, wife], []]);
-  await s.open([cousin, 'no-such-file'], { keepOrder: true, hidden: [cousin] });
+  await s.open([cousin, 'no-such-file'], { hidden: [cousin] });
   assert.deepEqual((await s.load()).files.map((f) => f.id), [cousin]); // prettier-ignore
 });

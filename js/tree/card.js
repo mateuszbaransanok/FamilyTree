@@ -11,10 +11,11 @@ const CHANGES = {
 };
 
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
+const lockMark = html`<i class="change-mark locked" title="Cannot be edited">${icon('editOff')}</i>`;
 
 /** `isLocked`: while editing, someone in no file that may be edited. */
 const tile = (p, { hasConflict, change, isLocked }) =>
-  html`<div class="tile${change === 'removed' ? ' removed' : ''}${isLocked ? ' locked' : ''}">
+  html`<div class="tile${change === 'removed' ? ' removed' : ''}">
     <button
       class="who"
       data-person="${p.id}"
@@ -24,7 +25,7 @@ const tile = (p, { hasConflict, change, isLocked }) =>
       ${avatar(p)}${
         hasConflict &&
         html`<i class="conflict-mark" title="The files have conflicting data">${icon('warn')}</i>`
-      }${change && changeMark(CHANGES[change])}
+      }${change ? changeMark(CHANGES[change]) : isLocked && lockMark}
     </button>
     <b>${p.first_name || fullName(p)}</b><span class="surname">${p.first_name && p.last_name}</span>
     <small>${lifespan(p)}</small><small class="caption"></small>
