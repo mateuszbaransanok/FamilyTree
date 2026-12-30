@@ -1,5 +1,5 @@
 main {
-  --side: clamp(300px, 38vw, 372px);
+  --side: var(--panel);
   position: relative;
   flex: 1;
   min-height: 0;

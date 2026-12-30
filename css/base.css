@@ -58,6 +58,7 @@
   /* Widths in @media, which cannot read variables: 559px a phone, 679px the card slides up from the bottom (also in js/app/app.js),
      899px a narrow window, 1440px the same as --limit. */
   --limit: 1440px;
+  --panel: clamp(300px, 38vw, 372px); /* the card of a person, beside the tree */
   --gutter: 0px; /* the empty place on both sides of the page */
   --safe-bottom: env(safe-area-inset-bottom);
   --head: 'Bricolage Grotesque', system-ui, sans-serif;

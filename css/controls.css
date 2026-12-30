@@ -510,6 +510,33 @@ button.chip:hover {
   pointer-events: none;
 }
 
+/* Over the tree, not over the open card, which people read and edit. In a narrower window also above the bar at the bottom. */
+@media (min-width: 680px) {
+  body:has(.panel:not([hidden])) > #toasts {
+    right: calc(var(--space-4) + var(--gutter, 0px) + var(--panel));
+    max-width: calc(100vw - var(--panel) - 2 * var(--space-4));
+  }
+}
+
+@media (min-width: 680px) and (max-width: 1199px) {
+  body:has(.panel:not([hidden])) > #toasts {
+    bottom: calc(var(--bar) + 2 * var(--space-4) + max(var(--safe-bottom), var(--keyboard, 0px)));
+  }
+}
+
+/* In a colour of their own, because under them there are often white cards and windows. */
+#toasts > .toast {
+  border-color: var(--b);
+  background: var(--note);
+  color: var(--on-note);
+}
+
+#toasts > .bad {
+  border-color: var(--red-ink);
+  background: var(--red-bg);
+  color: var(--ink);
+}
+
 .toast {
   display: flex;
   align-items: center;
@@ -552,7 +579,7 @@ button.chip:hover {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--tint);
+  background: var(--card);
   color: var(--b);
   flex: none;
 }
@@ -564,12 +591,10 @@ button.chip:hover {
 }
 
 .toast.note .badge {
-  background: var(--soft);
   color: var(--mute);
 }
 
 .toast.bad .badge {
-  background: var(--red-bg);
   color: var(--red-ink);
 }
 
