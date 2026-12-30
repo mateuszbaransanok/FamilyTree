@@ -52,7 +52,22 @@ test('a wife gets the surname of her husband, and a husband only the one his wif
   assert.equal(surnameAfterSpouse(ewa('Lis-Zamojska', 'Lis'), 'M'), 'Zamojski', 'the part added to her own');
   assert.equal(surnameAfterSpouse(ewa('Lis', 'Lis'), 'M'), '', 'her maiden name');
   assert.equal(surnameAfterSpouse(ewa('Lis'), 'M'), '', 'it may be her maiden name');
-  assert.equal(surnameAfterSpouse(ewa('Zamojska', 'Lis'), 'M', [jan]), '', 'after an earlier husband');
+  assert.equal(
+    surnameAfterSpouse(ewa('Zamojska', 'Lis'), 'M', { partners: [jan] }),
+    '',
+    'after an earlier husband',
+  );
+  const [father, mother] = [
+    { sex: 'M', last_name: 'Lis' },
+    { sex: 'F', last_name: 'Kot' },
+  ];
+  const afterParents = (last_name, ...parents) => surnameAfterSpouse(ewa(last_name), 'M', { parents });
+  assert.equal(afterParents('Zamojska', father, mother), 'Zamojski', 'not after her parents');
+  assert.equal(afterParents('Lis', father, mother), '', 'after her father');
+  assert.equal(afterParents('Kot', father, mother), '', 'after her mother');
+  assert.equal(afterParents('Zamojska', mother), 'Zamojski');
+  assert.equal(afterParents('Zamojska', { sex: 'M', last_name: 'Zamojski' }), '', 'the other form');
+  assert.equal(afterParents('Zamojska', { sex: 'M', last_name: '' }), '', 'their surnames are unknown');
   assert.equal(surnameAfterSpouse({ sex: '', last_name: 'Lis' }, ''), '');
 });
 

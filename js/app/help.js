@@ -71,8 +71,9 @@ export const helpText = () =>
       <dd>
         While you type a name or a place, the site suggests those already in the family. A new child gets the
         surname after the father, or after the mother when there is no father, and a wife after her husband. A
-        husband gets the surname of his wife only when she has another birth surname. You can change it. Only
-        when a woman’s surname changes, the earlier one goes to the birth surname by itself.
+        husband gets the surname of his wife only when it differs from her birth surname, or from the surnames
+        of her parents when the birth surname is empty. You can change it. Only when a woman’s surname
+        changes, the earlier one goes to the birth surname by itself.
       </dd>
       <dt>Person’s photo</dt>
       <dd>

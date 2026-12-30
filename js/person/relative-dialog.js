@@ -300,8 +300,11 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     const partner = relation === 'partner' ? anchor : spouse;
     const isMarried = !!$('[data-couple]:not([hidden])', el) && inputs.kind.value !== 'partner';
     if (!partner || !isMarried) return '';
-    const others = app.ix.partners(partner.id).map((id) => app.ix.byId.get(id));
-    return surnameAfterSpouse(partner, sex, others);
+    const byIds = (ids) => ids.map((id) => app.ix.byId.get(id));
+    return surnameAfterSpouse(partner, sex, {
+      partners: byIds(app.ix.partners(partner.id)),
+      parents: byIds(app.ix.biological(partner.id)),
+    });
   };
   const fillSurname = () => {
     const surname = likelySurname();

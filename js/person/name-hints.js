@@ -1,5 +1,5 @@
 // A field with a name: while typing, it suggests the names already in the family.
-import { earlierSurname, surnameKey } from '../data/match.js';
+import { surnameKey } from '../data/match.js';
 import { surnameAfter, surnameFor } from '../family/surnames.js';
 import { clean, fold } from '../lib/text.js';
 import { $ } from '../ui/dom.js';
@@ -20,16 +20,20 @@ export function birthNameFor({ last_name: surname, sex }, parents, before = '') 
 
 /**
  * The surname of someone who marries `spouse`. A husband gets the one of his wife only when she already has it after him:
- * it differs from her birth surname, and none of her other `partners` has it. `sex`: of the new person, if known.
+ * it differs from her birth surname, or without one from the surnames of her `parents`, and none of her other `partners`
+ * has it. When neither is known, it may be her maiden name. `sex`: of the new person, if known.
  */
-export function surnameAfterSpouse(spouse, sex, partners = []) {
+export function surnameAfterSpouse(spouse, sex, { partners = [], parents = [] } = {}) {
   if (sex && sex === spouse.sex) return '';
   const surname = clean(spouse.last_name);
   if (spouse.sex === 'M') return surnameFor(surname, 'F');
-  const isAfter = (other) => (part) => surnameKey(part) === surnameKey(clean(other));
-  if (spouse.sex !== 'F' || !earlierSurname(spouse)) return '';
-  const added = surname.split('-').filter((part) => !isAfter(spouse.birth_name)(part)); // Nowak-Kowalska, born Nowak
-  const isEarlier = partners.some(({ last_name }) => added.some(isAfter(last_name)));
+  if (spouse.sex !== 'F') return '';
+  const isSame = (a, b) => surnameKey(clean(a)) === surnameKey(clean(b));
+  const maiden = clean(spouse.birth_name) || surnameAfter(parents, 'F')?.surname;
+  const isAfterParent = !clean(spouse.birth_name) && parents.some((p) => isSame(p.last_name, surname));
+  if (!maiden || isSame(maiden, surname) || isAfterParent) return '';
+  const added = surname.split('-').filter((part) => !isSame(part, maiden)); // Nowak-Kowalska, born Nowak
+  const isEarlier = partners.some(({ last_name }) => added.some((part) => isSame(part, last_name)));
   return isEarlier ? '' : surnameFor(added.join('-'), 'M');
 }
 
