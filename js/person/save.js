@@ -1,13 +1,11 @@
 // The shared save: confirming all changes, and questions when someone else changed the sheet in the meantime.
-import { PHOTO_FIELDS } from '../data/fields.js';
-import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { bold, html } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { changedName } from './commit.js';
-import { LABELS } from './labels.js';
+import { chooseVersions } from './clash-dialog.js';
 import { changeList } from './save-notes.js';
 import { changesSummary } from './summary.js';
 
@@ -21,26 +19,7 @@ export const confirmSave = ({ steps }) =>
   );
 
 // ---- When something gets in the way ----
-const isShort = (key) => key in LABELS && !PHOTO_FIELDS.includes(key);
-
-function confirmOverwrite({ clash, now, step }) {
-  const lines = clash.map((key) =>
-    isShort(key)
-      ? { label: LABELS[key], from: String(now[key]), to: String(step.card.patch[key]) }
-      : { label: tr`Photo or coordinates`, to: tr`your version` },
-  );
-  return confirmDialog(
-    tr`Someone changed the same data`,
-    html`<p class="muted">
-        ${bold(fullName(now))}: someone else saved this data while you were editing. You can replace it with
-        yours.
-      </p>
-      ${changeList(lines)}`,
-    tr`Save my version`,
-    { kind: 'primary' },
-  );
-}
-
+// Data someone else saved in the meantime: js/person/clash-dialog.js.
 /** `isOnly`: nothing else would be saved. */
 const confirmSkip = ({ step, message }, isOnly) =>
   confirmDialog(
@@ -76,20 +55,23 @@ export async function saveUntilDone(store, run, finish = run) {
  * Returns null when the user prefers to go back to editing, or { renamed, skipped, isDiscarded }: `renamed`: new IDs of
  * people (old → new), `skipped`: the steps left out, `isDiscarded`: the rest was skipped and the changes are gone.
  */
-export async function writeChanges(store, forced = new Set(), skipped = new Set()) {
+export async function writeChanges(store, decided = new Map(), skipped = new Set()) {
   const { steps } = store; // the save clears the list
   try {
-    const renamed = await saveUntilDone(store, () => store.saveEdits({ forced, skipped }));
+    const renamed = await saveUntilDone(store, () => store.saveEdits({ decided, skipped }));
     if (!renamed) return { renamed: new Map(), skipped, isDiscarded: true };
     if (steps.every((step) => skipped.has(step))) toast(tr`Nothing was saved.`, 'note');
     else toast(tr`Changes saved.`);
     return { renamed, skipped, isDiscarded: false };
   } catch (error) {
+    if (error.clashes) {
+      const chosen = await chooseVersions(error.clashes);
+      return chosen && writeChanges(store, new Map([...decided, ...chosen]), skipped);
+    }
     if (!error.step) throw error;
     const isOnly = steps.every((step) => step === error.step || skipped.has(step));
-    const confirmed = await (error.clash ? confirmOverwrite(error) : confirmSkip(error, isOnly));
-    if (!confirmed) return null;
-    (error.clash ? forced : skipped).add(error.step);
-    return writeChanges(store, forced, skipped);
+    if (!(await confirmSkip(error, isOnly))) return null;
+    skipped.add(error.step);
+    return writeChanges(store, decided, skipped);
   }
 }

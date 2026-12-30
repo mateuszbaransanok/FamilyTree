@@ -577,7 +577,6 @@ export const PL = {
   town: 'miejscowość',
   'Grave on the map': 'Grób na mapie',
   'Coordinates of the grave': 'Współrzędne grobu',
-  'Photo or coordinates': 'Zdjęcie albo współrzędne',
   '{0} will be added to file: {1}': '{0}: dopisanie do pliku {1}',
   'Add a person': 'Dodaj osobę',
   'No card has the account {0} yet. Ask someone who can edit your card to enter this address in the basic details.':
@@ -775,11 +774,13 @@ export const PL = {
   'You can restore the previous version in the sheet: File > Version history.':
     'Poprzednią wersję przywrócisz w arkuszu Google: ikona zegara w prawym górnym rogu (historia zmian).',
   Save: 'Zapisz',
-  'your version': 'Twoja wersja',
+  'Your version': 'Twoja wersja',
+  'Now in the file': 'Teraz w pliku',
+  'Differences: {0}': 'Różnice: {0}',
+  'While you were editing, someone else saved other values in the same places. Choose which one to keep for each.':
+    'Podczas Twojej edycji ktoś inny zapisał inne wartości w tych samych miejscach. Przy każdej wybierz, która ma zostać.',
+  'Everywhere:': 'Wszędzie:',
   'Someone changed the same data': 'Ktoś zmienił te same dane',
-  '{0}: someone else saved this data while you were editing. You can replace it with yours.':
-    '{0}: podczas Twojej edycji inna osoba zapisała te dane. Możesz zastąpić je swoimi.',
-  'Save my version': 'Zapisz moją wersję',
   'This change cannot be saved': 'Tej zmiany nie da się zapisać',
   'Skip it and save the rest': 'Pomiń ją i zapisz resztę',
   'Saving is not finished': 'Zapis nie jest skończony',

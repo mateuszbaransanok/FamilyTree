@@ -345,7 +345,7 @@ export class Store {
   }
 
   /**
-   * Every changed file is written once. `forced`: changes that should replace someone else's, `skipped`: left out.
+   * Every changed file is written once. `decided`: what to keep of someone else's data, see replay; `skipped`: left out.
    * After an error it can be called again: what is already on Drive is not repeated.
    * Returns new IDs of people: old → new.
    */
@@ -353,12 +353,12 @@ export class Store {
     return this.untilUpToDate(() => this.saveOnce(options));
   }
 
-  async saveOnce({ forced, skipped = new Set() } = {}) {
+  async saveOnce({ decided, skipped = new Set() } = {}) {
     const fresh = await this.readAll();
     this.files = null; // after an error the screen keeps showing the changes from the browser
-    if (await this.finishAttempt(fresh, forced, skipped)) return this.saveOnce({ forced, skipped });
+    if (await this.finishAttempt(fresh, decided, skipped)) return this.saveOnce({ decided, skipped });
     const steps = this.steps.filter((step) => !skipped.has(step) && !this.done.has(step));
-    const { files, changed, renamed } = replay(fresh, steps, forced, this.renamed);
+    const { files, changed, renamed } = replay(fresh, steps, decided, this.renamed);
     await this.write(changed, { steps, renamed, before: fresh, saved: new Set() });
     this.files = files;
     this.forgetEdits();
@@ -389,7 +389,7 @@ export class Store {
    * When the last save reached only some files, repeats its changes in the others. The files that have them take part as
    * they were before, so that nobody is added twice. Returns false when there was nothing to finish.
    */
-  async finishAttempt(fresh, forced, skipped) {
+  async finishAttempt(fresh, decided, skipped) {
     if (!this.attempt) return false;
     const { steps, before, saved, unsure, renamed: earlier } = this.attempt;
     if (unsure.mark && fresh.find(({ id }) => id === unsure.id)?.saves?.includes(unsure.mark))
@@ -402,7 +402,7 @@ export class Store {
       (file) => (saved.has(file.id) && before.find(({ id }) => id === file.id)) || file,
     );
     const wanted = steps.filter((step) => !skipped.has(step));
-    const { changed, renamed } = replay(start, wanted, forced, this.renamed);
+    const { changed, renamed } = replay(start, wanted, decided, this.renamed);
     // Leaving a change out moves the numbers of the next new people, but not in the files that already have them.
     for (const [old, id] of earlier)
       if ([...saved].some((file) => id.endsWith(`-${file}`))) renamed.set(old, id);

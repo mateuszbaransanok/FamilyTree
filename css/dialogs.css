@@ -602,3 +602,66 @@ dialog.progress {
 .picker-dialog {
   z-index: 2000 !important;
 }
+
+/* ---- Someone else saved the same data, js/person/clash-dialog.js ---- */
+.clash-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--mute);
+  font-size: var(--text-s);
+}
+
+.clashes {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.clash {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.clash-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.clash-row > small {
+  color: var(--mute);
+}
+
+.clash-who {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-l);
+}
+
+.clash-who > span:not(.av) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.clash-who small {
+  display: block;
+  font-weight: 400;
+}
+
+/* Your version and the one in the file side by side, the same width. */
+.clash-row .choose {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.clash-row .value {
+  align-items: start;
+  justify-content: start;
+  text-align: start;
+}

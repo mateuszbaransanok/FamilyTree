@@ -12,9 +12,9 @@ import { Work } from './work.js';
  * `onlyRemove`: the person disappears from the files `out`, `link`: the person's other entry.
  * Returns the person's ID, or undefined when they are no longer in any file.
  */
-function applyCard(work, step, force) {
+function applyCard(work, step, theirs) {
   const { card } = step;
-  const saved = applyChange(work, step, force);
+  const saved = applyChange(work, step, theirs);
   // Copying many people checks this on its own.
   const placed = card.transfer ? [] : work.created.filter((entry) => entry.source && work.has(entry.id));
   work.checkRecognised(
@@ -26,7 +26,8 @@ function applyCard(work, step, force) {
   return saved;
 }
 
-function applyChange(work, { id, card }, force) {
+/** `theirs`: the data someone else changed in the meantime that stays as they saved it. Without it such data stops the save. */
+function applyChange(work, { id, card }, theirs) {
   if (card.transfer) return transferPeople(work, card.transfer);
   if (card.create) return createPerson(work, card);
   if (card.onlyRemove) return removePerson(work, id, card.out);
@@ -34,10 +35,11 @@ function applyChange(work, { id, card }, force) {
   const now = work.person(id);
   const { patch = {} } = changes;
   const clash = Object.keys(patch).filter((k) => base && now[k] !== base[k] && now[k] !== patch[k]);
-  if (clash.length && !force)
+  if (clash.length && !theirs)
     throw appError(tr`Someone has changed the same data in the meantime.`, { clash, now });
+  const kept = Object.entries(patch).filter(([key]) => !(clash.includes(key) && theirs.has(key)));
   const linked = link ? linkPeople(work, id, link.id, link.data, changes.files) : id;
-  return saveCard(work, linked, changes);
+  return saveCard(work, linked, { ...changes, patch: Object.fromEntries(kept) });
 }
 
 /** The first run of a change, on the copy in the browser. */
@@ -92,26 +94,30 @@ function matchCreated(before, after, renamed) {
 
 /**
  * Returns the changed files, those to be written (`changed`, in the order of the changes) and the new IDs. An error points to the change it is about.
+ * `decided`: for a change whose data someone else changed in the meantime, the keys to leave as they saved them; the rest
+ * is replaced. When such a change is not decided yet, the error lists every one of them: { clashes: [{ step, clash, now }] }.
  * `known`: new IDs from the changes saved earlier.
  */
-export function replay(files, steps, forced = new Set(), known = new Map()) {
+export function replay(files, steps, decided = new Map(), known = new Map()) {
   const renamed = new Map(known);
   const touched = new Set();
+  const clashes = [];
   let current = files;
   for (const step of steps) {
-    const work = new Work(current);
+    const target = { id: translate(step.id, renamed), card: translate(step.card, renamed) };
+    let work = new Work(current);
     try {
-      applyCard(
-        work,
-        { id: translate(step.id, renamed), card: translate(step.card, renamed) },
-        forced.has(step),
-      );
+      applyCard(work, target, decided.get(step));
     } catch (error) {
-      throw Object.assign(error, { step });
+      if (!error.clash) throw Object.assign(error, { step });
+      clashes.push({ step, clash: error.clash, now: error.now });
+      work = new Work(current); // with this change as it is, to find the next ones
+      applyCard(work, target, new Set());
     }
     matchCreated(step.created, work.created, renamed);
     work.touched.forEach((i) => touched.add(i));
     current = work.files;
   }
+  if (clashes.length) throw appError(tr`Someone has changed the same data in the meantime.`, { clashes });
   return { files: current, changed: [...touched].map((i) => current[i]), renamed };
 }

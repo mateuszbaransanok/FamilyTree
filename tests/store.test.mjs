@@ -158,13 +158,46 @@ test('saves by two people combine, and the same field needs a decision', async (
   await save(a, 'zofia', { patch: { address: 'Brzeg' } });
   let step;
   await assert.rejects(b.saveEdits(), (e) => {
-    ({ step } = e);
-    return e.clash.join() === 'address' && e.now.address === 'Brzeg';
+    [{ step }] = e.clashes;
+    return (
+      e.clashes.length === 1 &&
+      e.clashes[0].clash.join() === 'address' &&
+      e.clashes[0].now.address === 'Brzeg'
+    );
   });
   assert.equal((await b.load()).byId.get('zofia').address, 'Nysa', 'the change still waits on screen');
-  await b.saveEdits({ forced: new Set([step]) });
+  await b.saveEdits({ decided: new Map([[step, new Set()]]) });
   await a.readAll();
   assert.equal((await load(a)).ix.byId.get('zofia').address, 'Nysa');
+});
+
+test('every clash is told at once, and each field keeps the version chosen for it', async () => {
+  const a = await start('writer');
+  const b = new Store(a.drive);
+  await b.open('ours');
+  const zofia = (await b.load()).byId.get('zofia');
+  b.edit('zofia', { patch: { address: 'Nysa', bio: 'Mine' }, base: zofia }, {});
+  const teresa = (await b.load()).byId.get('teresa');
+  b.edit('teresa', { patch: { address: 'Opole' }, base: teresa }, {});
+  await save(a, 'zofia', { patch: { address: 'Brzeg', bio: 'Theirs' } });
+  await save(a, 'teresa', { patch: { address: 'Kłodzko' } });
+  let clashes;
+  await assert.rejects(b.saveEdits(), (e) => ({ clashes } = e).clashes.length === 2);
+  assert.deepEqual(
+    clashes.map(({ clash }) => clash.sort().join()),
+    ['address,bio', 'address'],
+  );
+  const [first, second] = clashes.map(({ step }) => step);
+  await b.saveEdits({
+    decided: new Map([
+      [first, new Set(['bio'])],
+      [second, new Set(['address'])],
+    ]),
+  });
+  await a.readAll();
+  const { ix } = await load(a);
+  assert.deepEqual([ix.byId.get('zofia').address, ix.byId.get('zofia').bio], ['Nysa', 'Theirs']);
+  assert.equal(ix.byId.get('teresa').address, 'Kłodzko', 'their version stays');
 });
 
 test(`a person's card is saved whole or not at all`, async () => {
