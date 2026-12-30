@@ -307,12 +307,12 @@ dialog.progress {
     flex: 1 0 100%;
   }
 
-  .files + .actions {
+  .files ~ .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
 
-  .files + .actions > :last-child:nth-child(odd) {
+  .files ~ .actions > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
