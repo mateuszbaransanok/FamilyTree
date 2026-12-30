@@ -1,13 +1,14 @@
-import { FIELD_NAMES, copyField, equal, fillFrom, isMoreExact } from '../data/fields.js';
-import { surnameOf } from '../data/match.js';
+import { FIELD_NAMES, copyField, equal, fillFrom, isMoreExact, valueOf } from '../data/fields.js';
+import { dateFits, surnameOf } from '../data/match.js';
 import { joinNotes } from '../data/tree-format.js';
 import { unique } from '../lib/collections.js';
 import { copiesOf, spotsOf, valueGroups } from './conflicts.js';
 
 /** Identifying data in a view-only file cannot be changed, so it has to be accepted, unless ours only adds detail to it. */
 function acceptIdentity(card, fixed) {
-  for (const field of ['first_name', 'birth_date'])
-    if (fixed[field] && !isMoreExact(field, card[field], fixed[field])) copyField(card, fixed, field);
+  for (const field of ['first_name', 'birth_date', 'death', 'sex'])
+    if (valueOf(fixed, field) && !isMoreExact(field, valueOf(card, field), valueOf(fixed, field)))
+      copyField(card, fixed, field);
   if (surnameOf(card) !== surnameOf(fixed)) card.birth_name = fixed.birth_name || fixed.last_name;
 }
 
@@ -40,6 +41,8 @@ export function pairUp(data, accounts, p, q) {
   );
   const mustDecide = ['first_name', 'birth_name', 'birth_date'];
   if (!hadBirthName && surnameOf(p) !== surnameOf(q)) mustDecide.push('last_name');
+  if (!dateFits(p, q, 'death_date')) mustDecide.push('death');
+  if (p.sex && q.sex && p.sex !== q.sex) mustDecide.push('sex');
   const resolved = [...conflicts.keys()].filter(
     (field) => sharedFiles.length > 0 || mustDecide.includes(field),
   );

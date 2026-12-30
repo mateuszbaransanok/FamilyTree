@@ -255,6 +255,20 @@ test('what is missing, without the things nobody lacks', () => {
   );
 });
 
+test('rough years are listed as uncertain dates, not as a missing month', () => {
+  const list = [
+    person('a', 'M', 'ca. 1890', { death_date: 'ca. 1950' }),
+    person('b', 'F', '1890', { death_date: '1950' }),
+  ];
+  const rows = missing(list, { parents: () => [], partners: () => [] });
+  const listed = (name) => rows.find((row) => row.name === name)?.people.join('');
+  assert.deepEqual(
+    ['Uncertain date of birth', 'Month of birth', 'Uncertain date of death', 'Month of death'].map(listed),
+    ['a', 'b', 'a', 'b'],
+  );
+  assert.equal(listed('Date of birth'), undefined);
+});
+
 test('grandparents: age at the first grandchild and the years together', () => {
   const family = buildIndex({
     people: [

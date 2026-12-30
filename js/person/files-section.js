@@ -30,8 +30,8 @@ const howRecognised = html`<div class="hint">
     <li>the e-mail address,</li>
     <li>the first name, birth surname and the year of birth or death,</li>
     <li>
-      one relative (a parent, partner or child), when the first name, birth surname and dates of birth and
-      death are the same or missing.
+      one relative (a parent, partner or child), when the first name, birth surname, dates of birth and death
+      and sex are the same or missing.
     </li>
   </ul>
 </div>`;

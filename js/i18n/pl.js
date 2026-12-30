@@ -860,6 +860,8 @@ export const PL = {
   'Years of birth': 'Lata urodzenia',
   'Months of birth': 'Miesiące urodzenia',
   'First names': 'Imiona',
+  'Uncertain date of birth': 'Niepewna data urodzenia',
+  'Uncertain date of death': 'Niepewna data śmierci',
   'Month of birth': 'Miesiąc urodzenia',
   'Day of birth': 'Dzień urodzenia',
   'Month of death': 'Miesiąc śmierci',
@@ -1022,14 +1024,14 @@ export const PL = {
     '{0} Jeśli to dwie różne osoby, popraw dane jednej z nich w arkuszu.',
   'They will be two separate people, because the current data stays in a file you can only view: {0}.':
     'Będą to dwie osobne osoby, bo obecne dane zostają w pliku, który możesz tylko przeglądać: {0}.',
-  'One relative in common is enough too, a parent, partner or child, when the first name, birth surname and dates of birth and death are the same or missing in one of the files. In all other cases these are separate people.':
-    'Wystarczy też jeden wspólny krewny: rodzic, partner lub dziecko, jeśli imię, nazwisko rodowe oraz daty urodzenia i śmierci są takie same albo w którymś pliku puste. W innych przypadkach to osobne osoby.',
+  'One relative in common is enough too, a parent, partner or child, when the first name, birth surname, dates of birth and death and sex are the same or missing in one of the files. In all other cases these are separate people.':
+    'Wystarczy też jeden wspólny krewny: rodzic, partner lub dziecko, jeśli imię, nazwisko rodowe, daty urodzenia i śmierci oraz płeć są takie same albo w którymś pliku puste. W innych przypadkach to osobne osoby.',
   '{0} will stay too, because the site recognises this person by them':
     'zostanie też {0}, bo po tej osobie strona rozpoznaje, kto to jest',
   'Will be in the tree twice, because there is no year and no relative to recognise them by: {0}.':
     'Będą w drzewie dwa razy, bo nie mają roku ani krewnego, po którym można je rozpoznać: {0}.',
-  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same current surname is enough. Nothing else counts, not even the place of birth.':
-    'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Gdy w którymś pliku brakuje nazwiska rodowego, wystarczy to samo zwykłe nazwisko. Nic innego się nie liczy, nawet miejsce urodzenia.',
+  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same current surname is enough. The sex and the date of death may be missing, but when they differ, these are two people. A rough year, e.g. ca. 1890, is the same as no date. Nothing else counts, not even the place of birth.':
+    'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Gdy w którymś pliku brakuje nazwiska rodowego, wystarczy to samo zwykłe nazwisko. Płci i daty śmierci może brakować, ale gdy są różne, to różne osoby. Rok w przybliżeniu, np. ok. 1890, liczy się jak brak daty. Nic innego się nie liczy, nawet miejsce urodzenia.',
   'Enter the first name, surname, and at least the year of birth or death. Without them the site cannot recognise this person.':
     'Podaj imię, nazwisko i co najmniej rok urodzenia lub śmierci. Bez nich strona nie rozpozna tej osoby.',
   '{0}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.':
@@ -1038,8 +1040,8 @@ export const PL = {
     'Połączono, bo w plikach jest to samo imię i nazwisko oraz rok urodzenia lub śmierci.',
   'the first name, birth surname and the year of birth or death,':
     'imię, nazwisko rodowe i rok urodzenia lub śmierci,',
-  'one relative (a parent, partner or child), when the first name, birth surname and dates of birth and death are the same or missing.':
-    'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko rodowe oraz daty urodzenia i śmierci są takie same albo puste.',
+  'one relative (a parent, partner or child), when the first name, birth surname, dates of birth and death and sex are the same or missing.':
+    'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko rodowe, daty urodzenia i śmierci oraz płeć są takie same albo puste.',
   'Copy or remove': 'Kopiuj lub usuń',
   'Created. Add people with “Copy or remove” or while editing a card.':
     'Plik utworzony. Osoby dodasz przyciskiem „Kopiuj lub usuń” albo podczas edycji karty.',

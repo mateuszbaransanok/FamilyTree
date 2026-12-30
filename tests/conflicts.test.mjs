@@ -15,24 +15,24 @@ test('the order of files decides what is shown, and the chosen value goes everyw
     const d = await s.load();
     return d.people.find((p) => p.first_name === 'Adam');
   };
-  await save(s, adam, { patch: { death_date: '2001-01-01', address: 'Sanok' }, files: [mine] });
-  await save(s, adam, { patch: { death_date: '2002-01-01' }, files: [cousin] });
-  assert.equal((await see()).death_date, '2001-01-01');
+  await save(s, adam, { patch: { birth_place: 'Krosno', address: 'Sanok' }, files: [mine] });
+  await save(s, adam, { patch: { birth_place: 'Opole' }, files: [cousin] });
+  assert.equal((await see()).birth_place, 'Krosno');
   assert.equal(conflictCounts(await s.load()).size, 1);
   s.reorder([cousin, mine, wife]);
   const p = await see();
-  assert.deepEqual([p.id, p.death_date, p.address], [`n1-${cousin}`, '2002-01-01', 'Sanok']);
+  assert.deepEqual([p.id, p.birth_place, p.address], [`n1-${cousin}`, 'Opole', 'Sanok']);
   await save(s, p.id, {
-    patch: { death_date: '2001-01-01', deceased: true },
+    patch: { birth_place: 'Krosno' },
     files: [mine, cousin],
   });
   assert.deepEqual(
     [
-      cell(x, mine, 2, 'death_date'),
-      cell(x, cousin, 1, 'death_date'),
+      cell(x, mine, 2, 'birth_place'),
+      cell(x, cousin, 1, 'birth_place'),
       (await s.load()).differences.filter((y) => y.theirs),
     ],
-    ['2001-01-01', '2001-01-01', []],
+    ['Krosno', 'Krosno', []],
   );
 });
 

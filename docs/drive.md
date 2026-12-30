@@ -83,13 +83,14 @@ What is written about the person decides, compared each time the files are opene
 3. date of birth, at least the year, or the date of death when one of the two has no date of birth.
 
 - The second first name may be missing: "Jan" matches "Jan Piotr", but "Jan Adam" and "Jan Piotr" are different names. Letter case and Polish diacritics do not matter, but the ending does: Kowalska and Kowalski are different surnames.
+- The sex may be missing, but a man and a woman are two people.
 - A date may be a year, a year with a month, or a full day. A less exact one matches every more exact one within it: `1943` and `1943-05-12`. The more exact one is shown, and the person gets a warning to make the files the same. Two different days or months are two people.
 - So "Kowalska, born Nowak" is the same as "Kowalska" and as "Nowak", but not as "Kowalska, born Lis". The whole surname counts: Nowak-Kowalska and Kowalska are different. Someone who matches two people with different birth surnames is joined with neither.
 - When a year alone matches two people with different days, it is joined with neither.
-- A rough year (`ca. 1890`) counts only when both files have the same one. It does not match `1890`.
-- Any other text in a date (e.g. "before the war") is not erased: it is shown as it is, listed in the "Files" dialog as an entry to correct, and joins nobody.
+- A rough year (`ca. 1890`) only gives an idea, so it is the same as no date: it neither joins nor separates, even when both files have the same one.
+- Any other text in a date (e.g. "before the war") is not erased: it is shown as it is, listed in the "Files" dialog as an entry to correct, and is the same as no date too.
 - Nothing else counts, not even the place of birth: two different places are a conflict to correct, not two people.
-- When both have the same date of birth, different dates of death are a conflict to correct, not two people.
+- Different dates of death are two people, even with the same date of birth. A missing one does not matter.
 - A year that is missing in one of the files, or in both, is not a contradiction: then C may join them.
 - Entering, while editing, an address that a person from another file already has joins the two. The confirmation shows it. Within one file an address may belong to one person only.
 - When one file has two people with the same data, the site does not guess and does not join them. They can be joined by hand.
@@ -98,10 +99,11 @@ What is written about the person decides, compared each time the files are opene
 - **Separating:** by correcting the data of one of the two in the sheet of that file. The card writes to every file with the person, so it does not separate. Each of the two then has the data and the family of their own file.
 - **Nothing about joining is kept in the files.** Copying never stops for someone about whom too little is known: the question before saving says who will be in the tree twice. Adding a new person without relationships to several files needs a year or an address.
 
-**C. One relative in common**, when the first name, the surname (as in B) and the dates of birth and death are the same or missing in one of the files:
+**C. One relative in common**, when the first name, the surname (as in B), the dates of birth and death and the sex are the same or missing in one of the files:
 
+- The same data is compared as in B, by the same rules. The only difference is that here any of it may be missing.
 - The relative is a parent, partner or child who is one person in both files, in the same role.
-- Only an empty field counts as missing: "NN" or "nieznana" is a name like any other. The sex must not contradict either, or else a mother and a father without names would be one person. Nothing else counts, not even places.
+- Only an empty field counts as missing: "NN" or "nieznana" is a name like any other. Without the sex a mother and a father without names would be one person. Nothing else counts, not even places.
 - A text that only says more is the same: Jan and Jan Adam, `1943` and `1943-05-12`.
 - Any difference in these means two people, even with the same child: that child then has two biological mothers, which is an error to correct.
 - It goes on from relative to relative, so a mother without data leads to her own mother.

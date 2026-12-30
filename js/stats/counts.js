@@ -1,5 +1,5 @@
 // Simple counts: names, places, dates, missing data and data to check, as [{ name, label, people }].
-import { isEarlier, parseDate, yearOf } from '../family/dates.js';
+import { isEarlier, parseDate, readDate, yearOf } from '../family/dates.js';
 import { gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -82,8 +82,10 @@ export function living(people, now = new Date().getFullYear()) {
 /** What could still be filled in, without the things that nobody lacks. */
 export function missing(people, ix) {
   const isBuried = (p) => p.cemetery || gravePinOf(p);
-  /** 0: nothing is known, 1: the year, 2: also the month, 3: the whole date. */
-  const exactness = (date) => (parseDate(date) || yearOf(date)).split('-').filter(Boolean).length;
+  const isRough = (date) => !!readDate(date) && !parseDate(date);
+  /** 0: nothing is known, 1: the year, 2: also the month, 3: the whole date. A rough year is none of these. */
+  const exactness = (date) =>
+    isRough(date) ? null : (parseDate(date) || yearOf(date)).split('-').filter(Boolean).length;
   const isMarriedWoman = (p) => p.sex === 'F' && ix.partners(p.id).length > 0;
   const lacking = [
     [tr`First name`, (p) => !p.first_name],
@@ -91,6 +93,7 @@ export function missing(people, ix) {
     [tr`Birth surname`, (p) => isMarriedWoman(p) && !p.birth_name],
     [tr`Sex`, (p) => !p.sex],
     [tr`Date of birth`, (p) => exactness(p.birth_date) === 0],
+    [tr`Uncertain date of birth`, (p) => isRough(p.birth_date)],
     [tr`Month of birth`, (p) => exactness(p.birth_date) === 1],
     [tr`Day of birth`, (p) => exactness(p.birth_date) === 2],
     [tr`Place of birth`, (p) => !p.birth_place],
@@ -98,6 +101,7 @@ export function missing(people, ix) {
     [tr`Photo`, (p) => !p.photo],
     [tr`Place of residence`, (p) => !isDead(p) && !p.address],
     [tr`Date of death`, (p) => isDead(p) && exactness(p.death_date) === 0],
+    [tr`Uncertain date of death`, (p) => isRough(p.death_date)],
     [tr`Month of death`, (p) => exactness(p.death_date) === 1],
     [tr`Day of death`, (p) => exactness(p.death_date) === 2],
     [tr`Place of burial`, (p) => isDead(p) && !isBuried(p)],

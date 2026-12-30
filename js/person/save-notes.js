@@ -64,7 +64,7 @@ function filesLeft(data, p, next, copies, isChosen, account) {
   const chosen = copies.find(({ file }) => isChosen(file));
   const email = account ?? (chosen && data.emailIn(p.id, chosen.file));
   return copies
-    .filter(({ file, copy }) => !isChosen(file) && !samePerson(next, copy) && !canBeSame(next, copy))
+    .filter(({ file, copy }) => !isChosen(file) && !canBeSame(next, copy))
     .map(({ file }) => file)
     .filter((file) => !email || data.emailIn(p.id, file) !== email);
 }

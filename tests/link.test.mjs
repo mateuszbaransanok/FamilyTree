@@ -53,6 +53,40 @@ test('linking aligns the data in the ticked files and leaves no reference behind
   );
 });
 
+for (const [field, name, theirs, chosen] of [
+  ['sex', 'sex', { sex: 'M' }, 'F'],
+  ['death', 'death_date', { death_date: '1990', deceased: true }, '1995'],
+])
+  test(`linking entries with another ${name} settles it, or else they would come apart again`, async () => {
+    const x = await drive();
+    const { s } = x;
+    const make = (more) => {
+      const tree = T(['a|Maria|Lis|1950-01-01|F']);
+      Object.assign(tree.people[0], { death_date: '1995', deceased: true }, more);
+      return s.drive.create(cleanTree({ ...tree, name: 'A' }));
+    };
+    const [a, b] = [await make(theirs), await make({})];
+    await s.open([a, b]);
+    const before = await s.load();
+    assert.equal(before.people.length, 2);
+    const [p, q] = before.people;
+    assert.ok(pairUp(before, {}, p, q).resolved.includes(field), 'it has to be chosen at once');
+    const data = {
+      first_name: 'Maria',
+      last_name: 'Lis',
+      birth_date: '1950-01-01',
+      death_date: '1995',
+      sex: 'F',
+    };
+    await link(s, p.id, q.id, data, [a, b]);
+    await s.open([a, b]);
+    const { people } = await s.load();
+    assert.deepEqual(
+      people.map((person) => [person.sources, person[name]]),
+      [[[0, 1], chosen]],
+    );
+  });
+
 test('linking merges two entries of one person in the same file', async () => {
   const x = await drive();
   const { s } = x;

@@ -33,7 +33,11 @@ test('without an e-mail address only the first name, birth surname and year of b
     [],
     'a rough year is not the same as a sure one',
   );
-  assert.deepEqual(m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|ok. 1900']), ['a=A'], 'the same rough year');
+  assert.deepEqual(
+    m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|ok. 1900']),
+    [],
+    'a rough year tells too little',
+  );
   assert.deepEqual(m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|ca. 1901']), []);
   assert.deepEqual(
     m(['a|Jan|Nowak|spring 1900'], ['A|Jan|Nowak|spring 1900']),
@@ -130,7 +134,10 @@ test('the year of death is enough when a date of birth is missing', () => {
   assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1981')), []);
   assert.deepEqual(pairs(P('a', '1900', ''), P('b', '', '1980')), [], 'no year to compare');
   assert.deepEqual(pairs(P('a', '1901', '1980'), P('b', '1900', '1980')), [], 'other years of birth');
-  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1981')), ['a=b'], 'a conflict to correct');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1981')), [], 'other years of death');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1980-05-12')), ['a=b'], 'a more exact one');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '')), ['a=b'], 'a missing one');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', ''), P('c', '1900', '1981')), [], 'unclear');
   assert.deepEqual(pairs(P('a', '1900', ''), P('b', '1900', '1980'), P('c', '', '1980')), ['a=b=c']);
   assert.deepEqual(pairs(P('a', '1901', '1980'), P('b', '1900', '1980'), P('c', '', '1980')), [], 'unclear');
 });
@@ -255,7 +262,10 @@ test('one relative in common is enough when the names and dates are the same or 
     mothers('Anna|||F', 'Anna|||F', { address: 'Sanok' }, { address: 'Krosno' }),
     'places do not count',
   );
-  assert.ok(!mothers('Anna|||F', 'Anna|||F', { birth_date: 'before the war' }, { birth_date: '1930' }));
+  assert.ok(
+    mothers('Anna|||F', 'Anna|||F', { birth_date: 'ca. 1925' }, { birth_date: '1930' }),
+    'a rough year',
+  );
 });
 
 for (const [how, year, link] of [

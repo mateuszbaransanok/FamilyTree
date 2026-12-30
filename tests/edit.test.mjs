@@ -47,16 +47,17 @@ test('the confirmation says whom the new data will join', async () => {
   assert.equal(saveNote({ data }, ja, { bio: 'x' }, [mine]).toString().trim(), '');
 });
 
-test('someone from another file with only a rough year of birth can be connected', async () => {
+test('someone from another file with only a rough year of birth is not connected, or else they would be there twice', async () => {
   const x = await chain();
   const { s, mine, wife, tab } = x;
   tab(wife, 'people')[1][H('birth_date')] = 'ok. 1920';
   await s.open([mine, wife]);
   const ewa = await who(s, 'Ewa');
   assert.deepEqual((await s.load()).files[1].issues, []);
-  await save(s, `n2-${mine}`, { ops: [{ op: 'add', relation: 'child', existing: ewa }], files: [mine] });
-  const people = (await s.load()).people.filter((p) => p.first_name === 'Ewa');
-  assert.deepEqual([people.length, people[0].sources.length, people[0].birth_date], [1, 2, 'ca. 1920']);
+  await assert.rejects(
+    save(s, `n2-${mine}`, { ops: [{ op: 'add', relation: 'child', existing: ewa }], files: [mine] }),
+    /Ewa Kos: too little is known/,
+  );
 });
 
 test('a person only in a view-only file cannot be changed, but a relative from there can be connected', async () => {

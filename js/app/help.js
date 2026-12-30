@@ -237,12 +237,14 @@ export const helpText = () =>
         The tree shows such a person once. The site recognises them by the e-mail address, or by the first
         name, birth surname and at least the year of birth or death. The second name may be missing, but
         Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same
-        current surname is enough. Nothing else counts, not even the place of birth.
+        current surname is enough. The sex and the date of death may be missing, but when they differ, these
+        are two people. A rough year, e.g. ca. 1890, is the same as no date. Nothing else counts, not even the
+        place of birth.
       </dd>
       <dd>
-        One relative in common is enough too, a parent, partner or child, when the first name, birth surname
-        and dates of birth and death are the same or missing in one of the files. In all other cases these are
-        separate people.
+        One relative in common is enough too, a parent, partner or child, when the first name, birth surname,
+        dates of birth and death and sex are the same or missing in one of the files. In all other cases these
+        are separate people.
       </dd>
       <dt>Someone is in the tree twice</dt>
       <dd>
