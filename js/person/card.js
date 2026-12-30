@@ -13,7 +13,7 @@ import { html, onButtons, put } from '../ui/dom.js';
 import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
-import { ageWarnings, yearWarnings } from './age-check.js';
+import { ageWarnings, dateWarnings, yearWarnings } from './age-check.js';
 import { conflictsOf, differOnlyInDetail, warningLine } from './conflicts.js';
 import { closeButton, relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
@@ -86,6 +86,7 @@ function facts(ix, p, account) {
       </div>`,
     fact(tr`Date of birth`, showDate(p.birth_date), [
       ...yearWarnings(p, ['birth_date']),
+      ...dateWarnings(p, ['birth_date']),
       ...ageWarnings(ix, p.id),
     ]),
     placeFact(p, tr`Place of birth`, 'birth_place', {}),
@@ -93,6 +94,7 @@ function facts(ix, p, account) {
     dead &&
       fact(tr`Date of death`, showDate(p.death_date), [
         ...yearWarnings({ ...p, deceased: dead }, ['death_date']),
+        ...dateWarnings({ ...p, deceased: dead }, ['death_date']),
       ]),
     dead &&
       placeFact(p, tr`Place of burial`, 'cemetery', {

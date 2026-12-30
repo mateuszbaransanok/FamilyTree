@@ -34,6 +34,14 @@ export function parseDate(input) {
   return [year, ...[month, day].filter(Boolean).map(twoDigits)].join('-');
 }
 
+/** Certain only when the known parts differ: 1950 and 1950-05 do not tell. */
+export function isEarlier(date, than) {
+  const [a, b] = [parseDate(date), parseDate(than)];
+  if (!a || !b) return false;
+  const known = Math.min(a.length, b.length);
+  return a.slice(0, known) < b.slice(0, known);
+}
+
 /** Like parseDate, but also "ca. 1890" for a year known only roughly. */
 export function readDate(input) {
   const [, year] = ROUGH_YEAR.exec(String(input || '').trim()) || [];

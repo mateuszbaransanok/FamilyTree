@@ -868,6 +868,16 @@ export const PL = {
   'People living in a given year': 'Ile osób żyło w danym roku',
   'Without those who have died and have no date of death.': 'Bez zmarłych, u których brakuje daty śmierci.',
   'To check': 'Do sprawdzenia',
+  'Born after a parent died': 'Urodzeni po śmierci rodzica',
+  'Death before birth': 'Śmierć przed urodzeniem',
+  'Date not clear': 'Niejasna data',
+  'Children born after this person died: {0}. Check the dates.':
+    'Dzieci urodzone po śmierci tej osoby: {0}. Sprawdź daty.',
+  'A parent died before this person was born: {0}. Check the dates.':
+    'Rodzic zmarł przed urodzeniem tej osoby: {0}. Sprawdź daty.',
+  '{0}: the date is not clear: {1}.': '{0}: niejasna data: {1}.',
+  'The date of death is earlier than the date of birth.':
+    'Data śmierci jest wcześniejsza niż data urodzenia.',
   'Click a bar to see whose data may be wrong. The card of each person says what to correct.':
     'Kliknij pasek, żeby zobaczyć, czyje dane mogą być błędne. Karta każdej osoby mówi, co poprawić.',
   'Conflicting data in files': 'Sprzeczne dane w plikach',

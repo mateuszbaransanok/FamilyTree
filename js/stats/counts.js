@@ -1,12 +1,12 @@
 // Simple counts: names, places, dates, missing data and data to check, as [{ name, label, people }].
-import { parseDate, yearOf } from '../family/dates.js';
+import { isEarlier, parseDate, yearOf } from '../family/dates.js';
 import { gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { townQuery } from '../map/places.js';
-import { wrongAges, yearWarnings } from '../person/age-check.js';
+import { lateBirths, unclearDates, wrongAges, yearWarnings } from '../person/age-check.js';
 
 const TOP = 8;
 
@@ -114,6 +114,9 @@ export function toCheck(people, ix, conflicts) {
   const checks = [
     [tr`Conflicting data in files`, (p) => conflicts.has(p.id)],
     [tr`Parent not older than a child`, (p) => wrongAges(ix, p.id, 'child').length > 0],
+    [tr`Born after a parent died`, (p) => lateBirths(ix, p.id, 'parent').length > 0],
+    [tr`Death before birth`, (p) => isEarlier(p.death_date, p.birth_date)],
+    [tr`Date not clear`, (p) => unclearDates(p).length > 0],
     [tr`Year to check`, (p) => yearWarnings(p).length > 0],
   ];
   return checks

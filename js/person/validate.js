@@ -1,5 +1,5 @@
 import { gravePinPatch, isBlank } from '../data/fields.js';
-import { parseDate, readDate } from '../family/dates.js';
+import { isEarlier, readDate } from '../family/dates.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { isEmail } from '../lib/text.js';
@@ -18,14 +18,6 @@ function dateFrom(field, text, base) {
   );
 }
 
-/** Certain only when the known parts differ: 1950 and 1950-05 do not tell. */
-function diesBeforeBirth({ birth_date: born, death_date: died }) {
-  const [a, b] = [parseDate(born), parseDate(died)];
-  if (!a || !b) return false;
-  const known = Math.min(a.length, b.length);
-  return b.slice(0, known) < a.slice(0, known);
-}
-
 /** Form values ready to save. Nothing is required, but at least one thing has to be known. `base`: the person before the changes. Throws an error with the name of the field to correct. */
 export function readPersonForm(values, { base = {}, newPhotos = {} } = {}) {
   const { share: _, shareMessage: __, ...own } = values; // not about the person
@@ -34,7 +26,7 @@ export function readPersonForm(values, { base = {}, newPhotos = {} } = {}) {
   );
   if (!person.deceased) person.death_date = '';
   for (const field of ['birth_date', 'death_date']) person[field] = dateFrom(field, person[field], base);
-  if (diesBeforeBirth(person))
+  if (isEarlier(person.death_date, person.birth_date))
     throw formError(
       tr`The date of death is earlier than the date of birth. Correct one of them.`,
       'death_date',

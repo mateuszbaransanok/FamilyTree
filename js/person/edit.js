@@ -3,7 +3,7 @@ import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
-import { ageWarnings, yearWarnings } from './age-check.js';
+import { ageWarnings, dateWarnings, yearWarnings } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf, fileNames } from './conflicts.js';
 import {
@@ -42,7 +42,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
   const drawAges = () => {
-    const warnings = [...yearWarnings(values), ...ageWarnings(ix, id, draft)];
+    const warnings = [...yearWarnings(values), ...dateWarnings(values), ...ageWarnings(ix, id, draft)];
     const box = $('[data-ages]', el);
     box.hidden = !warnings.length;
     put(box, warnings);

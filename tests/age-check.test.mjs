@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { ageWarnings, wrongAges, yearWarnings } from '../js/person/age-check.js';
+import { ageWarnings, dateWarnings, lateBirths, wrongAges, yearWarnings } from '../js/person/age-check.js';
 
 const family = (fatherBorn, kind = 'biological') =>
   buildIndex({
@@ -47,4 +47,36 @@ test('a year that is hardly possible is pointed out', () => {
     assert.deepEqual(warned({ birth_date }), []);
   assert.match(warned({ birth_date: '1943', death_date: '0198', deceased: true })[0], /death.*0198/);
   assert.deepEqual(warned({ death_date: '0198', deceased: false }), [], 'the date is not saved then');
+});
+
+test('a death before the birth and a date the site cannot read are pointed out', () => {
+  const warned = (values) => dateWarnings(values).map(String);
+  assert.equal(warned({ birth_date: '1994-02-20', death_date: '1994-02-19', deceased: true }).length, 1);
+  assert.equal(
+    warned({ birth_date: '1994-02', death_date: '1994', deceased: true }).length,
+    0,
+    'not certain',
+  );
+  assert.equal(warned({ birth_date: 'wiosna 1950' }).length, 1);
+  assert.equal(warned({ birth_date: 'ca. 1950', death_date: 'x', deceased: false }).length, 0);
+});
+
+test('a child born after a parent died: the mother at once, the father after more than a year', () => {
+  const ix = buildIndex({
+    people: [
+      { id: 'mum', sex: 'F', birth_date: '1950', death_date: '1980' },
+      { id: 'dad', sex: 'M', birth_date: '1950', death_date: '1980' },
+      { id: 'late', birth_date: '1981' },
+      { id: 'later', birth_date: '1982' },
+    ],
+    parentChild: ['late', 'later'].flatMap((child) => [
+      { parent_id: 'mum', child_id: child },
+      { parent_id: 'dad', child_id: child },
+    ]),
+    partnerships: [],
+  });
+  assert.deepEqual(lateBirths(ix, 'late', 'parent'), ['mum']);
+  assert.deepEqual(lateBirths(ix, 'later', 'parent').sort(), ['dad', 'mum']);
+  assert.deepEqual(lateBirths(ix, 'dad', 'child'), ['later']);
+  assert.equal(ageWarnings(ix, 'mum').length, 1);
 });
