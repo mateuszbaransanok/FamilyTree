@@ -2,7 +2,8 @@
 /** The width of a person on a card. */
 export const TILE = 128;
 export const PAD = 12;
-export const H = 208;
+/** Enough for a first name and a surname of two lines each, and the years. */
+export const H = 186;
 export const FACE = 54; // height of the middle of the photo
 /** How many times larger the room between the cards is, across and upwards. The cards stay as they are. */
 export const NO_STRETCH = { x: 1, y: 1 };

@@ -1,6 +1,6 @@
 // The family drawn as a picture. The sizes are the same as in css/tree.css.
 import { fullName, lifespan } from '../family/names.js';
-import { FACE, PAD, TILE } from '../tree/layout.js';
+import { FACE, H, NO_STRETCH, PAD, TILE } from '../tree/layout.js';
 import { MOST_ROOM } from '../tree/look.js';
 import { layoutInShape, ratioOf } from '../tree/shape.js';
 import { heightOfYear } from '../tree/timeline.js';
@@ -23,6 +23,7 @@ const AXIS = 72; // room for the years on the left
 const YEARS_STEP = 10;
 const CAPTION_GAP = 3;
 const UNDER_TEXTS = 12; // to the edge of a compact card
+const LEAST_UNDER_TEXTS = 4; // to the edge of any other card
 /** The same as in css/tree.css. */
 const WOOD_OPACITY = 0.42;
 
@@ -123,7 +124,7 @@ function textsOf(context, id, { ix, captions, isTimeline }) {
   ];
 }
 
-const textsTop = ({ y }, { isTimeline }) => y + FACE + RADIUS + (isTimeline ? 10 : 12);
+const TEXTS_TOP = FACE + RADIUS + 10; // from the top of the card
 const roomOf = (texts) =>
   texts.reduce((sum, { lines, room }, i) => sum + room + (i === 3 && lines.length ? CAPTION_GAP : 0), 0);
 
@@ -144,11 +145,23 @@ function drawTexts(context, colors, texts, { x, top, hasEdge, isDark }) {
   });
 }
 
-/** How far down a card reaches: a compact one, or one without a background, only to the end of the longest texts. */
+const idsOf = ({ rows }) => rows.map(({ id }) => id);
+
+/** From the top of a card with these people to the end of their longest texts. */
+const textsEnd = (context, ids, about) =>
+  TEXTS_TOP + Math.max(...ids.map((id) => roomOf(textsOf(context, id, about))));
+
+/** All the cards are equally high. Below long names there may be no room for a caption, so then they are all higher. */
+const heightOf = (ids, about) => {
+  const context = document.createElement('canvas').getContext('2d');
+  return Math.max(H, textsEnd(context, ids, about) + LEAST_UNDER_TEXTS);
+};
+
+/** How far down a card reaches: a compact one, or one without a background, only to the end of its texts. */
 function bottomOf(context, node, about) {
-  if (!about.style.isCompact) return node.y + node.h;
-  const rooms = node.rows.map(({ id }) => roomOf(textsOf(context, id, about)));
-  return Math.min(node.y + node.h, textsTop(node, about) + Math.max(...rooms) + UNDER_TEXTS);
+  const { height, style } = about;
+  if (!style.isCompact) return node.y + height;
+  return node.y + Math.min(height, textsEnd(context, idsOf(node), about) + UNDER_TEXTS);
 }
 
 /** Where the cards do not reach, the lines go on: down to the photos of the parents, and up to the texts of the child. */
@@ -168,22 +181,21 @@ function drawJoins(context, colors, { nodes, links }, about) {
 }
 
 function drawCard(context, colors, node, about) {
-  const { ix, photos, selected, isTimeline, style } = about;
+  const { ix, photos, selected, style } = about;
   const left = node.x - node.cw / 2;
   if (style.fill) {
     const y = node.y + (style.isCompact ? FACE : 0);
     const place = { x: left, y, width: node.cw, height: bottomOf(context, node, about) - y };
     drawBackground(context, colors, place, about);
   }
-  const padding = isTimeline ? (node.cw - TILE) / 2 : PAD;
   const look = { hasEdge: style.isSeeThrough || !style.fill, isDark: style.isDark };
   node.rows.forEach(({ id }, i) => {
     const p = ix.byId.get(id);
-    const x = left + padding + TILE * (i + 0.5);
+    const x = left + PAD + TILE * (i + 0.5);
     const y = node.y + FACE;
     const texts = textsOf(context, id, about);
     drawFace(context, colors, p, { x, y, photo: photos.get(id), isSelected: id === selected });
-    drawTexts(context, colors, texts, { x, top: textsTop(node, about), ...look });
+    drawTexts(context, colors, texts, { x, top: node.y + TEXTS_TOP, ...look });
   });
 }
 
@@ -215,28 +227,33 @@ const edgesOf = ({ bounds, years }) => ({
 export const chartRatioOf = (layout) => ratioOf(edgesOf(layout));
 
 /**
- * `layoutWith(stretch, isSketch)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
+ * `layoutWith(stretch, isSketch, height)`: whom to draw and where, `selected`: the person others are relatives of, `captions`: who they are to them.
  * `cards`: the background, see card-styles.js. `ratio`: width to height, when the picture has to have a given shape. `photoSide` and `use`: see canvasFor. Returns { canvas, photoSide }.
  */
 export async function drawPicture(
   { ix, layoutWith, selected, captions, cards = USUAL_CARDS },
   { ratio, ...size },
 ) {
-  const layout = ratio ? layoutInShape(layoutWith, edgesOf, ratio, MOST_ROOM.picture) : layoutWith();
-  const { nodes, links, years, wood } = layout;
-  const isTimeline = !!years;
-  const style = cardStyle(cards);
+  const sketch = layoutWith(NO_STRETCH, true); // only to know who is in the picture
+  const ids = sketch.nodes.flatMap(idsOf);
+  const isTimeline = !!sketch.years;
   const photos = await prepare(
-    nodes.flatMap((node) => node.rows.map(({ id }) => ix.byId.get(id))),
+    ids.map((id) => ix.byId.get(id)),
     FONTS,
   );
+  const style = cardStyle(cards);
+  const about = { ix, photos, selected, captions, isTimeline, style };
+  about.height = heightOf(ids, about);
+  const layoutOf = (stretch, isSketch) => layoutWith(stretch, isSketch, about.height);
+  const layout = ratio ? layoutInShape(layoutOf, edgesOf, ratio, MOST_ROOM.picture) : layoutOf();
+  const { nodes, links, years, wood } = layout;
   const edges = ratio ? padded(edgesOf(layout), ratio) : edgesOf(layout);
   const { canvas, context, photoSide } = canvasFor(edges, size);
   const colors = { ...lightColors(), bg: '#ffffff' }; // no background, to save ink
   if (wood) drawWood(context, layout, colors.b, edges);
   if (isTimeline) drawAxis(context, colors, years, edges);
   links.filter(({ look }) => look !== 'bough').forEach((link) => drawLink(context, colors, link));
-  const about = { ix, photos, selected, captions, isTimeline, style, edges };
+  about.edges = edges;
   if (style.isCompact) drawJoins(context, colors, layout, about);
   if (style.isBlurred) about.behind = blurredCopy(canvas, edges);
   nodes.forEach((node) => drawCard(context, colors, node, about));

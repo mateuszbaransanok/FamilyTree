@@ -2,8 +2,9 @@
 // the outer ones along its edges, so that its outline goes on into theirs without corners.
 import { clamp, mix } from './bough.js';
 import { FORK } from './illustration-places.js';
+import { FACE, H } from './layout.js';
 
-export const BELOW_CARD = 170;
+export const BELOW_CARD = H - FACE + 16; // from the photo
 const POINTS = 24;
 const NECK = 0; // where the limbs of the only person or couple begin to part, behind their card
 const WIDER_LOW = 0.4; // how much wider it is at the ground

@@ -78,7 +78,7 @@ main:has(.panel[hidden]) {
   position: absolute;
   display: flex;
   --side: 12px;
-  height: 208px;
+  height: 186px;
   padding: 0 var(--side);
   border-radius: var(--radius-l);
   background: var(--card);
@@ -136,7 +136,7 @@ main:has(.panel[hidden]) {
 }
 
 .tile > b {
-  margin-top: 12px;
+  margin-top: 10px;
   font: 700 16px/1.15 var(--head);
 }
 
@@ -150,29 +150,13 @@ main:has(.panel[hidden]) {
   font-size: var(--text-xs);
 }
 
-.tile > .caption {
-  display: -webkit-box;
-  min-height: 18px;
-  margin-top: 3px;
-  color: var(--ink);
-  font-weight: 600;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
 /* From afar hardly anyone sees the shadows, and with hundreds of them Safari stutters while zooming. */
 .far .card {
   box-shadow: none;
 }
 
-.far .tile > small:not(.caption) {
+.far .tile > small {
   display: none;
-}
-
-.far .tile > .caption {
-  font-size: var(--text-l);
 }
 
 /* ---- Avatar: filled = selected ---- */
@@ -325,19 +309,6 @@ main:has(.panel[hidden]) {
   color: var(--mute);
   font: 700 13px/22px var(--head);
   font-variant-numeric: tabular-nums;
-}
-
-.timeline .card {
-  --side: 8px;
-  height: 186px;
-}
-
-.timeline .tile > b {
-  margin-top: 10px;
-}
-
-.timeline .tile > .caption {
-  display: none;
 }
 
 /* Under each line, so that at a crossing one clearly passes over the other. */

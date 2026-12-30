@@ -142,7 +142,7 @@ const sizeField = (size) =>
   </label>`;
 
 /**
- * `tree`: the view of the page, whose people, view and open card the window starts with. The filter is one for both, and the rest is only about the
+ * `tree`: the view of the page, whose people and view the window starts with. The filter is one for both, and the rest is only about the
  * picture. `state`: what the window had before.
  */
 export function pictureDialog(tree, { filter, onFilter, state }) {
@@ -154,7 +154,7 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
     size: 1,
     quality: USUAL_QUALITY,
     ...USUAL_CARDS,
-    kin: tree.selected,
+    kin: null, // chosen only here: the open card is not about the picture
     ...state,
   };
   const choice = startingChoice(ix, filter, start);
@@ -194,8 +194,8 @@ export function pictureDialog(tree, { filter, onFilter, state }) {
   const [preview, actions] = [$('.picture', el), $('.actions', el)];
   let picture = null;
   const hasCaptions = () => choice.view !== 'timeline';
-  const layoutWith = (stretch, isSketch) =>
-    tree.layoutWith({ mode: choice.view, size: choice.size, stretch, isSketch });
+  const layoutWith = (stretch, isSketch, height) =>
+    tree.layoutWith({ mode: choice.view, size: choice.size, stretch, isSketch, height });
   const closed = new AbortController();
   const showWhole = followZooming($('.surface', el), $('.picture .toolbar', el), closed.signal);
   let turn = null; // the one in use, also when nobody has chosen any

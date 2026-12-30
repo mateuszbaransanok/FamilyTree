@@ -185,7 +185,7 @@ const cornersOf = (points) =>
   });
 
 /** The height of each row, with room for the lines below it. Every step gets the height at which it goes sideways. */
-function placeHeights(rowCount, families, stretch) {
+function placeHeights(rowCount, families, stretch, height) {
   const steps = families.flatMap((family) => family.steps);
   const tops = [0];
   for (let row = 1; row < rowCount; row++) {
@@ -194,21 +194,21 @@ function placeHeights(rowCount, families, stretch) {
     const count = assignTracks(turns);
     const below = tops[row - 1];
     const room = 2 * ROOM + Math.max(0, count - 1) * TRACK;
-    const stretched = (room + H) * stretch - H;
+    const stretched = (room + height) * stretch - height;
     here.forEach((step, i) => (step.y = below - ((ROOM + turns[i].track * TRACK) * stretched) / room));
-    tops.push(below - stretched - H);
+    tops.push(below - stretched - height);
   }
   return tops;
 }
 
-function linksOf(families, tops) {
+function linksOf(families, tops, height) {
   return families.flatMap(({ net, ids, isStep, look = isStep ? 'step' : '', steps }) => {
     const [{ low, lowAt }] = steps[0].ties;
     let way = [[low.x + lowAt, tops[low.row]]];
     return steps.flatMap(({ y, ties, kids }) => {
       const to = (tie) => [...way, [way.at(-1)[0], y], [endOf(tie), y]];
       const lines = kids.map(({ id, tie }) => {
-        const points = cornersOf([...to(tie), [endOf(tie), tops[tie.high.row] + H]]);
+        const points = cornersOf([...to(tie), [endOf(tie), tops[tie.high.row] + height]]);
         return { net, people: [...ids, id], look, points, end: points.at(-1), d: roundedPath(points) };
       });
       const onward = ties.find(({ high }) => high.isLine);
@@ -218,9 +218,9 @@ function linksOf(families, tops) {
   });
 }
 
-/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. `isAgeFirm`: brothers and sisters stand from the oldest also when more lines cross. */
+/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. `height`: of the cards, `isAgeFirm`: brothers and sisters stand from the oldest also when more lines cross. */
 export function lineage(everyone, home, options = {}) {
-  const { only = null, stretch = NO_STRETCH, gap = GAP, isAgeFirm = false } = options;
+  const { only = null, stretch = NO_STRETCH, gap = GAP, height = H, isAgeFirm = false } = options;
   const together = cardsOf(everyone);
   const numbers = levelsOf(everyone, together, birthYears(everyone), home);
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
@@ -234,7 +234,7 @@ export function lineage(everyone, home, options = {}) {
     isAgeFirm,
     orders: ordersFor(everyone, [home, isAgeFirm, ...shown].join(' ')),
   });
-  const tops = placeHeights(rows.length, families, stretch.y);
+  const tops = placeHeights(rows.length, families, stretch.y, height);
   const nodes = items.map(({ ids, x, cw, row }) => ({
     key: `g:${[...ids].sort()[0]}`,
     id: ids[0],
@@ -242,12 +242,12 @@ export function lineage(everyone, home, options = {}) {
     y: tops[row],
     rows: ids.map((id) => ({ id })),
     cw,
-    h: H,
+    h: height,
   }));
   return {
     ix,
     nodes,
-    links: withHalos(linksOf(families, tops)),
+    links: withHalos(linksOf(families, tops, height)),
     bounds: boundsOf(nodes),
   };
 }

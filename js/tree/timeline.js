@@ -1,5 +1,5 @@
 // Everyone at once, each person in one place, at the height of the year of birth. The oldest are at the bottom.
-import { FACE, NO_STRETCH, TILE, boundsOf } from './layout.js';
+import { FACE, H, NO_STRETCH, PAD, TILE, boundsOf } from './layout.js';
 import { onlyPeople } from './generations.js';
 import { couplesOf, familiesOf } from './timeline-families.js';
 import { drawLines } from './timeline-lines.js';
@@ -7,13 +7,11 @@ import { orderPeople } from './timeline-order.js';
 import { placePeople } from './timeline-places.js';
 import { birthYears } from './timeline-years.js';
 
-const SIDES = 16;
-const H = 186;
 const YEAR = 13;
 const ROW_GAP = 76;
 const GAP = 28; // between people of a similar age
 const MORE = { partners: 20, families: 152 }; // room than between other people
-const WIDTH = TILE + SIDES;
+const WIDTH = TILE + 2 * PAD;
 
 /** `years`: from the layout, because a stretched one has more room for a year. */
 export const heightOfYear = (year, { room }) => -year * room;

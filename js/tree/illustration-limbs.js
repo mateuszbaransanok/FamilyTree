@@ -2,8 +2,9 @@
 import { sum } from '../lib/collections.js';
 import { bough, clamp, middleOf, mix, narrowed, outlineOf } from './bough.js';
 import { BELOW_CARD, limbStarts, rootStarts, sideBySide } from './illustration-trunk.js';
+import { FACE, H } from './layout.js';
 
-const LABEL_END = 150; // a branch comes to a person from below, so that it is clear whose it is
+const LABEL_END = H - FACE - 4; // a branch comes to a person from below, so that it is clear whose it is
 const BEHIND_PHOTO = 26; // half of the width at which a branch ends there, so that nothing sticks out
 const HIDDEN = 0.5; // how much of its width a branch has where it starts inside the trunk
 const TIP = 2; // the same for the end of a root

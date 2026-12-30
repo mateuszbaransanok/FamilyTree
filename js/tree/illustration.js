@@ -185,7 +185,7 @@ function orderOf(everyone, home, only, gap) {
   return lastOrder.layout;
 }
 
-/** The last tree stays as long as the limbs with people are the same, because a corrected note or photo does not change it. */
+/** Growing the branches takes the longest, so the last tree stays as long as the limbs with people are the same, e.g. after a corrected date that moves nobody, or back from another view. */
 let lastWood = null;
 function woodAround(framed, places, random) {
   const key = JSON.stringify([framed, places]);
@@ -241,7 +241,12 @@ export function illustration(
     footRoots: footRoots(trunk),
   });
   roots.push(
-    ...surfaceRoots(trunk, { reach: rx * 0.62, taken, room: room - 170, deep: rx * 0.2 }, feet, random),
+    ...surfaceRoots(
+      trunk,
+      { reach: rx * 0.62, taken, room: room - BELOW_CARD, deep: rx * 0.2 },
+      feet,
+      random,
+    ),
     ...freeRoots(trunk, feet, random),
   );
   const middle = trunkLine(trunk);

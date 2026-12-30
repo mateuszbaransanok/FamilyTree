@@ -1,5 +1,4 @@
 import { defaultRoot } from '../family/family-index.js';
-import { captionsFor } from '../family/kin.js';
 import { peopleIn, rangeWith } from '../person/scope.js';
 import { $, $$, html, put } from '../ui/dom.js';
 import { treeCard } from './card.js';
@@ -80,7 +79,6 @@ export class TreeView {
   /** The places are counted from the founder, so that everyone in the family sees the same tree. */
   setData(ix) {
     Object.assign(this, { ix, founder: defaultRoot(ix) });
-    this.captions = captionsFor(ix, this.selected);
   }
 
   /** The selected person stays in the same place on screen, unless the whole tree fits itself to the window. */
@@ -101,7 +99,6 @@ export class TreeView {
   /** The person whose card is open. The scope stays as it is. */
   select(id) {
     this.selected = id;
-    this.captions = captionsFor(this.ix, id);
     this.drawSelection();
   }
 
@@ -172,7 +169,7 @@ export class TreeView {
     return true;
   }
 
-  /** The avatar of the selected person, who the others are to them, and the marks. */
+  /** The avatar of the selected person and the marks. */
   drawSelection() {
     if (!this.isRendering && this.markWholeCards()) {
       this.render();
@@ -181,12 +178,9 @@ export class TreeView {
     this.onGroup(this.group.length);
     for (const tile of $$('.tile', this.box)) {
       const face = $('.who', tile);
-      const caption = $('.caption', tile);
       const { person } = face.dataset;
       face.classList.toggle('sel', person === this.selected);
       face.setAttribute('aria-pressed', this.group.includes(person));
-      const text = this.captions.get(person) || '';
-      if (caption.textContent !== text) caption.textContent = caption.title = text;
     }
     for (const { key, rows } of this.layout?.nodes ?? [])
       this.cards.get(key).classList.toggle(
@@ -253,13 +247,14 @@ export class TreeView {
   }
 
   // ---- Drawing ----
-  /** The people shown now, also in another view, in the proportions of the screen. `size`: of the cards, `stretch`: how much room there is instead, see js/tree/shape.js. */
-  layoutWith({ mode = this.mode, size = 1, stretch, isSketch = false, isLinesLater = false } = {}) {
+  /** The people shown now, also in another view, in the proportions of the screen. `size`: of the cards, `stretch`: how much room there is instead, see js/tree/shape.js, `height`: of the cards in “Generations”, when they are higher than usual. */
+  layoutWith({ mode = this.mode, size = 1, stretch, height, isSketch = false, isLinesLater = false } = {}) {
     const only = peopleIn(this.ix, this.filter);
     const draw = (more, isRough) =>
       VIEWS[mode].layout(this.ix, this.founder, {
         only,
         ...layoutOptions(size, mode, more),
+        height,
         isSketch: isRough || isSketch,
         isLinesLater,
       });

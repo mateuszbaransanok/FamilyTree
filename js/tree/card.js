@@ -27,7 +27,7 @@ const tile = (p, { needsFix, change, isLocked }) =>
       }${change ? changeMark(CHANGES[change]) : isLocked && lockMark}
     </button>
     <b>${p.first_name || fullName(p)}</b><span class="surname">${p.first_name && p.last_name}</span>
-    <small>${lifespan(p)}</small><small class="caption"></small>
+    <small>${lifespan(p)}</small>
   </div>`;
 
 /** Without what depends on the selected and marked people: the tree adds that itself. */

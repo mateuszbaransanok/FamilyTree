@@ -2,12 +2,12 @@
 // branches, and the older ones below it among the roots. Within a generation the order is the one from lineage().
 import { sum } from '../lib/collections.js';
 import { clamp, mix } from './bough.js';
-import { personX } from './layout.js';
+import { FACE, H, personX } from './layout.js';
 
 /** Between generations. In a wide tree there is more, so that people fill the whole crown, and not only its bottom. */
-const ROW = 440;
+const ROW = H + 232;
 const MOST_ROW = { crown: 1000, roots: 680 };
-const LEAST_ROW = 356; // at the edges of the crown, which is lower there
+const LEAST_ROW = H + 148; // at the edges of the crown, which is lower there
 const APART = 40; // from one row to the next one, at least, with what they sway
 /** How high the people reach in the crown, and how deep among the roots, for half of the width. */
 const FILLED = { crown: 0.62, roots: 0.5 };
@@ -25,7 +25,7 @@ const CROWN_HEIGHT = 0.9;
 const LOW_CROWN = 1500;
 const OVER_PEOPLE = 240; // leaves above the highest photo
 export const FORK = -150; // where the trunk divides above its people, and the crown begins
-const CARD_MIDDLE = 50; // below the photo
+const CARD_MIDDLE = H / 2 - FACE; // below the photo
 
 /** How many of the people are in the row, or are ancestors, descendants, or partners of these. */
 function reachOf(ix, ids, isHere) {
