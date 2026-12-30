@@ -2,7 +2,7 @@
 import { listAccess } from '../google/sharing.js';
 import { tr } from '../i18n/i18n.js';
 import { isEmail, lower, namesOfFiles } from '../lib/text.js';
-import { carryOut, planInvites } from './invites.js';
+import { carryOut, failureText, planInvites } from './invites.js';
 import { letter } from './letter.js';
 import { roleName } from './roles.js';
 
@@ -60,7 +60,7 @@ export function sharesOf(steps) {
 export const savedShares = (steps, { skipped, isDiscarded }) =>
   isDiscarded ? [] : sharesOf(steps.filter((step) => !skipped.has(step)));
 
-/** `data`: the saved tree. An address that did not get to any card, or got to someone deceased, is left out. Returns descriptions of what failed. */
+/** `data`: the saved tree. An address that did not get to any card, or got to someone deceased, is left out. A file that Google does not describe does not stop the others. Returns descriptions of what failed. */
 export async function sendShares({ drive }, data, shares) {
   const wanted = shares.filter(({ email }) => {
     const p = data.byId.get(data.accounts.get(email));
@@ -68,10 +68,17 @@ export async function sendShares({ drive }, data, shares) {
   });
   const failed = [];
   for (const { email, role, files, message } of wanted) {
-    const list = await Promise.all(
-      files.map(async (file) => ({ file, access: await listAccess(drive, file.id) })),
-    );
-    const plan = planInvites(list, [{ email, role }]);
+    const readAccess = async (file) => {
+      try {
+        return [{ file, access: await listAccess(drive, file.id) }];
+      } catch (error) {
+        console.warn(error);
+        failed.push(failureText(email, file, error));
+        return [];
+      }
+    };
+    const list = await Promise.all(files.map(readAccess));
+    const plan = planInvites(list.flat(), [{ email, role }]);
     failed.push(...(await carryOut(drive, plan, message || letter(files, [role]))));
   }
   return failed;

@@ -59,6 +59,13 @@ class DropList extends HTMLElement {
     if ($('option', this)) this.read();
   }
 
+  /** Called by the browser when the field or the form part around it is turned off or on. */
+  formDisabledCallback(isOff) {
+    this.tabIndex = isOff ? -1 : 0;
+    this.ariaDisabled = String(isOff);
+    if (isOff) this.#hide();
+  }
+
   disconnectedCallback() {
     this.#hide();
   }

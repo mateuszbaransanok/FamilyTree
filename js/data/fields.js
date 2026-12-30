@@ -67,7 +67,7 @@ export const copyField = (target, source, field) =>
 
 // ---- Comparing ----
 /** Entries of one person in different files have to be exactly the same: any other value, even an empty one or another letter case, is a conflict. */
-export const equal = (_field, a, b) => (a || '') === (b || '');
+export const equal = (a, b) => (a || '') === (b || '');
 
 const normalized = (text) => lower(text).replace(/\s+/g, ' ');
 

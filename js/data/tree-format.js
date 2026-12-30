@@ -7,7 +7,7 @@ const LISTS = ['people', 'parentChild', 'partnerships', 'accounts'];
 /** Of a note written on the site. A sheet may hold a longer one, which is never cut. */
 export const MAX_TEXT = 4000;
 
-export const joinNotes = (a, b) => (!a || !b || equal('bio', a, b) ? a || b : `${a}\n\n${b}`);
+export const joinNotes = (a, b) => (!a || !b || equal(a, b) ? a || b : `${a}\n\n${b}`);
 
 const textOf = (value) => (typeof value === 'string' ? value : '');
 const isId = (value) => typeof value === 'string' && /^[\w-]{1,80}$/.test(value);

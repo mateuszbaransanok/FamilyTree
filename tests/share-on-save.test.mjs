@@ -109,6 +109,35 @@ test('only addresses that got to a card are shared with, and access is given onc
   assert.deepEqual(calls, [['POST', 'ewa@x.pl', 'writer']]);
 });
 
+test('a file whose access cannot be read does not stop the others: everyone gets the files that work', async () => {
+  const calls = [];
+  const io = {
+    call: async (url) => {
+      if (url.includes('BROKEN')) throw new Error('No answer');
+      return { permissions: [] };
+    },
+    send: async (method, url, body) => calls.push([body.emailAddress, /files\/(\w+)/.exec(url)[1]]),
+  };
+  const files = ['F', 'BROKEN', 'G'].map((id) => ({ id, name: `File ${id}` }));
+  const emails = ['ola@x.pl', 'ewa@x.pl', 'iza@x.pl'];
+  const data = {
+    accounts: new Map(emails.map((email) => [email, email])),
+    byId: new Map(emails.map((email) => [email, {}])),
+  };
+  globalThis.location ??= { origin: 'https://x.pl', pathname: '/' };
+  const shares = emails.map((email) => ({ email, role: 'reader', files }));
+  const failed = await sendShares({ drive: io }, data, shares);
+  assert.deepEqual(
+    calls,
+    emails.flatMap((email) => [
+      [email, 'F'],
+      [email, 'G'],
+    ]),
+  );
+  assert.equal(failed.length, 3);
+  emails.forEach((email, i) => assert.ok(failed[i].startsWith(`${email} (File BROKEN): `)));
+});
+
 test('only the saved steps share: a skipped one does not, and none when the rest of the save was skipped', async () => {
   const { app, id } = await open();
   commitNewPerson(app, { first_name: 'Ewa', account: 'ewa@x.pl' }, [id], {

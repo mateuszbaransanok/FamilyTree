@@ -5,7 +5,6 @@ import { byName, knownName, nameWithYears } from '../family/names.js';
 import { buildIndex } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
-import { messageOf } from '../lib/errors.js';
 import { fileNames } from '../person/conflicts.js';
 import { connectNarrowing, narrowingFields, startingChoice } from '../person/narrowing.js';
 import { saveUntilDone } from '../person/save.js';
@@ -340,13 +339,7 @@ export function modifyDialog(app, onDone, start = null) {
     const { transfer, question, done } = part().planned();
     if (!(await confirmDialog(...question))) return;
     await busy(button, async () => {
-      let isDone;
-      try {
-        isDone = await save(store, () => store.transfer(transfer));
-      } catch (error) {
-        showError(form, messageOf(error));
-        return;
-      }
+      const isDone = await save(store, () => store.transfer(transfer));
       el.close();
       await onDone();
       if (!isDone) return;

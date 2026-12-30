@@ -48,7 +48,7 @@ export function pairUp(data, accounts, p, q) {
   );
 
   const [mine, theirs] = [p, q].map((x) => accounts[x.id] || '');
-  if (mine && theirs && !equal('account', mine, theirs)) {
+  if (mine && theirs && !equal(mine, theirs)) {
     if (sharedFiles.length) resolved.push('account'); // one row has one address
     conflicts.set('account', [
       { value: mine, files: p.sources, spots: [spotsOf(data, p)] },

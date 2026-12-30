@@ -33,7 +33,7 @@ export function valueGroups(data, p, copies, field) {
   const groups = [{ value: mine, files: [], spots: [] }];
   for (const { file, copy } of copies) {
     const value = valueOf(copy, field);
-    let group = groups.find((g) => equal(field, g.value, value));
+    let group = groups.find((g) => equal(g.value, value));
     if (!group) {
       group = { value, files: [], spots: [] };
       groups.push(group);

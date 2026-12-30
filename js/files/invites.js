@@ -19,12 +19,12 @@ export function typedEmails(text) {
   return emails.length === 1 ? emails.map(fullEmail) : emails;
 }
 
-/** `list`: [{ file, access }], `people`: [{ email, role, isKnown }]; with `isKnown` the access they already have stays as it is. Returns [{ file, email, role, id }], where `id` is the access someone already has, but of another kind. */
+/** `list`: [{ file, access }], `people`: [{ email, role }]. Returns [{ file, email, role, id }], where `id` is the access someone already has, but of another kind. */
 export function planInvites(list, people) {
   return list.flatMap(({ file, access }) =>
-    people.flatMap(({ email, role, isKnown }) => {
+    people.flatMap(({ email, role }) => {
       const known = access.find((x) => !x.anyone && lower(x.email) === email);
-      const isSettled = known && (isKnown || known.role === role || known.role === 'owner');
+      const isSettled = known && (known.role === role || known.role === 'owner');
       return isSettled ? [] : [{ file, email, role, id: known?.id }];
     }),
   );
@@ -40,6 +40,9 @@ async function inviteQuietly(drive, file, email, role, message) {
   }
 }
 
+/** What failed, for the person who shares. */
+export const failureText = (email, file, error) => `${email} (${file.name}): ${messageOf(error)}`;
+
 /** Returns descriptions of what failed. */
 export async function carryOut(drive, plan, message) {
   const failed = [];
@@ -54,7 +57,7 @@ export async function carryOut(drive, plan, message) {
       }
     } catch (error) {
       console.warn(error);
-      failed.push(`${email} (${file.name}): ${messageOf(error)}`);
+      failed.push(failureText(email, file, error));
     }
   return failed;
 }

@@ -69,7 +69,7 @@ export function planCopy(tree, ids, order, i) {
     const before = plan.changes.length;
     for (const field of FIELD_NAMES) {
       const [from, to] = [now, card].map((p) => valueOf(p, field));
-      if (to && !equal(field, from, to)) plan.changes.push({ id, field, from, to });
+      if (to && !equal(from, to)) plan.changes.push({ id, field, from, to });
     }
     if (plan.changes.length > before) plan.cards.set(id, card);
     const old = tree.emailIn(id, i);

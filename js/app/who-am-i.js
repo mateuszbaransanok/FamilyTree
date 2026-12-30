@@ -56,7 +56,7 @@ export function whoAmIDialog(app) {
           family, and one click will move it to you.
         </p>
         ${personPicker(html`Find yourself <help-tip>The list has the living people without an account whose data you can edit.</help-tip>`)}
-        ${formEnd(tr`This is me`, { name: 'me', disabled: true, hasError: false })}
+        ${formEnd(tr`This is me`, { name: 'me', disabled: true })}
       </form>`,
     { className: 'wide' },
   );

@@ -103,7 +103,7 @@ function checkMatch(work, rows, data) {
 function identityPatch(copy, data) {
   const patch = {};
   for (const field of PLAIN_IDENTITY)
-    if (data[field] && !equal(field, copy[field], data[field])) patch[field] = data[field];
+    if (data[field] && !equal(copy[field], data[field])) patch[field] = data[field];
   const surnameField = data.birth_name ? 'birth_name' : 'last_name';
   if (surnameOf(copy) !== surnameOf(data) && data[surnameField]) patch[surnameField] = data[surnameField];
   return patch;

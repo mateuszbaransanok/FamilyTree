@@ -204,7 +204,6 @@ export function renderCard(el, app, id) {
   onButtons(el, {
     close: () => app.closeCard(),
     go: (other) => app.goTo(other),
-    open: (other) => app.goTo(other),
     find: () => {
       if (!app.isWide) app.closePanel();
       app.tree.reveal(id);

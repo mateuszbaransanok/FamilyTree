@@ -158,7 +158,7 @@ export function differences(files, merged) {
   const compare = (p, file, copy, field) => {
     const mine = valueOf(p, field);
     const theirs = valueOf(copy, field);
-    if (!mine || equal(field, mine, theirs)) return [];
+    if (!mine || equal(mine, theirs)) return [];
     return [{ id: p.id, file, nr: numberOf(copy.id), field, mine, theirs }];
   };
   const copies = files.map(({ tree }) => new Map(tree.people.map((p) => [p.id, p])));

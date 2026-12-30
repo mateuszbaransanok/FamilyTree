@@ -37,8 +37,7 @@ function replacedValues(data, p, next, copies, fields) {
     fields
       .map((field) => [field, valueOf(copy, field)])
       .filter(
-        ([field, value]) =>
-          value && !equal(field, value, valueOf(p, field)) && !equal(field, value, valueOf(next, field)),
+        ([field, value]) => value && !equal(value, valueOf(p, field)) && !equal(value, valueOf(next, field)),
       )
       .map(([field, value]) => `${data.files[file].name}: ${quotedField(field, value)}`),
   );
@@ -47,7 +46,7 @@ function replacedValues(data, p, next, copies, fields) {
 /** The tree will still show something else than the new data. */
 function isHidden(next, patch, copies, isChosen, fields) {
   const after = joinedCopies(copies.map(({ file, copy }) => (isChosen(file) ? { ...copy, ...patch } : copy)));
-  return fields.some((field) => !equal(field, valueOf(after, field), valueOf(next, field)));
+  return fields.some((field) => !equal(valueOf(after, field), valueOf(next, field)));
 }
 
 /** People the site will start to join with this one, because the data it recognises people by has changed. */
@@ -87,7 +86,7 @@ const filesDiffering = (data, p, next, copies, isChosen, fields, account) =>
     .filter(({ file }) => !isChosen(file) && !data.files[file].canEdit)
     .filter(
       ({ file, copy }) =>
-        fields.some((field) => !equal(field, valueOf(copy, field), valueOf(next, field))) ||
+        fields.some((field) => !equal(valueOf(copy, field), valueOf(next, field))) ||
         (account != null && data.emailIn(p.id, file) !== account),
     )
     .map(({ file }) => file);

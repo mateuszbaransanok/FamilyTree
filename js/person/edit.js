@@ -259,7 +259,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   drawRelations();
   drawChoices();
   if (isLocked)
-    $$('input, select, textarea, button', form)
+    $$('input, textarea, button, drop-list', form)
       .filter((control) => !control.closest('[data-go], [data-close], help-tip'))
-      .forEach((control) => (control.disabled = true));
+      .forEach((control) => control.setAttribute('disabled', ''));
 }
