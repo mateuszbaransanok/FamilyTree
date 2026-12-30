@@ -25,7 +25,7 @@ async function linkMe(app, p) {
         store.discardEdits();
         return false;
       }
-      if (result.isDiscarded) {
+      if (result.isDiscarded || result.skipped.size) {
         await app.reload(); // some files may have the address already
         return false;
       }

@@ -370,6 +370,7 @@ export class App {
     this.draft = null;
     this.isEditing = false;
     await this.reload();
+    if (!this.selected) this.closePanel({ force: true }); // the open card was of someone who is gone now
     await endEditVisits(this);
   }
 

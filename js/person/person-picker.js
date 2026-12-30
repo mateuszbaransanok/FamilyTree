@@ -4,9 +4,7 @@ import { tr } from '../i18n/i18n.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { iconButton } from '../ui/icon-button.js';
 import { personRow } from './entry.js';
-import { aboutPerson, findPeople, reasonsFor } from './find-people.js';
-
-const MAX_RESULTS = 60;
+import { MAX_RESULTS, aboutPerson, findPeople, reasonsFor } from './find-people.js';
 
 export const personPicker = (label) =>
   html`<div class="picker">

@@ -1,10 +1,8 @@
 import { fullName, lifespan } from '../family/names.js';
 import { personRow } from './entry.js';
-import { findPeople, reasonsFor } from './find-people.js';
+import { MAX_RESULTS, findPeople, reasonsFor } from './find-people.js';
 import { html } from '../ui/dom.js';
 import { connectHints } from '../ui/suggestions.js';
-
-const MAX_RESULTS = 8;
 
 /** `isHolding`: the people already chosen stand in the field, before the text. */
 export const searchField = (icon, label, { isHolding = false } = {}) =>
@@ -22,7 +20,7 @@ export const searchField = (icon, label, { isHolding = false } = {}) =>
 export function connectSearch(root, { ix, people, isByName, onPick, more = () => '', handlers = {} }) {
   const find = (typed) => {
     if (!typed.trim()) return [];
-    return findPeople(ix(), people(), typed, { isByName }).slice(0, MAX_RESULTS);
+    return findPeople(ix(), people(), typed, { isByName });
   };
   /** Leaving the field also closes the keyboard on a phone. */
   const clear = () => {
@@ -32,6 +30,7 @@ export function connectSearch(root, { ix, people, isByName, onPick, more = () =>
   };
   const { input, list, hide } = connectHints(root, {
     find,
+    most: MAX_RESULTS,
     contentOf: (p) => personRow(p, fullName(p), lifespan(p), ...reasonsFor(ix(), p, input.value)),
     extra: (typed, found) => {
       const text = typed.trim();

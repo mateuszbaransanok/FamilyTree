@@ -40,12 +40,13 @@ function confirmOverwrite({ clash, now, step }) {
   );
 }
 
-const confirmSkip = ({ step, message }) =>
+/** `isOnly`: nothing else would be saved. */
+const confirmSkip = ({ step, message }, isOnly) =>
   confirmDialog(
     tr`This change cannot be saved`,
     html`<p><b>${changedName(step)}</b>: ${message}</p>
       ${changeList(step.info.lines)}`,
-    tr`Skip it and save the rest`,
+    isOnly ? tr`Discard this change` : tr`Skip it and save the rest`,
   );
 
 /** Some files are already saved, so the rest just needs finishing. */
@@ -75,14 +76,17 @@ export async function saveUntilDone(store, run, finish = run) {
  * people (old → new), `skipped`: the steps left out, `isDiscarded`: the rest was skipped and the changes are gone.
  */
 export async function writeChanges(store, forced = new Set(), skipped = new Set()) {
+  const { steps } = store; // the save clears the list
   try {
     const renamed = await saveUntilDone(store, () => store.saveEdits({ forced, skipped }));
     if (!renamed) return { renamed: new Map(), skipped, isDiscarded: true };
-    toast(tr`Changes saved.`);
+    if (steps.every((step) => skipped.has(step))) toast(tr`Nothing was saved.`, 'note');
+    else toast(tr`Changes saved.`);
     return { renamed, skipped, isDiscarded: false };
   } catch (error) {
     if (!error.step) throw error;
-    const confirmed = await (error.clash ? confirmOverwrite(error) : confirmSkip(error));
+    const isOnly = steps.every((step) => step === error.step || skipped.has(step));
+    const confirmed = await (error.clash ? confirmOverwrite(error) : confirmSkip(error, isOnly));
     if (!confirmed) return null;
     (error.clash ? forced : skipped).add(error.step);
     return writeChanges(store, forced, skipped);

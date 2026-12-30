@@ -63,13 +63,15 @@ function connectList(root, input, list, onHide = () => {}) {
 }
 
 /**
- * Suggestions in the list next to the field in `root`. `find(text)`: what to suggest, `contentOf(hint)`: how it looks,
+ * Suggestions in the list next to the field in `root`. `find(text)`: what to suggest, `most`: how many of them to show,
+ * with the number of the others below, `contentOf(hint)`: how it looks,
  * `extra(text, hints)`: something below them, `onPick`: gets the chosen one, `onHide`: runs when the list closes,
  * `isEnterPicking`: Enter in the field chooses the first one, `handlers`: other buttons of the list.
  * Returns the field, the list and functions that show and close the list.
  */
 export function connectHints(root, options) {
-  const { find, contentOf, extra = () => '', onPick, onHide, isEnterPicking, handlers = {} } = options;
+  const { find, most = Infinity, contentOf, extra = () => '' } = options;
+  const { onPick, onHide, isEnterPicking, handlers = {} } = options;
   const input = $('input', root);
   const list = $('.dropdown', root);
   list.id ||= `hints-${(lastId += 1)}`;
@@ -84,7 +86,9 @@ export function connectHints(root, options) {
     const below = extra(input.value, hints);
     const row = (hint, i) =>
       html`<li><button type="button" class="chip" data-hint="${i}">${contentOf(hint)}</button></li>`;
-    put(list, [hints.map(row), below]);
+    const others = hints.length - most;
+    const rest = others > 0 && html`<li class="muted">And others: ${others}. Type more to find them.</li>`;
+    put(list, [hints.slice(0, most).map(row), rest, below]);
     if (hints.length || below) {
       showList(list);
       describeList(input, list, hints.length);

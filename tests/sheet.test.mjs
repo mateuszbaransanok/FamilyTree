@@ -196,6 +196,16 @@ test('several parents: a kind can be added and changed, and there are at most tw
   const { d } = await load(s);
   const b = d.people.find((p) => p.first_name === 'Bolek').id;
   assert.deepEqual(await kinds(b), ['Józef biological', 'Sylwia step']);
+  const child = { op: 'add', relation: 'child', parentKind: 'adoptive', other: 'jozef' };
+  await save(s, 'sylwia', {
+    ops: [{ ...child, otherKind: 'biological', person: { first_name: 'Hania', last_name: '' } }],
+  });
+  const hania = (await load(s)).d.people.find((p) => p.first_name === 'Hania').id;
+  assert.deepEqual(
+    await kinds(hania),
+    ['Józef biological', 'Sylwia adoptive'],
+    'each parent has their own kind',
+  );
 });
 
 test('a record without the kind of parent means a biological parent', async () => {

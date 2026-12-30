@@ -21,6 +21,9 @@ test('the card shows a place without the county and the region', () => {
   assert.equal(shortPlace('Sanok, powiat sanocki, podkarpackie'), 'Sanok');
   assert.equal(shortPlace('Leśna 3, Sanok, powiat sanocki, podkarpackie'), 'Leśna 3, Sanok');
   assert.equal(shortPlace('Leśna 3'), 'Leśna 3');
+  assert.equal(shortPlace('Łódź, woj. łódzkie'), 'Łódź');
+  assert.equal(shortPlace('Krosno, przysiółek Wola'), 'Krosno, przysiółek Wola', 'what someone typed stays');
+  assert.equal(shortPlace('Wólka przy młynie, gm. Zarszyn, podkarpackie'), 'Wólka przy młynie, gm. Zarszyn');
 });
 
 test('suggestions start with places chosen lately, then those in the family', () => {

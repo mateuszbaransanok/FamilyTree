@@ -17,10 +17,17 @@ export function splitPlace(text) {
   return { prefix: first, town: rest.filter(Boolean).join(', ') };
 }
 
-/** Without the county and the region: "Leśna 3, Sanok, powiat sanocki, podkarpackie" → "Leśna 3, Sanok". */
+/** What the suggestions add in Poland, and nobody needs next to a known town. */
+const COUNTY_OR_REGION =
+  /^(powiat .+|(woj\. ?|wojewodztwo )?(dolnoslaskie|kujawsko-pomorskie|lubelskie|lubuskie|lodzkie|malopolskie|mazowieckie|opolskie|podkarpackie|podlaskie|pomorskie|slaskie|swietokrzyskie|warminsko-mazurskie|wielkopolskie|zachodniopomorskie))$/;
+
+/**
+ * Without the county and the region: "Leśna 3, Sanok, powiat sanocki, podkarpackie" → "Leśna 3, Sanok". The rest was typed
+ * by someone, so it stays, as in "Krosno, przysiółek Wola".
+ */
 export function shortPlace(text) {
-  const { prefix, town } = splitPlace(text);
-  return [prefix, town.split(', ')[0]].filter(Boolean).join(', ');
+  const [first, ...rest] = clean(text).split(',').map(clean);
+  return [first, ...rest.filter((part) => part && !COUNTY_OR_REGION.test(fold(part)))].join(', ');
 }
 
 /** The most frequent first. */

@@ -52,7 +52,7 @@ const accountValue = (email) =>
     })}`,
   );
 
-/** Only the name of the town. The full one shows on hover and on the map. `fallback`: what to show when there is no name. */
+/** Without the county and the region. The full name shows on hover and on the map. `fallback`: what to show when there is no name. */
 function placeFact(p, label, field, { fallback = '', extra = [], hasPin = true }) {
   if (!p[field]) return fact(label, fallback, extra);
   const name = shortPlace(p[field]);

@@ -35,6 +35,10 @@ const detailsAgree = (p, q) =>
   agree(fold(p.first_name), fold(q.first_name), ' ') && agree(...datesToCompare(p, q), '-');
 const isMatch = (p, q) => haveSameYear(p, q) && detailsAgree(p, q);
 
+/** No date of one contradicts that of the other. A missing one says nothing. */
+export const datesAgree = (p, q) =>
+  ['birth_date', 'death_date'].every((field) => agree(...datesOf(p, q, field), '-'));
+
 export const isKnown = (p) => !!identityKey(p) && [p.birth_date, p.death_date].some((date) => readDate(date));
 export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && isMatch(a, b);
 

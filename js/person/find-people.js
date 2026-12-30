@@ -1,5 +1,6 @@
 // Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
-import { earlierSurname } from '../data/match.js';
+import { datesAgree, earlierSurname } from '../data/match.js';
+import { nameKey } from '../data/match-family.js';
 import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -8,6 +9,9 @@ import { fold, inOneLine, matcher } from '../lib/text.js';
 
 /** How many years younger than the first person the other one usually is: [least, most]. */
 const AGE_GAPS = { child: [12, 75], partner: [-30, 30], parent: [-75, -12] };
+
+/** Lists show no more people than this, and say how many are left. */
+export const MAX_RESULTS = 60;
 
 const wordsOf = (query) => fold(query).split(' ').filter(Boolean);
 
@@ -73,4 +77,16 @@ export function findPeople(ix, people, query, { isByName = false } = {}) {
     .filter(({ rank }) => rank < 3)
     .sort((a, b) => a.rank - b.rank)
     .map(({ p }) => p);
+}
+
+/** People who may be the one being added: the same first name and one of the surnames, and no date that says otherwise. */
+export function namesakes(people, person) {
+  const firstName = (p) => nameKey(p.first_name || '').split(' ')[0];
+  const surnames = (p) => [p.last_name, p.birth_name].map((name) => nameKey(name || '')).filter(Boolean);
+  const [name, own] = [firstName(person), surnames(person)];
+  if (!name) return [];
+  return people.filter(
+    (p) =>
+      firstName(p) === name && surnames(p).some((surname) => own.includes(surname)) && datesAgree(p, person),
+  );
 }

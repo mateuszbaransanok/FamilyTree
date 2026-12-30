@@ -1,16 +1,17 @@
 import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
-import { fullName, knownName } from '../family/names.js';
+import { fullName, knownName, nameWithYears } from '../family/names.js';
 import { surnameAfter } from '../family/surnames.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
-import { dialog } from '../ui/dialog.js';
+import { confirmDialog, dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { checkField, formEnd, selectOptions } from '../ui/form.js';
 import { blankPerson, ownFiles } from './draft.js';
-import { likelyFirst } from './find-people.js';
+import { personRow } from './entry.js';
+import { aboutPerson, likelyFirst, namesakes } from './find-people.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
@@ -64,11 +65,13 @@ const existingField = () =>
 
 const otherParentField = (options) =>
   html`<label
-    >Other parent<drop-list name="other">
-      ${selectOptions(options)}
-      <option value="">I don’t know / someone else</option>
-    </drop-list></label
-  >`;
+      >Other parent<drop-list name="other">
+        ${selectOptions(options)}
+        <option value="">I don’t know / someone else</option>
+      </drop-list></label
+    ><label data-other-kind hidden
+      ><span></span><drop-list name="otherKind">${parentKindOptions('', false)}</drop-list></label
+    >`;
 
 /** `sex` of the parent, because the kinds read: father, stepfather and so on. */
 const parentKindOptions = (sex, isFull, selected = isFull ? 'step' : 'biological') =>
@@ -158,6 +161,7 @@ function readRelation(el, form, { relation, spouse }, mode) {
     relation,
     existing: mode === 'old' ? inputs.existing.value : undefined,
     other: inputs.other?.value || null,
+    otherKind: (inputs.other?.value && inputs.otherKind.value) || undefined,
     spouse: isCouple && spouse ? spouse.id : null,
     kind: isCouple ? inputs.kind.value : undefined,
     parentKind: inputs.parentKind?.value,
@@ -176,6 +180,20 @@ function readRelative(el, form, about, mode, { values, newPhotos }) {
   };
 }
 
+/** Asks about people in the tree who may be the one being added. Returns false when the user goes back to the form. */
+async function isSomeoneNew({ ix }, person, canChoose) {
+  const same = namesakes([...ix.byId.values()], person);
+  if (!same.length) return true;
+  return confirmDialog(
+    tr`Is it the same person?`,
+    html`<p>Someone like that is already in the tree:</p>
+      ${same.map((p) => html`<div class="chip">${personRow(p, nameWithYears(p), aboutPerson(ix, p))}</div>`)}
+      ${same.some(canChoose) && html`<p class="muted">If it is them, go back and choose “Already in the tree”.</p>`}`,
+    tr`Add another person`,
+    { back: tr`Go back`, kind: 'primary' },
+  );
+}
+
 /** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `files`: IDs of the files ticked at the start; `onDone` also gets the chosen ones. `isMe`: the account is known. */
 export function relativeDialog(app, { anchor, relation, title, files, isMe = false, onDone }) {
   const spouse = firstParent(app, anchor, relation);
@@ -190,6 +208,8 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   const form = $('form', el);
   const inputs = form.elements;
   let mode = 'new';
+  let firstKind; // for these two the kind of the other parent was last drawn
+  let otherId;
 
   // ---- Files ----
   const boxes = $$('[name="files"]', el);
@@ -241,18 +261,43 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     if (couple) couple.hidden = !isBiological || areCouple;
     if (children) children.hidden = !isBiological;
   };
+  /**
+   * What the other parent is to the child. Asked only when the first one is not a biological parent, and then the answer is
+   * at first the likely one: people adopt together, and a stepmother is with the father.
+   */
+  const drawOtherKind = () => {
+    if (!inputs.otherKind) return;
+    const other = app.ix.byId.get(inputs.other.value);
+    const first = inputs.parentKind.value;
+    const field = $('[data-other-kind]', el);
+    field.hidden = !other || first === 'biological';
+    const isAnswered = !field.hidden && firstKind === first && otherId === other.id;
+    const likely = first === 'step' ? 'biological' : first;
+    const kind = isAnswered ? inputs.otherKind.value : likely;
+    [firstKind, otherId] = [first, other?.id];
+    put(inputs.otherKind, parentKindOptions(other?.sex, false, kind));
+    inputs.otherKind.read();
+    if (other) $('span', field).textContent = tr`Who is ${fullName(other)} to the child?`;
+  };
   /** The biological parents of a child being added, as chosen in the form. */
   const parents = () => {
     if (relation !== 'child') return [];
     const other = app.ix.byId.get(inputs.other?.value);
-    return [inputs.parentKind.value === 'biological' && anchor, other].filter(Boolean);
+    const isBiological = (field) => field?.value === 'biological';
+    return [isBiological(inputs.parentKind) && anchor, isBiological(inputs.otherKind) && other].filter(
+      Boolean,
+    );
   };
   /** Surnames follow the parents and the sex until someone types their own. */
   const fillSurnames = () => {
     if (relation !== 'child') return;
     const after = (list) => surnameAfter(list, state.values.sex)?.surname || '';
     const birthName = after(parents());
-    const surnames = { last_name: birthName || after([anchor]), birth_name: birthName };
+    const other = app.ix.byId.get(inputs.other?.value);
+    const surnames = {
+      last_name: birthName || after([anchor, other].filter(Boolean)),
+      birth_name: birthName,
+    };
     for (const [field, surname] of Object.entries(surnames)) {
       if (state.values[field] !== state.filled[field] || surname === state.filled[field]) continue;
       state.filled[field] = surname;
@@ -262,6 +307,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   state.filled = { last_name: '', birth_name: '' };
   const update = () => {
     drawParent();
+    drawOtherKind();
     fillSurnames();
     drawFiles();
     fields.drawShare();
@@ -298,7 +344,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     },
   });
   update();
-  form.onsubmit = (event) => {
+  form.onsubmit = async (event) => {
     event.preventDefault();
     if (mode === 'old' && !inputs.existing.value) {
       showError(el, tr`Choose a person from the list.`, finder);
@@ -321,7 +367,9 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       showError(el, messageOf(error), inputs[error.field]);
       return;
     }
-    busy(event.submitter, async () => {
+    const { submitter } = event;
+    if (relative.person && !(await isSomeoneNew(app, relative.person, (p) => people.includes(p)))) return;
+    busy(submitter, async () => {
       await onDone(relative, chosen);
       el.close();
     });
