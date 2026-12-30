@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DriveFiles } from '../js/google/drive-files.js';
-import { filesWithoutCard, peopleWithAccess } from '../js/files/access-list.js';
+import { byOrder, filesWithoutCard, peopleWithAccess } from '../js/files/access-list.js';
 import { carryOut, emailsIn, planInvites, typedEmails } from '../js/files/invites.js';
 import { emailText } from '../js/lib/text.js';
 import { letter } from '../js/files/letter.js';
@@ -195,4 +195,17 @@ test('files someone can open but is not in are pointed out, unless they have no 
   assert.deepEqual(missing(card, ['A']), []);
   assert.deepEqual(missing(null, ['A', 'B']), []);
   assert.deepEqual(missing({}, ['A', 'B']), [], 'the card is in a hidden file');
+});
+
+test('owners first, then people with a card by name, then the others by address', () => {
+  const person = (email, role = 'reader') => ({ email, files: [{ role }] });
+  const names = { 'z@x.pl': 'Anna Zając', 'a@x.pl': 'Zofia Nowak', 'me@x.pl': 'Ja' };
+  const order = byOrder(
+    [person('c@x.pl'), person('a@x.pl'), person('b@x.pl'), person('z@x.pl'), person('me@x.pl', 'owner')],
+    (email) => names[email] ?? '',
+  );
+  assert.deepEqual(
+    order.map(({ email }) => email),
+    ['me@x.pl', 'z@x.pl', 'a@x.pl', 'b@x.pl', 'c@x.pl'],
+  );
 });

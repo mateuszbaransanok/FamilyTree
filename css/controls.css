@@ -466,10 +466,11 @@ button.chip:hover {
 }
 
 /* ---- Messages ---- */
-/* In the bottom right corner of the page, of its limited width too (--gutter). */
+/* In the bottom right corner of the page, of its limited width too (--gutter), and above the on-screen keyboard. */
 #toasts {
   position: fixed;
-  inset: auto calc(var(--space-4) + var(--gutter, 0px)) calc(var(--space-4) + var(--safe-bottom)) auto;
+  inset: auto calc(var(--space-4) + var(--gutter, 0px))
+    calc(var(--space-4) + max(var(--safe-bottom), var(--keyboard, 0px))) auto;
   display: flex; /* a grid here is as high as the screen in Safari */
   flex-direction: column;
   align-items: flex-end;

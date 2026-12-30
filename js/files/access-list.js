@@ -24,8 +24,23 @@ export function peopleWithAccess(list) {
       return { file, id, role };
     }),
   }));
-  const isOwner = ({ files }) => files.some(({ role }) => role === 'owner');
-  return people.sort((a, b) => isOwner(b) - isOwner(a) || a.email.localeCompare(b.email));
+  return byOrder(people, () => '');
+}
+
+const isOwner = ({ files }) => files.some(({ role }) => role === 'owner');
+
+/** Owners first, then people with a card by their name, then the others by address. `nameOf(email)`: from the card, '' without one. */
+export function byOrder(people, nameOf) {
+  const keyOf = (person) => {
+    const name = nameOf(person.email);
+    if (isOwner(person)) return [0, name];
+    return [name ? 1 : 2, name];
+  };
+  const compare = (a, b) => {
+    const [[groupA, nameA], [groupB, nameB]] = [keyOf(a), keyOf(b)];
+    return groupA - groupB || nameA.localeCompare(nameB) || a.email.localeCompare(b.email);
+  };
+  return [...people].sort(compare);
 }
 
 /** The files someone was given. The owner of a file has it anyway. */
@@ -78,7 +93,7 @@ const outsiderRow = (email, card) =>
 
 /** `isNew`: an address just typed, which has no access yet, so that each of its files waits for a choice. */
 const personRow = ({ email, files }, card, isNew) =>
-  html`<details class="change${isNew ? ' new' : ''}" data-person="${email}">
+  html`<details class="change" name="person" data-person="${email}">
     <summary>
       <span
         ><b>${email}</b
@@ -116,7 +131,7 @@ const personRow = ({ email, files }, card, isNew) =>
 export function accessList(el, { onRole, onRemove, cardOf, onCards }) {
   let people = null; // until Google answers
   let files = []; // the files Google described
-  let added = []; // addresses without access yet, the latest first
+  let added = []; // addresses added since the window opened, the latest first, also once they have access
   put(
     el,
     html`<h3>People with access<span data-count></span></h3>
@@ -135,11 +150,22 @@ export function accessList(el, { onRole, onRemove, cardOf, onCards }) {
     people ? onCards.filter((email) => !byEmail(email) && !added.includes(email)) : [];
   const isLong = () => (people?.length ?? 0) + outsiders().length > LONG;
   const isShown = (email) => !isLong() || matcher(find.value)(`${email} ${cardOf(email)?.name ?? ''}`);
+  const nameOf = (email) => cardOf(email)?.name ?? '';
+  const waiting = () => added.filter((email) => !byEmail(email));
+  /** Added since the window opened, in a frame above the others. */
+  const freshRows = () =>
+    added.length > 0 &&
+    html`<div class="added">
+      ${added.map((email) => personRow(personOf(email), cardOf(email), !byEmail(email)))}
+    </div>`;
   const peopleRows = () => {
     if (!people) return html`<p class="muted">Checking who has access…</p>`;
-    const inside = people.filter(({ email }) => isShown(email));
+    const inside = byOrder(
+      people.filter(({ email }) => !added.includes(email) && isShown(email)),
+      nameOf,
+    );
     const outside = outsiders().filter(isShown);
-    const fresh = added.map((email) => personRow(newcomer(email), cardOf(email), true));
+    const fresh = freshRows();
     if (find.value && !inside.length && !outside.length)
       return html`${fresh}
         <p class="muted">No such person.</p>`;
@@ -191,7 +217,7 @@ export function accessList(el, { onRole, onRemove, cardOf, onCards }) {
   return {
     add,
     /** Addresses added that have no access yet. */
-    waiting: () => added,
+    waiting,
     /** Whether it makes sense to suggest this address. */
     canAdd: (email) => !added.includes(email),
     emails: () => (people ?? []).map(({ email }) => email),
@@ -199,7 +225,6 @@ export function accessList(el, { onRole, onRemove, cardOf, onCards }) {
     show(access) {
       files = access.map(({ file }) => file);
       people = peopleWithAccess(access);
-      added = added.filter((email) => !byEmail(email));
       draw();
     },
   };

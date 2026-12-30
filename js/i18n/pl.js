@@ -666,6 +666,7 @@ export const PL = {
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
   'e-mail address': 'adres e-mail',
+  'e-mail address or name': 'adres e-mail lub imię',
   'Choose from the calendar': 'Wybierz z kalendarza',
   Back: 'Wstecz',
   'Which years?': 'Które lata?',

@@ -25,10 +25,24 @@ function raise(box) {
   box.showPopover();
 }
 
+/** The on-screen keyboard covers the bottom of the page without making it smaller, so the messages go up above it. */
+function stayAboveKeyboard(box) {
+  const view = window.visualViewport;
+  if (!view) return;
+  const follow = () => {
+    const covered = Math.max(0, innerHeight - view.offsetTop - view.height);
+    box.style.setProperty('--keyboard', `${Math.round(covered)}px`);
+  };
+  view.addEventListener('resize', follow);
+  view.addEventListener('scroll', follow);
+  follow();
+}
+
 let messages = null; // kept, because a dialog taken off the page takes them with it
 function messagesBox() {
   if (messages) return messages;
   messages = $('#toasts');
+  stayAboveKeyboard(messages);
   // They move when a dialog opens, closes or is taken off the page.
   const observer = new MutationObserver(() => {
     const isInPlace = messages.parentElement === (lastDialog() ?? document.body);

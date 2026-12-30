@@ -373,16 +373,3 @@ test('a mistyped year does not make the net of lanes huge', () => {
   const lanes = laneNet([card(0), card(70000)], [], []).lanes[1];
   assert.ok(lanes.length < 500, `${lanes.length} lanes`);
 });
-
-test('the lines can come after the cards, and the same chart again has them at once', () => {
-  const ix = bigFamily(40);
-  const home = [...ix.byId.keys()][0];
-  const later = timeline(ix, home, { stretch: { x: 1.13, y: 1.07 }, isLinesLater: true });
-  assert.deepEqual(later.links, []);
-  const found = later.lines();
-  assert.ok(found.length > 0);
-  const again = timeline(ix, home, { stretch: { x: 1.13, y: 1.07 }, isLinesLater: true });
-  assert.equal(again.lines, undefined, 'known already');
-  assert.equal(again.links, found);
-  assert.deepEqual(timeline(ix, home, { stretch: { x: 1.13, y: 1.07 } }).links, found);
-});

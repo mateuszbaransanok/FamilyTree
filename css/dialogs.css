@@ -378,9 +378,13 @@ dialog.progress {
   background: var(--soft);
 }
 
-/* An address just added: it waits for access to some file. */
-.change.new {
+/* People added since the sharing window opened, above the others. */
+.changes .added {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
   border: 1px dashed var(--b);
+  border-radius: calc(var(--radius) + var(--space-2));
 }
 
 .change summary > span:not(.av) {

@@ -159,29 +159,30 @@ export async function shareDialog({ store: { drive, ids }, data }) {
   };
 
   // ---- New people ----
+  /** On a phone losing the focus hides the keyboard, so that the list of people shows. */
+  const addPeople = (emails) => {
+    field.value = '';
+    people.add(emails);
+    field.blur();
+  };
+  /** Enter adds only addresses. A name or anything else stays in the field, to choose from the list. */
   const addTyped = () => {
     const emails = typedEmails(field.value);
-    const wrong = emails.find((x) => !isEmail(x));
-    if (wrong) {
-      toast(tr`“${wrong}” does not look like an e-mail address.`, 'bad');
-      return;
-    }
-    field.value = '';
-    if (emails.length) people.add(emails);
+    if (emails.length && emails.every(isEmail)) addPeople(emails);
   };
   connectShareField($('[data-share-field]', form), {
     contacts: () =>
       unique([...onCards, ...people.emails()])
         .filter((address) => people.canAdd(address))
         .map((address) => ({ email: address, name: nameOf(data.accounts.get(address)) })),
-    onPick: ({ email }) => people.add([email]),
+    onPick: ({ email }) => addPeople([email]),
   });
-  form.onkeydown = (event) => {
-    if (event.key !== 'Enter' || event.isComposing || event.target !== field) return;
+  // On the field itself, before its list, which would close on Enter.
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
     addTyped();
-    field.blur(); // on a phone this hides the keyboard, so that the list of people shows
-  };
+  });
   form.onsubmit = (event) => event.preventDefault();
 
   onButtons(publicFiles, {
