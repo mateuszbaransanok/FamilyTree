@@ -69,6 +69,13 @@ function filesLeft(data, p, next, copies, isChosen, account) {
     .filter((file) => !email || data.emailIn(p.id, file) !== email);
 }
 
+/** The view-only files that will differ in what is being changed. */
+const filesDiffering = (data, next, copies, isChosen, fields) =>
+  copies
+    .filter(({ file }) => !isChosen(file) && !data.files[file].canEdit)
+    .filter(({ copy }) => fields.some((field) => !equal(field, valueOf(copy, field), valueOf(next, field))))
+    .map(({ file }) => file);
+
 /** `files`: IDs of the files to save in. */
 export function saveNote({ data }, p, patch, files, account) {
   if (data.files.length < 2) return '';
@@ -84,6 +91,7 @@ export function saveNote({ data }, p, patch, files, account) {
     fields,
   );
   const hidden = hiddenChanges(next, patch, copies, isChosen, fields);
+  const differing = filesDiffering(data, next, copies, isChosen, fields);
   const left = fields.length ? filesLeft(data, p, next, copies, isChosen, account) : [];
   return html`${
     replaced.length > 0 &&
@@ -103,6 +111,13 @@ export function saveNote({ data }, p, patch, files, account) {
     left.length > 0 &&
     warningLine(
       tr`They will be two separate people, because the current data stays in a file you can only view: ${fileNames(data, left)}.`,
+    )
+  }
+  ${
+    !left.length &&
+    differing.length > 0 &&
+    warningLine(
+      tr`This will not be saved in: ${fileNames(data, differing)}. You have no rights to change it.`,
     )
   }
   ${

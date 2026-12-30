@@ -1077,10 +1077,8 @@ export const PL = {
     '{0} Połączą się, gdy zamkniesz kartę albo klikniesz inną osobę.',
   'You may not edit any file with this person, so their card cannot be changed.':
     'Nie możesz edytować żadnego pliku z tą osobą, więc jej karty nie da się zmienić.',
-  'You have no rights to the files {0} to change this value.':
-    'Nie masz praw do plików {0}, żeby zmienić tę wartość.',
-  'You have no rights to the file {0} to change this value.':
-    'Nie masz praw do pliku {0}, żeby zmienić tę wartość.',
+  'This will not be saved in: {0}. You have no rights to change it.':
+    'Nie zapisze się w: {0}. Nie masz tam praw do zmiany.',
   ', cannot be edited': ', bez prawa edycji',
   'Cannot be edited': 'Bez prawa edycji',
   'The date of death is earlier than the date of birth. Correct one of them.':

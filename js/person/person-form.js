@@ -24,12 +24,19 @@ const GRAVE_PHOTO_SIZE = 800;
 
 const NAME_FIELDS = ['first_name', 'last_name'];
 
-/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
+/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `whenEmpty` gives what an emptied text field stands for. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
 export function personForm(
   el,
   app,
   state,
-  { isNew = false, files, parents = () => [], onChange = () => {}, onSelect = () => {} },
+  {
+    isNew = false,
+    files,
+    parents = () => [],
+    whenEmpty = () => '',
+    onChange = () => {},
+    onSelect = () => {},
+  },
 ) {
   const { ix } = app;
   const { values, newPhotos, initial } = state;
@@ -136,7 +143,8 @@ export function personForm(
       return;
     }
     if (type === 'file' || !(name in values)) return;
-    values[name] = type === 'checkbox' ? target.checked : target.value;
+    if (type === 'checkbox') values[name] = target.checked;
+    else values[name] = target.value || (type === 'radio' ? '' : whenEmpty(name));
     if (name === 'sex') canGuessSex = false;
     if (name === 'deceased') drawDeath();
     if (NAME_FIELDS.includes(name)) drawName();

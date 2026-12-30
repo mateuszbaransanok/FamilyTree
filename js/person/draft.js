@@ -142,6 +142,12 @@ export function extraParents(ix, draft) {
   return Math.max(0, all.length - 2, count('F') - 1, count('M') - 1);
 }
 
+/** Whether a field whose value differs between files still waits for someone to click or type the right one. */
+export const isUnsettled = ({ values, initial, newPhotos, resolved }, field) =>
+  !resolved.has(field) &&
+  !newPhotos[field] &&
+  (FIELDS[field] || [field]).every((key) => values[key] === initial[key]);
+
 // ---- Linking with another entry ----
 /** The draft from before linking, together with what was changed after it. */
 export function unlinkedDraft(draft) {

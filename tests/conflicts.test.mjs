@@ -4,6 +4,7 @@ import { conflictCounts, conflictsOf, differOnlyInDetail } from '../js/person/co
 import { readPersonForm } from '../js/person/validate.js';
 import { chain, readOnly, cell, H } from './helpers/google.js';
 import { save } from './helpers/save.js';
+import { isUnsettled } from '../js/person/draft.js';
 
 const diffs = (d) => d.differences.map((x) => [d.byId.get(x.id).first_name, x.field, x.mine, x.theirs]);
 
@@ -128,4 +129,19 @@ test('a birth surname in the other file is a conflict too: entries have to be th
     diffs(d).filter((y) => y[1] === 'last_name'),
     [['Adam', 'last_name', 'Wrona', 'Lis']],
   );
+});
+
+test('a field that differs waits until someone clicks or types a value', () => {
+  const draft = (more = {}) => ({
+    initial: { birth_place: 'Sanok', deceased: true, death_date: '1990' },
+    values: { birth_place: 'Sanok', deceased: true, death_date: '1990' },
+    newPhotos: {},
+    resolved: new Set(),
+    ...more,
+  });
+  assert.ok(isUnsettled(draft(), 'birth_place'));
+  assert.ok(isUnsettled(draft(), 'death'));
+  assert.ok(!isUnsettled(draft({ resolved: new Set(['birth_place']) }), 'birth_place'), 'clicked');
+  assert.ok(!isUnsettled(draft({ values: { birth_place: 'Krosno' } }), 'birth_place'), 'typed');
+  assert.ok(!isUnsettled(draft({ newPhotos: { photo: 'data:' } }), 'photo'), 'a new photo');
 });

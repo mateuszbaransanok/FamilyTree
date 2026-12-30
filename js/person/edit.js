@@ -1,31 +1,39 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
-import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
+import { PHOTO_FIELDS, TEXT_FIELDS, parsePin } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { warnField } from '../ui/form.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
 import { commitRelative } from './commit.js';
-import { conflictsOf, fileNames } from './conflicts.js';
-import { extraParents, filesOf, linkedDraft, ownFiles, removeEverywhere, unlinkedDraft } from './draft.js';
+import { conflictsOf } from './conflicts.js';
+import {
+  extraParents,
+  filesOf,
+  isUnsettled,
+  linkedDraft,
+  ownFiles,
+  removeEverywhere,
+  unlinkedDraft,
+} from './draft.js';
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
 import { fieldOf, inputOf, toInput } from './labels.js';
+import { drawKeptValues, isSameInCard } from './kept-values.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
 import { RELATIONS, kindOf, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
 import { restorePerson } from '../app/bring-back.js';
-import { unique } from '../lib/collections.js';
 
 const TOO_MANY_PARENTS = tr`There can be one biological mother and one biological father. Change the type or remove one of them.`;
 
 /** `isLocked`: no file with the person may be edited, so the form only shows them. */
 export function renderEdit(el, app, { isLocked = false } = {}) {
   const { ix, draft } = app;
-  const { values, id, newPhotos, resolved } = draft;
+  const { values, initial, id, newPhotos, resolved } = draft;
   const conflicts = draft.link?.conflicts || conflictsOf(app.data, id);
 
   put(el, editForm(app, draft, conflicts, isLocked));
@@ -63,19 +71,41 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     );
     drawAges();
   };
-  const isTaken = (field, value) => {
-    if (field !== 'account' && !resolved.has(field)) return false;
-    const now = field === 'grave_pin' ? valueOf(values, field) : values[inputOf(field)];
-    return now === toInput(field, value);
+  const isTaken = (field, value) =>
+    (field === 'account' || !isUnsettled(draft, field)) && isSameInCard(draft, field, value);
+  /** Text fields and the sex: they stay empty until someone settles the difference, and a text shows faintly what the tree shows now. */
+  const isEmptied = (field) =>
+    !isLocked && conflicts.has(field) && ['sex', ...TEXT_FIELDS].includes(inputOf(field));
+  const hints = new Map(
+    [...conflicts.keys()].map((field) => [field, inputs[inputOf(field)]?.placeholder || '']),
+  );
+  const drawUnsettled = () => {
+    for (const field of [...conflicts.keys()].filter(isEmptied)) {
+      const name = inputOf(field);
+      const isWaiting = isUnsettled(draft, field);
+      if (name === 'sex') {
+        if (isWaiting) inputs.sex.forEach((input) => (input.checked = false));
+        continue;
+      }
+      if (isWaiting) inputs[name].value = '';
+      inputs[name].placeholder = isWaiting ? values[name] : hints.get(field);
+    }
   };
-  const drawChoices = () =>
+  const drawChoices = () => {
     $$('[data-take]', el).forEach((button) => {
       const { take, index } = button.dataset;
       button.setAttribute('aria-pressed', isTaken(take, conflicts.get(take)[index].value));
     });
+    drawUnsettled();
+    drawKeptValues(el, app.data, draft, conflicts);
+  };
   const hideError = () => showError(el, '');
-  const unresolve = (field) => {
-    if (resolved.delete(field)) drawChoices();
+  /** Whatever someone types settles the difference, also the value that the tree shows now. An emptied field waits again. */
+  const settle = (field) => {
+    resolved.delete(field);
+    const isGiven = field === 'sex' || inputs[inputOf(field)]?.value;
+    if (isEmptied(field) && isGiven && isUnsettled(draft, field)) resolved.add(field);
+    drawChoices();
   };
   const replaceDraft = (next) => {
     app.draft = next;
@@ -90,34 +120,15 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     parents: () => ix.biological(id).map((parent) => ix.byId.get(parent)),
     onChange: (field) => {
       hideError();
-      unresolve(field);
+      settle(field);
       drawAges();
       app.showChanges();
     },
+    whenEmpty: (name) => (isEmptied(fieldOf(name)) ? initial[name] : ''),
     onSelect: ({ value, dataset: { kind } }) => kind && setKind(kind, value),
   });
   const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = fields;
-  /** The files that may not be edited keep their value, so another one cannot become the same everywhere. */
-  const filesAgainst = (field, index) =>
-    unique(
-      conflicts
-        .get(field)
-        .filter((_, i) => i !== Number(index))
-        .flatMap((group) => group.files)
-        .filter((file) => !app.data.files[file].canEdit),
-    );
   const takeValue = (field, button) => {
-    const against = filesAgainst(field, button.dataset.index);
-    if (against.length) {
-      const names = fileNames(app.data, against);
-      toast(
-        against.length > 1
-          ? tr`You have no rights to the files ${names} to change this value.`
-          : tr`You have no rights to the file ${names} to change this value.`,
-        'note',
-      );
-      return;
-    }
     const { value } = conflicts.get(field)[button.dataset.index];
     const input = inputOf(field);
     hideError();
