@@ -13,21 +13,30 @@ const KINDS = {
   bad: { icon: 'alert', time: 10000 },
 };
 
-/** Puts the messages above everything, also above the dialogs. */
+const lastDialog = () => $$('dialog[open]').at(-1);
+
+/**
+ * Puts the messages above everything, inside the dialog opened last: while it is open, the browser lets nothing outside
+ * it be clicked, so the cross of a message over it would not work.
+ */
 function raise(box) {
   if (box.matches(':popover-open')) box.hidePopover();
+  (lastDialog() ?? document.body).append(box);
   box.showPopover();
 }
 
-/** A dialog opened later would lie above the messages and hide them, on a phone over the whole screen. */
-let isWatched = false;
-function keepOnTop(box) {
-  if (isWatched) return;
-  isWatched = true;
-  new MutationObserver((changes) => {
-    const isOpened = changes.some(({ target }) => target.tagName === 'DIALOG' && target.open);
-    if (isOpened && box.childElementCount) raise(box);
-  }).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+let messages = null; // kept, because a dialog taken off the page takes them with it
+function messagesBox() {
+  if (messages) return messages;
+  messages = $('#toasts');
+  // They move when a dialog opens, closes or is taken off the page.
+  const observer = new MutationObserver(() => {
+    const isInPlace = messages.parentElement === (lastDialog() ?? document.body);
+    if (!isInPlace) raise(messages);
+  });
+  observer.observe(document.documentElement, { subtree: true, attributeFilter: ['open'] });
+  observer.observe(document.body, { childList: true });
+  return messages;
 }
 
 /**
@@ -35,7 +44,7 @@ function keepOnTop(box) {
  * `action`: { label, run }, a button next to the message. Returns a function that lets it fade away.
  */
 export function showMessage(message, kind, { action } = {}) {
-  const box = $('#toasts');
+  const box = messagesBox();
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
   const isBad = kind === 'bad';
@@ -45,12 +54,11 @@ export function showMessage(message, kind, { action } = {}) {
     html`<i class="badge">${KINDS[kind] && icon(KINDS[kind].icon)}</i
       ><span>${message}</span>
       ${action && html`<button type="button" class="btn small" data-act>${action.label}</button>`}
-      ${isBad && iconButton('close', tr`Close`, html`data-dismiss`)}`,
+      ${kind !== 'working' && iconButton('close', tr`Close`, html`data-dismiss`)}`,
   );
   $$('.working', box).forEach((earlier) => earlier.remove());
   box.append(el);
   raise(box);
-  keepOnTop(box);
   const fade = () => {
     el.classList.add('leaving');
     setTimeout(() => el.remove(), LEAVING_TIME);
