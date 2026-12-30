@@ -5,9 +5,10 @@ const MAX_SCALE = 2;
 const SPARE_ZOOM = 0.7;
 const READABLE_SCALE = 0.75;
 const FAR_SCALE = 0.45;
-/** A card would be narrower than 1 mm, so it is drawn empty. A phone has more pixels in a millimetre. */
-const TINY_SCALE = { phone: 0.04, computer: 0.025 };
 const MARGIN = 48;
+/** On a phone every pixel makes the chart larger, and there are no buttons at the sides of it. */
+const SIDE_MARGIN = { phone: 12, computer: MARGIN };
+const PHONE = 680; // narrower than that, like in css/base.css
 const TOOLBAR = 40;
 const EDIT_BAR = 24;
 
@@ -15,9 +16,6 @@ const EDIT_BAR = 24;
 export class Viewport {
   constructor(el, world, { onChange, boundsOf }) {
     Object.assign(this, { el, world, onChange, boundsOf, x: 0, y: 0, scale: 1, fitted: false, frame: 0 });
-    this.tinyScale = globalThis.matchMedia?.('(pointer: coarse)').matches
-      ? TINY_SCALE.phone
-      : TINY_SCALE.computer;
     this.gestures = followGestures(el, this);
     el.addEventListener('scroll', () => this.takeScroll());
   }
@@ -52,7 +50,6 @@ export class Viewport {
     this.world.classList.toggle('smooth', isSmooth);
     this.world.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.scale})`;
     this.el.classList.toggle('far', this.scale < FAR_SCALE);
-    this.el.classList.toggle('tiny', this.scale < this.tinyScale);
     this.onChange(this);
   }
 
@@ -74,7 +71,8 @@ export class Viewport {
   /** The place for the whole chart, between the buttons. `isWhole`: also under the card. */
   room({ isWhole = false } = {}) {
     const { w, h } = isWhole ? { w: this.el.clientWidth, h: this.el.clientHeight } : this.size();
-    return { w: Math.max(1, w - MARGIN * 2), h: Math.max(1, h - MARGIN * 2 - TOOLBAR - EDIT_BAR) };
+    const side = this.el.clientWidth < PHONE ? SIDE_MARGIN.phone : SIDE_MARGIN.computer;
+    return { w: Math.max(1, w - side * 2), h: Math.max(1, h - MARGIN * 2 - TOOLBAR - EDIT_BAR) };
   }
 
   /** Width to height of the whole screen, for the shape of the chart, which stays the same with the card open or closed. */

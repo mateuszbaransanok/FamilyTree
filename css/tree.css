@@ -162,6 +162,11 @@ main:has(.panel[hidden]) {
   -webkit-line-clamp: 2;
 }
 
+/* From afar hardly anyone sees the shadows, and with hundreds of them Safari stutters while zooming. */
+.far .card {
+  box-shadow: none;
+}
+
 .far .tile > small:not(.caption) {
   display: none;
 }
@@ -225,32 +230,6 @@ main:has(.panel[hidden]) {
   background: var(--b);
   color: var(--on-b);
   filter: none;
-}
-
-/* Cards too small to see: empty ones, which a phone also draws faster while zooming. The button stays for the keyboard and screen readers. */
-.tiny .card {
-  box-shadow: none;
-}
-
-.tiny .tile > :not(.who) {
-  visibility: hidden;
-}
-
-.tiny .who > *,
-.tiny .who::before,
-.tiny .who::after {
-  display: none;
-}
-
-/* The person whose card is open has their part of the card orange, and marked people the whole card. */
-.tiny .tile > .who.sel {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  border-radius: var(--radius-l);
-  background: var(--grave);
-  box-shadow: none;
 }
 
 /* A finger resting on a photo must not make the browser offer to save or drag it. */
@@ -431,11 +410,6 @@ body:has(.tree.illustration) .backdrop {
 
 .far .card.marked {
   outline-width: 4px;
-}
-
-/* A pale card with a thin edge would not be seen from afar. */
-.tiny .card.marked {
-  background: var(--grave);
 }
 
 /* The card pointed at, with the cards of the parents, partners and children. */

@@ -59,13 +59,13 @@ test('many moves of the fingers in one frame are drawn once, and a move by code 
   assert.deepEqual([view.x, drawn, frames.length], [45, 2, 0], 'nothing left for the next frame');
 });
 
-test('cards are drawn empty only where they are too small to see', () => {
-  const el = element();
-  const classes = {};
-  el.classList = { toggle: (name, isOn) => (classes[name] = isOn) };
-  const view = new Viewport(el, element(), { onChange() {}, boundsOf: () => null });
-  view.place(0, 0, 0.03);
-  assert.deepEqual(classes, { far: true, tiny: false });
-  view.place(0, 0, 0.02);
-  assert.deepEqual(classes, { far: true, tiny: true });
+test('on a phone the whole chart reaches almost to the edges of the screen', () => {
+  const bounds = { x0: 0, x1: 3510, y0: 0, y1: 1000 };
+  const view = new Viewport({ ...element(), clientWidth: 375 }, element(), {
+    onChange() {},
+    boundsOf: () => bounds,
+  });
+  view.fit(bounds);
+  assert.equal(view.scale, 0.1);
+  assert.equal(view.x, 12);
 });
