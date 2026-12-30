@@ -96,6 +96,13 @@
   white-space: normal;
 }
 
+.hidden-mark {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+  color: var(--mute);
+}
+
 .find li:is(.muted, .err) {
   padding: var(--space-3);
 }

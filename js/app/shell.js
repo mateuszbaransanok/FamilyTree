@@ -164,6 +164,7 @@ export function renderShell(app) {
   connectSearch($('.find'), {
     ix: () => app.ix,
     people: () => [...app.ix.byId.values()],
+    isHidden: (id) => !tree.visibleIds().includes(id),
     onPick: (id) => app.leaving(() => app.goTo(id, { isFocusMoving: true })),
   });
   app.placeBackdrop($('.tree'));

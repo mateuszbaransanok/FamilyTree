@@ -90,8 +90,10 @@ export const PL = {
   'To move on to one of them, click them on the card, and the back button of the browser returns. On a phone, close the card with the cross or by pulling it down.':
     'Żeby przejść do kogoś z nich, kliknij go na karcie, a przycisk Wstecz przeglądarki wróci. Na telefonie zamkniesz kartę krzyżykiem albo przeciągnięciem w dół.',
   'Finding someone': 'Szukanie osoby',
-  'In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the name of a relative.':
-    'W wyszukiwarce na górze wpisz imię, nazwisko (także rodowe), rok, miejscowość albo imię kogoś z rodziny.',
+  'In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the name of a relative. A crossed-out eye means that the tree does not show this person now. Choose them, and it shows everyone again.':
+    'W wyszukiwarce na górze wpisz imię, nazwisko (także rodowe), rok, miejscowość albo imię kogoś z rodziny. Przekreślone oko oznacza, że drzewo teraz nie pokazuje tej osoby. Gdy ją wybierzesz, znów pokaże wszystkich.',
+  'Not visible in the tree now. Choosing them shows everyone.':
+    'Teraz niewidoczna w drzewie. Wybranie jej pokaże wszystkich.',
   'You in the tree': 'Ty w drzewie',
   'Open the menu in the top right corner and click the first row: the tree moves to you. The first time, the site may ask who you are and link your Google account with your card.':
     'Otwórz menu w prawym górnym rogu i kliknij pierwszy wiersz, a drzewo przesunie się do Ciebie. Za pierwszym razem strona może zapytać, kim jesteś, i powiązać Twoje konto Google z kartą.',

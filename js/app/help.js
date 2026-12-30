@@ -24,7 +24,8 @@ export const helpText = () =>
       <dt>Finding someone</dt>
       <dd>
         In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the
-        name of a relative.
+        name of a relative. A crossed-out eye means that the tree does not show this person now. Choose them,
+        and it shows everyone again.
       </dd>
       <dt>You in the tree</dt>
       <dd>
