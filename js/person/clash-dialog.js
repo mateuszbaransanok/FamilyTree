@@ -13,7 +13,7 @@ const SIDES = { mine: () => tr`Your version`, theirs: () => tr`Now in the file` 
 const fieldOfKey = (key) => Object.keys(FIELDS).find((field) => FIELDS[field].includes(key)) ?? key;
 
 /** The fields that differ in one change, from `replay`: [{ field, keys, mine, theirs }]. */
-export function clashFields({ step, clash, now }) {
+function clashFields({ step, clash, now }) {
   const mine = { ...now, ...step.card.patch };
   return [...groupBy(clash, fieldOfKey)].map(([field, keys]) => ({
     field,

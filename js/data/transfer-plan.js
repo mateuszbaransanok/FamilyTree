@@ -127,7 +127,7 @@ export function planRemoval(tree, ids, from, stays = () => true) {
   const sourcesOf = (id) => byId.get(id).sources;
   const isElsewhere = (id) => sourcesOf(id).some((i) => !from.includes(i));
   const links = linksOf(tree)
-    .map((link) => ({ link, pair: linkEnds(link), files: holders.get(linkKey(link)) }))
+    .map((link) => ({ pair: linkEnds(link), files: holders.get(linkKey(link)) }))
     .filter(({ pair }) => pair.some((id) => chosen.has(id)));
 
   const places = new Map(); // person → files where they hold something
@@ -150,10 +150,10 @@ export function planRemoval(tree, ids, from, stays = () => true) {
           files.some((i) => places.get(id).includes(i)) &&
           files.some((i) => !from.includes(i)),
       )
-      .map(({ link, pair }) => ({ id: pair.find((x) => x !== id), isChild: link.parent_id === id }))
-      .filter((relative) => isRecognizable(relative.id));
-    if (near.some((relative) => !chosen.has(relative.id))) return null;
-    return (near.find(({ isChild }) => isChild) ?? near[0])?.id ?? null;
+      .map(({ pair }) => pair.find((x) => x !== id))
+      .filter(isRecognizable);
+    if (near.some((relative) => !chosen.has(relative))) return null;
+    return near[0] ?? null;
   };
   const staying = new Map(from.map((i) => [i, new Set()]));
   for (const [id, about] of connecting) {

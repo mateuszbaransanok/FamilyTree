@@ -698,7 +698,7 @@ export const PL = {
   'From file {0}': 'Z pliku {0}',
   'From files {0}': 'Z plików {0}',
   'The data differs. Choose the correct value.': 'Dane się różnią. Wybierz właściwe.',
-  'The data differs. The ticked value will be saved.': 'Dane się różnią. Zapisze się zaznaczone.',
+  'The data differs. The chosen value will be saved.': 'Dane się różnią. Zapisze się wybrana wartość.',
   'Not in file {0}': 'Brak w pliku {0}',
   'Not in files {0}': 'Brak w plikach {0}',
   'Keep the relation': 'Zachowaj relację',

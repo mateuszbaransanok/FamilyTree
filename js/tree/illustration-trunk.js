@@ -33,7 +33,7 @@ export function trunkOf({ isOne, half, ground, isBare, held = 0 }) {
 const lowestOf = ({ ground }) => ground + 12;
 
 /** The middle of the trunk and half of its width at this height, as if it did not divide. */
-export function trunkAt(trunk, y) {
+function trunkAt(trunk, y) {
   const { width, top, narrow, isOne } = trunk;
   const t = clamp((lowestOf(trunk) - y) / (lowestOf(trunk) - top), 0, 1);
   // A tall trunk bends a little. A short and wide one stays upright, as any bend would tilt its edges far, and so does the foot.

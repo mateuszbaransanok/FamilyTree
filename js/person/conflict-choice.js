@@ -10,7 +10,7 @@ export const conflictChoice = (
   options,
   {
     open = tr`The data differs. Choose the correct value.`,
-    done = tr`The data differs. The ticked value will be saved.`,
+    done = tr`The data differs. The chosen value will be saved.`,
   } = {},
 ) =>
   html`<div class="choose" role="group" aria-label="${label}: values from files">
