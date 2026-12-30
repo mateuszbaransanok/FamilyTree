@@ -9,7 +9,6 @@ import { closeButton, entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
 import { personFields, personHeader } from './person-fields.js';
 import { closeRelatives } from './relations.js';
-import { inOneLine } from '../lib/text.js';
 
 // ---- Different values from files ----
 function groupNote({ data }, { link }, group) {
@@ -17,17 +16,27 @@ function groupNote({ data }, { link }, group) {
   return group.files.length ? fromFiles(namesAt(data, group.files)) : tr`From several files`;
 }
 
-/** The first value is the one the site shows. */
-const fieldChoice = (app, draft, conflicts) => (field) =>
-  conflicts.has(field) &&
-  conflictChoice(
+/** Fields without a name of their own to put a triangle next to say what differs, see js/person/edit.js. */
+const DIFFER = {
+  photo: () => tr`The photos differ.`,
+  grave_photo: () => tr`The photos of the grave differ.`,
+  grave_pin: () => tr`The location of the grave differs.`,
+};
+
+/** Each value with the file it comes from. */
+const fieldChoice = (app, draft, conflicts) => (field) => {
+  if (!conflicts.has(field)) return false;
+  const text = DIFFER[field]?.();
+  return conflictChoice(
     LABELS[field],
     conflicts.get(field).map((group, i) => ({
       attributes: html`data-take="${field}" data-index="${i}"`,
       content: showSample(field, group.value),
-      note: inOneLine(groupNote(app, draft, group), i === 0 && tr`shown now`),
+      note: groupNote(app, draft, group),
     })),
+    text ? { open: text, done: text } : {},
   );
+};
 
 // ---- Parts of the form ----
 function linkSection(app, { link }) {
