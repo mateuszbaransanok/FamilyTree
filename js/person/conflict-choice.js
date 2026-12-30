@@ -4,7 +4,7 @@ import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { sourced } from './labels.js';
 
-/** `options`: [{ attributes, content, note, isChosen }]. It stays a warning after choosing, until the change is saved. */
+/** `options`: [{ attributes, content, note, isChosen }]. It stays a warning after choosing, until the change is saved. The chosen value shows by a thicker edge. */
 export const conflictChoice = (
   label,
   options,
@@ -18,7 +18,7 @@ export const conflictChoice = (
     ${options.map(
       ({ attributes, content, note, isChosen = false }) =>
         html`<button type="button" class="pill value" ${attributes} aria-pressed="${String(isChosen)}">
-          ${icon('check')}<span>${sourced(note, content)}</span>
+          <span>${sourced(note, content)}</span>
         </button>`,
     )}
   </div>`;

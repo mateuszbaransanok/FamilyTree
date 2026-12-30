@@ -219,8 +219,7 @@
 }
 
 .choose:has([aria-pressed='true']) .open,
-.choose:not(:has([aria-pressed='true'])) .done,
-.choose [aria-pressed='false'] > .i {
+.choose:not(:has([aria-pressed='true'])) .done {
   display: none;
 }
 
