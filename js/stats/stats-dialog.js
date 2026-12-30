@@ -213,7 +213,7 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep, con
       countCard(ix, { title: tr`Places of birth`, groups: topPlaces(people), chart: rowBars }),
       countCard(ix, {
         title: tr`To check`,
-        about: tr`Click a bar to see whose data may be wrong. The card of each person says what to correct.`,
+        about: tr`Click a bar to see whose data may be wrong. The card of each person says what to correct. When someone over 100 has died, mark it on their card.`,
         groups: toCheck(people, ix, conflicts),
         chart: rowBars,
         detailOf: birthYear,

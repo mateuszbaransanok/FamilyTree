@@ -213,12 +213,13 @@ test('who lived in a given year', () => {
     person('a', 'M', '1900', { death_date: '1950' }),
     person('b', 'F', '1945-03-01'),
     person('c', 'F', '1910', { deceased: true }), // nobody knows until when
-    person('d', 'M', '1890'), // too old to be still living
+    person('d', 'M', '1890'), // very old, but nobody said that he died
+    person('f', 'M', '0194'), // mistyped
     person('e', 'M', '2026-01-01'),
   ];
   const rows = living(lives, 2026).map(({ name, people: ids }) => [name, ids.join('')]);
-  assert.deepEqual([rows[0], rows.at(-1)], [['1900', 'a'], ['2026', 'be']]); // prettier-ignore
-  assert.deepEqual(Object.fromEntries(rows)['1960'], 'b');
+  assert.deepEqual([rows[0], rows.at(-1)], [['1900', 'ad'], ['2026', 'bde']]); // prettier-ignore
+  assert.deepEqual(Object.fromEntries(rows)['1960'], 'bd');
   assert.ok(rows.length <= 8);
   assert.equal(living([person('x', 'M', '2026')], 2026).length, 1);
   assert.deepEqual(living([person('x', 'M', '')], 2026), []);
@@ -317,6 +318,30 @@ test('compared people with the same name are told apart', () => {
       ['b', 'Jan (b. 1930)'],
     ],
   );
+});
+
+test('to check: living and over 100, but not at 100, and not once the death is entered', () => {
+  const family = buildIndex({
+    people: [
+      person('a', 'M', '1850'),
+      person('b', 'F', '1926'),
+      person('c', 'F', '1926-06-01'),
+      person('d', 'M', 'ca. 1900'),
+      person('e', 'M', '1850', { deceased: true, death_date: '' }),
+      person('f', 'M', '0194'),
+      person('g', 'M', ''),
+      person('h', 'F', '1926-12-31'),
+    ],
+    parentChild: [],
+    partnerships: [],
+  });
+  const old = (today) =>
+    toCheck([...family.byId.values()], family, new Map(), today)
+      .find(({ name }) => name === 'Living and over 100 years old')
+      .people.join('');
+  assert.equal(old('2026-12-30'), 'acd');
+  assert.equal(old('2027-01-02'), 'abcdh');
+  assert.ok(MEASURES.age.read(family).some(({ who }) => who === 'a')); // still in the chart of ages
 });
 
 test('to check: conflicting files, a parent not older than a child, and a year hard to believe', () => {

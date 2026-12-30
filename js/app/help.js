@@ -130,12 +130,12 @@ export const helpText = () =>
       </dd>
       <dt>Only some generations</dt>
       <dd>
-        The button with two sliders at the bottom, “Generations”, has a slider with two handles: the oldest
-        and the youngest generation to show. The others disappear together with their relations, so without
-        the grandparents the relatives of a marked person do not include cousins. Generations of the marked
-        people cannot be hidden. The oldest generation of the whole family is number 1, and the numbers stay
-        the same when some are hidden. The same slider is on the map, in the statistics, in the picture and
-        when moving people, and works everywhere at once.
+        The button with two sliders at the bottom, “Range of generations”, has a slider with two handles: the
+        oldest and the youngest generation to show. The others disappear together with their relations, so
+        without the grandparents the relatives of a marked person do not include cousins. Generations of the
+        marked people cannot be hidden. The oldest generation of the whole family is number 1, and the numbers
+        stay the same when some are hidden. The same slider is on the map, in the statistics, in the picture
+        and when moving people, and works everywhere at once.
       </dd>
     </dl>
     <h3>Map, statistics and pictures</h3>

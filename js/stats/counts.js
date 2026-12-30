@@ -6,6 +6,7 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { townQuery } from '../map/places.js';
+import { yearsBetween } from './measures.js';
 import { lateBirths, oddYears, unclearDates, wrongAges } from '../person/age-check.js';
 
 const TOP = 8;
@@ -53,13 +54,12 @@ export function periods(people) {
 
 const YEARS_APART = [5, 10, 20, 50, 100];
 const MAX_YEARS_SHOWN = 8; // more would not fit on a phone
-const LONGEST_LIFE = 110; // someone older without a date of death has most likely died
 
-/** The first and the last year of a life, or null when one of them is not known. */
+/** The first and the last year of a life, or null when one of them is not known or hardly possible: 0194 would stretch the chart over all the centuries. */
 function lifeOf(p, now) {
   const born = Number(yearOf(p.birth_date));
   const died = Number(yearOf(p.death_date));
-  if (!born || (isDead(p) && !died) || (!died && now - born > LONGEST_LIFE)) return null;
+  if (!born || (isDead(p) && !died) || oddYears(p).length) return null;
   return { id: p.id, born, last: died || now };
 }
 
@@ -113,13 +113,20 @@ export function missing(people, ix) {
     .filter((row) => row.people.length);
 }
 
+const LONG_LIFE = 100; // few people live longer, so most likely nobody has entered the death
+
+/** Whoever is that old and has no death entered. A year hardly possible is told about on its own. */
+const isVeryOld = (p, today) =>
+  !isDead(p) && !oddYears(p).length && yearsBetween(p.birth_date, today) > LONG_LIFE;
+
 /** What may be wrong. `conflicts`: people whose files have conflicting data, see js/person/conflicts.js. */
-export function toCheck(people, ix, conflicts) {
+export function toCheck(people, ix, conflicts, today = new Date().toISOString().slice(0, 10)) {
   const checks = [
     [tr`Conflicting data in files`, (p) => conflicts.has(p.id)],
     [tr`Parent not older than a child`, (p) => wrongAges(ix, p.id, 'child').length > 0],
     [tr`Born after a parent died`, (p) => lateBirths(ix, p.id, 'parent').length > 0],
     [tr`Death before birth`, (p) => isEarlier(p.death_date, p.birth_date)],
+    [tr`Living and over 100 years old`, (p) => isVeryOld(p, today)],
     [tr`Date not clear`, (p) => unclearDates(p).length > 0],
     [tr`Year to check`, (p) => oddYears(p).length > 0],
   ];

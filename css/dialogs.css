@@ -409,6 +409,26 @@ dialog.progress {
   background: var(--soft);
 }
 
+/* Someone in the tree without access: like the rows above, but there is nothing to unfold. */
+.outsider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.outsider > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.outsider small {
+  display: block;
+}
+
 /* People added since the sharing window opened, above the others. */
 .changes .added {
   display: grid;

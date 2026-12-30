@@ -179,8 +179,8 @@ export const PL = {
   'Show the whole tree and refresh the files': 'Pokaż całe drzewo i odśwież pliki',
   Menu: 'Menu',
   'Only some generations': 'Tylko niektóre pokolenia',
-  'The button with two sliders at the bottom, “Generations”, has a slider with two handles: the oldest and the youngest generation to show. The others disappear together with their relations, so without the grandparents the relatives of a marked person do not include cousins. Generations of the marked people cannot be hidden. The oldest generation of the whole family is number 1, and the numbers stay the same when some are hidden. The same slider is on the map, in the statistics, in the picture and when moving people, and works everywhere at once.':
-    'Przycisk „Pokolenia” z dwoma suwakami na ikonie, na dolnym pasku, otwiera suwak z dwoma uchwytami: najstarsze i najmłodsze pokolenie do pokazania. Pozostałe znikają razem ze swoimi relacjami, więc bez dziadków wśród krewnych zaznaczonej osoby nie ma kuzynów. Pokoleń z zaznaczonymi osobami nie da się ukryć. Najstarsze pokolenie całej rodziny ma numer 1, a numery nie zmieniają się, gdy część jest ukryta. Ten sam suwak jest na mapie, w statystykach, w obrazku i przy przenoszeniu osób, i działa wszędzie naraz.',
+  'The button with two sliders at the bottom, “Range of generations”, has a slider with two handles: the oldest and the youngest generation to show. The others disappear together with their relations, so without the grandparents the relatives of a marked person do not include cousins. Generations of the marked people cannot be hidden. The oldest generation of the whole family is number 1, and the numbers stay the same when some are hidden. The same slider is on the map, in the statistics, in the picture and when moving people, and works everywhere at once.':
+    'Przycisk „Zakres pokoleń” z dwoma suwakami na ikonie, na dolnym pasku, otwiera suwak z dwoma uchwytami: najstarsze i najmłodsze pokolenie do pokazania. Pozostałe znikają razem ze swoimi relacjami, więc bez dziadków wśród krewnych zaznaczonej osoby nie ma kuzynów. Pokoleń z zaznaczonymi osobami nie da się ukryć. Najstarsze pokolenie całej rodziny ma numer 1, a numery nie zmieniają się, gdy część jest ukryta. Ten sam suwak jest na mapie, w statystykach, w obrazku i przy przenoszeniu osób, i działa wszędzie naraz.',
   'Generations of the chosen people cannot be hidden': 'Pokoleń wybranych osób nie da się ukryć',
   'Generations shown: {0}': 'Widoczne pokolenia: {0}',
   'Choose which generations to show': 'Wybierz, które pokolenia pokazać',
@@ -894,6 +894,7 @@ export const PL = {
   'To check': 'Do sprawdzenia',
   'Born after a parent died': 'Urodzeni po śmierci rodzica',
   'Death before birth': 'Śmierć przed urodzeniem',
+  'Living and over 100 years old': 'Żyje i ma ponad 100 lat',
   'Date not clear': 'Niejasna data',
   'Children born after this person died: {0}. Check the dates.':
     'Dzieci urodzone po śmierci tej osoby: {0}. Sprawdź daty.',
@@ -903,8 +904,8 @@ export const PL = {
   'What is wrong': 'Co jest nie tak',
   'The date of death is earlier than the date of birth.':
     'Data śmierci jest wcześniejsza niż data urodzenia.',
-  'Click a bar to see whose data may be wrong. The card of each person says what to correct.':
-    'Kliknij pasek, żeby zobaczyć, czyje dane mogą być błędne. Karta każdej osoby mówi, co poprawić.',
+  'Click a bar to see whose data may be wrong. The card of each person says what to correct. When someone over 100 has died, mark it on their card.':
+    'Kliknij pasek, żeby zobaczyć, czyje dane mogą być błędne. Karta każdej osoby mówi, co poprawić. Jeśli osoba po setce już nie żyje, zaznacz to na jej karcie.',
   'Conflicting data in files': 'Sprzeczne dane w plikach',
   'Parent not older than a child': 'Rodzic nie starszy od dziecka',
   'Year to check': 'Rok do sprawdzenia',
@@ -939,6 +940,7 @@ export const PL = {
   Women: 'Kobiety',
   Men: 'Mężczyźni',
   Generations: 'Pokolenia',
+  'Range of generations': 'Zakres pokoleń',
   '{0}: {1}': '{0}: {1}',
   '{0}: on average {1}, from {2} to {3}': '{0}: średnio {1}, od {2} do {3}',
   'Entries: {0}': 'Przypadków: {0}',

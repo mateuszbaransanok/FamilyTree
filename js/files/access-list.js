@@ -86,7 +86,7 @@ const inOneLine = (...parts) => parts.filter(Boolean).map((part, i) => html`${i 
 
 /** Someone from the tree who cannot open any of the files. */
 const outsiderRow = (email, card) =>
-  html`<div class="pending outsider">
+  html`<div class="outsider">
     <span><b>${email}</b><small>${card?.name}</small></span>
     ${iconButton('plus', tr`Give access`, html`data-invite="${email}"`, { label: tr`Give access: ${email}` })}
   </div>`;

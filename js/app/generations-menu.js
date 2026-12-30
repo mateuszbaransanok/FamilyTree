@@ -10,7 +10,7 @@ const MOST_NUMBERS = 12; // more of them would not fit below the slider
 
 export const generationsButton = () =>
   html`<button data-generations popovertarget="generations-menu" title="Choose which generations to show">
-    ${icon('sliders')}<span class="label">Generations</span><b class="chosen-range" hidden></b>
+    ${icon('sliders')}<span class="label">Range of generations</span><b class="chosen-range" hidden></b>
   </button>`;
 
 export const generationsMenu = () =>
@@ -27,7 +27,7 @@ export function drawGenerationsButton(tree) {
   chosen.textContent = isWhole(scale) ? '' : numbersShown(scale);
   button.setAttribute(
     'aria-label',
-    isWhole(scale) ? tr`Generations` : tr`Generations shown: ${numbersShown(scale)}`,
+    isWhole(scale) ? tr`Range of generations` : tr`Generations shown: ${numbersShown(scale)}`,
   );
 }
 

@@ -1,5 +1,5 @@
 import { $, html, onButtons, put } from './dom.js';
-import { showMessage } from './feedback.js';
+import { clearErrors, showMessage } from './feedback.js';
 
 /** A message that disappears sooner only flickers. */
 const MIN_TIME = 1200;
@@ -58,6 +58,7 @@ function offerAgain(again) {
 
 /** Blocks the page while `fn` waits for Google, so that nobody clicks a second time. `isWhole`: a screen of its own, `again`: what its button does when `fn` takes long. */
 export async function during(message, fn, { isWhole = false, again } = {}) {
+  clearErrors();
   const finish = isWhole ? wholeScreen(message) : inCorner(message);
   const stopWaiting = again && offerAgain(again);
   try {

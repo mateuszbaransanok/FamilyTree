@@ -90,6 +90,9 @@ export function toast(message, kind = 'done', { action } = {}) {
   setTimeout(fade, Math.max(KINDS[kind].time, String(message).length * READING_TIME_PER_LETTER));
 }
 
+/** Trying again makes earlier errors out of date: next to “Saved” they would say the opposite. */
+export const clearErrors = () => $$('.toast.bad', messages ?? document).forEach((el) => el.remove());
+
 export function showFailure(error) {
   toast(messageOf(error), 'bad');
 }
