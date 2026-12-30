@@ -465,6 +465,27 @@ button.chip:hover {
   padding-left: 20px;
 }
 
+/* ---- Bubbles: everything that floats above the page for a while looks the same ---- */
+:is(.toast, .dropdown, .menu-items, .bar-menu, help-tip > [popover], .leaflet-popup-content-wrapper) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-bubble);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-l);
+}
+
+/* They come in softly, each time they show. Messages come in from below, see .toast. */
+:is(.dropdown, .menu-items, .bar-menu, help-tip > [popover]) {
+  animation: bubble-in 0.15s ease-out;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
 /* ---- Messages ---- */
 /* In the bottom right corner of the page, of its limited width too (--gutter), and above the on-screen keyboard. */
 #toasts {
@@ -490,15 +511,10 @@ button.chip:hover {
   gap: var(--space-3);
   max-width: min(420px, 100%);
   padding: 10px var(--space-4) 10px 10px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--ink);
   font-weight: 500;
   font-size: var(--text-l);
   line-height: 1.35;
   overflow-wrap: anywhere;
-  box-shadow: var(--shadow-l);
   animation: arrive 0.3s ease-out;
   transition:
     opacity 0.3s ease-in,
@@ -666,11 +682,6 @@ help-tip > [popover] {
   max-width: min(320px, 100vw - 16px);
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow-l);
-  color: var(--ink);
   font: 400 var(--text-m) / 1.45 var(--body, Figtree, sans-serif);
   text-align: left;
   text-wrap: wrap;

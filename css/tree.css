@@ -426,11 +426,6 @@ body:has(.tree.illustration) .backdrop {
   width: var(--width);
   margin: 0;
   padding: var(--space-1);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow-l);
   list-style: none;
 }
 

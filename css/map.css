@@ -203,9 +203,8 @@
 }
 
 /* ---- Popup ---- */
-.leaflet-popup-content-wrapper {
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-l);
+.leaflet-popup-tip {
+  background: var(--card);
 }
 
 .leaflet-popup-content {
@@ -277,14 +276,7 @@
   filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.95) contrast(0.85);
 }
 
-[data-theme='dark']
-  :is(
-    .leaflet-popup-content-wrapper,
-    .leaflet-popup-tip,
-    .leaflet-bar a,
-    .leaflet-control-attribution,
-    .leaflet-control-layers
-  ) {
+[data-theme='dark'] :is(.leaflet-bar a, .leaflet-control-attribution, .leaflet-control-layers) {
   border-color: var(--line);
   background: var(--card);
   color: var(--ink);

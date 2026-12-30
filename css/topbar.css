@@ -42,10 +42,6 @@
   margin: 0;
   padding: var(--space-1);
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow-l);
   list-style: none;
 }
 
@@ -176,11 +172,6 @@
   margin: 0;
   padding: var(--space-1);
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow-l);
-  color: inherit;
 }
 
 .menu .menu-items :is(button, summary):not(.chip) {
