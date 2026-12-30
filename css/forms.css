@@ -62,6 +62,30 @@ textarea,
   border-color: var(--trunk);
 }
 
+/* Turned off, but still to be read: someone may only view this person. */
+:is(input:not([type='radio'], [type='checkbox'], [type='file']), textarea):disabled,
+:is(input:not([type='radio'], [type='checkbox'], [type='file']), textarea):disabled:hover {
+  border-color: var(--line);
+  background-color: var(--soft);
+  color: var(--mute);
+  opacity: 1; /* an iPhone makes it fainter by itself */
+  -webkit-text-fill-color: currentColor;
+}
+
+.file:has(:disabled) {
+  pointer-events: none;
+}
+
+.btn.file:has(:disabled) {
+  opacity: 0.5;
+}
+
+/* Nothing to click there then. */
+.face:has(:disabled) > i,
+.face:has(:disabled) + div > p {
+  display: none;
+}
+
 /* The field to correct: after a failed save (showError in js/ui/feedback.js, with a message in the corner), or while
    the dates do not fit together (.wrong, js/person/edit.js). */
 :is(input, textarea, drop-list):is([aria-invalid='true'], .wrong),

@@ -532,6 +532,11 @@ button.chip:hover {
   pointer-events: auto;
 }
 
+/* Several failures stand one below another. */
+.toast > span {
+  white-space: pre-line;
+}
+
 .toast [data-dismiss] {
   margin-block: calc(-1 * var(--space-1));
 }

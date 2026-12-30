@@ -3,6 +3,7 @@ import { Store } from '../data/store.js';
 import { buildIndex } from '../family/family-index.js';
 import { fullName } from '../family/names.js';
 import { shareDialog } from '../files/share-dialog.js';
+import { listFailures } from '../files/invites.js';
 import { savedShares, sendShares } from '../files/share-on-save.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
@@ -351,7 +352,7 @@ export class App {
   async share(shares) {
     try {
       const failed = await during(tr`Sharing…`, () => sendShares(this.store, this.data, shares));
-      if (failed.length) throw new Error(failed.join(' '));
+      if (failed.length) throw new Error(listFailures(failed));
       toast(tr`Shared.`);
     } catch (error) {
       toast(tr`Changes are saved, but sharing failed: ${messageOf(error)}`, 'bad', {

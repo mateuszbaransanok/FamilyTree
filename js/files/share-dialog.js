@@ -8,7 +8,7 @@ import { confirmDialog, dialog } from '../ui/dialog.js';
 import { $, bold, html, onButtons, put } from '../ui/dom.js';
 import { busy, showFailure, toast } from '../ui/feedback.js';
 import { accessList } from './access-list.js';
-import { carryOut, typedEmails } from './invites.js';
+import { carryOut, listFailures, typedEmails } from './invites.js';
 import { letter } from './letter.js';
 import { roleName } from './roles.js';
 import { connectShareField, shareField } from './share-field.js';
@@ -107,7 +107,7 @@ export async function shareDialog({ store: { drive, ids }, data }) {
   // ---- People ----
   const send = async (plan, text) => {
     const failed = await carryOut(drive, plan, text);
-    if (failed.length) throw new Error(tr`Failed: ${failed.join(' ')}`);
+    if (failed.length) throw new Error(tr`Failed: ${listFailures(failed)}`);
   };
   const onCards = unique(shareable.flatMap(({ emails }) => emails)); // not from files of others: see isOwnAddress
   const people = accessList($('[data-people]', el), {

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
+import { listFailures } from '../js/files/invites.js';
 import { savedShares, sendShares, shareTarget, sharesOf } from '../js/files/share-on-save.js';
 import { commitDraft, commitNewPerson } from '../js/person/commit.js';
 import { createDraft } from '../js/person/draft.js';
@@ -136,6 +137,11 @@ test('a file whose access cannot be read does not stop the others: everyone gets
   );
   assert.equal(failed.length, 3);
   emails.forEach((email, i) => assert.ok(failed[i].startsWith(`${email} (File BROKEN): `)));
+});
+
+test('failures stand one below another, and a single one stays in the sentence', () => {
+  assert.equal(listFailures(['a: no']), 'a: no');
+  assert.equal(listFailures(['a: no', 'b: no']), '\na: no\nb: no');
 });
 
 test('only the saved steps share: a skipped one does not, and none when the rest of the save was skipped', async () => {

@@ -43,6 +43,9 @@ async function inviteQuietly(drive, file, email, role, message) {
 /** What failed, for the person who shares. */
 export const failureText = (email, file, error) => `${email} (${file.name}): ${messageOf(error)}`;
 
+/** One below another when there are more of them. `failed`: from failureText(). */
+export const listFailures = (failed) => (failed.length > 1 ? ['', ...failed].join('\n') : failed.join(''));
+
 /** Returns descriptions of what failed. */
 export async function carryOut(drive, plan, message) {
   const failed = [];
