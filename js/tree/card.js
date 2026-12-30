@@ -13,19 +13,12 @@ const CHANGES = {
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 const lockMark = html`<i class="change-mark locked" title="Cannot be edited">${icon('editOff')}</i>`;
 
-const LEAVES = 6; // the sizes, tones and angles in css/tree.css
-
-/** Which leaf stands for the person from afar: it looks random, but stays the same. */
-export const leafOf = (id) =>
-  [...id].reduce((sum, sign) => (sum * 31 + sign.charCodeAt(0)) % 9973, 7) % LEAVES;
-
 /** `needsFix`: the files conflict, or a date cannot be right. `isLocked`: while editing, someone in no file that may be edited. */
 const tile = (p, { needsFix, change, isLocked }) =>
   html`<div class="tile${change === 'removed' ? ' removed' : ''}">
     <button
       class="who"
       data-person="${p.id}"
-      data-leaf="${leafOf(p.id)}"
       aria-label="${fullName(p)}${needsFix && tr`, data to correct`}${change && `, ${CHANGES[change].label}`}${isLocked && tr`, cannot be edited`}"
       title="Click: person card. Hold, or click with Ctrl or Cmd: select for the scope"
     >

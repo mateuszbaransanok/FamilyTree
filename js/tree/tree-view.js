@@ -5,6 +5,7 @@ import { $, $$, html, put } from '../ui/dom.js';
 import { treeCard } from './card.js';
 import { ALL } from './generations.js';
 import { followHolding } from './holding.js';
+import { keptLayout } from './kept-layout.js';
 import { hasPerson, personX } from './layout.js';
 import { MOST_ROOM, layoutOptions } from './look.js';
 import { personAt, toggled, withWholeCards } from './marking.js';
@@ -27,7 +28,7 @@ const isSameFilter = (a, b) =>
 
 export class TreeView {
   constructor(el, { onPerson, onZoom, onRange, onGroup, marksOf }) {
-    Object.assign(this, { el, onPerson, onRange, onGroup, marksOf });
+    Object.assign(this, { el, onPerson, onRange, onGroup, marksOf, presentLayout: keptLayout(this) });
     this.showMode('tree'); // until someone chooses another one
     this.range = ALL; // the generations shown
     this.group = []; // the marked people, whom the scope is about. Someone selected only has their card open
@@ -160,7 +161,6 @@ export class TreeView {
     if (fitted) this.fit();
   }
 
-  /** The avatar of the selected person, who the others are to them, and the marks. */
   /** Marks everyone who joined a marked card. With a scope they change whom it shows, so true: the layout is new. */
   markWholeCards() {
     const whole = withWholeCards(this.group, this.layout?.nodes ?? []);
@@ -168,10 +168,11 @@ export class TreeView {
     this.setGroup(whole);
     if (!this.scope) return false;
     this.range = rangeWith(this.ix, this.group, this.range);
-    this.layout = this.layoutWith({ isLinesLater: true });
+    this.layout = this.presentLayout();
     return true;
   }
 
+  /** The avatar of the selected person, who the others are to them, and the marks. */
   drawSelection() {
     if (!this.isRendering && this.markWholeCards()) {
       this.render();
@@ -276,7 +277,7 @@ export class TreeView {
     };
     const before = placeOf();
     this.range = rangeWith(this.ix, this.group, this.range);
-    this.layout = this.layoutWith({ isLinesLater: true });
+    this.layout = this.presentLayout();
     while (this.markWholeCards()); // each of them may bring their own partners. The list only grows, so it ends
     this.isRendering = true; // the marks are whole already, and the cards below are of this layout
     const { layout } = this;

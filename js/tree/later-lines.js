@@ -8,8 +8,12 @@ const LATER_FROM = 120; // cards; with fewer, finding the lines takes a moment o
 export function findLines(layout, isShown, onFound) {
   const { lines } = layout;
   if (!lines) return;
-  if (layout.nodes.length < LATER_FROM) {
+  const fill = () => {
     layout.links = lines();
+    delete layout.lines; // the same layout may be drawn again
+  };
+  if (layout.nodes.length < LATER_FROM) {
+    fill();
     return;
   }
   const hideMessage = showMessage(tr`Drawing the lines of the timeline…`, 'working');
@@ -18,7 +22,7 @@ export function findLines(layout, isShown, onFound) {
     setTimeout(() => {
       try {
         if (!isShown()) return; // another chart is shown by now
-        layout.links = lines();
+        fill();
         onFound();
       } finally {
         hideMessage();

@@ -223,6 +223,7 @@ drop-list .chip > span:has(+ small) {
 }
 
 .face {
+  display: block; /* Safari would put the camera on the left of an inline one */
   border-radius: 50%;
   flex: none;
 }

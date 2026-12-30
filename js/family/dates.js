@@ -21,9 +21,7 @@ export const twoDigits = (n) => String(n).padStart(2, '0');
 /** Also from an unclear date typed in the sheet. */
 export const yearOf = (date) => /\d{4}/.exec(date || '')?.[0] || '';
 
-/** 1943-05-12, 1943-05 or 1943, depending on what is known, or an empty text. Returns null for anything else. */
-export function parseDate(input) {
-  const text = String(input || '').trim();
+function read(text) {
   if (!text) return '';
   const yearLast = YEAR_LAST.map((format) => format.exec(text)).find(Boolean);
   const parts = YEAR_FIRST.exec(text)?.slice(1) || yearLast?.slice(1).reverse();
@@ -34,12 +32,22 @@ export function parseDate(input) {
   return [year, ...[month, day].filter(Boolean).map(twoDigits)].join('-');
 }
 
+/** Every change reads the dates of the whole family many times, so each one is worked out once. */
+const known = new Map();
+
+/** 1943-05-12, 1943-05 or 1943, depending on what is known, or an empty text. Returns null for anything else. */
+export function parseDate(input) {
+  const text = String(input || '').trim();
+  if (!known.has(text)) known.set(text, read(text));
+  return known.get(text);
+}
+
 /** Certain only when the known parts differ: 1950 and 1950-05 do not tell. */
 export function isEarlier(date, than) {
   const [a, b] = [parseDate(date), parseDate(than)];
   if (!a || !b) return false;
-  const known = Math.min(a.length, b.length);
-  return a.slice(0, known) < b.slice(0, known);
+  const length = Math.min(a.length, b.length);
+  return a.slice(0, length) < b.slice(0, length);
 }
 
 /** Like parseDate, but also "ca. 1890" for a year known only roughly. */

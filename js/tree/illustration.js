@@ -167,14 +167,21 @@ function growAround({ points, chains }, { crown, roots, starts, ground, unit }, 
 
 /** The order of the family is the same for every sketch of the chart, and finding it takes long. `only` is made anew for every chart. */
 let lastOrder = null;
-function orderOf(everyone, home, options) {
-  const { only, gap } = options;
+function orderOf(everyone, home, only, gap) {
   const isSame =
     lastOrder?.everyone === everyone &&
     lastOrder.home === home &&
     lastOrder.only === only &&
     lastOrder.gap === gap;
-  if (!isSame) lastOrder = { everyone, home, only, gap, layout: lineage(everyone, home, options) };
+  // Limbs that cross look natural, so brothers and sisters stand by age.
+  if (!isSame)
+    lastOrder = {
+      everyone,
+      home,
+      only,
+      gap,
+      layout: lineage(everyone, home, { only, gap, isAgeFirm: true }),
+    };
   return lastOrder.layout;
 }
 
@@ -194,9 +201,9 @@ function woodAround(framed, places, random) {
 export function illustration(
   everyone,
   home,
-  { stretch = NO_STRETCH, gap = GAP, isSketch = false, ...options } = {},
+  { only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false } = {},
 ) {
-  const layout = orderOf(everyone, home, { ...options, gap, isAgeFirm: true }); // limbs that cross look natural
+  const layout = orderOf(everyone, home, only, gap);
   const { ix } = layout;
   const random = randomFrom(29);
   const places = placeNodes(ix, layout, { stretch, gap }, groundBelow);

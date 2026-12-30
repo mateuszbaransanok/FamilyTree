@@ -67,7 +67,9 @@ function groupsByEmail(files) {
 /** The same birth surnames go before the same current ones, which tell less. */
 function groupsByIdentity(files) {
   const entries = files.flatMap(({ tree }, file) => tree.people.filter(isKnown).map((p) => ({ ...p, file })));
-  const pairsBy = (keyOf) => [...groupBy(entries, keyOf).values()].flatMap(pairsByDetails);
+  const hasManyFiles = (list) => list.some(({ file }) => file !== list[0].file);
+  const pairsBy = (keyOf) =>
+    [...groupBy(entries, keyOf).values()].filter(hasManyFiles).flatMap(pairsByDetails);
   return [...pairsBy((p) => `${firstNameOf(p)}|${surnameOf(p)}`), ...pairsBy(firstNameOf)];
 }
 

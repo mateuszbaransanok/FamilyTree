@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leafOf } from '../js/tree/card.js';
 import { Viewport } from '../js/tree/viewport.js';
 
 globalThis.addEventListener ??= () => {};
@@ -60,7 +59,7 @@ test('many moves of the fingers in one frame are drawn once, and a move by code 
   assert.deepEqual([view.x, drawn, frames.length], [45, 2, 0], 'nothing left for the next frame');
 });
 
-test('people become simple shapes only where their cards are too small to see', () => {
+test('cards are drawn empty only where they are too small to see', () => {
   const el = element();
   const classes = {};
   el.classList = { toggle: (name, isOn) => (classes[name] = isOn) };
@@ -69,10 +68,4 @@ test('people become simple shapes only where their cards are too small to see', 
   assert.deepEqual(classes, { far: true, tiny: false });
   view.place(0, 0, 0.02);
   assert.deepEqual(classes, { far: true, tiny: true });
-});
-
-test('everyone has the same leaf each time, and all the shapes are used', () => {
-  const ids = Array.from({ length: 60 }, (_, i) => `p${i}`);
-  assert.deepEqual(ids.map(leafOf), ids.map(leafOf));
-  assert.deepEqual([...new Set(ids.map(leafOf))].sort(), [0, 1, 2, 3, 4, 5]);
 });
