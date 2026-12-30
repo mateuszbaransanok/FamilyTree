@@ -11,14 +11,14 @@ import { copiesOf, fileNames, warningLine } from './conflicts.js';
 import { LABELS, showValue } from './labels.js';
 
 // ---- List of changes ----
-const oldValue = (value) => (value ? html`<span class="old">${shorten(value)}</span>` : html`<i>empty</i>`);
+// The new value stands out, the one it replaces is crossed out below it. A value given for the first time has nothing below.
 const newValue = (value) => (value ? html`<b>${shorten(value)}</b>` : html`<i>empty</i>`);
 const changeLine = ({ text, sign = '', label, from, to }) =>
   text
     ? html`<li class="${sign}">${text}</li>`
     : html`<li>
         <small>${label}</small>
-        <span>${from !== undefined && html`${oldValue(from)} → `}${newValue(to)}</span>
+        <span>${newValue(to)}${from && html`<s class="old">${shorten(from)}</s>`}</span>
       </li>`;
 
 export const changeList = (lines) =>

@@ -3,6 +3,7 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { inOneLine } from '../lib/text.js';
 import { personLine } from './entry.js';
 import { changeList } from './save-notes.js';
 
@@ -39,7 +40,13 @@ function summaryOf(steps) {
   };
 }
 
-function stateOf({ isNew, isRemoved, count }) {
+function stateOf({ isNew, isRemoved, count, parts }, hasOnePlace) {
+  const files = !hasOnePlace && parts.length === 1 && parts[0].files;
+  const state = stateText({ isNew, isRemoved, count });
+  return { ...state, label: files ? inOneLine(state.label, files) : state.label };
+}
+
+function stateText({ isNew, isRemoved, count }) {
   if (isRemoved) return { name: 'trash', label: tr`Removed` };
   if (isNew) return { name: 'plus', label: tr`New person` };
   return { name: 'edit', label: tr`Changes: ${count}` };
@@ -49,7 +56,8 @@ const placeLine = (files) => html`<p class="muted">Will be saved to: <b>${files}
 
 function personSummary(summary, { isOpen, hasOnePlace }) {
   const { person, parts, count, hasNotes, isRemoved } = summary;
-  const { name, label } = stateOf(summary);
+  const { name, label } = stateOf(summary, hasOnePlace);
+  const isSplit = !hasOnePlace && parts.length > 1; // otherwise the file is in the line of the person, or below all
   return html`<details class="change" ${(isOpen || hasNotes) && html`open`}>
     <summary>
       ${personLine(person, label)}
@@ -59,7 +67,7 @@ function personSummary(summary, { isOpen, hasOnePlace }) {
       ${!count && html`<p class="muted">The changes cancel each other out.</p>`}
       ${parts.map(
         ({ files, lines, notes }) =>
-          html`${lines.length > 0 && changeList(lines)}${!hasOnePlace && files && placeLine(files)}${notes}`,
+          html`${isSplit && files && placeLine(files)}${lines.length > 0 && changeList(lines)}${notes}`,
       )}
     </div>
   </details>`;

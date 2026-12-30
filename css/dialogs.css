@@ -372,8 +372,16 @@ dialog.progress {
   font-weight: 600;
 }
 
+.diff li > span {
+  display: grid;
+  gap: 2px;
+}
+
+/* What the new value replaces, below it. */
 .diff .old {
   color: var(--mute);
+  font-size: var(--text-s);
+  text-decoration-color: color-mix(in srgb, var(--mute) 60%, transparent);
 }
 
 .changes {
@@ -432,17 +440,35 @@ dialog.progress {
   color: var(--red-ink);
 }
 
+/* A relation or a file added or taken away: a sign in a circle, then the sentence. */
+.diff li:is(.plus, .minus) {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: flex-start;
+}
+
 .diff li:is(.plus, .minus)::before {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   font-weight: 700;
+  line-height: 1;
+  translate: 0 3px;
 }
 
 .diff .plus::before {
-  content: '+ ';
+  content: '+';
+  background: var(--tint);
   color: var(--b);
 }
 
 .diff .minus::before {
-  content: '− ';
+  content: '−';
+  background: var(--red-bg);
   color: var(--red-ink);
 }
 
