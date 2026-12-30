@@ -240,7 +240,8 @@ test('one relative in common is enough when the names and dates are the same or 
   assert.ok(mothers('Anna|Lis||F', 'Anna|Lis||F'));
   assert.ok(mothers('Anna|Lis||F', 'Anna Maria|Lis|1950|F'));
   assert.ok(mothers('|||F', 'Anna|Lis|1950|F'), 'nothing is known in one file');
-  assert.ok(mothers('Anna|||', 'NN|Lis||F'));
+  assert.ok(mothers('Anna|||', '|Lis||F'));
+  assert.ok(!mothers('NN|Lis||F', 'Anna|Lis||F'), 'NN is a name like any other');
   assert.ok(!mothers('Anna|Lis|1950|F', 'Anna|Lis|1953|F'), 'two mothers, an error to correct');
   assert.ok(!mothers('Anna|Lis||F', 'Anna|Kos||F'), 'another surname');
   assert.ok(!mothers('Anna|Lis||F', 'Maria|Lis||F'), 'another first name');
@@ -276,7 +277,7 @@ for (const [how, year, link] of [
     assert.ok(mothers(['Nowak-Kowalska'], ['Nowak Kowalska']));
     assert.ok(!mothers(['Nowak-Kowalska'], ['Kowalska']), 'the whole surname counts');
     assert.ok(mothers(['Kowalska', 'Nowak'], ['Kowalska']), 'one birth surname is missing');
-    assert.ok(mothers(['Kowalska', 'NN'], ['Kowalska', 'Nowak']), 'an unknown one is missing too');
+    assert.ok(!mothers(['Kowalska', 'NN'], ['Kowalska', 'Nowak']), 'NN is a surname like any other');
     assert.ok(!mothers(['Kowalska', 'Nowak'], ['Kowalska', 'Lis']));
     assert.ok(!mothers(['Kowalska', 'Nowak'], ['Lis']));
   });

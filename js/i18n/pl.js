@@ -110,8 +110,8 @@ export const PL = {
   'If you do not know yet how someone is related, use the button with a person and a plus next to “Save”.':
     'Jeśli nie wiesz jeszcze, z kim ktoś jest spokrewniony, użyj przycisku z osobą i plusem obok „Zapisz”.',
   'When you do not know everything': 'Gdy nie wszystko wiadomo',
-  'One thing about a person is enough, for example the sex or a note. In a date you can give the year alone, the year and the month, or a rough year, e.g. ca. 1890. “What is missing” in the statistics shows what is left to fill in.':
-    'Wystarczy jedna informacja o osobie, na przykład płeć albo notatka. W dacie możesz podać sam rok, rok i miesiąc albo rok w przybliżeniu, np. ok. 1890. W statystykach „Czego brakuje” pokazuje, co jeszcze zostało do uzupełnienia.',
+  'One thing about a person is enough, for example the sex or a note. Leave empty what you do not know, without “NN” or “unknown”. In a date you can give the year alone, the year and the month, or a rough year, e.g. ca. 1890. “What is missing” in the statistics shows what is left to fill in.':
+    'Wystarczy jedna informacja o osobie, na przykład płeć albo notatka. Czego nie wiesz, zostaw puste, bez „NN” i „nieznana”. W dacie możesz podać sam rok, rok i miesiąc albo rok w przybliżeniu, np. ok. 1890. W statystykach „Czego brakuje” pokazuje, co jeszcze zostało do uzupełnienia.',
   Suggestions: 'Podpowiedzi',
   'While you type a name or a place, the site suggests those already in the family. A new child gets the surname after the father, or after the mother when there is no father, and you can change it. When a woman’s surname changes, the earlier one goes to the birth surname by itself.':
     'Gdy wpisujesz imię, nazwisko albo miejsce, strona podpowiada te, które już są w rodzinie. Nowe dziecko dostaje nazwisko po ojcu, a gdy go nie ma, po matce. Możesz je zmienić. Gdy kobieta zmienia nazwisko, poprzednie samo trafia do nazwiska rodowego.',

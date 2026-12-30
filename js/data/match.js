@@ -5,14 +5,8 @@ import { parseDate, readDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 
-/** Written in place of a name or a place nobody knows. */
-const NO_NAME = /^(n\.? ?n\.?|nieznan[aey]|unknown|\?+)$/;
-export const nameKey = (name) => {
-  const key = fold(name);
-  return NO_NAME.test(key) ? '' : key;
-};
 /** The same for a man and a woman: Kowalski and Kowalska. Only for showing surnames: people with different endings are never joined. */
-export const surnameKey = (surname) => nameKey(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
+export const surnameKey = (surname) => fold(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
 
 /** One of the two may be missing or less exact. */
 export const agree = (a, b, separator) =>
@@ -24,16 +18,16 @@ export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 
 export const earlierSurname = (p) =>
   surnameKey(p.birth_name) !== surnameKey(p.last_name) ? p.birth_name : '';
 /** Exactly as written, apart from letter case and diacritics: Kowalski and Kowalska are different. */
-export const surnameOf = (p) => nameKey(p.birth_name) || nameKey(p.last_name);
+export const surnameOf = (p) => fold(p.birth_name) || fold(p.last_name);
 /** Birth surnames when both have one. When one is missing, the current one stands for it, and the same current surnames are enough too. */
 const haveSameSurname = (p, q) => {
   const [a, b] = [p, q].map(surnameOf);
-  const isOneMissing = [p, q].some((x) => !nameKey(x.birth_name));
-  return !!a && !!b && (a === b || (isOneMissing && nameKey(p.last_name) === nameKey(q.last_name)));
+  const isOneMissing = [p, q].some((x) => !fold(x.birth_name));
+  return !!a && !!b && (a === b || (isOneMissing && fold(p.last_name) === fold(q.last_name)));
 };
 
 /** What has to be the same, next to a year: see haveSameYear. The rest only must not contradict: see detailsAgree. */
-const firstNameOf = (p) => nameKey(p.first_name).split(' ')[0];
+const firstNameOf = (p) => fold(p.first_name).split(' ')[0];
 /** A rough year, e.g. "ca. 1890", tells something only when both have the same one. */
 const datesOf = (p, q, field) => {
   const [a, b] = [p, q].map((x) => readDate(x[field]));
@@ -64,7 +58,7 @@ const dateFits = (a, b) => {
   return !a || !b || a === b || (!!x && !!y && agree(x, y, '-'));
 };
 const nameFits = (a, b) => {
-  const [x, y] = [a, b].map((name) => nameKey(name || ''));
+  const [x, y] = [a, b].map(fold);
   return agree(x, y, ' ');
 };
 /**

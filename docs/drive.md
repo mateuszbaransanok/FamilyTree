@@ -101,7 +101,7 @@ What is written about the person decides, compared each time the files are opene
 **C. One relative in common**, when the first name, the surname (as in B) and the dates of birth and death are the same or missing in one of the files:
 
 - The relative is a parent, partner or child who is one person in both files, in the same role.
-- "NN", "nieznana" and "?" count as missing. The sex must not contradict either, or else a mother and a father without names would be one person. Nothing else counts, not even places.
+- Only an empty field counts as missing: "NN" or "nieznana" is a name like any other. The sex must not contradict either, or else a mother and a father without names would be one person. Nothing else counts, not even places.
 - A text that only says more is the same: Jan and Jan Adam, `1943` and `1943-05-12`.
 - Any difference in these means two people, even with the same child: that child then has two biological mothers, which is an error to correct.
 - It goes on from relative to relative, so a mother without data leads to her own mother.

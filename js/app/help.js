@@ -63,9 +63,9 @@ export const helpText = () =>
       </dd>
       <dt>When you do not know everything</dt>
       <dd>
-        One thing about a person is enough, for example the sex or a note. In a date you can give the year
-        alone, the year and the month, or a rough year, e.g. ca. 1890. “What is missing” in the statistics
-        shows what is left to fill in.
+        One thing about a person is enough, for example the sex or a note. Leave empty what you do not know,
+        without “NN” or “unknown”. In a date you can give the year alone, the year and the month, or a rough
+        year, e.g. ca. 1890. “What is missing” in the statistics shows what is left to fill in.
       </dd>
       <dt>Suggestions</dt>
       <dd>

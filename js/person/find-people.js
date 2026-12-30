@@ -1,5 +1,5 @@
 // Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
-import { datesAgree, earlierSurname, nameKey } from '../data/match.js';
+import { datesAgree, earlierSurname } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -80,8 +80,8 @@ export function findPeople(ix, people, query, { isByName = false } = {}) {
 
 /** People who may be the one being added: the same first name and one of the surnames, and no date that says otherwise. */
 export function namesakes(people, person) {
-  const firstName = (p) => nameKey(p.first_name || '').split(' ')[0];
-  const surnames = (p) => [p.last_name, p.birth_name].map((name) => nameKey(name || '')).filter(Boolean);
+  const firstName = (p) => fold(p.first_name).split(' ')[0];
+  const surnames = (p) => [p.last_name, p.birth_name].map(fold).filter(Boolean);
   const [name, own] = [firstName(person), surnames(person)];
   if (!name) return [];
   return people.filter(
