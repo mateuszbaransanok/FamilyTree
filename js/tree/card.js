@@ -13,18 +13,17 @@ const CHANGES = {
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 const lockMark = html`<i class="change-mark locked" title="Cannot be edited">${icon('editOff')}</i>`;
 
-/** `isLocked`: while editing, someone in no file that may be edited. */
-const tile = (p, { hasConflict, change, isLocked }) =>
+/** `needsFix`: the files conflict, or a date cannot be right. `isLocked`: while editing, someone in no file that may be edited. */
+const tile = (p, { needsFix, change, isLocked }) =>
   html`<div class="tile${change === 'removed' ? ' removed' : ''}">
     <button
       class="who"
       data-person="${p.id}"
-      aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}${isLocked && tr`, cannot be edited`}"
+      aria-label="${fullName(p)}${needsFix && tr`, data to correct`}${change && `, ${CHANGES[change].label}`}${isLocked && tr`, cannot be edited`}"
       title="Click: person card. Hold, or click with Ctrl or Cmd: select for the scope"
     >
       ${avatar(p)}${
-        hasConflict &&
-        html`<i class="conflict-mark" title="The files have conflicting data">${icon('warn')}</i>`
+        needsFix && html`<i class="conflict-mark" title="Data to correct: open the card">${icon('warn')}</i>`
       }${change ? changeMark(CHANGES[change]) : isLocked && lockMark}
     </button>
     <b>${p.first_name || fullName(p)}</b><span class="surname">${p.first_name && p.last_name}</span>

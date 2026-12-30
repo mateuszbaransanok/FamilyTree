@@ -1,6 +1,7 @@
 // The tree shows every change, also those in the open card, which are not on the list to save yet. What is typed shows once the field is left (typing.js).
 import { buildIndex } from '../family/family-index.js';
 import { changeMarks, draftChange } from '../person/commit.js';
+import { peopleWithWrongDates } from '../person/age-check.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { copyDraft, isDirty, sameDraft } from '../person/draft.js';
 import { withDraftRemoval, withRemovedPeople } from '../person/removed-people.js';
@@ -20,6 +21,7 @@ function drawPeople(app, data, removed) {
   const ix = buildIndex(withRemovedPeople(data, removed));
   const now = (id) => (id && ix.byId.has(data.canon(id)) ? data.canon(id) : null);
   app.live.conflicts = conflictCounts(data);
+  app.live.wrongDates = peopleWithWrongDates(ix);
   tree.update(ix, { selected: now(app.selected) });
 }
 

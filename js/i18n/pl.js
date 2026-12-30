@@ -147,8 +147,8 @@ export const PL = {
   'All the data is in an ordinary Google Sheet, but change it only on this site. In the sheet you can restore an earlier version (File > Version history), make a copy or download an Excel file.':
     'Wszystkie dane są w zwykłym arkuszu Google, ale zmieniaj je tylko na tej stronie. W arkuszu przywrócisz wcześniejszą wersję (ikona zegara w prawym górnym rogu), zrobisz kopię albo pobierzesz plik Excela.',
   'When something does not match': 'Gdy coś się nie zgadza',
-  'In the tree it means that the files say different things about a person, for example give another date, or that only some of them have a relation. Open the card while editing, choose the correct value and save.':
-    'W drzewie oznacza, że pliki podają o osobie co innego, na przykład inną datę, albo że tylko część z nich ma jakąś relację. Otwórz kartę w edycji, wybierz prawidłową wartość i zapisz.',
+  'In the tree it means that something about a person is to correct: the files say different things, for example give another date, or only some of them have a relation, or a date cannot be right, for example a death before the birth. Open the card while editing, choose the correct value or correct the date, and save. The statistics list everyone with such data under “To check”.':
+    'W drzewie oznacza, że coś w danych osoby jest do poprawienia: pliki podają co innego, na przykład inną datę, albo tylko część z nich ma jakąś relację, albo data nie może być prawdziwa, na przykład śmierć przed urodzeniem. Otwórz kartę w edycji, wybierz prawidłową wartość albo popraw datę i zapisz. Statystyki pokazują wszystkie takie osoby w „Do sprawdzenia”.',
   'In “Files” it opens the list of entries to fix in the sheet.':
     'W oknie „Pliki” otwiera listę wpisów do poprawy w arkuszu.',
   'Someone is in the tree twice': 'Ktoś jest w drzewie dwa razy',
@@ -625,11 +625,11 @@ export const PL = {
     '{1} podaje tę osobę jako rodzica, a to nie pasuje do reszty. Jeśli to ktoś z listy, powiąż te osoby w edycji.',
   Open: 'Otwórz',
   'In files': 'Jest w plikach',
-  ' Fix it while editing.': ' Popraw je w edycji.',
-  ' Make it the same while editing.': ' Ujednolić je w edycji.',
-  'The files have conflicting data.{0}': 'Pliki podają sprzeczne dane.{0}',
-  'Some files give less exact data, e.g. only a year or one of two first names.{0}':
-    'Część plików podaje mniej dokładne dane, np. sam rok albo jedno z dwóch imion.{0}',
+  'The files have conflicting data.': 'Pliki podają sprzeczne dane.',
+  'Some files give less exact data, e.g. only a year or one of two first names.':
+    'Część plików podaje mniej dokładne dane, np. sam rok albo jedno z dwóch imion.',
+  'Some dates cannot be right.': 'Niektóre daty nie mogą być prawdziwe.',
+  'Correct it while editing.': 'Popraw to w edycji.',
   yes: 'tak',
   no: 'nie',
   'New photo of the person': 'Nowe zdjęcie osoby',
@@ -810,8 +810,8 @@ export const PL = {
   'the hidden site data ({0}) is damaged.': 'ukryte dane strony ({0}) są uszkodzone.',
 
   // Tree
-  ', conflicting data in files': ', sprzeczne dane w plikach',
-  'The files have conflicting data': 'Pliki podają sprzeczne dane',
+  ', data to correct': ', dane do poprawienia',
+  'Data to correct: open the card': 'Dane do poprawienia: otwórz kartę',
   'unsaved changes': 'niezapisane zmiany',
   'new person, not saved yet': 'nowa osoba, jeszcze niezapisana',
   'Click: person card. Hold, or click with Ctrl or Cmd: select for the scope':

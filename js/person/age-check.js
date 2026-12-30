@@ -1,7 +1,7 @@
 // Warnings about dates that must be wrong: someone is not older than their own child, is born after a parent died,
 // dies before being born, or the date itself is unclear or hardly possible.
 import { isEarlier, readDate, yearOf } from '../family/dates.js';
-import { nameWithYears } from '../family/names.js';
+import { isDead, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { warningLine } from './conflicts.js';
 import { isRemoved } from './draft.js';
@@ -90,3 +90,17 @@ export const ageWarnings = (ix, id, draft) =>
       ...(late.length ? [warningLine(LATE_MESSAGES[relation](namesOf(ix, late)))] : []),
     ];
   });
+
+/** Whether any date of a person cannot be right, by any of the checks above. */
+export function hasWrongDates(ix, id) {
+  const p = ix.byId.get(id);
+  const values = { ...p, deceased: isDead(p) };
+  const isWrongWith = (relation) =>
+    wrongAges(ix, id, relation).length + lateBirths(ix, id, relation).length > 0;
+  return (
+    yearWarnings(values).length + dateWarnings(values).length > 0 || ['child', 'parent'].some(isWrongWith)
+  );
+}
+
+export const peopleWithWrongDates = (ix) =>
+  new Set([...ix.byId.keys()].filter((id) => hasWrongDates(ix, id)));

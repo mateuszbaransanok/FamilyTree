@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { ageWarnings, dateWarnings, lateBirths, wrongAges, yearWarnings } from '../js/person/age-check.js';
+import {
+  ageWarnings,
+  dateWarnings,
+  lateBirths,
+  peopleWithWrongDates,
+  wrongAges,
+  yearWarnings,
+} from '../js/person/age-check.js';
 
 const family = (fatherBorn, kind = 'biological') =>
   buildIndex({
@@ -79,4 +86,20 @@ test('a child born after a parent died: the mother at once, the father after mor
   assert.deepEqual(lateBirths(ix, 'later', 'parent').sort(), ['dad', 'mum']);
   assert.deepEqual(lateBirths(ix, 'dad', 'child'), ['later']);
   assert.equal(ageWarnings(ix, 'mum').length, 1);
+});
+
+test('everyone with a date that cannot be right is marked, by any check', () => {
+  const ix = buildIndex({
+    people: [
+      { id: 'ok', birth_date: '1950', death_date: '2000' },
+      { id: 'early', birth_date: '1994-02-20', death_date: '1994-02-19' },
+      { id: 'odd', birth_date: 'wiosna 1950' },
+      { id: 'old', birth_date: '0194' },
+      { id: 'young', birth_date: '1990' },
+      { id: 'kid', birth_date: '1980' },
+    ],
+    parentChild: [{ parent_id: 'young', child_id: 'kid' }],
+    partnerships: [],
+  });
+  assert.deepEqual([...peopleWithWrongDates(ix)].sort(), ['early', 'kid', 'odd', 'old', 'young']);
 });

@@ -226,9 +226,10 @@ export const helpText = () =>
     <dl>
       <dt>Triangle with an exclamation mark</dt>
       <dd>
-        In the tree it means that the files say different things about a person, for example give another
-        date, or that only some of them have a relation. Open the card while editing, choose the correct value
-        and save.
+        In the tree it means that something about a person is to correct: the files say different things, for
+        example give another date, or only some of them have a relation, or a date cannot be right, for
+        example a death before the birth. Open the card while editing, choose the correct value or correct the
+        date, and save. The statistics list everyone with such data under “To check”.
       </dd>
       <dd>In “Files” it opens the list of entries to fix in the sheet.</dd>
       <dt>The same person in two files</dt>

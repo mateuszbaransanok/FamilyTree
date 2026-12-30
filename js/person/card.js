@@ -13,7 +13,7 @@ import { html, onButtons, put } from '../ui/dom.js';
 import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
-import { ageWarnings, dateWarnings, yearWarnings } from './age-check.js';
+import { hasWrongDates } from './age-check.js';
 import { conflictsOf, differOnlyInDetail, warningLine } from './conflicts.js';
 import { closeButton, relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
@@ -84,18 +84,10 @@ function facts(ix, p, account) {
         <dt>Linked Google account</dt>
         <dd>${accountValue(account)}</dd>
       </div>`,
-    fact(tr`Date of birth`, showDate(p.birth_date), [
-      ...yearWarnings(p, ['birth_date']),
-      ...dateWarnings(p, ['birth_date']),
-      ...ageWarnings(ix, p.id),
-    ]),
+    fact(tr`Date of birth`, showDate(p.birth_date)),
     placeFact(p, tr`Place of birth`, 'birth_place', {}),
     placeFact(p, tr`Place of residence`, 'address', {}),
-    dead &&
-      fact(tr`Date of death`, showDate(p.death_date), [
-        ...yearWarnings({ ...p, deceased: dead }, ['death_date']),
-        ...dateWarnings({ ...p, deceased: dead }, ['death_date']),
-      ]),
+    dead && fact(tr`Date of death`, showDate(p.death_date)),
     dead &&
       placeFact(p, tr`Place of burial`, 'cemetery', {
         fallback: gravePin && tr`marked on the map`,
@@ -177,14 +169,21 @@ function footer(app, p, canEdit) {
   </footer>`;
 }
 
-/** `count` also includes conflicts in relationships, which are not in `conflicts`. */
-function conflictText(count, conflicts, canEdit) {
-  return count === conflicts.size && differOnlyInDetail(conflicts)
-    ? html`<span
-        >Some files give less exact data, e.g. only a year or one of two first
-        names.${canEdit && tr` Make it the same while editing.`}</span
-      >`
-    : html`<span>The files have conflicting data.${canEdit && tr` Fix it while editing.`}</span>`;
+/**
+ * What is to correct, without the details, which show while editing. `count`: conflicts of the files, also in
+ * relationships, which are not in `conflicts`. `isWrong`: a date cannot be right.
+ */
+function fixText(count, conflicts, isWrong, canEdit) {
+  const isDetail = count === conflicts.size && differOnlyInDetail(conflicts);
+  const parts = [
+    count > 0 &&
+      (isDetail
+        ? tr`Some files give less exact data, e.g. only a year or one of two first names.`
+        : tr`The files have conflicting data.`),
+    isWrong && tr`Some dates cannot be right.`,
+    canEdit && tr`Correct it while editing.`,
+  ];
+  return html`<span>${parts.filter(Boolean).join(' ')}</span>`;
 }
 
 export function renderCard(el, app, id) {
@@ -193,14 +192,14 @@ export function renderCard(el, app, id) {
   const canEdit = access.editable.has(id);
   const account = access.accounts[id];
   const conflicts = conflictsOf(data, id);
+  const count = app.conflictCounts.get(id) ?? 0;
+  const isWrong = hasWrongDates(ix, id);
   put(
     el,
     html`${closeButton} ${header(p)}
     ${
-      app.conflictCounts.has(id) &&
-      html`<div class="warn">
-        ${icon('warn')}${conflictText(app.conflictCounts.get(id), conflicts, canEdit)}
-      </div>`
+      (count > 0 || isWrong) &&
+      html`<div class="warn">${icon('warn')}${fixText(count, conflicts, isWrong, canEdit)}</div>`
     }
     ${facts(ix, p, account)} ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))}
     ${footer(app, p, canEdit)}`,
