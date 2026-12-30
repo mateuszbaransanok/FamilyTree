@@ -154,7 +154,8 @@ body {
   gap: 28px;
   justify-items: center;
   margin: auto;
-  color: var(--mute);
+  font-size: var(--heading-s);
+  font-weight: 600; /* like the screen of js/ui/progress.js, which comes next */
 }
 
 /* ---- Text ---- */

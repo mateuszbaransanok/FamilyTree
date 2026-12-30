@@ -227,6 +227,14 @@ dialog.progress {
   text-align: center;
 }
 
+.slow {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  font-size: var(--text-l);
+  font-weight: 400;
+}
+
 @media (max-width: 679px) {
   dialog,
   dialog:is(.wide, .page) {

@@ -129,7 +129,7 @@ export class App {
         this.reset();
         await this.reload();
       },
-      { isWhole: true },
+      { isWhole: true, again: () => location.reload() },
     );
     const { files, lost } = this.data;
     if (files.some((file) => file.issues.length))

@@ -61,6 +61,8 @@ export const PL = {
   'Other files': 'Inne pliki',
   'The tree could not be loaded': 'Nie udało się wczytać drzewa',
   'Try again': 'Spróbuj ponownie',
+  'This is taking longer than usual. Check your internet connection.':
+    'To trwa dłużej niż zwykle. Sprawdź połączenie z internetem.',
   Help: 'Pomoc',
   'Person card': 'Karta osoby',
   Editing: 'Edycja',
