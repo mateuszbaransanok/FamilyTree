@@ -115,7 +115,7 @@
   flex: none;
 }
 
-.menu :is(button, summary):not(.chip) {
+.menu :is(button, summary, a):not(.chip) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -127,12 +127,14 @@
   border-radius: var(--radius);
   background: none;
   font-weight: 600;
+  color: inherit;
   font-size: var(--text-m);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.menu :is(button, summary):not(.chip):hover {
+.menu :is(button, summary, a):not(.chip):hover {
   background: var(--soft);
 }
 
@@ -181,7 +183,7 @@
   overflow: auto;
 }
 
-.menu .menu-items :is(button, summary):not(.chip) {
+.menu .menu-items :is(button, summary, a):not(.chip) {
   justify-content: flex-start;
   gap: var(--space-3);
   width: 100%;

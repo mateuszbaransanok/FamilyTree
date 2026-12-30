@@ -24,6 +24,14 @@ const menuButton = (name, iconName, label) =>
     ${icon(iconName)}<span class="label">${label}</span>
   </button>`;
 
+const REPOSITORY_NAME = 'GitHub'; // the same in every language
+const REPOSITORY = 'https://github.com/mateuszbaransanok/FamilyTree';
+
+const repositoryLink = () =>
+  html`<a href="${REPOSITORY}" target="_blank" rel="noopener" title="The code of this site">
+    ${icon('github')}<span class="label">${REPOSITORY_NAME}</span>
+  </a>`;
+
 const windowButtons = () =>
   html`${menuButton('files', 'table', tr`Files`)} ${menuButton('map', 'pin', tr`Map`)}
   ${menuButton('stats', 'chart', tr`Statistics`)} ${menuButton('picture', 'picture', tr`Picture`)}`;
@@ -44,7 +52,7 @@ const topbar = () =>
       <div class="menu-items" id="menu-items" popover>
         <button class="me" data-me></button>
         <div class="windows">${windowButtons()}</div>
-        ${preferenceButtons()} ${widthButton()} ${menuButton('help', 'help', tr`Help`)}
+        ${preferenceButtons()} ${widthButton()} ${menuButton('help', 'help', tr`Help`)} ${repositoryLink()}
         <hr />
         ${menuButton('out', 'out', tr`Sign out`)}
       </div>
@@ -157,7 +165,7 @@ export function renderShell(app) {
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });
-  items.addEventListener('click', ({ target }) => target.closest('button') && items.hidePopover());
+  items.addEventListener('click', ({ target }) => target.closest('button, a') && items.hidePopover());
   fitBar(topBar, ['full', 'icons', 'menu'], () => items.hidePopover());
   // Never settles, because the page is about to go away.
   refreshByPull(topBar, () => app.outsideEdit(() => new Promise(() => location.reload())));

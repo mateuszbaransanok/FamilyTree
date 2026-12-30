@@ -16,6 +16,7 @@ export const PL = {
   'The site will forget your open files and their order, so you will choose them again next time. The files stay on Drive.':
     'Strona zapomni otwarte pliki i ich kolejność, więc po zalogowaniu wskażesz je od nowa. Pliki zostaną na Dysku.',
   'Sign out': 'Wyloguj',
+  'The code of this site': 'Kod tej strony',
   'Point to yourself in the tree': 'Wskaż siebie w drzewie',
   'This relation is in the file “{0}”, which you can only view. Ask its owner to make this change.':
     'Ta relacja jest w pliku „{0}”, który możesz tylko oglądać. Poproś jego właściciela o tę zmianę.',
