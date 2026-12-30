@@ -3,6 +3,7 @@ import { sheetUrl } from '../sheet/tabs.js';
 import { html } from '../ui/dom.js';
 import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
+import { inOneLine } from '../lib/text.js';
 
 const PLURALS = new Intl.PluralRules('pl');
 const PEOPLE_WORDS = {
@@ -63,7 +64,7 @@ function fileRow(data, file, isOnly) {
   ];
   return html`<li data-file="${file.id}">
     ${(isMany || data.hidden.length > 0) && grip(file)}
-    <div><b>${file.name}</b><small>${notes.filter(Boolean).join(' · ')}</small></div>
+    <div><b>${file.name}</b><small>${inOneLine(...notes)}</small></div>
     <span class="tools"
       >${file.issues.length > 0 && issuesButton(file)}${sheetLink(file, tr`Open the Google Sheet`)}${hideButton(file, isOnly)}${removeButton(file)}</span
     >

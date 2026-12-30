@@ -5,7 +5,7 @@ import { peopleIn } from '../person/scope.js';
 import { connectSearch, searchField } from '../person/search.js';
 import { ALL } from '../tree/generations.js';
 import { dialog } from '../ui/dialog.js';
-import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
+import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { createMap, showPoland } from './base-map.js';
 import { faceMarker } from './face-markers.js';
@@ -178,7 +178,7 @@ export async function mapDialog(ix, { filter, onFilter, onPerson, state = {} }) 
       { passive: true },
     );
   onButtons(el, {
-    person: onDoubleClick(onPerson),
+    person: onPerson,
   });
   let towns = [];
   connectSearch($('.map-box > .find', el), {

@@ -1,11 +1,11 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
 import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
-import { $, $$, onButtons, onDoubleClick, put, redraw } from '../ui/dom.js';
+import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
 import { ageWarnings, yearWarnings } from './age-check.js';
 import { commitRelative } from './commit.js';
-import { conflictsOf } from './conflicts.js';
+import { conflictsOf, fileNames } from './conflicts.js';
 import {
   biologicalParentCount,
   filesOf,
@@ -23,15 +23,18 @@ import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
 import { RELATIONS, kindOf, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
+import { restorePerson } from '../app/bring-back.js';
+import { unique } from '../lib/collections.js';
 
 const TOO_MANY_PARENTS = tr`There can be at most two biological parents. Change the type or remove one of them.`;
 
-export function renderEdit(el, app) {
+/** `isLocked`: no file with the person may be edited, so the form only shows them. */
+export function renderEdit(el, app, { isLocked = false } = {}) {
   const { ix, draft } = app;
   const { values, id, newPhotos, resolved } = draft;
   const conflicts = draft.link?.conflicts || conflictsOf(app.data, id);
 
-  put(el, editForm(app, draft, conflicts));
+  put(el, editForm(app, draft, conflicts, isLocked));
   const form = $('form', el);
   const inputs = form.elements;
 
@@ -87,7 +90,27 @@ export function renderEdit(el, app) {
     onSelect: ({ value, dataset: { kind } }) => kind && setKind(kind, value),
   });
   const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = fields;
+  /** The files that may not be edited keep their value, so another one cannot become the same everywhere. */
+  const filesAgainst = (field, index) =>
+    unique(
+      conflicts
+        .get(field)
+        .filter((_, i) => i !== Number(index))
+        .flatMap((group) => group.files)
+        .filter((file) => !app.data.files[file].canEdit),
+    );
   const takeValue = (field, button) => {
+    const against = filesAgainst(field, button.dataset.index);
+    if (against.length) {
+      const names = fileNames(app.data, against);
+      toast(
+        against.length > 1
+          ? tr`You have no rights to the files ${names} to change this value.`
+          : tr`You have no rights to the file ${names} to change this value.`,
+        'note',
+      );
+      return;
+    }
     const { value } = conflicts.get(field)[button.dataset.index];
     const input = inputOf(field);
     hideError();
@@ -177,9 +200,6 @@ export function renderEdit(el, app) {
   // ---- Events ----
   onButtons(el, {
     close: () => app.leaving(() => app.closeCard()),
-    accept: async () => {
-      if (await app.commit()) $('.card-top > button', app.panel)?.focus();
-    },
     take: takeValue,
     takeKind: (value) => {
       const [relation, other, kind] = value.split(' ');
@@ -199,10 +219,10 @@ export function renderEdit(el, app) {
       drawRemoval();
     },
     add: addRelative,
-    go: onDoubleClick((other) => app.leaving(() => app.goTo(other))),
+    go: (other) => app.leaving(() => app.goTo(other)),
     insert: fields.insert,
     toggleRelation,
-    restorePerson: (other) => app.leaving(() => app.restorePerson(other)),
+    restorePerson: (other) => app.leaving(() => restorePerson(app, other)),
     gravePin: openGraveMap,
     link: () => linkDialog(app, ix.byId.get(id), linkWith),
     unlink: () => replaceDraft(unlinkedDraft(draft)),
@@ -216,4 +236,8 @@ export function renderEdit(el, app) {
   drawRemoval();
   drawRelations();
   drawChoices();
+  if (isLocked)
+    $$('input, select, textarea, button', form)
+      .filter((control) => !control.closest('[data-go], [data-close], help-tip'))
+      .forEach((control) => (control.disabled = true));
 }

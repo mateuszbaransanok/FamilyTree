@@ -1,12 +1,10 @@
 // Sharing chosen on the card, under the address. It waits with the other changes and goes out only once they are saved.
 import { listAccess } from '../google/sharing.js';
 import { tr } from '../i18n/i18n.js';
-import { isEmail, lower } from '../lib/text.js';
+import { isEmail, lower, namesOfFiles } from '../lib/text.js';
 import { carryOut, planInvites } from './invites.js';
 import { letter } from './letter.js';
 import { roleName } from './roles.js';
-
-const namesOf = (files) => files.map(({ name }) => name).join(', ');
 
 /** Whom the card can share with and what, or null when there is nobody or nothing. `ids`: the files with the person. */
 export function shareTarget({ data, store }, { account, deceased }, ids) {
@@ -32,7 +30,7 @@ export function shareChange(app, values, ids) {
   const isSameRole = role === before.share;
   const isSameText = message === before.shareMessage;
   if (isSameRole && isSameText) return null;
-  const show = (x) => (x ? `${roleName(x)} (${namesOf(files)})` : '');
+  const show = (x) => (x ? `${roleName(x)} (${namesOfFiles(files)})` : '');
   const line = (label, from, to) => ({ label, from: from || undefined, to });
   return {
     share: { email, role, files, message },

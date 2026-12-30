@@ -28,9 +28,11 @@ main:has(.panel[hidden]) {
   pointer-events: none;
 }
 
+/* Under the card too, so that opening it does not change the shape of the tree. The padding tells the view what it covers. */
 .tree {
   position: absolute;
-  inset: 0 var(--side) 0 0;
+  inset: 0;
+  padding-right: var(--side);
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -146,7 +148,7 @@ main:has(.panel[hidden]) {
 
 .tile > small {
   min-height: 15px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .tile > .caption {
@@ -166,7 +168,7 @@ main:has(.panel[hidden]) {
 }
 
 .far .tile > .caption {
-  font-size: 15px;
+  font-size: var(--text-l);
 }
 
 /* ---- Avatar: filled = selected ---- */
@@ -213,9 +215,11 @@ main:has(.panel[hidden]) {
   transition: background 0.15s;
 }
 
+/* The person whose card is open: a dark ring like the edge of a card pointed at, apart from the avatar. */
 .who.sel {
-  --ring: var(--b);
-  --halo: color-mix(in srgb, var(--b) 45%, transparent);
+  box-shadow:
+    0 0 0 8px var(--card),
+    0 0 0 10.5px var(--b);
 }
 
 .who.sel .av {
@@ -246,6 +250,12 @@ main:has(.panel[hidden]) {
     background: var(--hover);
     color: var(--ink);
   }
+}
+
+/* While editing: someone in no file that may be edited. Their card opens, but cannot be changed. */
+.tile.locked {
+  opacity: 0.5;
+  filter: grayscale(1);
 }
 
 /* Removed, but not saved yet: still there to be opened and restored. */

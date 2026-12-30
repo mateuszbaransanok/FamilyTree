@@ -6,3 +6,12 @@ try {
 } catch {
   // without the storage the page stays light and takes the whole screen
 }
+
+// The bar of the phone's browser has the colour of the top bar, in both themes.
+(() => {
+  const page = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const paint = () => (meta.content = getComputedStyle(page).getPropertyValue('--card').trim() || '#ffffff');
+  paint();
+  new MutationObserver(paint).observe(page, { attributeFilter: ['data-theme'] });
+})();

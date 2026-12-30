@@ -214,6 +214,24 @@
   line-height: 1.4;
 }
 
+/* Every popup has a cross, in the colours of the page and large enough for a finger. */
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+  width: 32px;
+  height: 32px;
+  color: var(--mute);
+  font:
+    22px/32px system-ui,
+    sans-serif;
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover {
+  color: var(--ink);
+}
+
+.leaflet-popup:has(.leaflet-popup-close-button) .leaflet-popup-content {
+  margin-right: 36px;
+}
+
 .popup {
   margin: 0;
   padding: 0;

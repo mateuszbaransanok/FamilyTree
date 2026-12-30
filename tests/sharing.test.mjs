@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DriveFiles } from '../js/google/drive-files.js';
-import { filesWithoutCard, peopleWithAccess, sameAsIn } from '../js/files/access-list.js';
+import { filesWithoutCard, peopleWithAccess } from '../js/files/access-list.js';
 import { carryOut, emailsIn, planInvites } from '../js/files/invites.js';
 import { letter } from '../js/files/letter.js';
-import { fileNamed, shareHints } from '../js/files/share-field.js';
+import { shareHints } from '../js/files/share-field.js';
 import { changeRole, listAccess } from '../js/google/sharing.js';
 import { start } from './helpers/fake-files.js';
 
@@ -144,46 +144,15 @@ test('the invitation has the plain address of the site and fits what people can 
   assert.equal(new Set([reader, writer, both]).size, 3);
 });
 
-test('everyone from one file can get the others, and what they already have stays', () => {
-  const file = (id) => ({ id, name: id });
-  const user = (id, role) => ({ id, email: `${id}@x.pl`, role });
-  const list = [
-    { file: file('A'), access: [user('me', 'owner'), user('ola', 'writer'), user('jan', 'reader')] },
-    { file: file('B'), access: [user('me', 'owner'), user('ewa', 'reader')] },
-    { file: file('C'), access: [user('me', 'owner'), user('ola', 'reader')] },
-  ];
-  const people = peopleWithAccess(list);
-  const given = (from, ids) => sameAsIn(people, from, ids).map(({ email, role }) => `${email} ${role}`);
-  assert.deepEqual(given('A', ['B']), ['jan@x.pl reader', 'ola@x.pl writer']);
-  assert.deepEqual(given('C', ['A', 'B']), ['ola@x.pl reader']);
-  assert.deepEqual(given('A', ['A']), []);
-  assert.deepEqual(
-    planInvites(list.slice(0, 2), sameAsIn(people, 'C', ['A', 'B'])).map((x) => `${x.file.id} ${x.email}`),
-    ['B ola@x.pl'],
-    'Ola still edits A',
-  );
-});
-
-test('the field takes the name of a file, and suggests files and addresses', () => {
-  const files = ['Family Lis', 'Family Kos', 'Ola'].map((name) => ({ id: name, name, count: 1 }));
-  const named = (typed) => fileNamed(files, typed)?.id;
-  assert.deepEqual(['family lis', 'ola', 'fam kos', 'family', 'fam ily', 'ola@x.pl', ''].map(named), [
-    'Family Lis',
-    'Ola',
-    'Family Kos',
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-  ]);
+test('the field suggests addresses only once something is typed', () => {
   const contacts = [
     { email: 'ola@x.pl', name: 'Aleksandra Lis' },
     { email: 'jan@x.pl', name: '' },
   ];
-  const hints = (typed) => shareHints({ files, contacts }, typed).map((x) => x.id || x.email);
-  assert.deepEqual(hints(''), ['Family Lis', 'Family Kos', 'Ola']);
-  assert.deepEqual(hints('ol'), ['Ola', 'ola@x.pl']);
-  assert.deepEqual(hints('lis'), ['Family Lis', 'ola@x.pl']);
+  const hints = (typed) => shareHints(contacts, typed).map((x) => x.email);
+  assert.deepEqual(hints(''), []);
+  assert.deepEqual(hints('ol'), ['ola@x.pl']);
+  assert.deepEqual(hints('lis'), ['ola@x.pl']);
 });
 
 test('every file gives the addresses of its living people, also when it is hidden', async () => {

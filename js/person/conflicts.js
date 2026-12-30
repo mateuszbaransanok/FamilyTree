@@ -7,8 +7,9 @@ import { icon } from '../ui/icons.js';
 import { showSample, sourced } from './labels.js';
 
 // ---- Where an entry comes from ----
-export const namesOf = (data, files) => files.map((i) => data.files[i].name);
-export const fileNames = (data, files) => namesOf(data, files).join(', ');
+/** `files`: positions on the list of files. */
+export const namesAt = (data, files) => files.map((i) => data.files[i].name);
+export const fileNames = (data, files) => namesAt(data, files).join(', ');
 /** `names`: of files, each may be followed by the number of an entry. */
 export const fromFiles = (names) =>
   names.length > 1 ? tr`From files ${names.join(', ')}` : tr`From file ${names[0]}`;
@@ -78,6 +79,6 @@ export const otherValues = (data, conflicts, fields) =>
     (conflicts.get(field) || [])
       .slice(1)
       .map((group) =>
-        warningLine(sourced(fromFiles(namesOf(data, group.files)), showSample(field, group.value))),
+        warningLine(sourced(fromFiles(namesAt(data, group.files)), showSample(field, group.value))),
       ),
   );

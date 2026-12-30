@@ -33,8 +33,6 @@ export function put(el, content) {
 export const $ = (selector, el = document) => el.querySelector(selector);
 export const $$ = (selector, el = document) => [...el.querySelectorAll(selector)];
 
-const DOUBLE_CLICK = 500;
-
 /** Draws a part of a form again and leaves the focus in the same place, so that Tab goes on from there. */
 export function redraw(el, content) {
   const controls = () => $$('button, input, drop-list', el);
@@ -49,16 +47,6 @@ export function onButtons(el, handlers) {
     const button = event.target.closest('button');
     const name = button && Object.keys(handlers).find((key) => key in button.dataset);
     if (name) handlers[name](button.dataset[name], button, event);
-  };
-}
-
-/** A handler for `onButtons`. One click does nothing, so that nobody leaves a window by accident; Enter on the keyboard is enough. Clicks are counted here, because not every phone reports a double tap. */
-export function onDoubleClick(run) {
-  let last = { value: null, time: 0 };
-  return (value, _, { detail, timeStamp }) => {
-    const isSecond = last.value === value && timeStamp - last.time < DOUBLE_CLICK;
-    last = { value, time: timeStamp };
-    if (isSecond || detail === 0) run(value);
   };
 }
 

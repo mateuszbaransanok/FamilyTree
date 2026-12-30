@@ -1,8 +1,10 @@
 // A list that drops down from a field while typing. Arrows go through it, Tab goes on to the next field.
+import { tr } from '../i18n/i18n.js';
 import { $, $$, html, onButtons, put } from './dom.js';
 
 const MARGIN = 12;
 const MIN_HEIGHT = 120;
+let lastId = 0;
 
 export const hintList = html`<ul class="dropdown" data-hints hidden></ul>`;
 
@@ -16,6 +18,13 @@ function fitAboveKeyboard(list) {
 function showList(list) {
   list.hidden = false;
   fitAboveKeyboard(list);
+}
+
+/** A screen reader learns from the field whether the list is open, and hears how many were found. */
+function describeList(input, list, count) {
+  input.ariaExpanded = String(!list.hidden);
+  const status = list.nextElementSibling;
+  if (status?.matches('.found')) status.textContent = list.hidden ? '' : tr`Found: ${count}`;
 }
 
 /**
@@ -34,6 +43,7 @@ function connectList(root, input, list, onHide = () => {}) {
   const hide = () => {
     onHide();
     list.hidden = true;
+    describeList(input, list, 0);
   };
   hideOnLeaving(root, list, hide);
   root.addEventListener('keydown', (event) => {
@@ -62,6 +72,12 @@ export function connectHints(root, options) {
   const { find, contentOf, extra = () => '', onPick, onHide, isEnterPicking, handlers = {} } = options;
   const input = $('input', root);
   const list = $('.dropdown', root);
+  list.id ||= `hints-${(lastId += 1)}`;
+  input.role = 'combobox';
+  input.ariaAutoComplete = 'list';
+  input.ariaExpanded = 'false';
+  input.setAttribute('aria-controls', list.id);
+  list.insertAdjacentHTML('afterend', '<span class="found sr-only" role="status"></span>');
   let hints = [];
   const show = () => {
     hints = find(input.value);
@@ -69,8 +85,10 @@ export function connectHints(root, options) {
     const row = (hint, i) =>
       html`<li><button type="button" class="chip" data-hint="${i}">${contentOf(hint)}</button></li>`;
     put(list, [hints.map(row), below]);
-    if (hints.length || below) showList(list);
-    else hide();
+    if (hints.length || below) {
+      showList(list);
+      describeList(input, list, hints.length);
+    } else hide();
   };
   if (isEnterPicking)
     input.addEventListener('keydown', (event) => {

@@ -1,5 +1,4 @@
 import { config } from '../config.js';
-import { shareDialog } from '../files/share-dialog.js';
 import { tr } from '../i18n/i18n.js';
 import { loadLeaflet } from '../map/leaflet.js';
 import { connectSearch, searchField } from '../person/search.js';
@@ -45,8 +44,7 @@ const topbar = () =>
       <div class="menu-items" id="menu-items" popover>
         <button class="me" data-me></button>
         <div class="windows">${windowButtons()}</div>
-        ${menuButton('share', 'people', tr`Share`)} ${preferenceButtons()} ${widthButton()}
-        ${menuButton('help', 'help', tr`Help`)}
+        ${preferenceButtons()} ${widthButton()} ${menuButton('help', 'help', tr`Help`)}
         <hr />
         ${menuButton('out', 'out', tr`Sign out`)}
       </div>
@@ -86,7 +84,11 @@ function createTree(app) {
     onZoom: (scale) => {
       $('[data-percent]').textContent = `${Math.round(scale * 100)}%`;
     },
-    marksOf: (id) => ({ hasConflict: app.live.conflicts.has(id), change: app.live.marks.get(id) }),
+    marksOf: (id) => ({
+      hasConflict: app.live.conflicts.has(id),
+      change: app.live.marks.get(id),
+      isLocked: app.isEditing && !app.access.editable.has(id),
+    }),
   });
   return tree;
 }
@@ -152,7 +154,6 @@ export function renderShell(app) {
     ...Object.fromEntries(
       ['files', 'map', 'stats', 'picture', 'help'].map((name) => [name, () => app.showWindow(name)]),
     ),
-    share: () => shareDialog(app),
     out: () => app.outsideEdit(() => app.askToSignOut()),
     me: () => app.leaving(() => app.showMe()),
   });

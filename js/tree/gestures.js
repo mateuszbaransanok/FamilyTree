@@ -8,8 +8,8 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`. `signal`: when to stop listening to the window. */
 export function followGestures(el, view, signal) {
   const pointers = new Map();
+  const starts = new Map(); // where each finger touched
   const state = { wasDragged: false };
-  let start = null;
   const pointOf = (event) => {
     const { left, top } = el.getBoundingClientRect();
     return { x: event.clientX - left, y: event.clientY - top };
@@ -17,15 +17,17 @@ export function followGestures(el, view, signal) {
 
   el.addEventListener('pointerdown', (event) => {
     if (event.button) return;
-    start = pointOf(event);
+    const start = pointOf(event);
     pointers.set(event.pointerId, start);
+    starts.set(event.pointerId, start);
     if (pointers.size === 1) state.wasDragged = false;
   });
   const drag = (event) => {
     const before = pointers.get(event.pointerId);
     if (!before) return;
     const now = pointOf(event);
-    if (pointers.size === 1 && !state.wasDragged && distance(now, start) < DRAG_FROM) return;
+    // Also a second finger has to move first, because a short tap of it marks someone (js/tree/holding.js).
+    if (!state.wasDragged && distance(now, starts.get(event.pointerId)) < DRAG_FROM) return;
     state.wasDragged = true;
     const isPinch = pointers.size === 2;
     if (isPinch) {
@@ -39,7 +41,10 @@ export function followGestures(el, view, signal) {
   };
   // On the whole window, because a drag may leave the tree.
   addEventListener('pointermove', drag, { signal });
-  const release = (event) => pointers.delete(event.pointerId);
+  const release = (event) => {
+    pointers.delete(event.pointerId);
+    starts.delete(event.pointerId);
+  };
   addEventListener('pointerup', release, { signal });
   addEventListener('pointercancel', release, { signal });
 

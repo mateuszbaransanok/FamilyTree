@@ -143,6 +143,25 @@ button:disabled {
   opacity: 0.35;
 }
 
+/* A finger needs 44 px. Small round buttons and the segments of a small switch take it around them, without growing. */
+@media (pointer: coarse) {
+  .pill.round,
+  .small-switch .seg > * {
+    position: relative;
+  }
+
+  .pill.round::after,
+  .small-switch .seg > *::after {
+    position: absolute;
+    inset: calc((var(--control-s) - 44px) / 2);
+    content: '';
+  }
+
+  .small-switch .seg > *::after {
+    inset: calc((var(--control-s) - 6px - 44px) / 2) 0;
+  }
+}
+
 .pill .i {
   width: var(--icon-s);
   height: var(--icon-s);
@@ -482,6 +501,16 @@ button.chip:hover {
   transition:
     opacity 0.3s ease-in,
     translate 0.3s ease-in;
+}
+
+/* Only buttons take clicks, so a message never stands in the way of the tree under it. */
+.toast button {
+  flex: none;
+  pointer-events: auto;
+}
+
+.toast [data-dismiss] {
+  margin-block: calc(-1 * var(--space-1));
 }
 
 .toast.leaving {

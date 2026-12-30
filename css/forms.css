@@ -171,6 +171,18 @@ drop-list .chip > span:has(+ small) {
   font-size: 28px;
 }
 
+.person-head .to-tree {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.person-head .to-tree:hover .av {
+  box-shadow: 0 0 0 3px var(--hover);
+}
+
 .person-head p {
   color: var(--mute);
   font-size: var(--text-m);
@@ -285,7 +297,7 @@ drop-list .chip > span:has(+ small) {
 .value small {
   display: block;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 400;
 }
 

@@ -12,13 +12,23 @@ import { Work } from './work.js';
 const MAX_TRIES = 3; // when others keep saving to the same file
 const quoted = (files) => files.map((f) => tr`“${f.name}”`).join(', ');
 
+/**
+ * The files, in four groups:
+ * - `shown`: the visible files on screen, with the changes of edit mode;
+ * - `resting`: the hidden ones, as they were read, never read again while hidden;
+ * - `files`: what the next `load` shows without reading, or null, and then it reads;
+ * - `ready`: files read a moment ago, which that reading takes instead of reading them again.
+ */
 export class Store {
   constructor(drive) {
     this.drive = drive;
     this.names = new Map();
-    this.ready = [];
+    this.ids = [];
     this.hidden = new Set(); // IDs of files on the list that are left out of the tree
-    this.resting = []; // those files, read once
+    this.shown = [];
+    this.resting = [];
+    this.files = null;
+    this.ready = [];
     this.forgetEdits();
   }
 
@@ -35,8 +45,8 @@ export class Store {
   async open(ids, { keepOrder = false, hidden = [] } = {}) {
     this.ids = unique([ids].flat());
     this.hidden = new Set(hidden);
+    this.shown = [];
     this.resting = [];
-    this.mainFile = null;
     this.names = new Map();
     await this.readAll({ sort: !keepOrder, ready: this.ready });
   }
@@ -48,7 +58,6 @@ export class Store {
 
   close(id) {
     this.ids = this.ids.filter((x) => x !== id);
-    if (this.mainFile === id) this.mainFile = null;
     this.hidden.delete(id);
     if (!this.visibleIds.length) this.showAll(); // something has to be in the tree
     this.useShown();
@@ -56,6 +65,11 @@ export class Store {
 
   get visibleIds() {
     return this.ids.filter((id) => !this.hidden.has(id));
+  }
+
+  /** The file changes are written to: the first visible one that can be edited. Without it a change would end up somewhere else. */
+  get mainFile() {
+    return this.shown.find((f) => f.canEdit && this.ids.includes(f.id) && !this.hidden.has(f.id))?.id ?? null;
   }
 
   showAll() {
@@ -67,7 +81,6 @@ export class Store {
   setHidden(id, isHidden) {
     if (isHidden) this.hidden.add(id);
     else this.hidden.delete(id);
-    if (this.mainFile === id) this.mainFile = null;
     this.useShown();
   }
 
@@ -78,7 +91,7 @@ export class Store {
 
   /** Changing the list needs no second read of the files already on screen. Saves always read fresh ones. */
   useShown() {
-    this.ready = [...this.ready, ...(this.shown || []), ...this.resting];
+    this.ready = [...this.ready, ...this.shown, ...this.resting];
     this.files = null;
   }
 
@@ -128,21 +141,20 @@ export class Store {
   async readAll({ sort = false, ready = [] } = {}) {
     this.ready = [];
     const isHidden = ({ id }) => this.hidden.has(id);
+    const { mainFile } = this;
     const { files: all, failed } = await this.readFiles(this.ids, [
       ...ready,
       ...this.resting.filter(isHidden),
     ]);
     if (all.every(isHidden)) this.hidden.clear(); // the visible ones cannot be opened any more
     const files = all.filter((file) => !isHidden(file));
-    // Without the file we write to, the change would end up somewhere else.
-    const blocking = failed.find((f) => f.id === this.mainFile) || (!files.length && failed[0]);
+    const blocking = failed.find((f) => f.id === mainFile) || (!files.length && failed[0]);
     if (blocking) throw blocking.error;
     if (sort) {
       const hasMe = (f) => f.tree.accounts.some((a) => a.email === this.email);
       files.sort((a, b) => b.canEdit - a.canEdit || (a.canEdit && hasMe(b) - hasMe(a)));
       this.ids = unique([...files.map((f) => f.id), ...this.ids]);
     }
-    this.mainFile = files.find((f) => f.canEdit)?.id || null;
     this.lost = failed;
     this.resting = all.filter(isHidden);
     this.files = files;
@@ -240,7 +252,7 @@ export class Store {
   /** Runs `fn` as if no file was hidden. Afterwards the same ones are hidden again. */
   async withEveryFile(fn) {
     const { hidden } = this;
-    const isVisible = ({ id }) => !hidden.has(id);
+    const [visible, rest] = [(file) => !hidden.has(file.id), (file) => hidden.has(file.id)];
     this.shown = this.everyFile;
     this.hidden = new Set();
     this.resting = [];
@@ -249,11 +261,9 @@ export class Store {
     } finally {
       this.hidden = hidden;
       // Without `files` everything is read again, the hidden ones too.
-      this.resting = this.files?.filter((file) => !isVisible(file)) ?? [];
-      const visible = this.files?.filter(isVisible) ?? [];
-      this.files = visible.length ? visible : null;
-      this.shown = this.shown.filter(isVisible);
-      this.mainFile = this.shown.find((file) => file.canEdit)?.id || null;
+      this.resting = this.files?.filter(rest) ?? [];
+      this.files = this.files?.some(visible) ? this.files.filter(visible) : null;
+      this.shown = this.shown.filter(visible);
     }
   }
 

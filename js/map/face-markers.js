@@ -33,7 +33,7 @@ function groupIcon(group) {
   });
 }
 
-/** The same row as on other lists: a double click on the person finds them in the tree. */
+/** The same row as on other lists: a click on the person finds them in the tree. */
 const popupEntry = ({ p, at, field, text, exact }) =>
   html`<li>
     <button type="button" class="chip" data-person="${p.id}">
@@ -48,12 +48,12 @@ export function faceMarker(group) {
   return L.marker(center, { icon: groupIcon(group), title: names, alt: names }).bindPopup(
     element(
       html`<p class="hint">
-          ${tr`People: ${group.length}`} <help-tip>Double-click a person to find them in the tree.</help-tip>
+          ${tr`People: ${group.length}`} <help-tip>Click a person to find them in the tree.</help-tip>
         </p>
         <ul class="popup">
           ${group.map(popupEntry)}
         </ul>`,
     ),
-    { maxHeight: 260, minWidth: 260, closeButton: false, autoPanPaddingTopLeft: [8, 64] },
+    { maxHeight: 260, minWidth: 260, autoPanPaddingTopLeft: [8, 64] },
   );
 }

@@ -99,8 +99,7 @@ const accountField = ({ values }, choice) =>
         >
         <help-tip
           >After you save, Google sends an invitation to this address. Someone who already has access gets no
-          message, only the permissions chosen here. To take access away, choose “Share” in the
-          menu.</help-tip
+          message, only the permissions chosen here. To take access away, choose “Share” in “Files”.</help-tip
         >
         <div data-share-chosen hidden>
           ${smallSwitch('shareRole', tr`They can`, ROLE_OPTIONS, values.share || 'writer')}

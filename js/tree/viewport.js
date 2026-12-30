@@ -20,8 +20,10 @@ export class Viewport {
     return this.gestures.wasDragged;
   }
 
+  /** The part of the screen that is seen: the card may cover the right side of the tree. */
   size() {
-    return { w: this.el.clientWidth, h: this.el.clientHeight };
+    const covered = parseFloat(getComputedStyle(this.el).paddingRight) || 0;
+    return { w: this.el.clientWidth - covered, h: this.el.clientHeight };
   }
 
   apply(isSmooth) {
@@ -38,15 +40,15 @@ export class Viewport {
     this.apply(isSmooth);
   }
 
-  /** The place for the whole chart, between the buttons. */
-  room() {
-    const { w, h } = this.size();
+  /** The place for the whole chart, between the buttons. `isWhole`: also under the card. */
+  room({ isWhole = false } = {}) {
+    const { w, h } = isWhole ? { w: this.el.clientWidth, h: this.el.clientHeight } : this.size();
     return { w: Math.max(1, w - MARGIN * 2), h: Math.max(1, h - MARGIN * 2 - TOOLBAR - EDIT_BAR) };
   }
 
-  /** Width to height of that place. */
+  /** Width to height of the whole screen, for the shape of the chart, which stays the same with the card open or closed. */
   get ratio() {
-    const { w, h } = this.room();
+    const { w, h } = this.room({ isWhole: true });
     return w / h;
   }
 

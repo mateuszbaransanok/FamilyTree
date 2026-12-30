@@ -2,10 +2,21 @@ import { tr } from '../i18n/i18n.js';
 import { $, $$, html, put } from './dom.js';
 import { icon } from './icons.js';
 
+/** What is typed and chosen in the forms of a window, as one text to compare. */
+const formState = (el) =>
+  JSON.stringify(
+    $$('form', el).map((form) => [
+      ...[...form.elements].map((field) =>
+        ['checkbox', 'radio'].includes(field.type) ? field.checked : (field.value ?? ''),
+      ),
+      ...$$('drop-list', form).map((list) => list.value),
+    ]),
+  );
+
 const crossButton = html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>`;
 
-/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. A window to look at, or where every click works at once, closes with the cross, and below has only actions. A form or a question has “Cancel” and an action below, and then the cross hides by itself (css/dialogs.css). */
-export function dialog(content, { className = '', name = '', stateOf } = {}) {
+/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows, `isUnsaved`: whether closing would lose something, instead of comparing the forms. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. A window to look at, or where every click works at once, closes with the cross, and below has only actions. A form or a question has “Cancel” and an action below, and then the cross hides by itself (css/dialogs.css). */
+export function dialog(content, { className = '', name = '', stateOf, isUnsaved } = {}) {
   const el = document.createElement('dialog');
   el.className = className;
   el.dataset.window = name;
@@ -19,7 +30,33 @@ export function dialog(content, { className = '', name = '', stateOf } = {}) {
   const cross = document.createElement('template');
   put(cross, crossButton);
   el.prepend(cross.content);
-  el.addEventListener('click', (event) => event.target.closest('[data-close]') && el.close());
+  // A form that is not as it was at the start asks before Escape, the cross or “Cancel” throw that away. An empty or untouched one
+  // closes at once. Sending it closes the window in code, without asking. The start is taken once the opener has filled it in.
+  let start = null;
+  let isTouched = false; // also by hand, because some fields are filled in later by code
+  setTimeout(() => (start = formState(el)));
+  const touch = ({ target }) => (isTouched ||= !!target.closest?.('form'));
+  el.addEventListener('input', touch);
+  el.addEventListener('change', touch);
+  const isChanged = () => (isUnsaved ? isUnsaved() : isTouched && formState(el) !== start);
+  const close = async () => {
+    if (
+      isChanged() &&
+      !(await confirmDialog(
+        tr`Discard changes?`,
+        tr`What you entered here will be lost.`,
+        tr`Discard changes`,
+      ))
+    )
+      return;
+    el.close();
+  };
+  el.addEventListener('cancel', (event) => {
+    if (!isChanged()) return;
+    event.preventDefault();
+    close();
+  });
+  el.addEventListener('click', (event) => event.target.closest('[data-close]') && close());
   el.addEventListener('close', () => el.remove());
   document.body.append(el);
   el.showModal();

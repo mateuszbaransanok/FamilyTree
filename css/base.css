@@ -9,7 +9,7 @@
   --ink: #16302c;
   --mute: #4f6660;
   --line: #d6e0db;
-  --field: #a3b6af;
+  --field: #7f958e; /* the edge of a field: at least 3:1 on --card */
   --trunk: #6f8982;
   --b: #1d6b5f;
   --on-b: #ffffff;
@@ -46,9 +46,15 @@
   --bar: calc(var(--control) + 10px);
   --icon: 20px;
   --icon-s: 16px;
+  --text-xs: 12px;
   --text-s: 13px;
   --text-m: 14px;
   --text-l: 15px;
+  --heading-s: 18px;
+  --heading: 20px;
+  --heading-l: 22px;
+  /* Widths in @media, which cannot read variables: 559px a phone, 679px the card slides up from the bottom (also in js/app/app.js),
+     899px a narrow window, 1440px the same as --limit. */
   --limit: 1440px;
   --gutter: 0px; /* the empty place on both sides of the page */
   --safe-bottom: env(safe-area-inset-bottom);
@@ -110,6 +116,16 @@ html[data-width='limited'] {
 
 [hidden] {
   display: none !important;
+}
+
+/* Read by a screen reader, not seen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 html,

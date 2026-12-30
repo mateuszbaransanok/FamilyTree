@@ -8,7 +8,7 @@ import { selectOptions } from '../ui/form.js';
 import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fileNames, fromFiles, missingIn, namesOf, warningLine } from './conflicts.js';
+import { fileNames, fromFiles, missingIn, namesAt, warningLine } from './conflicts.js';
 import { isRemoved } from './draft.js';
 import { relativeChip } from './entry.js';
 import { kindName } from './labels.js';
@@ -24,6 +24,7 @@ import {
 } from './relations.js';
 import { removedRelatives } from './removed-people.js';
 import { removedSince, withRemoved } from './removed-relations.js';
+import { inOneLine } from '../lib/text.js';
 
 // ---- What can be disconnected ----
 /** A relationship stored in a view-only file cannot be removed. */
@@ -65,7 +66,7 @@ function kindConflict({ ix, data }, draft, relation, other) {
     ...[...groupBy(diffs, (diff) => diff.kind)].map(([kind, list]) => [
       kind,
       fromFiles(
-        namesOf(
+        namesAt(
           data,
           list.map((diff) => diff.file),
         ),
@@ -103,7 +104,7 @@ function gapChoice(app, draft, relation, other) {
     canRemove && {
       attributes: html`data-toggle-relation="${key}"`,
       content: tr`Remove relation`,
-      note: fromFiles(namesOf(data, holders)),
+      note: fromFiles(namesAt(data, holders)),
     },
   ].filter(Boolean);
   return conflictChoice(fullName(ix.byId.get(other)), options, {
@@ -140,8 +141,7 @@ function earlierRow({ ix }, draft, relation, other) {
   const kind = draft.restoredRelations.get(key);
   if (!kind) return removedRow(p, key);
   return html`<li>
-    ${relativeChip(p, [relationWord(p.sex, relation, kind), lifespan(p)].filter(Boolean).join(' · '))}
-    ${removeButton(p, key)}
+    ${relativeChip(p, inOneLine(relationWord(p.sex, relation, kind), lifespan(p)))} ${removeButton(p, key)}
   </li>`;
 }
 
@@ -157,7 +157,7 @@ function currentRow(app, draft, relation, other) {
     relation !== 'partner' &&
     relationWord(p.sex, relation, kindOf(ix, draft.id, relation, other));
   return html`<li>
-    ${relativeChip(p, [word, lifespan(p)].filter(Boolean).join(' · '))}
+    ${relativeChip(p, inOneLine(word, lifespan(p)))}
     ${isRemovable(app, draft, relation, other) && removeButton(p, key)}
     ${canChangeKind && kindSelect(app, draft, relation, other)}
     ${canChangeKind && kindConflict(app, draft, relation, other)} ${gapChoice(app, draft, relation, other)}

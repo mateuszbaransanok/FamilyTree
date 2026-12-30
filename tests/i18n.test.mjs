@@ -14,7 +14,7 @@ const ACCEPTED = {
   'app/preferences.js': ['Escape', '.lang summary'],
   'app/shell.js': ['.toolbar output'],
   'lib/errors.js': ['Error'],
-  'files/share-dialog.js': ['Enter'],
+  'files/share-dialog.js': ['Enter', 'wide share'],
   'main.js': ['Escape', '.find input'],
   'ui/drop-list.js': ['Enter', 'Escape', 'Tab'],
   'ui/help-tip.js': ['Escape'],

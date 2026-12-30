@@ -5,7 +5,7 @@ import { personLine } from '../person/entry.js';
 import { connectNarrowing, narrowingFields, segments, startingChoice } from '../person/narrowing.js';
 import { peopleIn } from '../person/scope.js';
 import { dialog } from '../ui/dialog.js';
-import { $, html, onButtons, onDoubleClick, put } from '../ui/dom.js';
+import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { columns, comparison, rowBars, valuesBelow } from './charts.js';
 import { COMPARISONS, groupsFor, isPossible, peopleByGroup } from './groups.js';
@@ -109,7 +109,7 @@ function listOf(ix, { name, entries }, measure) {
       <button type="button" class="icon" data-back aria-label="Back to the chart" title="Back to the chart">
         ${icon('back')}
       </button>
-      <h4>${name} <help-tip>Double-click a person to find them in the tree.</help-tip></h4>
+      <h4>${name} <help-tip>Click a person to find them in the tree.</help-tip></h4>
     </header>
     <ul class="list">
       ${sorted.map(
@@ -259,7 +259,7 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
       onStep(hideList);
       $('[data-row]:not(:disabled)', button.closest('[data-card]')).focus();
     },
-    person: onDoubleClick(onPerson),
+    person: onPerson,
   });
   connectNarrowing($('.choice', el), ix, choice, {
     onFilter,

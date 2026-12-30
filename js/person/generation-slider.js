@@ -30,9 +30,9 @@ export function connectSlider(root, { scaleNow, onRange, isLive = false }) {
       const i = scale[input.dataset.end];
       input.max = last;
       input.value = i;
-      input.disabled = !last;
       input.setAttribute('aria-valuetext', tr`Generation ${numbers[i]}`);
     }
+    slider.hidden = !last; // with one generation there is nothing to choose, and two handles at the start would look broken
     slider.title = scale.kept ? tr`Generations of the chosen people cannot be hidden` : '';
     slider.style.setProperty('--from', last ? from / last : 0);
     slider.style.setProperty('--to', last ? to / last : 1);

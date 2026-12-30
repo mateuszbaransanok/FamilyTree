@@ -41,7 +41,8 @@ function aboutPeople(tree) {
 
 function numbersBelow({ numbers }) {
   const last = numbers.length - 1;
-  const all = numbers.map((number, i) => ({ number, at: last ? i / last : 0 }));
+  if (!last) return '';
+  const all = numbers.map((number, i) => ({ number, at: i / last }));
   const shown = all.length > MOST_NUMBERS ? [all[0], all.at(-1)] : all;
   return html`<div class="numbers" aria-hidden="true">
     ${shown.map(({ number, at }) => html`<span style="--at:${at}">${number}</span>`)}

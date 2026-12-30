@@ -47,6 +47,26 @@ export const smallSwitch = (name, label, entries, selected) =>
 
 export const sexField = (selected = '') => switchField('sex', tr`Sex`, SEX_OPTIONS, selected);
 
+/** A checkbox with a title and, when there is one, a small note below it. */
+export const checkField = (name, value, title, note = '', { checked = false, disabled = false } = {}) =>
+  html`<label class="check"
+    ><input
+      type="checkbox"
+      name="${name}"
+      value="${value}"
+      ${checked && html`checked`}
+      ${disabled && html`disabled`}
+    /><span>${title}${note && html`<small>${note}</small>`}</span></label
+  >`;
+
+/** The end of a form: a line for an error, “Cancel” and the action. `name`: the action button gets data-name. */
+export const formEnd = (action, { name = '', disabled = false, hasError = true } = {}) =>
+  html`${hasError && html`<p class="err" role="alert" hidden></p>`}
+    <div class="actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn primary" ${name && `data-${name}`} ${disabled && html`disabled`}>${action}</button>
+    </div>`;
+
 /** For a <drop-list>. `entries`: pairs of [value, label]. */
 export const selectOptions = (entries, selected) =>
   entries.map(

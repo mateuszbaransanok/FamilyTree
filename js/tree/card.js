@@ -12,12 +12,13 @@ const CHANGES = {
 
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 
-const tile = (p, { hasConflict, change }) =>
-  html`<div class="tile${change === 'removed' ? ' removed' : ''}">
+/** `isLocked`: while editing, someone in no file that may be edited. */
+const tile = (p, { hasConflict, change, isLocked }) =>
+  html`<div class="tile${change === 'removed' ? ' removed' : ''}${isLocked ? ' locked' : ''}">
     <button
       class="who"
       data-person="${p.id}"
-      aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}"
+      aria-label="${fullName(p)}${hasConflict && tr`, conflicting data in files`}${change && `, ${CHANGES[change].label}`}${isLocked && tr`, cannot be edited`}"
       title="Click: person card. Hold, or click with Ctrl or Cmd: select for the scope"
     >
       ${avatar(p)}${

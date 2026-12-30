@@ -4,7 +4,7 @@ import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
-import { fold, matcher } from '../lib/text.js';
+import { fold, inOneLine, matcher } from '../lib/text.js';
 
 /** How many years younger than the first person the other one usually is: [least, most]. */
 const AGE_GAPS = { child: [12, 75], partner: [-30, 30], parent: [-75, -12] };
@@ -25,7 +25,7 @@ export function aboutPerson(ix, p) {
     .slice(0, 2)
     .map(([title, ids]) => `${title}: ${firstNames(ix, ids)}`);
   const birthName = knownName(p) && earlierSurname(p) && tr`born ${p.birth_name}`;
-  return [birthName, ...relatives].filter(Boolean).join(' · ');
+  return inOneLine(birthName, ...relatives);
 }
 
 /** 0: the age fits the relation, 1: not known, 2: does not fit. */

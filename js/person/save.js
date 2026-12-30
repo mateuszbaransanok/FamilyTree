@@ -49,24 +49,35 @@ const confirmSkip = ({ step, message }) =>
   );
 
 /** Some files are already saved, so the rest just needs finishing. */
-export const confirmFinishing = ({ message }) =>
+const confirmFinishing = ({ message }) =>
   confirmDialog(tr`Saving is not finished`, message, tr`Try again`, {
     back: tr`Skip the rest`,
     kind: 'primary',
   });
 
+/**
+ * Saves with `run`. When only some files got the changes, asks whether to finish, and `finish` writes the rest.
+ * Returns what `run` returned, or false when the rest is skipped: the changes are gone, and the next load reads the files again.
+ */
+export async function saveUntilDone(store, run, finish = run) {
+  try {
+    return await during(tr`Saving changes…`, run);
+  } catch (error) {
+    if (!error.isPartial) throw error;
+    if (await confirmFinishing(error)) return saveUntilDone(store, finish);
+    store.discardEdits();
+    return false;
+  }
+}
+
 /** Returns new IDs of people (old → new), or null when the user prefers to go back to editing. */
 export async function writeChanges(store, forced = new Set(), skipped = new Set()) {
   try {
-    const renamed = await during(tr`Saving changes…`, () => store.saveEdits({ forced, skipped }));
+    const renamed = await saveUntilDone(store, () => store.saveEdits({ forced, skipped }));
+    if (!renamed) return new Map();
     toast(tr`Changes saved.`);
     return renamed;
   } catch (error) {
-    if (error.isPartial) {
-      if (await confirmFinishing(error)) return writeChanges(store, forced, skipped);
-      store.forgetEdits();
-      return new Map();
-    }
     if (!error.step) throw error;
     const confirmed = await (error.clash ? confirmOverwrite(error) : confirmSkip(error));
     if (!confirmed) return null;

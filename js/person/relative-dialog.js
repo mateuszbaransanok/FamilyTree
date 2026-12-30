@@ -8,7 +8,7 @@ import { messageOf } from '../lib/errors.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
-import { selectOptions } from '../ui/form.js';
+import { checkField, formEnd, selectOptions } from '../ui/form.js';
 import { blankPerson, ownFiles } from './draft.js';
 import { likelyFirst } from './find-people.js';
 import { personFields, personHeader } from './person-fields.js';
@@ -86,14 +86,7 @@ function parentKindField(anchor, relation, sex, isFull) {
 const childrenField = (ix, children, isChecked) =>
   html`<fieldset data-children>
     <legend>Also a parent of</legend>
-    ${children.map(
-      (id) =>
-        html`<label class="check"
-          ><input type="checkbox" name="children" value="${id}" ${isChecked && html`checked`} />${fullName(
-            ix.byId.get(id),
-          )}</label
-        >`,
-    )}
+    ${children.map((id) => checkField('children', id, fullName(ix.byId.get(id)), '', { checked: isChecked }))}
   </fieldset>`;
 
 /** `spouse`: the parent already in the tree, when a second one is being added. */
@@ -111,15 +104,7 @@ const hasFileChoice = ({ files, hidden }, chosen) =>
 function fileField({ files, hidden }, chosen) {
   const row = ({ id, name }, note = '') =>
     html`<li class="row">
-      <label class="check"
-        ><input
-          type="checkbox"
-          name="files"
-          value="${id}"
-          ${note && html`disabled`}
-          ${chosen.includes(id) && html`checked`}
-        /><span><b>${name}</b>${note && html`<small>${note}</small>`}</span></label
-      >
+      ${checkField('files', id, html`<b>${name}</b>`, note, { checked: chosen.includes(id), disabled: !!note })}
     </li>`;
   const editable = (list) => list.filter((file) => file.canEdit);
   return html`<details class="file-choice" data-part="new" ${!chosen.length && html`open`}>
@@ -160,13 +145,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
       ${hasFileChoice(app.data, files) && fileField(app.data, files)}
       <p class="hint" data-copied hidden></p>
       <div data-part="new">${personFields(app, state, { relatives, hasAccount: !isMe })}</div>
-      <div class="form-end">
-        <p class="err" role="alert" hidden></p>
-        <div class="actions">
-          <button type="button" class="btn" data-close>Cancel</button>
-          <button class="btn primary">Add</button>
-        </div>
-      </div>
+      <div class="form-end">${formEnd(tr`Add`)}</div>
     </form>`;
 }
 

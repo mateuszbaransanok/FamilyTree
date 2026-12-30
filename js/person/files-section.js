@@ -24,27 +24,23 @@ function reasonFor(data, p) {
 }
 
 const howRecognised = html`<div class="hint">
-  <b>How do we know it is the same person?</b>
-  <p>It joins entries from different files when they have:</p>
+  <b>When is it the same person?</b>
+  <p>The site joins entries from different files when one of these agrees:</p>
   <ul class="plain">
-    <li>the same e-mail address, or</li>
-    <li>
-      the same first name (the second one may be missing), birth surname, and at least the year of birth or
-      death, or
-    </li>
-    <li>the same child as its biological mother or father, or</li>
-    <li>the same first name and the same partner, parent or child.</li>
+    <li>the e-mail address,</li>
+    <li>the first name, birth surname and the year of birth or death,</li>
+    <li>the first name and a partner, parent or child,</li>
+    <li>a biological child, even without a name.</li>
   </ul>
 </div>`;
 
-/** Where the person is saved and how their entries are joined. Rarely needed, so it is folded. */
+/** Where the person is saved and how their entries are joined. At the end of the card, so in sight, not folded. */
 export function filesSection({ data }, draft) {
   const hasManyFiles = data.files.length > 1;
   const canLink = data.people.length > 1;
   if (draft.link || (!hasManyFiles && !canLink)) return '';
   const p = draft.base;
-  return html`<details class="entries">
-    <summary>${hasManyFiles ? tr`Files and links` : tr`Linking entries`}</summary>
+  return html`<h3>${hasManyFiles ? tr`Files and links` : tr`Linking entries`}</h3>
     ${filesLine(data, p)}
     ${
       p.sources.length > 1 &&
@@ -61,8 +57,7 @@ export function filesSection({ data }, draft) {
           ${icon('link')}<span>Link to another entry of this person</span>
         </button>
       </div>`
-    }
-  </details>`;
+    }`;
 }
 
 /** The end of the card: removing the person from every file at once. */

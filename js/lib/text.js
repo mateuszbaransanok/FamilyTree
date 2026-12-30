@@ -9,6 +9,11 @@ export const fold = (value) =>
     .replace(/[\s-]+/g, ' ')
     .trim();
 
+/** Short notes in one line, without the empty ones. */
+export const inOneLine = (...parts) => parts.filter(Boolean).join(' · ');
+/** The names of files, e.g. on a list of where something is. */
+export const namesOfFiles = (files) => files.map(({ name }) => name).join(', ');
+
 export const shorten = (text, max = 90) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
 const MAX_EMAIL = 254;

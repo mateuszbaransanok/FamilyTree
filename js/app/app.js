@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { Store } from '../data/store.js';
 import { buildIndex } from '../family/family-index.js';
 import { fullName } from '../family/names.js';
+import { shareDialog } from '../files/share-dialog.js';
 import { sendShares, sharesOf } from '../files/share-on-save.js';
 import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
@@ -10,8 +11,7 @@ import { foundPlaces, learnPlaces } from '../map/places.js';
 import { changeCount, commitDraft } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { isDirty } from '../person/draft.js';
-import { drawCardTop } from '../person/entry.js';
-import { renderPanel } from '../person/panel.js';
+import { focusCard, focusGoesAlong, focusPerson, renderPanel } from '../person/panel.js';
 import { removedPeople } from '../person/removed-people.js';
 import { confirmSave, writeChanges } from '../person/save.js';
 import { backdrop } from '../tree/backdrop.js';
@@ -20,7 +20,7 @@ import { confirmDialog } from '../ui/dialog.js';
 import { $, html, put } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
-import { reach, restorePerson } from './bring-back.js';
+import { reach } from './bring-back.js';
 import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { drawLiveTree, homeOf } from './live-tree.js';
@@ -31,6 +31,7 @@ import { isTyping } from './typing.js';
 import { recordChanges, startHistory } from './undo.js';
 import { endEditVisits, leaveCard, startEditVisits, visit } from './visits.js';
 import { whoAmIDialog } from './who-am-i.js';
+import { namesOfFiles } from '../lib/text.js';
 
 const withIndex = (data) => ({ data, ix: buildIndex(data) });
 
@@ -44,6 +45,11 @@ export class App {
     drive.foundPlaces = foundPlaces;
     this.store = new Store(drive);
     this.placeBackdrop = backdrop();
+    // Filled in by other modules, named here so that this file says what an App holds.
+    this.panel = this.editBar = null; // the person card and the bar of edit mode, shell.js
+    this.drawViewControls = this.showWindow = null; // shell.js, windows.js
+    this.live = null; // the tree as drawn, with the card being edited, live-tree.js
+    this.history = this.action = this.typedIn = null; // undo.js, typing.js
     this.reset();
     this.wideScreen.onchange = () => this.onWidthChange();
   }
@@ -123,7 +129,7 @@ export class App {
       message,
       async () => {
         await this.store.open(ids, options);
-        this.remember();
+        rememberFiles(this.store);
         this.reset();
         await this.reload();
       },
@@ -133,14 +139,7 @@ export class App {
     if (files.some((file) => file.issues.length))
       toast(tr`The sheet has entries to fix. See the list under the triangle in “Files”.`, 'note');
     else if (lost.length)
-      toast(
-        tr`Files not opened: ${lost.map((file) => file.name).join(', ')}. See the reason in “Files”.`,
-        'note',
-      );
-  }
-
-  remember() {
-    rememberFiles(this.store);
+      toast(tr`Files not opened: ${namesOfFiles(lost)}. See the reason in “Files”.`, 'note');
   }
 
   /** Closes all files and returns to the first screen. */
@@ -174,7 +173,7 @@ export class App {
     data.files.forEach(({ places }) => learnPlaces(places));
     this.access = data.access;
     this.ix = buildIndex(data);
-    this.conflictCounts = conflictCounts(data);
+    this.conflictCounts = conflictCounts(data); // in the saved data, for the card; app.live.conflicts has those with the draft
     this.before = this.store.steps.length ? withIndex(this.store.beforeEdits()) : null;
     this.removed = removedPeople(this.store, data);
     onRead?.();
@@ -214,10 +213,6 @@ export class App {
     return this.ix.byId.has(now) ? now : null;
   }
 
-  restorePerson(id) {
-    return restorePerson(this, id);
-  }
-
   refreshTree() {
     const { tree, ix } = this;
     this.selected = this.current(this.selected);
@@ -245,32 +240,40 @@ export class App {
   }
 
   select(id) {
+    const isFocusMoving = focusGoesAlong(this.panel);
     if (this.draft?.id !== id) this.draft = null;
     this.selected = id;
     this.panel.hidden = this.isCardClosed = false;
     this.renderPanel();
     this.panel.scrollTop = 0;
     this.tree.select(id);
+    if (isFocusMoving) focusCard(this.panel);
   }
 
-  /** A click on an avatar. A card that is only just appearing must not cover that person. */
+  /**
+   * A click on an avatar in the tree. The person is already in sight, so the tree keeps its zoom, and moves aside only when the
+   * card that is just appearing would cover them. A person chosen elsewhere is brought closer by goTo().
+   */
   open(clicked) {
     return visit(this, async () => {
       const id = await reach(this, clicked);
       if (!id) return;
       const wasHidden = this.panel.hidden;
       this.select(id);
-      if (wasHidden && this.isWide && !this.tree.view.fitted) this.tree.reveal(id);
+      if (wasHidden && this.isWide) this.tree.keepClearOf(id, this.panel.getBoundingClientRect().left);
     });
   }
 
   /** On a phone the card hides itself to reveal the tree. On a computer only the X button closes it (`force`). */
   closePanel({ force = false } = {}) {
     if (!this.panel || (this.isWide && !force)) return;
+    const { selected } = this;
+    const hadFocus = this.panel.contains(document.activeElement);
     this.isCardClosed = force;
     this.panel.hidden = true;
     this.draft = this.selected = null;
     this.tree.select(null);
+    if (hadFocus) focusPerson(selected);
   }
 
   closeCard() {
@@ -283,6 +286,7 @@ export class App {
     startHistory(this);
     startEditVisits();
     this.renderPanel();
+    this.tree?.drawCards(); // the people who may not be edited turn grey
     this.showChanges();
   }
 
@@ -294,7 +298,6 @@ export class App {
   drawChanges() {
     if (this.isEditing) recordChanges(this);
     drawEditBar(this.editBar, this);
-    drawCardTop(this.panel, this.isEditing && isDirty(this));
     if (!isTyping(this)) drawLiveTree(this);
   }
 
@@ -362,7 +365,9 @@ export class App {
       if (failed.length) throw new Error(failed.join(' '));
       toast(tr`Shared.`);
     } catch (error) {
-      toast(tr`Changes are saved, but sharing failed: ${messageOf(error)} Try again in “Share”.`, 'bad');
+      toast(tr`Changes are saved, but sharing failed: ${messageOf(error)}`, 'bad', {
+        action: { label: tr`Share`, run: () => shareDialog(this) },
+      });
     }
   }
 

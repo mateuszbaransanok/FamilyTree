@@ -29,7 +29,7 @@
 }
 
 .panel h2 {
-  font-size: 22px;
+  font-size: var(--heading-l);
 }
 
 .panel section {
@@ -265,8 +265,13 @@
   gap: var(--space-2);
 }
 
-.entries > :not(summary) {
-  margin: var(--space-3) 0 0;
+/* A part of the card with nothing to say leaves no empty line. */
+.panel section:empty {
+  display: none;
+}
+
+.entries > * {
+  margin: 0;
 }
 
 .entries .hint b {

@@ -17,8 +17,8 @@ export const helpText = () =>
         parents, partners and children.
       </dd>
       <dd>
-        To move on to one of them, double-click them on the card. On a phone, close the card with the cross or
-        by pulling it down.
+        To move on to one of them, click them on the card, and the back button of the browser returns. On a
+        phone, close the card with the cross or by pulling it down.
       </dd>
       <dd>Click the same person again to close the card. Selecting is undone the same way as it is done.</dd>
       <dt>Finding someone</dt>
@@ -45,8 +45,8 @@ export const helpText = () =>
         people as you like and choose “Save” at the end. Until then nothing goes to the files.
       </dd>
       <dd>
-        The tick at the top of a card accepts its changes, and so does clicking someone else. The arrows next
-        to “Save” undo and redo changes one by one.
+        Changes in a card are kept when you close it or click someone else. People you may not edit are grey,
+        and their card cannot be changed. The arrows next to “Save” undo and redo changes one by one.
       </dd>
       <dd>
         Until you save, a green pencil in the tree marks changed people, a green plus new ones and a red bin
@@ -101,12 +101,13 @@ export const helpText = () =>
       <dt>Only part of the family</dt>
       <dd>
         Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl
-        held down (Cmd on a Mac) does the same. You can select more cards one after another. Selected cards
-        take the colour of the branches. In the tree a couple is selected together. A button with the scope
-        then appears at the bottom: everyone, or only their closest ones, family, relatives, line, branch,
-        ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows
-        the whole family again. The choice stays when you change the view or open the map, the statistics or
-        the picture.
+        held down (Cmd on a Mac) does the same, and on a phone also a tap with a second finger while the first
+        one rests on the screen. You can select more cards one after another. Selected cards take the colour
+        of the branches. In the tree a couple is selected together. A button with the scope then appears at
+        the bottom: everyone, or only their closest ones, family, relatives, line, branch, ancestors or
+        descendants. The number with a cross deselects everyone, and a click on the logo shows the whole
+        family again. The choice stays when you change the view or open the map, the statistics or the
+        picture.
       </dd>
       <dt>Who is who to whom</dt>
       <dd>
@@ -146,7 +147,7 @@ export const helpText = () =>
         Charts of the length of life, age differences, children, names, places and more, for the whole family
         or only for chosen people. You can also compare women and men, generations or families.
       </dd>
-      <dd>Click a bar to see who is behind it, and double-click a person to find them in the tree.</dd>
+      <dd>Click a bar to see who is behind it, and click a person to find them in the tree.</dd>
       <dt>Picture to save or send</dt>
       <dd>
         “Picture” at the top makes a picture of the family. You choose the people, the view, and the person
@@ -189,10 +190,10 @@ export const helpText = () =>
       </dd>
       <dt>Sharing the tree</dt>
       <dd>
-        Choose “Share” in the menu under your photo or in “Files”, type an address and press Enter. You share
-        all the files you see, unless you choose only some of them. You can add more people, and then send all
-        the invitations with the “Share” button. Instead of an address you can type the name of a file, to add
-        everyone who has access to it, with the same permissions.
+        Choose “Share” in “Files”, type an address and press Enter. You share all the files you see, unless
+        you choose only some of them. You can add more people, and then send all the invitations with the
+        “Share” button. Instead of an address you can type the name of a file, to add everyone who has access
+        to it, with the same permissions.
       </dd>
       <dd>
         You can also tick “Share the files” under the address when you edit or add someone. They get the files

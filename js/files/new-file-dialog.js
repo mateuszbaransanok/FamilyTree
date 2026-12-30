@@ -1,6 +1,8 @@
 import { dialog } from '../ui/dialog.js';
+import { tr } from '../i18n/i18n.js';
 import { $, html } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
+import { formEnd } from '../ui/form.js';
 
 /** Asks for the name of a new file. `create(name)`: when it fails, the name stays in the window. `onCreated` gets what it returns. */
 export function newFileDialog({ create, onCreated }) {
@@ -12,10 +14,7 @@ export function newFileDialog({ create, onCreated }) {
           ><input name="name" required maxlength="60" autocomplete="off" placeholder="e.g. The Smith family"
         /></label>
 
-        <div class="actions">
-          <button type="button" class="btn" data-close>Cancel</button>
-          <button class="btn primary">Create</button>
-        </div>
+        ${formEnd(tr`Create`, { hasError: false })}
       </form>`,
   );
   $('form', el).onsubmit = (event) => {

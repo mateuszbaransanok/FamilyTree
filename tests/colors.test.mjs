@@ -51,6 +51,7 @@ for (const [name, v] of Object.entries({ jasna: light, ciemna: dark }))
       ['b', 'bg'],
       ['trunk', 'bg'],
       ['trunk', 'card'],
+      ['field', 'card'],
       ['b', 'card'],
       ['b', 'marked'],
       ['grave', 'card'],

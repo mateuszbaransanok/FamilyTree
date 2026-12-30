@@ -10,6 +10,7 @@ import { modifyDialog } from './modify-dialog.js';
 import { newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
+import { rememberFiles } from '../app/session.js';
 
 /** Hidden files count too: the eye is only about what the tree shows. */
 const canModify = (data) => {
@@ -67,7 +68,7 @@ export function filesDialog(app) {
   };
   const refresh = async () => {
     changedEyes().forEach((id) => store.setHidden(id, hidden.has(id)));
-    app.remember();
+    rememberFiles(app.store);
     await app.reload();
     hidden = new Set(store.hidden);
     if (app.tree) draw();

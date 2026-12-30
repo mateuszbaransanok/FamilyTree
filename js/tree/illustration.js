@@ -30,18 +30,43 @@ const START_EVERY = 9;
 const FULLNESS = 2.7;
 /** The finer branches are thicker than in the background, because the limbs are too. */
 const THICKER = 1.25;
-/** Where the free roots leave the trunk: across it in its half widths, below the ground, and the point of the trunk. */
+/** The free roots under the trunk: where they lead across it in its half widths, and how far below the ground they start. */
 const FEET = [
-  [-0.9, 10, 2],
-  [-0.45, 24, 1],
-  [0.03, 34, 1],
-  [0.5, 24, 1],
-  [0.92, 9, 2],
+  [-0.9, 10],
+  [-0.45, 24],
+  [0.03, 34],
+  [0.5, 24],
+  [0.92, 9],
 ];
 
-/** Thick roots to both sides. Above the people they stay just below the ground, and beyond them they go down. */
-const surfaceRoots = ({ width, ground }, { reach, taken, room, deep }, random) =>
+const SURFACE = 0.3; // half of the width of the thick roots to both sides, for the width of the trunk
+const BUTTRESS = 0.07; // the same for the free roots under it, the outer ones twice as thick
+
+/** What leaves the foot of the trunk besides the roots to people: [key, { x: where it leads, weight }], see rootStarts(). */
+const footRoots = ({ width }) => [
+  ...[-1, 1].map((side) => [`surface${side}`, { x: side * Infinity, weight: width * SURFACE }]),
+  ...FEET.map(([across], k) => [
+    `foot${k}`,
+    { x: (across * width) / 2, weight: width * BUTTRESS * (Math.abs(across) > 0.8 ? 2 : 1) },
+  ]),
+];
+
+/** Roots under the trunk, from their places at its foot, a little apart and down. More grow on from their ends. */
+const freeRoots = ({ width, ground }, feet, random) =>
+  FEET.map(([across, down], k) => {
+    const { x, half } = feet.get(`foot${k}`);
+    const line = [
+      { x: x * 0.6, y: ground - 70 },
+      { x, y: ground + 24 },
+      { x: x + across * width * 0.25, y: ground + 50 + down * 4 },
+    ];
+    return bough(line, half, half * 0.5, random, { taper: 1.2, straight: 1 }); // its beginning is hidden in the trunk
+  });
+
+/** Thick roots to both sides, from their place at the foot of the trunk. Above the people they stay just below the ground, and beyond them they go down. */
+const surfaceRoots = ({ width, ground }, { reach, taken, room, deep }, feet, random) =>
   [-1, 1].map((side) => {
+    const foot = feet.get(`surface${side}`);
     const sag = deep * mix(0.75, 1.2, random());
     const line = [1, 0.6, 0.28].map((part) => {
       const x = mix(width, reach, part);
@@ -50,11 +75,11 @@ const surfaceRoots = ({ width, ground }, { reach, taken, room, deep }, random) =
       return { x: side * x, y: ground + (x < taken ? Math.min(above, free) : free) };
     });
     const start = [
-      { x: side * width * 0.62, y: ground + 4 },
-      { x: side * width * 0.2, y: ground - width * 0.4 },
+      { x: foot.x, y: ground + 4 },
+      { x: foot.x * 0.6, y: ground - 50 }, // inside the trunk, which is narrower higher up
     ];
-    return narrowed(bough([...line, ...start], 2, width * 0.21, random, { taper: 1.5, lean: 0.2 }), {
-      last: width * 0.05,
+    return narrowed(bough([...line, ...start], 2, foot.half, random, { taper: 1.5, lean: 0.2 }), {
+      last: foot.half * 0.25,
     }); // its end is hidden in the trunk
   });
 
@@ -90,38 +115,47 @@ function goalsIn({ rx, y0, y1, below = 1 }, unit, random) {
   });
 }
 
+/**
+ * More goals around the cards that stand out of the crown, mostly in a wide youngest row at the top, where the crown narrows,
+ * so that they too are among leaves. `cards`: where the photo is in the middle of `y`.
+ */
+function goalsNear(cards, { rx, y0, y1, below = 1 }, unit, random) {
+  const down = (y1 - y0) / (1 + below);
+  const cy = y0 + down;
+  const isIn = (x, y) =>
+    Math.abs(x / rx) ** FULLNESS + Math.abs((y - cy) / (y > cy ? down * below : down)) ** FULLNESS <= 1;
+  return cards
+    .filter(({ x, y, cw }) => !isIn(Math.abs(x) + cw / 2 + AROUND, y - FACE))
+    .flatMap(({ x, y, cw, h }) => {
+      const [width, height] = [cw + AROUND * 2, h + AROUND];
+      const count = Math.round((width * height) / unit ** 2 / GOAL_AREA);
+      return Array.from({ length: count }, () => ({
+        x: (x + (random() - 0.5) * width) / unit,
+        y: (y - FACE - AROUND + random() * height) / unit,
+      }));
+    });
+}
+
 const startsOn = (chains) =>
   chains.flatMap((chain) => chain.filter((_, k) => k === chain.length - 1 || k % START_EVERY === 4));
 
 /** The finer branches and roots with leaves, added to the ones that hold people. */
-function growAround({ points, chains }, { crown, roots, starts, ground, unit, trunk }, random) {
+function growAround({ points, chains }, { crown, roots, starts, ground, unit }, random) {
   const first = points.length;
-  grow(points, starts.crown, goalsIn(crown, unit, random), random, 'up');
+  grow(points, starts.crown, [...goalsIn(crown, unit, random), ...crown.near], random, 'up');
   const firstRoot = points.length;
-  const feet = FEET.map(([across, down, up]) => {
-    const x = (across * trunk.width) / 2 / unit;
-    return points.push({ x, y: ground / unit + down, up: chains[0][up] }) - 1;
-  });
   const isBelow = ({ x, y }) => y > ground / unit + 30 + Math.abs(x) * 0.03;
-  grow(points, [...feet, ...starts.roots], goalsIn(roots, unit, random).filter(isBelow), random, 'down');
+  grow(points, starts.roots, goalsIn(roots, unit, random).filter(isBelow), random, 'down');
 
   const ends = countEnds(points, first);
   const heirs = findHeirs(points, ends, first);
   smooth(points, heirs);
   const caps = [];
-  const left = []; // how many points of the branch there still are, so that a short root is no stump
-  for (let i = points.length - 1; i >= first; i--) left[i] = heirs[i] < 0 ? 0 : left[heirs[i]] + 1;
-  const isMain = new Set(feet); // these leave the trunk as thick as buttresses
   for (let i = first; i < points.length; i++) {
     const p = points[i];
     caps[i] = p.up < first ? points[p.up].w * (p.up === chains[0].at(-1) ? 1 : 0.6) : caps[p.up];
     const away = i < firstRoot ? null : Math.hypot(p.x, p.y - ground / unit);
-    if (heirs[p.up] === i && isMain.has(p.up)) isMain.add(i);
-    const buttress = !isMain.has(i) ? 0 : Math.max(0, 1 - (away * unit) / (trunk.width * 1.5)) ** 1.5;
-    p.w = Math.min(
-      caps[i],
-      taperOf(ends[i], away) * THICKER + (buttress * Math.min(1, left[i] / 8) * trunk.width * 0.4) / unit,
-    );
+    p.w = Math.min(caps[i], taperOf(ends[i], away) * THICKER);
   }
   return {
     points,
@@ -146,7 +180,7 @@ export function illustration(
   const places = placeNodes(ix, layout, { stretch, gap }, groundBelow);
   const { nodes, spans, half, ground, isOne, rx, under: room } = places;
   const isBare = isOne && nodes.every(({ row }) => row <= 0);
-  const trunk = trunkOf({ isOne, half, ground, isBare });
+  const trunk = trunkOf({ isOne, half, ground, isBare, held: spans.trunk.half });
   const heights = nodes.map(({ y }) => y);
   const lowest = Math.max(...heights);
   const unit = clamp((rx * 2) / UNIT.width, UNIT.least, UNIT.most);
@@ -171,20 +205,42 @@ export function illustration(
     const reach = Math.max(rx, under.rx);
     return { ...layout, nodes: cards, bounds: { x0: -reach, x1: reach, y0: crown.y0, y1: under.y1 } };
   }
-  const { above, roots, links } = limbsOfFamily(ix, places, { trunk, unit, random });
-  roots.push(...surfaceRoots(trunk, { reach: rx * 0.62, taken, room: room - 170, deep: rx * 0.2 }, random));
+  const { above, roots, links, feet } = limbsOfFamily(ix, places, {
+    trunk,
+    unit,
+    random,
+    footRoots: footRoots(trunk),
+  });
+  roots.push(
+    ...surfaceRoots(trunk, { reach: rx * 0.62, taken, room: room - 170, deep: rx * 0.2 }, feet, random),
+    ...freeRoots(trunk, feet, random),
+  );
   const middle = trunkLine(trunk);
-  const isHidden = ({ y }, line) =>
-    !isBare && (line === middle ? y < trunk.neck : y > trunk.neck && y < ground);
+  // What has no bark of its own, because other wood covers it. Under several cards the bark of the limbs goes down the trunk to
+  // the ground, where the bark of the roots begins, so that they flow into each other.
+  const isRoot = new Set(roots);
+  const isHidden = ({ y }, line) => {
+    if (isBare) return false;
+    if (isRoot.has(line)) return y < ground;
+    if (line === middle) return !isOne || y < trunk.neck;
+    return isOne && y > trunk.neck && y < ground;
+  };
   const { points, chains } = framework([middle, ...above, ...roots], unit, isHidden);
   const wood = growAround(
     { points, chains },
     {
-      crown,
+      crown: {
+        ...crown,
+        near: goalsNear(
+          nodes.filter(({ row }) => row > 0),
+          crown,
+          unit,
+          random,
+        ),
+      },
       roots: under,
       ground,
       unit,
-      trunk,
       starts: {
         crown: above.length
           ? startsOn(chains.slice(1, 1 + above.length)).filter((i) => !points[i].isHidden)

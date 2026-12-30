@@ -1,11 +1,12 @@
 // The limbs and roots of the illustrated tree that connect people.
 import { bough, clamp, middleOf, mix, narrowed, outlineOf } from './bough.js';
-import { BELOW_CARD, limbStarts, sideBySide } from './illustration-trunk.js';
+import { BELOW_CARD, limbStarts, rootStarts, sideBySide } from './illustration-trunk.js';
 
 const LABEL_END = 150; // a branch comes to a person from below, so that it is clear whose it is
 const BEHIND_PHOTO = 26; // half of the width at which a branch ends there, so that nothing sticks out
 const HIDDEN = 0.5; // how much of its width a branch has where it starts inside the trunk
 const TIP = 2; // the same for the end of a root
+const LOOSE_ROOT = 18; // half of the width of a root to someone who is not on the way to the trunk, where it leaves it
 const AT_FORK = 0.85; // how much of its width a main limb has where it divides
 const LIMBS_SHARE = 0.17; // how much of the width of a generation its limbs may take
 /** When more people stand above the trunk, a few main limbs hold them, and divide further up. */
@@ -48,7 +49,7 @@ function looseBelow({ nodes, lines, nodeOf }) {
 }
 
 /** The lines from parents to children, as `branches` above the trunk and `roots` below it, and the `links` with their people. */
-function familyLines(ix, places, { trunk, unit, random, starts, count, descendants }) {
+function familyLines(ix, places, { trunk, unit, random, starts, count, descendants, footRoots }) {
   const { lines, nodes, placeOf, nodeOf, isOne, ground, spans } = places;
   const full = (weight) => Math.min(40, 7 + 4 * Math.sqrt(weight)) * clamp(unit / 1.4, 1, 1.4);
   /** In a crowded generation the limbs are thinner, so that they do not merge into one. */
@@ -69,32 +70,12 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
   };
   const [branches, roots, links] = [[], [], []];
   const { width } = trunk;
-  const add = (list, line, people, look = '') => {
+  const add = (list, line, people, look = '', lit = line) => {
     list?.push(line);
-    links.push({ people, look, line });
+    links.push({ people, look, line: lit });
   };
   const leadsUp = new Set(nodes.filter(({ row }) => row >= 0).flatMap(({ rows }) => rows.map((p) => p.id)));
   for (const id of [...leadsUp]) ix.ancestors(id).forEach((x) => leadsUp.add(x));
-  const sideOf = (x, span) => clamp(x / Math.max(1, span.half), -1, 1) * width;
-  const intoTrunk = ({ x }) => [
-    { x: sideOf(x, spans.roots) * 0.4, y: ground + 26 },
-    { x: sideOf(x, spans.roots) * 0.26, y: ground - 70 },
-  ];
-  /** Inside the trunk, up to the person, so that a lit root leads all the way to them. */
-  const throughTrunk = (from, end) => {
-    if (end.row) return intoTrunk(from);
-    if (isOne) {
-      const x = clamp(end.x, -width * 0.2, width * 0.2);
-      return [
-        { x: x * 1.3, y: ground + 26 },
-        { x: x * 1.1, y: ground - 70 },
-        { x, y: 90 },
-      ];
-    }
-    const node = nodeOf(end.id);
-    return [...intoTrunk(from), ...waysTo(node, starts), ...endAt(end)];
-  };
-
   const rootsTo = (id, row) => thickness(count(ix.ancestors(id)) * 2, row);
   const held = new Map(); // people with their own branch or root: ID → half of its width
   for (const { people, look } of lines) {
@@ -102,6 +83,45 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
     if (!look)
       held.set(end.id, end.row < 0 ? rootsTo(end.id, end.row) : thickness(descendants(end.id), end.row));
   }
+
+  // Every root that reaches the trunk has its part of the foot of the trunk, as the limbs have at the top, so that the outline of
+  // the trunk goes on into the outer ones and none of them sticks out of another.
+  const reachesTrunk = ({ look, ways, people }) =>
+    look !== 'apart' && ways[0].row < 0 && placeOf(people.at(-1)).row >= 0;
+  const rootHalf = ({ look, people }) => {
+    const id = people.at(-1);
+    const to = look === 'step' || !leadsUp.has(id) ? 5 : rootsTo(id, placeOf(id).row);
+    return Math.min(to * 1.5, width * 0.17);
+  };
+  const loose = looseBelow(places);
+  const feet = rootStarts(
+    [
+      ...footRoots,
+      ...lines.filter(reachesTrunk).map((line) => [line, { x: line.ways[0].x, weight: rootHalf(line) }]),
+      ...loose.map((node) => [node, { x: node.x, weight: LOOSE_ROOT }]),
+    ],
+    trunk,
+  );
+  /** Where the root leaves the trunk, and a little higher inside it, where its end is hidden. */
+  const atFoot = (key) => {
+    const { x, half } = feet.get(key);
+    return {
+      half,
+      places: [
+        { x, y: ground + 24 },
+        { x: x * 0.6, y: ground - 70 },
+      ],
+    };
+  };
+  /** The light goes on inside the trunk, up to the person, so that a lit root leads all the way to them. */
+  const throughTrunk = (line, end) => {
+    const { places: foot } = atFoot(line);
+    if (end.row) return foot;
+    if (isOne) return [...foot, { x: clamp(end.x, -width * 0.2, width * 0.2), y: 90 }];
+    // The limb of the person starts lower inside the trunk than the root reaches, so only its higher points go on, or the light would fold back.
+    const way = [...foot, ...waysTo(nodeOf(end.id), starts), ...endAt(end)];
+    return way.filter(({ y }, i) => way.slice(0, i).every((before) => y < before.y));
+  };
   /**
    * What the line from these parents grows out of, still below their names: the branch that holds one of them, or the whole
    * card. That is why it forks like a real one, also in a picture without cards. Nothing holds the oldest people, so
@@ -123,7 +143,8 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
     };
   };
 
-  for (const { people, look, ways } of lines) {
+  for (const line of lines) {
+    const { people, look, ways } = line;
     const id = people.at(-1);
     const end = placeOf(id);
     if (look === 'apart') {
@@ -138,22 +159,19 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
       const to = isStep || !leadsUp.has(id) ? 5 : rootsTo(id, end.row);
       const from = Math.min(isStep ? 3 : to * 0.72, stem.half);
       const below = ways.filter(({ row }) => row < 0);
-      const goal = end.row < 0 ? endAt(end) : throughTrunk(ways[0], end);
-      add(
-        roots,
-        toPerson(
-          narrowed(
-            bough(
-              [stem.at, ...below, ...goal],
-              from,
-              end.row < 0 ? to : Math.min(to * 1.5, width * 0.17),
-              random,
-            ),
-            stem,
-          ),
-        ),
-        people,
-      );
+      if (end.row < 0)
+        add(
+          roots,
+          toPerson(narrowed(bough([stem.at, ...below, ...endAt(end)], from, to, random), stem)),
+          people,
+        );
+      else {
+        // The wood ends in the foot of the trunk, as wide as its part there. The light goes on to the person.
+        const foot = atFoot(line);
+        const wood = narrowed(bough([stem.at, ...below, ...foot.places], from, foot.half, random), stem);
+        const lit = bough([stem.at, ...below, ...throughTrunk(line, end)], from, rootHalf(line), random);
+        add(roots, wood, people, '', toPerson(narrowed(lit, stem)));
+      }
       if (end.row <= 0) continue;
     }
     // From the trunk itself, a branch starts as thick as its part of the family.
@@ -164,12 +182,21 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
     const above = ways.slice(1).filter(({ row }) => row > 0);
     const half = limb && !isStep ? limb.half : from;
     const shape = startsAtTrunk ? { taper: 1.1, straight: 1 } : {};
-    const line = toPerson(bough([...start, ...above, ...endAt(end)], half, to, random, shape));
-    add(branches, startsAtTrunk ? narrowed(line, { first: half * HIDDEN }) : line, people);
+    const branch = toPerson(bough([...start, ...above, ...endAt(end)], half, to, random, shape));
+    if (!startsAtTrunk) {
+      add(branches, branch, people);
+      continue;
+    }
+    // Its wood starts inside the trunk, but the light starts behind the card, or its cut end would show below it.
+    const wood = narrowed(branch, { first: half * HIDDEN });
+    const behind = wood.filter(({ y }) => y <= ways[0].y + LABEL_END);
+    add(branches, wood, people, '', behind.length > 1 ? behind : wood);
   }
-  for (const node of looseBelow(places))
-    roots.push(narrowed(bough([...endAt(node), ...intoTrunk(node)], 9, 18, random), { first: TIP }));
-  return { branches, roots, links, thickness };
+  for (const node of loose) {
+    const foot = atFoot(node);
+    roots.push(narrowed(bough([...endAt(node), ...foot.places], 9, foot.half, random), { first: TIP }));
+  }
+  return { branches, roots, links, thickness, feet };
 }
 
 /** Nodes next to each other share a main limb: node → { x, y } where it divides, and `towards` the middle of the nodes. */
@@ -260,18 +287,20 @@ function limbsTo(loose, places, { random, starts, descendants, thickness }) {
 }
 
 /** What grows `above` the trunk and the `roots`, as lines from bough(), and the `links` for the view, which light them up. */
-export function limbsOfFamily(ix, places, { trunk, unit, random }) {
+/** `footRoots`: [key, { x, weight }] of the roots that leave the trunk besides those to people. */
+export function limbsOfFamily(ix, places, { trunk, unit, random, footRoots = [] }) {
   const loose = looseAbove(places);
   const hubs = hubsFor(loose, trunk);
   const count = (ids) => 1 + [...ids].filter(places.nodeOf).length;
   const descendants = (id) => count(ix.descendants(id));
   const starts = startsFor(loose, places, { trunk, hubs, descendants });
-  const { branches, roots, links, thickness } = familyLines(ix, places, {
-    ...{ trunk, unit, random, starts, count, descendants },
+  const { branches, roots, links, thickness, feet } = familyLines(ix, places, {
+    ...{ trunk, unit, random, starts, count, descendants, footRoots },
   });
   return {
     above: [...limbsTo(loose, places, { random, starts, descendants, thickness }), ...branches],
     roots,
+    feet,
     links: links.map(({ people, look, line }) => ({
       people,
       look: look || 'bough',

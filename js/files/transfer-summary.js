@@ -5,9 +5,9 @@ import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { LABELS, showSample } from '../person/labels.js';
 import { html } from '../ui/dom.js';
+import { inOneLine } from '../lib/text.js';
 
-export const inOneLine = (...parts) => parts.filter(Boolean).join(' · ');
-export const namesOf = (data, ids) => [...ids].map((id) => nameWithYears(data.byId.get(id))).join(', ');
+export const peopleNames = (data, ids) => [...ids].map((id) => nameWithYears(data.byId.get(id))).join(', ');
 
 /** What copying changes in one file, in a few words. */
 export const aboutCopy = (plan) => {
@@ -54,11 +54,11 @@ export function removalSummary(data, files, { staying, gone, lost, removedFrom }
   return html`<ul class="plain">
       ${files.map((i) => html`<li><b>${data.files[i].name}</b>: ${tr`removed: ${removedFrom(i).length}`}</li>`)}
     </ul>
-    ${left.length > 0 && html`<p>Will stay, because they connect the files: ${namesOf(data, left)}.</p>`}
+    ${left.length > 0 && html`<p>Will stay, because they connect the files: ${peopleNames(data, left)}.</p>`}
     ${
       gone.length > 0 &&
       html`<p class="warn">
-        <span>Will disappear from the tree together with their relations: ${namesOf(data, gone)}.</span>
+        <span>Will disappear from the tree together with their relations: ${peopleNames(data, gone)}.</span>
       </p>`
     }
     ${lost.length > 0 && html`<p class="warn"><span>These relations will be lost: ${pairs}.</span></p>`} `;

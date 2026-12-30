@@ -7,7 +7,7 @@ import { ALL } from './generations.js';
 import { followHolding } from './holding.js';
 import { hasPerson, personX } from './layout.js';
 import { MOST_ROOM, layoutOptions } from './look.js';
-import { personAt, toggled } from './marking.js';
+import { personAt, toggled, withWholeCards } from './marking.js';
 import { layoutInShape } from './shape.js';
 import { Viewport } from './viewport.js';
 import { VIEWS } from './views.js';
@@ -16,6 +16,7 @@ import { drawYears } from './year-lines.js';
 
 const RESHAPE_AFTER = 200; // milliseconds without a change of the window
 const SAME_SHAPE = 0.02;
+const CLEAR = 24; // pixels between a person and the card next to them
 
 const isMarking = ({ ctrlKey, metaKey }) => ctrlKey || metaKey;
 
@@ -57,8 +58,10 @@ export class TreeView {
     this.wasHeld = followHolding(el, {
       isMoved: () => this.view.wasDragged,
       onHold: (target) => this.hold(personAt(target)),
+      onTap: (target) => this.hold(personAt(target)),
     });
-    new ResizeObserver(() => el.isConnected && this.refit()).observe(el);
+    // Only the window: the card covers the tree without changing its size.
+    new ResizeObserver(() => el.isConnected && this.refit()).observe(el, { box: 'border-box' });
     this.followPointing();
     el.addEventListener('click', (event) => this.click(event));
     el.addEventListener('keydown', (event) => this.pressKey(event));
@@ -157,7 +160,22 @@ export class TreeView {
   }
 
   /** The avatar of the selected person, who the others are to them, and the marks. */
+  /** Marks everyone who joined a marked card. With a scope they change whom it shows, so true: the layout is new. */
+  markWholeCards() {
+    const whole = withWholeCards(this.group, this.layout?.nodes ?? []);
+    if (whole === this.group) return false;
+    this.setGroup(whole);
+    if (!this.scope) return false;
+    this.range = rangeWith(this.ix, this.group, this.range);
+    this.layout = this.layoutWith();
+    return true;
+  }
+
   drawSelection() {
+    if (!this.isRendering && this.markWholeCards()) {
+      this.render();
+      return;
+    }
     this.onGroup(this.group.length);
     for (const tile of $$('.tile', this.box)) {
       const face = $('.who', tile);
@@ -257,6 +275,8 @@ export class TreeView {
     const before = placeOf();
     this.range = rangeWith(this.ix, this.group, this.range);
     this.layout = this.layoutWith();
+    while (this.markWholeCards()); // each of them may bring their own partners. The list only grows, so it ends
+    this.isRendering = true; // the marks are whole already, and the cards below are of this layout
     put(
       this.links,
       this.layout.links.map(({ d, look }) => html`<path d="${d}" class="${look}" />`),
@@ -264,6 +284,7 @@ export class TreeView {
     this.paths = $$('path', this.links);
     this.drawWood(this.layout);
     this.drawCards();
+    this.isRendering = false;
     this.onRange();
     const after = before && placeOf();
     if (after) {
@@ -331,6 +352,13 @@ export class TreeView {
   }
 
   // ---- Searching and fitting ----
+  /** Moves the tree to the left, without zooming, when the avatar of a person reaches beyond `right`, e.g. under the card. */
+  keepClearOf(id, right) {
+    const avatar = $(`[data-person="${CSS.escape(id)}"]`, this.box);
+    const beyond = avatar && avatar.getBoundingClientRect().right + CLEAR - right;
+    if (beyond > 0) this.view.move(-beyond, 0, true);
+  }
+
   /** Moves to a person. Returns false when there is no such person. */
   reveal(id) {
     if (!this.ix?.byId.has(id)) return false;

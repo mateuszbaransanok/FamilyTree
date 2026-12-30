@@ -4,11 +4,11 @@ import { showDate } from '../family/dates.js';
 import { coupleWord } from '../family/kin.js';
 import { fullName, isDead, knownName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { mailUrl } from '../lib/text.js';
+import { inOneLine, mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
 import { shortPlace } from '../map/place-hints.js';
 import { avatar } from '../ui/avatar.js';
-import { html, onButtons, onDoubleClick, put } from '../ui/dom.js';
+import { html, onButtons, put } from '../ui/dom.js';
 import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
@@ -29,9 +29,10 @@ import { RELATIONS, filesWithout, kindDiffsOf, kindOf, relationWord, relatives }
 const photoLink = (photo, content) =>
   html`<a href="${photoUrl(photo)}" target="_blank" rel="noopener">${content}</a>`;
 
+/** The photo leads to the person in the tree, as the card may cover them or they may be far away. */
 const header = (p, others) =>
   html`<header class="person-head">
-    ${p.photo ? photoLink(p.photo, avatar(p)) : avatar(p)}
+    <button type="button" class="to-tree" data-find title="Show in the tree">${avatar(p)}</button>
     <div>
       <h2>${fullName(p)}</h2>
       ${earlierSurname(p) && knownName(p) && html`<p>born ${p.birth_name}</p>`}
@@ -40,7 +41,9 @@ const header = (p, others) =>
   </header>`;
 
 // ---- Basic information ----
-const fact = (label, value, extra = '') =>
+/** Only what is known. An empty row stays only for what other files say or for a warning. `extra`: a list of them. */
+const fact = (label, value, extra = []) =>
+  (value || extra.some(Boolean)) &&
   html`<div>
     <dt>${label}</dt>
     <dd>${value ? html`<span>${value}</span>` : html`<span class="none">not given</span>`}${extra}</dd>
@@ -58,7 +61,7 @@ const accountValue = (email) =>
   );
 
 /** Only the name of the town. The full one shows on hover and on the map. `fallback`: what to show when there is no name. */
-function placeFact(p, label, field, { fallback = '', extra, hasPin = true }) {
+function placeFact(p, label, field, { fallback = '', extra = [], hasPin = true }) {
   if (!p[field]) return fact(label, fallback, extra);
   const name = shortPlace(p[field]);
   const value = html`<span title="${p[field]}">${name}</span>`;
@@ -86,39 +89,48 @@ const gravePhoto = (photo, others) =>
 function facts(ix, p, account, others) {
   const dead = isDead(p);
   const gravePin = gravePinOf(p);
-  const buried = html`${others('cemetery', 'grave_pin')}
-  ${gravePhoto(p.grave_photo, others)}${gravePin && graveButtons(gravePin)}`;
-  return html`<section>
-    <h3>Basic details</h3>
-    <dl class="facts">
-      ${
-        (!dead || account) &&
-        html`<div>
-          <dt>Linked Google account</dt>
-          <dd>${account ? accountValue(account) : html`<span class="none">none</span>`}</dd>
-        </div>`
-      }
-      ${fact(tr`Date of birth`, showDate(p.birth_date), [...others('birth_date'), ...yearWarnings(p, ['birth_date']), ...ageWarnings(ix, p.id)])}
-      ${placeFact(p, tr`Place of birth`, 'birth_place', { extra: others('birth_place') })}
-      ${(!dead || p.address) && placeFact(p, tr`Place of residence`, 'address', { extra: others('address') })}
-      ${dead && fact(tr`Date of death`, showDate(p.death_date), [...others('death'), ...yearWarnings({ ...p, deceased: dead }, ['death_date'])])}
-      ${
-        dead &&
-        placeFact(p, tr`Place of burial`, 'cemetery', {
-          fallback: gravePin && tr`marked on the map`,
-          extra: buried,
-          hasPin: !gravePin,
-        })
-      }
-      ${
-        p.bio &&
-        html`<div>
-          <dt>Note</dt>
-          <dd><span class="bio">${p.bio}</span>${others('bio')}</dd>
-        </div>`
-      }
-    </dl>
-  </section>`;
+  const buried = [
+    ...others('cemetery', 'grave_pin'),
+    gravePhoto(p.grave_photo, others),
+    gravePin && graveButtons(gravePin),
+  ];
+  const rows = [
+    account &&
+      html`<div>
+        <dt>Linked Google account</dt>
+        <dd>${accountValue(account)}</dd>
+      </div>`,
+    fact(tr`Date of birth`, showDate(p.birth_date), [
+      ...others('birth_date'),
+      ...yearWarnings(p, ['birth_date']),
+      ...ageWarnings(ix, p.id),
+    ]),
+    placeFact(p, tr`Place of birth`, 'birth_place', { extra: others('birth_place') }),
+    placeFact(p, tr`Place of residence`, 'address', { extra: others('address') }),
+    dead &&
+      fact(tr`Date of death`, showDate(p.death_date), [
+        ...others('death'),
+        ...yearWarnings({ ...p, deceased: dead }, ['death_date']),
+      ]),
+    dead &&
+      placeFact(p, tr`Place of burial`, 'cemetery', {
+        fallback: gravePin && tr`marked on the map`,
+        extra: buried,
+        hasPin: !gravePin,
+      }),
+    p.bio &&
+      html`<div>
+        <dt>Note</dt>
+        <dd><span class="bio">${p.bio}</span>${others('bio')}</dd>
+      </div>`,
+  ].filter(Boolean);
+  return (
+    rows.length > 0 &&
+    html`<section>
+      <h3>Basic details</h3>
+      <dl class="facts">${rows}</dl>
+    </section>`
+  );
 }
 
 // ---- Family ----
@@ -128,7 +140,7 @@ function relativeRow({ ix, data }, id, relation, other) {
     relation === 'partner'
       ? coupleWord(ix, id, other)
       : relationWord(p.sex, relation, kindOf(ix, id, relation, other));
-  const note = [word, lifespan(p)].filter(Boolean).join(' · ');
+  const note = inOneLine(word, lifespan(p));
   const without = filesWithout(data, id, relation, other);
   return html`<li>
     ${relativeChip(p, note)}
@@ -150,14 +162,14 @@ const skippedParent = ({ ix, data }, { parent, file }) =>
 function relationSection(app, id, relation) {
   const ids = relatives(app.ix, id, relation);
   const skipped = relation === 'parent' ? app.data.skipped.filter((s) => s.child === id) : [];
+  if (!ids.length && !skipped.length) return ''; // the card shows only what is known
   return html`<section>
     <h3>${RELATIONS[relation].title}</h3>
     ${
-      ids.length
-        ? html`<ul class="rel">
-            ${ids.map((other) => relativeRow(app, id, relation, other))}
-          </ul>`
-        : html`<p class="muted">No one entered yet.</p>`
+      ids.length > 0 &&
+      html`<ul class="rel">
+        ${ids.map((other) => relativeRow(app, id, relation, other))}
+      </ul>`
     }
     ${skipped.map((s) => skippedParent(app, s))}
   </section>`;
@@ -211,8 +223,12 @@ export function renderCard(el, app, id) {
   el.onchange = el.oninput = null;
   onButtons(el, {
     close: () => app.closeCard(),
-    go: onDoubleClick((other) => app.goTo(other)),
+    go: (other) => app.goTo(other),
     open: (other) => app.goTo(other),
+    find: () => {
+      if (!app.isWide) app.closePanel();
+      app.tree.reveal(id);
+    },
     map: (field) => app.showWindow('map', { focusId: id, field }),
   });
 }

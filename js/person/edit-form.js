@@ -2,17 +2,19 @@ import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
 import { iconButton } from '../ui/icon-button.js';
+import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fromFiles, namesOf } from './conflicts.js';
+import { fromFiles, namesAt } from './conflicts.js';
 import { closeButton, entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
 import { personFields, personHeader } from './person-fields.js';
 import { closeRelatives } from './relations.js';
+import { inOneLine } from '../lib/text.js';
 
 // ---- Different values from files ----
 function groupNote({ data }, { link }, group) {
   if (link?.sharedFiles.length) return fromFiles(group.spots);
-  return group.files.length ? fromFiles(namesOf(data, group.files)) : tr`From several files`;
+  return group.files.length ? fromFiles(namesAt(data, group.files)) : tr`From several files`;
 }
 
 /** The first value is the one the site shows. */
@@ -23,7 +25,7 @@ const fieldChoice = (app, draft, conflicts) => (field) =>
     conflicts.get(field).map((group, i) => ({
       attributes: html`data-take="${field}" data-index="${i}"`,
       content: showSample(field, group.value),
-      note: [groupNote(app, draft, group), i === 0 && tr`shown now`].filter(Boolean).join(' · '),
+      note: inOneLine(groupNote(app, draft, group), i === 0 && tr`shown now`),
     })),
   );
 
@@ -36,7 +38,7 @@ function linkSection(app, { link }) {
   return html`<section>
     <h3>
       Link to entry
-      <help-tip>${hint} They will be joined when you accept the changes or click someone else.</help-tip>
+      <help-tip>${hint} They will be joined when you close the card or click someone else.</help-tip>
     </h3>
     <ul class="rel">
       <li>
@@ -48,14 +50,22 @@ function linkSection(app, { link }) {
   </section>`;
 }
 
-export function editForm(app, draft, conflicts) {
+export function editForm(app, draft, conflicts, isLocked) {
   const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
-    ${closeButton} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)} ${choice('photo')}
-    ${linkSection(app, draft)}
+    ${closeButton} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)}
+    ${
+      isLocked &&
+      html`<div class="warn">
+        ${icon('info')}<span
+          >You may not edit any file with this person, so their card cannot be changed.</span
+        >
+      </div>`
+    }
+    ${choice('photo')} ${linkSection(app, draft)}
     ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
     <div class="relations" data-relations></div>
-    <section data-files></section>
+    <section class="entries" data-files></section>
     <section class="removal" data-removal></section>
     <p class="err" role="alert" hidden></p>
   </form>`;

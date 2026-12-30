@@ -7,6 +7,7 @@ import { writeChanges } from '../person/save.js';
 import { dialog } from '../ui/dialog.js';
 import { $, focusWithMouse, html } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
+import { formEnd } from '../ui/form.js';
 
 /** The living without an account, in files I may edit. */
 export const whoCanBeMe = ({ data, access }) =>
@@ -50,10 +51,7 @@ export function whoAmIDialog(app) {
           family, and one click will move it to you.
         </p>
         ${personPicker(html`Find yourself <help-tip>The list has the living people without an account whose data you can edit.</help-tip>`)}
-        <div class="actions">
-          <button type="button" class="btn" data-close>Cancel</button>
-          <button class="btn primary" data-me disabled>This is me</button>
-        </div>
+        ${formEnd(tr`This is me`, { name: 'me', disabled: true, hasError: false })}
       </form>`,
     { className: 'wide' },
   );

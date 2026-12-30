@@ -70,7 +70,7 @@ dialog > h2 {
   margin: 0;
   padding: var(--space-4) calc(var(--pad) + var(--control)) var(--space-4) var(--pad);
   border-bottom: 1px solid var(--line);
-  font-size: 20px;
+  font-size: var(--heading);
   overflow-wrap: anywhere;
 }
 
@@ -83,15 +83,6 @@ dialog > .close {
   position: absolute;
   top: 8px;
   right: calc(var(--pad) - 10px);
-}
-
-/* One way to close: “Cancel” where something is to be confirmed, and the cross in all the other windows. */
-dialog:has(.actions [data-close]) > .close {
-  display: none;
-}
-
-dialog:has(.actions [data-close]) > h2 {
-  padding-right: var(--pad);
 }
 
 /* Only this part scrolls, so the title and the cross stay in place. */
@@ -113,15 +104,32 @@ dialog:has(.actions [data-close]) > h2 {
   overflow: auto;
 }
 
-.access .waiting .changes {
-  max-height: min(280px, 35dvh);
+/* Sharing: the same height before and after Google says who has access. Only the list of people scrolls. */
+dialog.share {
+  height: min(720px, calc(100dvh - 24px));
 }
 
-.waiting {
-  display: grid;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--line);
+dialog.share :is(form, .access) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* Always at the bottom, below the list. */
+dialog.share .invitation {
+  flex: none;
+}
+
+dialog.share .invitation textarea {
+  max-height: 30dvh;
+}
+
+dialog.share .access .changes {
+  flex: 1 1 auto;
+  align-content: start; /* a short list leaves room below, instead of stretching the rows */
+  max-height: none;
 }
 
 .access h3 {
@@ -234,7 +242,7 @@ dialog.progress {
   justify-content: center;
   gap: 28px;
   background: var(--bg);
-  font-size: 18px;
+  font-size: var(--heading-s);
   font-weight: 600;
   text-align: center;
 }
@@ -286,6 +294,12 @@ dialog.progress {
   background: var(--soft);
 }
 
+@media (pointer: coarse) {
+  .grip {
+    width: 44px;
+  }
+}
+
 .files .drag {
   position: relative;
   z-index: 1;
@@ -298,7 +312,7 @@ dialog.progress {
   cursor: grabbing;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 559px) {
   .files li {
     gap: 0 var(--space-3);
     padding: var(--space-3) 0 var(--space-1);
@@ -401,6 +415,11 @@ dialog.progress {
 
 .change summary:hover {
   background: var(--soft);
+}
+
+/* An address just added: it waits for access to some file. */
+.change.new {
+  border: 1px dashed var(--b);
 }
 
 .change summary > span:not(.av) {
@@ -531,7 +550,7 @@ dialog.progress {
 
 .text > h2 {
   margin-top: var(--space-5);
-  font-size: 17px;
+  font-size: var(--heading-s);
 }
 
 .text > h2:first-child {
