@@ -19,6 +19,7 @@ const WIDTH = TILE + SIDES;
 export const heightOfYear = (year, { room }) => -year * room;
 
 const lastPlaces = new WeakMap(); // family index → { key, places }: the last ones found for it
+let lastLines = { key: null, links: [] }; // the lines take the longest, and the same chart is often drawn again
 
 /** Finding the places takes long, and they do not depend on the stretch. A chart that is being fitted to the screen is laid out several times with the same ones. */
 function placesFor(everyone, key, find) {
@@ -51,12 +52,21 @@ function placeFamilies({ ix, home, couples, families, years, gap }) {
   return places;
 }
 
+const linesKey = (nodes, couples, families) =>
+  JSON.stringify([nodes.map(({ id, x, y }) => [id, x, y]), couples, families]);
+
+function linesFor(key, nodes, couples, families) {
+  if (lastLines.key !== key) lastLines = { key, links: drawLines(nodes, couples, families) };
+  return lastLines.links;
+}
+
 /**
  * The `nodes` are the cards, and the `links` the lines between them. `years`: the oldest and the youngest with the `room` for one year.
  * `only`: a set of the only people to show, if not everyone. `isSketch`: without the lines, which take the longest, when only the bounds are needed.
+ * `isLinesLater`: without them too, unless they are known already, and then `lines()` finds them, so that the cards can be shown first.
  */
 export function timeline(everyone, home, options = {}) {
-  const { only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false } = options;
+  const { only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false, isLinesLater = false } = options;
   const years = birthYears(everyone);
   const ix = only ? onlyPeople(everyone, (id) => only.has(id)) : everyone;
 
@@ -74,11 +84,14 @@ export function timeline(everyone, home, options = {}) {
     h: H,
     y: heightOfYear(years.get(id), { room }) - FACE, // the year is at the middle of the photo
   }));
-  const links = isSketch ? [] : drawLines(nodes, couples, families);
+  const key = isSketch ? null : linesKey(nodes, couples, families);
+  const lines = () => linesFor(key, nodes, couples, families);
+  const isLater = isLinesLater && !isSketch && lastLines.key !== key;
   const all = nodes.map(({ id }) => years.get(id));
   return {
     nodes,
-    links,
+    links: isSketch || isLater ? [] : lines(),
+    ...(isLater && { lines }),
     bounds: boundsOf(nodes),
     years: { from: Math.min(...all), to: Math.max(...all), room },
   };

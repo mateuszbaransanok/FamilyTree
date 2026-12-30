@@ -8,6 +8,7 @@ import { followHolding } from './holding.js';
 import { hasPerson, personX } from './layout.js';
 import { MOST_ROOM, layoutOptions } from './look.js';
 import { personAt, toggled, withWholeCards } from './marking.js';
+import { findLines } from './later-lines.js';
 import { layoutInShape } from './shape.js';
 import { Viewport } from './viewport.js';
 import { VIEWS } from './views.js';
@@ -167,7 +168,7 @@ export class TreeView {
     this.setGroup(whole);
     if (!this.scope) return false;
     this.range = rangeWith(this.ix, this.group, this.range);
-    this.layout = this.layoutWith();
+    this.layout = this.layoutWith({ isLinesLater: true });
     return true;
   }
 
@@ -252,13 +253,14 @@ export class TreeView {
 
   // ---- Drawing ----
   /** The people shown now, also in another view, in the proportions of the screen. `size`: of the cards, `stretch`: how much room there is instead, see js/tree/shape.js. */
-  layoutWith({ mode = this.mode, size = 1, stretch, isSketch = false } = {}) {
+  layoutWith({ mode = this.mode, size = 1, stretch, isSketch = false, isLinesLater = false } = {}) {
     const only = peopleIn(this.ix, this.filter);
     const draw = (more, isRough) =>
       VIEWS[mode].layout(this.ix, this.founder, {
         only,
         ...layoutOptions(size, mode, more),
         isSketch: isRough || isSketch,
+        isLinesLater,
       });
     if (stretch) return draw(stretch, isSketch);
     this.screen ??= this.view.ratio;
@@ -274,14 +276,19 @@ export class TreeView {
     };
     const before = placeOf();
     this.range = rangeWith(this.ix, this.group, this.range);
-    this.layout = this.layoutWith();
+    this.layout = this.layoutWith({ isLinesLater: true });
     while (this.markWholeCards()); // each of them may bring their own partners. The list only grows, so it ends
     this.isRendering = true; // the marks are whole already, and the cards below are of this layout
-    put(
-      this.links,
-      this.layout.links.map(({ d, look }) => html`<path d="${d}" class="${look}" />`),
+    const { layout } = this;
+    findLines(
+      layout,
+      () => this.layout === layout,
+      () => {
+        this.drawLinks();
+        this.drawTies();
+      },
     );
-    this.paths = $$('path', this.links);
+    this.drawLinks();
     this.drawWood(this.layout);
     this.drawCards();
     this.isRendering = false;
@@ -291,6 +298,14 @@ export class TreeView {
       const { scale } = this.view;
       this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale, true);
     } else this.view.apply(false);
+  }
+
+  drawLinks() {
+    put(
+      this.links,
+      this.layout.links.map(({ d, look }) => html`<path d="${d}" class="${look}" />`),
+    );
+    this.paths = $$('path', this.links);
   }
 
   /** Cards that look the same are left alone, because loading all the photos again takes the longest. */
