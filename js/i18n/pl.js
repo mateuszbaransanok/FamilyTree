@@ -509,6 +509,8 @@ export const PL = {
   'Refreshing the files…': 'Odświeżam pliki…',
   'Opening the files…': 'Otwieram pliki…',
   'Creating the file…': 'Tworzę plik…',
+  'The file is created, but Google did not stop its editors from sharing it. Turn it off on Google Drive: Share → ⚙.':
+    'Plik powstał, ale Google nie wyłączył udostępniania przez edytorów. Wyłącz je na Dysku Google: Udostępnij → ⚙.',
   'Adding to the tree…': 'Dodaję do drzewa…',
   'Checking the chosen files…': 'Sprawdzam wybrane pliki…',
   'Saving changes…': 'Zapisuję zmiany…',

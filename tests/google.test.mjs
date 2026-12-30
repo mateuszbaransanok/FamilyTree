@@ -176,3 +176,24 @@ test('signing in to another account in the middle of work sends nothing and keep
   assert.ok(log.every(({ path }) => path.endsWith('/about')));
   assert.deepEqual([io.session, s.steps.length], [null, 1]);
 });
+
+test('signing out also ends the access on Google, without the token in the address', async () => {
+  const { s } = await drive();
+  const sent = [];
+  const [real, location] = [globalThis.fetch, globalThis.location];
+  globalThis.fetch = async (url, options) => {
+    sent.push({ url, options });
+    return new Response('{}');
+  };
+  globalThis.location = { reload: () => sent.push('reload') };
+  try {
+    s.drive.signOut();
+  } finally {
+    [globalThis.fetch, globalThis.location] = [real, location];
+  }
+  const [revoke, reload] = sent;
+  assert.equal(revoke.url, 'https://oauth2.googleapis.com/revoke');
+  assert.equal(String(revoke.options.body), 'token=valid');
+  assert.ok(revoke.options.keepalive);
+  assert.equal(reload, 'reload');
+});

@@ -45,6 +45,28 @@ test('in a new file only the owner can share', async () => {
   const id = await s.create('My family');
   const change = log.find(({ method, path }) => method === 'PATCH' && path.endsWith(`/files/${id}`));
   assert.deepEqual(change.body, { writersCanShare: false });
+  assert.ok(!s.openSharing.has(id));
+});
+
+test('when Google does not stop the editors from sharing, it is tried again, and then the file is marked', async () => {
+  for (const [failures, isOpen] of [
+    [1, false],
+    [2, true],
+  ]) {
+    const { s } = await drive();
+    const real = globalThis.fetch;
+    let left = failures;
+    globalThis.fetch = (url, options = {}) =>
+      options.method === 'PATCH' && left-- > 0
+        ? Promise.reject(new TypeError('Failed to fetch'))
+        : real(url, options);
+    try {
+      const id = await s.create('My family');
+      assert.equal(s.openSharing.has(id), isOpen, `failures: ${failures}`);
+    } finally {
+      globalThis.fetch = real;
+    }
+  }
 });
 
 test('every page has a content policy and no scripts of its own inside', () => {

@@ -8,7 +8,9 @@ const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const ABOUT_ME = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)';
 const SESSION_KEY = 'familytree-session';
 const SIGN_IN_SCRIPT = 'https://accounts.google.com/gsi/client';
+const REVOKE = 'https://oauth2.googleapis.com/revoke';
 const READ_TIMEOUT = 180_000; // photos on a slow connection take long
+const WRITE_TIMEOUT = 300_000; // a save sends the new photos too
 
 const jsonRequest = (method, body) => ({
   method,
@@ -41,8 +43,8 @@ function refusalError(status, { message, errors, details = [] }) {
 
 /** Reads the whole answer too, because the connection may also break half-way through it. */
 async function request(url, options) {
-  // Only reading may be given up on, because nobody would know if an interrupted save went through.
-  const signal = options.method ? undefined : AbortSignal.timeout(READ_TIMEOUT);
+  // A stalled save ends like a broken connection, so the caller checks whether it went through.
+  const signal = AbortSignal.timeout(options.method ? WRITE_TIMEOUT : READ_TIMEOUT);
   try {
     const response = await fetch(url, { ...options, signal });
     return { ok: response.ok, status: response.status, text: await response.text() };
@@ -134,7 +136,13 @@ export class GoogleClient {
     writeJson(localStore, SESSION_KEY, this.session);
   }
 
+  /** The access ends on Google's side too, so that a copy of it stops working at once. `keepalive`: the page reloads right away. */
   signOut() {
+    const token = this.session?.token;
+    if (token)
+      fetch(REVOKE, { method: 'POST', body: new URLSearchParams({ token }), keepalive: true }).catch(
+        () => {},
+      );
     localStore.removeItem(SESSION_KEY);
     location.reload();
   }

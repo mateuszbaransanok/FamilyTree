@@ -111,11 +111,36 @@ test('only addresses that got to a card are shared with, and access is given onc
 
 test('only the saved steps share: a skipped one does not, and none when the rest of the save was skipped', async () => {
   const { app, id } = await open();
-  commitNewPerson(app, { first_name: 'Ewa', account: 'ewa@x.pl' }, [id], { share: 'writer', shareMessage: '' });
-  commitNewPerson(app, { first_name: 'Iza', account: 'iza@x.pl' }, [id], { share: 'reader', shareMessage: '' });
+  commitNewPerson(app, { first_name: 'Ewa', account: 'ewa@x.pl' }, [id], {
+    share: 'writer',
+    shareMessage: '',
+  });
+  commitNewPerson(app, { first_name: 'Iza', account: 'iza@x.pl' }, [id], {
+    share: 'reader',
+    shareMessage: '',
+  });
   const [ewa, iza] = app.store.steps;
   const emails = (result) => savedShares([ewa, iza], result).map(({ email }) => email);
   assert.deepEqual(emails({ skipped: new Set(), isDiscarded: false }), ['ewa@x.pl', 'iza@x.pl']);
   assert.deepEqual(emails({ skipped: new Set([ewa]), isDiscarded: false }), ['iza@x.pl']);
   assert.deepEqual(emails({ skipped: new Set(), isDiscarded: true }), []);
+});
+
+test('no sharing with an address that only a file of someone else gives', () => {
+  const data = {
+    files: [
+      { id: 'mine', canShare: true, emails: ['ola@x.pl'] },
+      { id: 'theirs', canShare: false, emails: ['ola@x.pl', 'stranger@x.pl'] },
+    ],
+    hidden: [],
+    accounts: new Map([
+      ['ola@x.pl', 'p1'],
+      ['stranger@x.pl', 'p2'],
+    ]),
+  };
+  const app = { data, store: { email: 'me@x.pl' } };
+  const emailOf = (account) => shareTarget(app, { account }, ['mine'])?.email ?? null;
+  assert.equal(emailOf('ola@x.pl'), 'ola@x.pl', 'written in my file too');
+  assert.equal(emailOf('new@x.pl'), 'new@x.pl', 'typed on the card');
+  assert.equal(emailOf('stranger@x.pl'), null);
 });

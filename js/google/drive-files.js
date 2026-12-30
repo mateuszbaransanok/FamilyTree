@@ -153,14 +153,23 @@ export class DriveFiles extends GoogleClient {
     });
     this.lastRead.set(id, { grids: {}, keep: {}, tabs, isNew: true });
     await this.write(id, tree);
-    // Only the owner decides who else sees the family. Without this every editor could pass the access on.
-    await this.send('PATCH', `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=id`, {
-      writersCanShare: false,
-    }).catch((error) => console.warn(error));
     // The appearance is an extra: if it fails, the tree still works.
     for (const requests of appearanceRequests())
       await this.batchUpdate(id, requests).catch((error) => console.warn(error));
     return id;
+  }
+
+  /** Only the owner decides who else sees the family. Without this every editor could pass the access on. Returns false when Google did not take it. */
+  async closeSharing(id) {
+    const close = () =>
+      this.send('PATCH', `${DRIVE_FILES}/${encodeURIComponent(id)}?fields=id`, { writersCanShare: false });
+    try {
+      await close().catch(close);
+      return true;
+    } catch (error) {
+      console.warn(error);
+      return false;
+    }
   }
 
   batchUpdate(id, requests) {

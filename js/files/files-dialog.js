@@ -7,7 +7,7 @@ import { sortable } from '../ui/sortable.js';
 import { fileRows, lostRow } from './file-row.js';
 import { issuesDialog } from './issues-dialog.js';
 import { modifyDialog } from './modify-dialog.js';
-import { newFileDialog } from './new-file-dialog.js';
+import { createFile, newFileDialog } from './new-file-dialog.js';
 import { pickFiles } from './pick-files.js';
 import { shareDialog } from './share-dialog.js';
 import { rememberFiles } from '../app/session.js';
@@ -137,7 +137,7 @@ export function filesDialog(app) {
       }),
     new: () =>
       newFileDialog({
-        create: (name) => during(tr`Creating the file…`, () => store.create(name)),
+        create: (name) => createFile(store, name),
         onCreated: async (id) => {
           await adding([id]);
           toast(tr`Created. Add people with “Copy or remove” or while editing a card.`);

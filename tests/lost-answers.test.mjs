@@ -100,3 +100,26 @@ test('adding yourself again after a lost answer adds nobody', async () => {
   await s.addFirst({ first_name: 'Ala' });
   assert.deepEqual(names(id), ['Ala']);
 });
+
+test('a save that never gets an answer gives up, so the page is not stuck', async () => {
+  const { s, ids, create } = await open(['a|Jan|Lis|1950']);
+  create('Iga', ids[0]);
+  const [real, timeout] = [globalThis.fetch, AbortSignal.timeout];
+  AbortSignal.timeout = () => {
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), 0);
+    return stop.signal;
+  };
+  globalThis.fetch = (url, options = {}) => {
+    if (!String(url).includes(`${ids[0]}:batchUpdate`)) return real(url, options);
+    if (!options.signal) return Promise.reject(new Error('a save without a time limit'));
+    return new Promise((resolve, reject) =>
+      options.signal.addEventListener('abort', () => reject(options.signal.reason)),
+    );
+  };
+  try {
+    await assert.rejects(s.saveEdits(), (error) => error.offline);
+  } finally {
+    [globalThis.fetch, AbortSignal.timeout] = [real, timeout];
+  }
+});

@@ -93,9 +93,10 @@ export async function shareDialog({ store: { drive, ids }, data }) {
     const failed = await carryOut(drive, plan, text);
     if (failed.length) throw new Error(tr`Failed: ${failed.join(' ')}`);
   };
+  const onCards = unique(shareable.flatMap(({ emails }) => emails)); // not from files of others: see isOwnAddress
   const people = accessList($('[data-people]', el), {
     cardOf,
-    onCards: unique(shareable.flatMap(({ emails }) => emails)),
+    onCards,
     onRole: async (person, { file, id }, role, control) => {
       const isNew = !person.files.some((entry) => entry.role);
       const text = role && textFor(file, role);
@@ -157,7 +158,7 @@ export async function shareDialog({ store: { drive, ids }, data }) {
   };
   connectShareField($('[data-share-field]', form), {
     contacts: () =>
-      unique([...data.accounts.keys(), ...people.emails()])
+      unique([...onCards, ...people.emails()])
         .filter((address) => people.canAdd(address))
         .map((address) => ({ email: address, name: nameOf(data.accounts.get(address)) })),
     onPick: ({ email }) => people.add([email]),

@@ -29,6 +29,7 @@ export class Store {
     this.resting = [];
     this.files = null;
     this.ready = [];
+    this.openSharing = new Set(); // files created here in which Google did not stop editors from sharing
     this.forgetEdits();
   }
 
@@ -102,8 +103,10 @@ export class Store {
     return { good: files.map((f) => f.id), bad: failed };
   }
 
-  create(name) {
-    return this.drive.create(emptyTree(name));
+  async create(name) {
+    const id = await this.drive.create(emptyTree(name));
+    if (!(await this.drive.closeSharing(id))) this.openSharing.add(id);
+    return id;
   }
 
   // ---- Reading ----

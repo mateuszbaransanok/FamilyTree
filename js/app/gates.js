@@ -1,13 +1,12 @@
 // Screens before the tree: sign-in, choosing files and an empty tree.
 import { config } from '../config.js';
-import { newFileDialog } from '../files/new-file-dialog.js';
+import { createFile, newFileDialog } from '../files/new-file-dialog.js';
 import { pickFiles } from '../files/pick-files.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
 import { relativeDialog } from '../person/relative-dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
-import { during } from '../ui/progress.js';
 import { pageLinks } from './info-dialog.js';
 import { preferenceButtons } from './preferences.js';
 
@@ -67,7 +66,7 @@ const pickAndOpen = (app, button) =>
 /** Where to take the tree from. */
 export function filesGate(app) {
   const newFile = {
-    create: (name) => during(tr`Creating the file…`, () => app.store.create(name), { isWhole: true }),
+    create: (name) => createFile(app.store, name, { isWhole: true }),
     onCreated: (id) => app.openTree([id]),
   };
   showGate(

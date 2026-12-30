@@ -28,6 +28,9 @@ class MemoryDrive {
     this.files[id] = { data: structuredClone(data), perms: { [this.email]: 'owner' } };
     return id;
   }
+  async closeSharing() {
+    return true;
+  }
 }
 
 /** Opens our tree. `role`: my access to the file of the Jawor family. */

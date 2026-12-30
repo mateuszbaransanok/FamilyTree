@@ -6,11 +6,20 @@ import { carryOut, planInvites } from './invites.js';
 import { letter } from './letter.js';
 import { roleName } from './roles.js';
 
+/**
+ * Whether sharing with an address may be offered: it is new, or written in a file I can share. An address that comes only
+ * from a file of someone else could have been put there to get access.
+ */
+export const isOwnAddress = (data, email) =>
+  !data.accounts.has(email) ||
+  [...data.files, ...data.hidden].some((file) => file.canShare && file.emails.includes(email));
+
 /** Whom the card can share with and what, or null when there is nobody or nothing. `ids`: the files with the person. */
 export function shareTarget({ data, store }, { account, deceased }, ids) {
   const email = lower(account);
   const files = data.files.filter((file) => file.canShare && ids.includes(file.id));
-  return isEmail(email) && email !== store.email && !deceased && files.length ? { email, files } : null;
+  const canOffer = isEmail(email) && email !== store.email && !deceased && isOwnAddress(data, email);
+  return canOffer && files.length ? { email, files } : null;
 }
 
 /** What was chosen for this address in the changes waiting so far, as the fields of the card. `shareMessage` is empty until someone writes their own. */
