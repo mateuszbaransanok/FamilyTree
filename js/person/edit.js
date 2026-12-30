@@ -2,7 +2,7 @@
 import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
-import { toast } from '../ui/feedback.js';
+import { showError, toast } from '../ui/feedback.js';
 import { ageWarnings, dateWarnings, yearWarnings } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf, fileNames } from './conflicts.js';
@@ -64,9 +64,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       const { take, index } = button.dataset;
       button.setAttribute('aria-pressed', isTaken(take, conflicts.get(take)[index].value));
     });
-  const hideError = () => {
-    $('.err', el).hidden = true;
-  };
+  const hideError = () => showError(el, '');
   const unresolve = (field) => {
     if (resolved.delete(field)) drawChoices();
   };

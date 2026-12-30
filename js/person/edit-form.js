@@ -67,6 +67,5 @@ export function editForm(app, draft, conflicts, isLocked) {
     <div class="relations" data-relations></div>
     <section class="entries" data-files></section>
     <section class="removal" data-removal></section>
-    <p class="err" role="alert" hidden></p>
   </form>`;
 }

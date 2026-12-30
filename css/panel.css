@@ -295,18 +295,6 @@
   margin: 0 0 var(--space-2);
 }
 
-/* The error stays in view although the field to correct may be higher up. */
-.panel form > .err {
-  --below: calc(var(--pad) + var(--safe-bottom));
-  position: sticky;
-  bottom: calc(-1 * var(--below));
-  z-index: 3;
-  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--below));
-  padding: var(--space-3) var(--pad) calc(var(--space-3) + var(--safe-bottom));
-  border-top: 1px solid var(--line);
-  background: var(--card);
-}
-
 /* While editing, the cross stays in sight however far the card is scrolled. It and everything below stay where they
    were before editing: the cross 12px from the corner, as with .panel .tools. */
 .panel.editing .card-top {

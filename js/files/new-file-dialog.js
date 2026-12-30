@@ -26,7 +26,7 @@ export function newFileDialog({ create, onCreated }) {
           ><input name="name" required maxlength="60" autocomplete="off" placeholder="e.g. The Smith family"
         /></label>
 
-        ${formEnd(tr`Create`, { hasError: false })}
+        ${formEnd(tr`Create`)}
       </form>`,
   );
   $('form', el).onsubmit = (event) => {

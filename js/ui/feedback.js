@@ -107,14 +107,21 @@ export async function busy(button, fn) {
   }
 }
 
+/**
+ * What is wrong in a form, as a message in the corner. `input`: the field to correct, which gets a red edge and the focus
+ * until something is typed in it. An empty `message` only takes the red edges away from `root`.
+ */
 export function showError(root, message, input) {
-  const el = $('.err', root);
-  el.textContent = message;
-  el.hidden = !message;
-  if (!input) {
-    el.scrollIntoView({ block: 'nearest' });
-    return;
-  }
+  $$('[aria-invalid="true"]', root).forEach((field) => field.removeAttribute('aria-invalid'));
+  if (!message) return;
+  toast(message, 'bad');
+  if (!input) return;
+  input.setAttribute('aria-invalid', 'true');
+  const fix = () => {
+    input.removeAttribute('aria-invalid');
+    input.removeEventListener('input', fix);
+  };
+  input.addEventListener('input', fix);
   input.focus({ preventScroll: true });
   input.scrollIntoView({ block: 'center' });
 }

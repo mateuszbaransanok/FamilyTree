@@ -34,7 +34,6 @@ const content = (at) =>
     <div class="map-info" role="status"></div>
     <form novalidate>
       ${textField('at', tr`Coordinates`, showPin(at), { hint: tr`e.g. 51.1079, 17.0385` })}
-      <p class="err" role="alert" hidden></p>
       <div class="pair">
         <button type="button" class="btn" data-locate>${icon('locate')}<span>I’m here now</span></button>
         <button type="button" class="btn" data-clear ${!at && html`disabled`}>
