@@ -70,8 +70,9 @@ export const helpText = () =>
       <dt>Suggestions</dt>
       <dd>
         While you type a name or a place, the site suggests those already in the family. A new child gets the
-        surname after the father, or after the mother when there is no father, and you can change it. When a
-        woman’s surname changes, the earlier one goes to the birth surname by itself.
+        surname after the father, or after the mother when there is no father, and a wife after her husband. A
+        husband gets the surname of his wife only when she has another birth surname. You can change it. Only
+        when a woman’s surname changes, the earlier one goes to the birth surname by itself.
       </dd>
       <dt>Person’s photo</dt>
       <dd>

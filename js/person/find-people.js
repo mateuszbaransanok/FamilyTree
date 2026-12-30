@@ -1,5 +1,5 @@
 // Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
-import { datesAgree, earlierSurname } from '../data/match.js';
+import { canBeSame, earlierSurname, samePerson } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -78,14 +78,24 @@ export function findPeople(ix, people, query, { isByName = false } = {}) {
     .map(({ p }) => p);
 }
 
-/** People who may be the one being added: the same first name and one of the surnames, and no date that says otherwise. */
-export function namesakes(people, person) {
-  const firstName = (p) => fold(p.first_name).split(' ')[0];
-  const surnames = (p) => [p.last_name, p.birth_name].map(fold).filter(Boolean);
-  const [name, own] = [firstName(person), surnames(person)];
-  if (!name) return [];
-  return people.filter(
-    (p) =>
-      firstName(p) === name && surnames(p).some((surname) => own.includes(surname)) && datesAgree(p, person),
-  );
+/** Everyone who is already the same to one of the people a new `relative` is added to: another child of the same parent and so on. */
+export function sameRelatives(ix, anchor, { relation, other, spouse, children = [] }) {
+  const listed = {
+    child: () => [anchor.id, other].filter(Boolean).flatMap(ix.children),
+    parent: () => [...[anchor.id, ...children].flatMap(ix.parents), ...(spouse ? ix.partners(spouse) : [])],
+    partner: () => [...ix.partners(anchor.id), ...children.flatMap(ix.parents)],
+  };
+  return new Set(anchor ? listed[relation]() : []);
 }
+
+/**
+ * People who may be the one being added, by the same rules as in different files: the same data with a year, or the same relative (`related`)
+ * when nothing differs. The first name has to be known.
+ */
+export const namesakes = (people, person, related = new Set()) =>
+  people.filter(
+    (p) =>
+      !!p.first_name &&
+      !!person.first_name &&
+      (samePerson(p, person) || (related.has(p.id) && canBeSame(p, person))),
+  );

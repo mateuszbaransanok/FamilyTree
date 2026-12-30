@@ -3,6 +3,7 @@ import { fieldOf, gravePinOf, gravePinPatch } from '../data/fields.js';
 import { readDate, showDate, yearOf } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName, knownName } from '../family/names.js';
+import { surnameAfter } from '../family/surnames.js';
 import { letter } from '../files/letter.js';
 import { shareTarget } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
@@ -92,11 +93,12 @@ export function personForm(
     drawShare();
     onChange('sex');
   };
-  /** Once a woman's surname changes, the one she had before is her birth surname, unless someone typed another one. */
+  /** Once a woman's surname changes, the one she had before is her birth surname, unless someone typed another one. A new person had the one of the parents. */
   let autoBirthName = '';
   const fillBirthName = () => {
     if (values.birth_name && values.birth_name !== autoBirthName) return;
-    const birthName = birthNameFor(values, parents(), initial.last_name);
+    const before = isNew ? surnameAfter(parents(), values.sex)?.surname : initial.last_name;
+    const birthName = birthNameFor(values, parents(), before);
     if (birthName === values.birth_name) return;
     autoBirthName = birthName;
     fill('birth_name', birthName);

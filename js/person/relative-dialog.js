@@ -11,7 +11,8 @@ import { busy, showError } from '../ui/feedback.js';
 import { checkField, formEnd, selectOptions } from '../ui/form.js';
 import { blankPerson, ownFiles } from './draft.js';
 import { personRow } from './entry.js';
-import { aboutPerson, likelyFirst, namesakes } from './find-people.js';
+import { aboutPerson, likelyFirst, namesakes, sameRelatives } from './find-people.js';
+import { surnameAfterSpouse } from './name-hints.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
@@ -181,8 +182,8 @@ function readRelative(el, form, about, mode, { values, newPhotos }) {
 }
 
 /** Asks about people in the tree who may be the one being added. Returns false when the user goes back to the form. */
-async function isSomeoneNew({ ix }, person, canChoose) {
-  const same = namesakes([...ix.byId.values()], person);
+async function isSomeoneNew({ ix }, anchor, relative, canChoose) {
+  const same = namesakes([...ix.byId.values()], relative.person, sameRelatives(ix, anchor, relative));
   if (!same.length) return true;
   return confirmDialog(
     tr`Is it the same person?`,
@@ -288,27 +289,31 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       Boolean,
     );
   };
-  /** Surnames follow the parents and the sex until someone types their own. */
-  const fillSurnames = () => {
-    if (relation !== 'child') return;
-    const after = (list) => surnameAfter(list, state.values.sex)?.surname || '';
-    const birthName = after(parents());
-    const other = app.ix.byId.get(inputs.other?.value);
-    const surnames = {
-      last_name: birthName || after([anchor, other].filter(Boolean)),
-      birth_name: birthName,
-    };
-    for (const [field, surname] of Object.entries(surnames)) {
-      if (state.values[field] !== state.filled[field] || surname === state.filled[field]) continue;
-      state.filled[field] = surname;
-      fields.setText(field, surname);
+  /** The surname follows the parents or the husband or wife, and the sex, until someone types their own. */
+  const likelySurname = () => {
+    const { sex } = state.values;
+    if (relation === 'child') {
+      const other = app.ix.byId.get(inputs.other?.value);
+      const found = surnameAfter(parents(), sex) ?? surnameAfter([anchor, other].filter(Boolean), sex);
+      return found?.surname ?? '';
     }
+    const partner = relation === 'partner' ? anchor : spouse;
+    const isMarried = !!$('[data-couple]:not([hidden])', el) && inputs.kind.value !== 'partner';
+    if (!partner || !isMarried) return '';
+    const others = app.ix.partners(partner.id).map((id) => app.ix.byId.get(id));
+    return surnameAfterSpouse(partner, sex, others);
   };
-  state.filled = { last_name: '', birth_name: '' };
+  const fillSurname = () => {
+    const surname = likelySurname();
+    if (state.values.last_name !== state.filled.last_name || surname === state.filled.last_name) return;
+    state.filled.last_name = surname;
+    fields.setText('last_name', surname);
+  };
+  state.filled = { last_name: '' };
   const update = () => {
     drawParent();
     drawOtherKind();
-    fillSurnames();
+    fillSurname();
     drawFiles();
     fields.drawShare();
   };
@@ -368,7 +373,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       return;
     }
     const { submitter } = event;
-    if (relative.person && !(await isSomeoneNew(app, relative.person, (p) => people.includes(p)))) return;
+    if (relative.person && !(await isSomeoneNew(app, anchor, relative, (p) => people.includes(p)))) return;
     busy(submitter, async () => {
       await onDone(relative, chosen);
       el.close();

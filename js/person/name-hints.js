@@ -1,5 +1,5 @@
 // A field with a name: while typing, it suggests the names already in the family.
-import { surnameKey } from '../data/match.js';
+import { earlierSurname, surnameKey } from '../data/match.js';
 import { surnameAfter, surnameFor } from '../family/surnames.js';
 import { clean, fold } from '../lib/text.js';
 import { $ } from '../ui/dom.js';
@@ -8,13 +8,29 @@ import { connectHints } from '../ui/suggestions.js';
 const MAX_HINTS = 5;
 
 /**
- * The birth surname of a woman whose usual surname is different: after a parent, or else the surname `before` the change.
- * Kowalski and Kowalska are the same. Empty when there is nothing to fill in.
+ * The birth surname of a woman whose usual surname has just changed from `before`: after a parent, or else that earlier one.
+ * Kowalski and Kowalska are the same. Empty when there is nothing to fill in, also when there was no surname before.
  */
 export function birthNameFor({ last_name: surname, sex }, parents, before = '') {
-  if (sex !== 'F' || !clean(surname)) return '';
+  const isSame = (other) => surnameKey(clean(other)) === surnameKey(clean(surname));
+  if (sex !== 'F' || !clean(surname) || !clean(before) || isSame(before)) return '';
   const birthName = surnameAfter(parents, sex)?.surname || clean(before);
-  return birthName && surnameKey(birthName) !== surnameKey(clean(surname)) ? birthName : '';
+  return isSame(birthName) ? '' : birthName;
+}
+
+/**
+ * The surname of someone who marries `spouse`. A husband gets the one of his wife only when she already has it after him:
+ * it differs from her birth surname, and none of her other `partners` has it. `sex`: of the new person, if known.
+ */
+export function surnameAfterSpouse(spouse, sex, partners = []) {
+  if (sex && sex === spouse.sex) return '';
+  const surname = clean(spouse.last_name);
+  if (spouse.sex === 'M') return surnameFor(surname, 'F');
+  const isAfter = (other) => (part) => surnameKey(part) === surnameKey(clean(other));
+  if (spouse.sex !== 'F' || !earlierSurname(spouse)) return '';
+  const added = surname.split('-').filter((part) => !isAfter(spouse.birth_name)(part)); // Nowak-Kowalska, born Nowak
+  const isEarlier = partners.some(({ last_name }) => added.some(isAfter(last_name)));
+  return isEarlier ? '' : surnameFor(added.join('-'), 'M');
 }
 
 function namesOf(p, field, sex) {
