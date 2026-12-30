@@ -2,7 +2,7 @@
 import { changeRole, invite } from '../google/sharing.js';
 import { unique } from '../lib/collections.js';
 import { messageOf } from '../lib/errors.js';
-import { lower } from '../lib/text.js';
+import { fullEmail, lower } from '../lib/text.js';
 
 /** Addresses from one field. */
 export const emailsIn = (text) =>
@@ -12,6 +12,12 @@ export const emailsIn = (text) =>
       .split(/[\s,;]+/)
       .filter(Boolean),
   );
+
+/** What was typed in the field: one address may leave out the Gmail ending (ola → ola@gmail.com), several may not. */
+export function typedEmails(text) {
+  const emails = emailsIn(text);
+  return emails.length === 1 ? emails.map(fullEmail) : emails;
+}
 
 /** `list`: [{ file, access }], `people`: [{ email, role, isKnown }]; with `isKnown` the access they already have stays as it is. Returns [{ file, email, role, id }], where `id` is the access someone already has, but of another kind. */
 export function planInvites(list, people) {

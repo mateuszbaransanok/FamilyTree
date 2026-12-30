@@ -155,7 +155,8 @@ function growAround({ points, chains }, { crown, roots, starts, ground, unit }, 
     const p = points[i];
     caps[i] = p.up < first ? points[p.up].w * (p.up === chains[0].at(-1) ? 1 : 0.6) : caps[p.up];
     const away = i < firstRoot ? null : Math.hypot(p.x, p.y - ground / unit);
-    p.w = Math.min(caps[i], taperOf(ends[i], away) * THICKER);
+    const below = p.up < first ? Infinity : points[p.up].w; // never thicker than what it grows out of
+    p.w = Math.min(caps[i], taperOf(ends[i], away) * THICKER, below);
   }
   return {
     points,

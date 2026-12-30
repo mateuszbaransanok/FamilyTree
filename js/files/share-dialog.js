@@ -8,7 +8,7 @@ import { confirmDialog, dialog } from '../ui/dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy, showFailure, toast } from '../ui/feedback.js';
 import { accessList } from './access-list.js';
-import { carryOut, emailsIn } from './invites.js';
+import { carryOut, typedEmails } from './invites.js';
 import { letter } from './letter.js';
 import { roleName } from './roles.js';
 import { connectShareField, shareField } from './share-field.js';
@@ -57,6 +57,15 @@ const confirmRevoke = (email, files) =>
     tr`Remove access`,
   );
 
+/** Someone added to the list gets an invitation only once a file is chosen for them. */
+const confirmLeaving = (emails) =>
+  confirmDialog(
+    tr`Close without sharing?`,
+    tr`Not invited yet: ${emails.join(', ')}. To invite them, choose the access to a file next to each one.`,
+    tr`Close`,
+    { back: tr`Back to sharing`, kind: 'primary' },
+  );
+
 const confirmClosing = (file) =>
   confirmDialog(
     tr`Turn off link access?`,
@@ -70,7 +79,11 @@ export async function shareDialog({ store: { drive, ids }, data }) {
   const filesOf = (p) => p.sources.map((i) => data.files[i]);
   const shareable = files.filter((file) => file.canShare);
   // Every choice is sent at once, so only someone added without access to any file would be lost.
-  const el = dialog(content, { className: 'wide share', isUnsaved: () => people.waiting().length > 0 });
+  const el = dialog(content, {
+    className: 'wide share',
+    isUnsaved: () => people.waiting().length > 0,
+    askToLeave: () => confirmLeaving(people.waiting()),
+  });
   const form = $('form', el);
   const publicFiles = $('[data-public]', el);
   const { email: field, message } = form.elements;
@@ -147,7 +160,7 @@ export async function shareDialog({ store: { drive, ids }, data }) {
 
   // ---- New people ----
   const addTyped = () => {
-    const emails = emailsIn(field.value);
+    const emails = typedEmails(field.value);
     const wrong = emails.find((x) => !isEmail(x));
     if (wrong) {
       toast(tr`“${wrong}” does not look like an e-mail address.`, 'bad');

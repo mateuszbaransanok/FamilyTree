@@ -143,6 +143,16 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
     };
   };
 
+  // A branch is never thicker than the one it grows out of. Parents go first, so that the limit goes on up to their children.
+  const rowOf = ({ people }) => placeOf(people.at(-1)).row;
+  const growsOnBranch = ({ look, ways }) => !look && ways[0].row >= 0 && !(isOne && ways[0].row === 0);
+  for (const line of lines
+    .filter((l) => rowOf(l) > 0 && growsOnBranch(l))
+    .sort((a, b) => rowOf(a) - rowOf(b))) {
+    const id = line.people.at(-1);
+    held.set(id, Math.min(held.get(id), stemOf(line.ways, line.people.slice(0, -1)).half));
+  }
+
   for (const line of lines) {
     const { people, look, ways } = line;
     const id = people.at(-1);
@@ -175,7 +185,7 @@ function familyLines(ix, places, { trunk, unit, random, starts, count, descendan
       if (end.row <= 0) continue;
     }
     // From the trunk itself, a branch starts as thick as its part of the family.
-    const to = isStep ? 4 : thickness(descendants(id), end.row);
+    const to = isStep ? 4 : (held.get(id) ?? thickness(descendants(id), end.row));
     const from = startsAtTrunk ? to * 1.5 : clamp(stem.half, to, to * 1.5);
     const limb = startsAtTrunk && starts.get(id);
     const start = limb ? limb.places : [stem.at, ways[0]];
@@ -272,16 +282,17 @@ function limbsTo(loose, places, { random, starts, descendants, thickness }) {
     const line = bough([...start, hub], half, half * AT_FORK, random, { straight: 1 });
     return narrowed([...line, ...wedgeAt(hub, half * AT_FORK)], fromTrunk(hub));
   });
+  // A limb only gets thinner on the way up, so it ends at most as thick as it starts.
   const own = loose.map((node) => {
-    const end = thick(node);
     const way = [...places.upTo(node), ...endAt(node)];
     const hub = hubs.get(node);
     if (!hub) {
       const { places: start, half } = starts.get(node);
-      return narrowed(bough([...start, ...way], half, end, random, { straight: 1 }), fromTrunk(node));
+      const line = bough([...start, ...way], half, Math.min(half, thick(node)), random, { straight: 1 });
+      return narrowed(line, fromTrunk(node));
     }
     const { x, half } = starts.forks.get(node);
-    return bough([{ x, y: hub.y }, ...way], Math.max(half, end), end, random);
+    return bough([{ x, y: hub.y }, ...way], half, Math.min(half, thick(node)), random);
   });
   return [...mains, ...own];
 }

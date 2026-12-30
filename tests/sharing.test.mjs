@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DriveFiles } from '../js/google/drive-files.js';
 import { filesWithoutCard, peopleWithAccess } from '../js/files/access-list.js';
-import { carryOut, emailsIn, planInvites } from '../js/files/invites.js';
+import { carryOut, emailsIn, planInvites, typedEmails } from '../js/files/invites.js';
+import { emailText } from '../js/lib/text.js';
 import { letter } from '../js/files/letter.js';
 import { shareHints } from '../js/files/share-field.js';
 import { changeRole, listAccess } from '../js/google/sharing.js';
@@ -131,6 +132,18 @@ test('people are listed once, with their access to every file', () => {
 test('one field takes many addresses, and does not guess the ending', () => {
   assert.deepEqual(emailsIn('Ola@x.pl, jan@x.pl;ola@x.pl ewa'), ['ola@x.pl', 'jan@x.pl', 'ewa']);
   assert.deepEqual(emailsIn(' '), []);
+});
+
+test('one typed address without @ gets the Gmail ending, several do not', () => {
+  assert.deepEqual(typedEmails('Ola '), ['ola@gmail.com']);
+  assert.deepEqual(typedEmails('ola@x.pl'), ['ola@x.pl']);
+  assert.deepEqual(typedEmails('Jan Kowalski'), ['jan', 'kowalski'], 'then they are refused as wrong');
+});
+
+test('an address field takes only the characters of an address, and the list of them also separators', () => {
+  assert.equal(emailText('ola.kos+1@x.pl'), 'ola.kos+1@x.pl');
+  assert.equal(emailText('óla <kos>@x.pl; '), 'lakos@x.pl');
+  assert.equal(emailText('a@x.pl, b@y.pl;c@z.pl', true), 'a@x.pl, b@y.pl;c@z.pl');
 });
 
 test('the invitation has the plain address of the site and fits what people can do', () => {

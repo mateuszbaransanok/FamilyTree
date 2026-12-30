@@ -6,12 +6,29 @@ import { icon } from './icons.js';
 
 const LEAVING_TIME = 300;
 const READING_TIME_PER_LETTER = 70;
-/** `done`: it worked, `note`: worth knowing, `bad`: it failed. */
+/** `done`: it worked, `note`: worth knowing, `bad`: it failed. `time`: the least it stays, longer for a long text. */
 const KINDS = {
   done: { icon: 'check', time: 3500 },
   note: { icon: 'info', time: 6000 },
-  bad: { icon: 'alert' },
+  bad: { icon: 'alert', time: 10000 },
 };
+
+/** Puts the messages above everything, also above the dialogs. */
+function raise(box) {
+  if (box.matches(':popover-open')) box.hidePopover();
+  box.showPopover();
+}
+
+/** A dialog opened later would lie above the messages and hide them, on a phone over the whole screen. */
+let isWatched = false;
+function keepOnTop(box) {
+  if (isWatched) return;
+  isWatched = true;
+  new MutationObserver((changes) => {
+    const isOpened = changes.some(({ target }) => target.tagName === 'DIALOG' && target.open);
+    if (isOpened && box.childElementCount) raise(box);
+  }).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+}
 
 /**
  * Shows a message in the corner of the page, in place of a finished “please wait”. `kind`: one of KINDS or `working`.
@@ -32,9 +49,8 @@ export function showMessage(message, kind, { action } = {}) {
   );
   $$('.working', box).forEach((earlier) => earlier.remove());
   box.append(el);
-  // Opening the box again puts it above the dialogs opened in the meantime.
-  if (box.matches(':popover-open')) box.hidePopover();
-  box.showPopover();
+  raise(box);
+  keepOnTop(box);
   const fade = () => {
     el.classList.add('leaving');
     setTimeout(() => el.remove(), LEAVING_TIME);
@@ -46,10 +62,10 @@ export function showMessage(message, kind, { action } = {}) {
   return fade;
 }
 
-/** An error stays until it is closed, so that there is time to read it and act on it. */
+/** Every message goes away by itself, an error later, so that there is time to read it and act on it. */
 export function toast(message, kind = 'done', { action } = {}) {
   const fade = showMessage(message, kind, { action });
-  if (kind !== 'bad') setTimeout(fade, Math.max(KINDS[kind].time, message.length * READING_TIME_PER_LETTER));
+  setTimeout(fade, Math.max(KINDS[kind].time, String(message).length * READING_TIME_PER_LETTER));
 }
 
 export function showFailure(error) {

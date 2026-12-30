@@ -6,7 +6,7 @@ import { fullName, knownName } from '../family/names.js';
 import { letter } from '../files/letter.js';
 import { shareTarget } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
-import { fullEmail } from '../lib/text.js';
+import { emailText, fullEmail } from '../lib/text.js';
 import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
 import { avatar } from '../ui/avatar.js';
@@ -127,6 +127,8 @@ export function personForm(
   // ---- Events ----
   el.oninput = ({ target }) => {
     const { name, type } = target;
+    if (name === 'account' && emailText(target.value) !== target.value)
+      target.value = emailText(target.value);
     if (name === 'share' || name === 'shareRole') {
       values.share = inputs.share.checked ? inputs.shareRole.value : '';
       drawShare();

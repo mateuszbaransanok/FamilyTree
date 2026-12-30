@@ -107,3 +107,13 @@ test('a branch is the person, their descendants and the partners of all of them'
   const partners = [...of('descendants')].flatMap((id) => wide.partners(id));
   assert.deepEqual([...of('branch')].sort(), [...new Set([...of('descendants'), ...partners])].sort());
 });
+
+test('a finer branch or root is never thicker than what it grows out of', () => {
+  const ix = bigFamily(150);
+  const { wood } = illustration(ix, [...ix.byId.keys()][0]);
+  const { points } = wood;
+  assert.deepEqual(
+    points.filter((p) => p.up >= 0 && p.w > points[p.up].w + 1e-9),
+    [],
+  );
+});

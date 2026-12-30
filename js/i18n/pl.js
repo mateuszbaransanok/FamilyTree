@@ -446,6 +446,10 @@ export const PL = {
   'People with access': 'Osoby z dostępem',
   'Search by name or address': 'Szukaj po nazwisku lub adresie',
   'In the tree, without access': 'W drzewie, bez dostępu',
+  'Close without sharing?': 'Zamknąć bez udostępnienia?',
+  'Not invited yet: {0}. To invite them, choose the access to a file next to each one.':
+    'Jeszcze bez zaproszenia: {0}. Aby ich zaprosić, wybierz przy każdym dostęp do pliku.',
+  'Back to sharing': 'Wróć do udostępniania',
   'No such person.': 'Nie ma takiej osoby.',
   'no card with this address': 'brak karty z tym adresem',
   'No card in this file': 'Brak karty w tym pliku',
