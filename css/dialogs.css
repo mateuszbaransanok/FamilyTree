@@ -57,6 +57,25 @@ dialog form section {
 
 dialog::backdrop {
   background: #0b1a1999;
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Like the lists and menus, a window comes in softly. A cover for waiting is not one, see below. */
+dialog[open]:not(.cover) {
+  animation: window-in 0.2s ease-out;
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 dialog[open],

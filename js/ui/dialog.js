@@ -18,7 +18,7 @@ const askToDiscard = () =>
 
 const crossButton = html`<button class="icon close" data-close aria-label="Close">${icon('close')}</button>`;
 
-/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows, `isUnsaved`: whether closing would lose something, instead of comparing the forms, `askToLeave`: the question before closing then, when the usual one does not fit. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. A window to look at, or where every click works at once, closes with the cross, and below has only actions. A form or a question has “Cancel” and an action below, and then the cross hides by itself (css/dialogs.css). */
+/** `name`: a window that opens again after the page is refreshed or on the way back, `stateOf`: tells what it shows, `isUnsaved`: whether closing would lose something, instead of comparing the forms, `askToLeave`: the question before closing then, when the usual one does not fit. `content`: a heading and what goes below it. Only the part below scrolls, so its scrollbar never reaches the title and the cross. Every window has the cross. One to look at, or where every click works at once, has only actions below; a form or a question has “Cancel” and an action. */
 export function dialog(
   content,
   { className = '', name = '', stateOf, isUnsaved, askToLeave = askToDiscard } = {},
