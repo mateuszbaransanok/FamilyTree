@@ -239,9 +239,9 @@ export const helpText = () =>
         Kowalska and Kowalski are different surnames. Nothing else counts, not even the place of birth.
       </dd>
       <dd>
-        When some of this is missing, a relative who is already recognised helps: the mother or father of the
-        same child is the same person, even without a name, and so is a partner, parent or child with the same
-        first name. This goes on from relative to relative. In all other cases these are separate people.
+        One relative in common is enough too, a parent, partner or child, when the first name, birth surname
+        and dates of birth and death are the same or missing in one of the files. In all other cases these are
+        separate people.
       </dd>
       <dt>Someone is in the tree twice</dt>
       <dd>

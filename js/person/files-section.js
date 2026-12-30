@@ -4,7 +4,7 @@ import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { copiesOf, fileNames } from './conflicts.js';
-import { isLeaving } from './draft.js';
+import { isLeaving, ownFiles } from './draft.js';
 
 /** With one file there is nothing to say. */
 export const filesLine = (data, p) =>
@@ -20,7 +20,7 @@ function reasonFor(data, p) {
     return tr`One person, because the files have the same e-mail address.`;
   if (others.every((other) => samePerson(copy, other.copy)))
     return tr`One person, because the files have the same name and the same year of birth or death.`;
-  return tr`One person, because the files have the same relatives.`;
+  return tr`One person, because the files have a relative in common, and the names and dates do not differ.`;
 }
 
 const howRecognised = html`<div class="hint">
@@ -29,8 +29,10 @@ const howRecognised = html`<div class="hint">
   <ul class="plain">
     <li>the e-mail address,</li>
     <li>the first name, birth surname and the year of birth or death,</li>
-    <li>the first name and a partner, parent or child,</li>
-    <li>a biological child, even without a name.</li>
+    <li>
+      one relative (a parent, partner or child), when the first name, birth surname and dates of birth and
+      death are the same or missing.
+    </li>
   </ul>
 </div>`;
 
@@ -63,12 +65,20 @@ export function filesSection({ data }, draft) {
 /** The end of the card: removing the person from every file at once. */
 export function removalSection(data, draft) {
   if (draft.link) return '';
+  const { sources } = draft.base;
+  const own = ownFiles(data, draft.base);
+  const from = fileNames(
+    data,
+    sources.filter((i) => own.includes(data.files[i].id)),
+  );
   if (!isLeaving(draft))
-    return html`<button type="button" class="btn danger" data-remove-everywhere>
-      ${icon('trash')}<span>Remove person</span>
-    </button>`;
-  const staysIn = draft.base.sources.filter((i) => !data.files[i].canEdit);
+    return html`${own.length > 1 && html`<p class="hint">${tr`Removes this person from all these files: ${from}.`}</p>`}
+      <button type="button" class="btn danger" data-remove-everywhere>
+        ${icon('trash')}<span>Remove person</span>
+      </button>`;
+  const staysIn = sources.filter((i) => !data.files[i].canEdit);
   return html`<p class="hint">
+      ${data.files.length > 1 && tr`Will be removed from: ${from}.`}
       ${
         staysIn.length
           ? tr`After saving, this person will stay only in the files you cannot change: ${fileNames(data, staysIn)}.`

@@ -63,6 +63,7 @@ function copyPeople(work, { ids, to, order }) {
       const person = work.person(id);
       return { person, entries: work.entriesOf(person).map((entry) => entry.id) };
     }),
+    { isLenient: true }, // the question before copying names them
   );
 }
 

@@ -41,7 +41,17 @@ export function copySummary(data, plans) {
         </details>`
       }`;
   };
-  return html`${plans.map(aboutFile)}`;
+  const separate = unique(plans.flatMap(({ plan }) => plan.separate));
+  return html`${plans.map(aboutFile)}
+  ${
+    separate.length > 0 &&
+    html`<p class="warn">
+      <span
+        >Will be in the tree twice, because there is no year and no relative to recognise them by:
+        ${peopleNames(data, separate)}.</span
+      >
+    </p>`
+  }`;
 }
 
 export function removalSummary(data, files, { staying, gone, lost, removedFrom }) {

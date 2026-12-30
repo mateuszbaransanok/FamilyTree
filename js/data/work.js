@@ -102,7 +102,7 @@ export class Work {
     return id;
   }
 
-  /** Writes a person from another file into this one. Whether the site will recognise them there is checked once their relatives are there too: see checkRecognised. */
+  /** Writes a person from another file into this one. Whether the site will recognise them there is checked at the end of the change: see checkRecognised. */
   place(i, id) {
     const p = this.person(id);
     const email = this.emailOf(id);
@@ -119,21 +119,27 @@ export class Work {
     return sources.map((i) => ({ i, id: this.merged.local[i].get(id) }));
   }
 
-  /** `people`: [{ person, entries }] with IDs of the entries. Files keep nothing that would join these, so the data or the relatives have to tell that they are one person. */
-  checkRecognised(people) {
+  /**
+   * `people`: [{ person, entries }] with IDs of the entries. Files keep nothing that would join these, so the address, the data or
+   * a relative has to tell that they are one person. `isLenient`: someone too little is known about may stay two people,
+   * and only a mix-up with someone else is refused.
+   */
+  checkRecognised(people, { isLenient = false } = {}) {
     const groupOf = new Map(matchPeople(this.files).flatMap((group) => group.map((id) => [id, group])));
     const lost = people
       .filter(({ entries: [first, ...others] }) => others.some((id) => !groupOf.get(first)?.includes(id)))
       .map(({ person }) => person);
-    if (!lost.length) return;
     const emails = new Set(this.files.flatMap(({ tree }) => tree.accounts.map((a) => this.canon(a.person))));
     const unknown = lost.filter((p) => !isKnown(p) && !emails.has(this.canon(p.id)));
-    const names = (unknown.length ? unknown : lost).map(fullName).join(', ');
-    throw new Error(
-      unknown.length
-        ? tr`${names}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.`
-        : tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${names}. Untick these people or link their entries first.`,
-    );
+    const known = lost.filter((p) => !unknown.includes(p));
+    if (unknown.length && !isLenient)
+      throw new Error(
+        tr`${unknown.map(fullName).join(', ')}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.`,
+      );
+    if (known.length)
+      throw new Error(
+        tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${known.map(fullName).join(', ')}. Untick these people or link their entries first.`,
+      );
   }
 
   patch(i, id, patch) {

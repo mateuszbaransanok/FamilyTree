@@ -30,12 +30,28 @@ function kindIn({ kindDiffs }, link, file) {
   return other?.kind ?? link.kind;
 }
 
+/** Those of `added` who can be recognised neither on their own nor by a relative who `isThere` too. */
+function withoutHelp(tree, added, isThere) {
+  const isRecognizable = knownIn(tree);
+  const pairs = linksOf(tree)
+    .map(linkEnds)
+    .filter((pair) => pair.every(isThere));
+  const left = new Set(added.filter((id) => !isRecognizable(id)));
+  let count;
+  do {
+    count = left.size;
+    for (const [a, b] of pairs) if (left.has(a) !== left.has(b)) left.delete(left.has(a) ? a : b);
+  } while (left.size < count);
+  return [...left];
+}
+
 /**
  * Copying to the file `i`. `order`: files the data comes from, the most important first. The file `i` counts too, at the end unless it is among them.
  * Returns:
  * `added`: people who are not there yet,
  * `cards`: person → their card after copying, for those who are new or whose card changes,
  * `changes`: [{ id, field, from, to }] for those who are there already; an address is the field "account",
+ * `separate`: people who will be two in the tree, because nothing tells that both entries are one person,
  * `related`: relationships it gets between people who are there, `rekinded`: [{ link, kind }], those of another kind there.
  */
 export function planCopy(tree, ids, order, i) {
@@ -46,7 +62,7 @@ export function planCopy(tree, ids, order, i) {
     const listed = [...order, i].filter((file, at, all) => files.includes(file) && all.indexOf(file) === at);
     return listed.length ? listed : files;
   };
-  const plan = { added: [], cards: new Map(), changes: [], related: [], rekinded: [] };
+  const plan = { added: [], cards: new Map(), changes: [], related: [], rekinded: [], separate: [] };
   for (const id of ids) {
     const files = inOrder(byId.get(id).sources);
     const card = cardFrom(files.map((file) => tree.copy(id, file)));
@@ -68,6 +84,7 @@ export function planCopy(tree, ids, order, i) {
     if (email && email !== old) plan.changes.push({ id, field: 'account', from: old, to: email });
   }
   const isThere = (id) => isIn(id) || chosen.has(id);
+  plan.separate = withoutHelp(tree, plan.added, isThere);
   for (const link of linksOf(tree)) {
     const ends = linkEnds(link);
     if (!ends.some((id) => chosen.has(id)) || !ends.every(isThere)) continue;

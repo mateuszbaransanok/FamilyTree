@@ -75,7 +75,7 @@ function checkEditable(work, shared, rows) {
   if (!rows.some(({ i }) => work.files[i].canEdit)) work.edit(rows[0].i); // says that the file is view-only
 }
 
-/** Files keep nothing about linking, so from now on the data or the relatives have to tell that this is one person. */
+/** Files keep nothing about linking, so from now on the address, the data or a relative has to tell that this is one person. */
 function checkMatch(work, rows, data) {
   if (rows.length < 2) return;
   if (matchPeople(work.files).some((group) => rows.every(({ id }) => group.includes(id)))) return;

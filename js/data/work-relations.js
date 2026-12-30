@@ -9,12 +9,22 @@ import {
   relationKey,
   renamedLink,
 } from '../family/links.js';
+import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 
 function checkParentKind(work, ix, parent, child, kind) {
   if (!Object.hasOwn(PARENT_KINDS, kind)) throw new Error(tr`Unknown type of parent.`);
-  if (kind === 'biological' && ix.biological(child).filter((id) => id !== parent).length >= 2)
-    throw new Error(tr`This person already has two biological parents.`);
+  if (kind !== 'biological') return;
+  const others = ix.biological(child).filter((id) => id !== parent);
+  const { sex } = ix.byId.get(parent);
+  const name = fullName(ix.byId.get(child));
+  if (sex && others.some((id) => ix.byId.get(id).sex === sex))
+    throw new Error(
+      sex === 'F'
+        ? tr`${name} already has a biological mother. Choose another type of parent.`
+        : tr`${name} already has a biological father. Choose another type of parent.`,
+    );
+  if (others.length >= 2) throw new Error(tr`${name} already has two biological parents.`);
 }
 
 /** A relationship that only view-only files hold cannot be changed. */

@@ -149,7 +149,7 @@ test('a new sheet has all columns from the start, and an added person does not i
   assert.deepEqual([ewa.first_name, ewa.photo, ewa.id === me], ['Ewa', '', false]);
 });
 
-test('several parents: a kind can be added and changed, and there are at most two biological ones', async () => {
+test('several parents: a kind can be added and changed, and there is one biological mother and one father', async () => {
   const s = await start();
   const kinds = async (id) => {
     const { ix } = await load(s);
@@ -176,7 +176,7 @@ test('several parents: a kind can be added and changed, and there are at most tw
     save(s, 'maja', {
       ops: [{ op: 'parentKind', relation: 'parent', x: 'renata', kind: 'biological' }],
     }),
-    /two biological/,
+    /already has a biological mother/,
   );
   await save(s, 'maja', {
     ops: [{ op: 'parentKind', relation: 'parent', x: 'sylwia', kind: 'foster' }],

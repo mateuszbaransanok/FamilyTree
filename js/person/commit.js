@@ -13,7 +13,8 @@ function removal(app, draft) {
   const lines = removalLines(app, draft);
   if (app.data.people.length === 1)
     throw appError(tr`This is the last person in the tree, so they cannot be removed.`);
-  return { card: { onlyRemove: true, out: [...removeFrom] }, info: { person: base, lines } };
+  const out = [...removeFrom];
+  return { card: { onlyRemove: true, out }, info: { person: base, lines, files: savedIn(app.data, out) } };
 }
 
 function cardChange(app, draft) {

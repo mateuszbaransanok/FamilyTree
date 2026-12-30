@@ -8,8 +8,8 @@ import { selectOptions } from '../ui/form.js';
 import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fileNames, fromFiles, missingIn, namesAt, warningLine } from './conflicts.js';
-import { isRemoved } from './draft.js';
+import { fileNames, fromFiles, missingIn, namesAt, parentErrors, warningLine } from './conflicts.js';
+import { isBiologicalIn, isRemoved } from './draft.js';
 import { relativeChip } from './entry.js';
 import { kindName } from './labels.js';
 import {
@@ -161,13 +161,15 @@ export function relationEditor(app, draft, relation) {
   const current = relatives(ix, draft.id, relation);
   const removed = removedSince(app, draft.id, relation);
   const rowOf = (other) => (removed.has(other) ? earlierRow : currentRow)(app, draft, relation, other);
+  const errors =
+    relation === 'parent' ? parentErrors(app, draft.id, (parent) => isBiologicalIn(ix, draft, parent)) : [];
   const fromTwin = draft.link
     ? relatives(ix, draft.link.id, relation).filter((x) => !current.includes(x))
     : [];
   return html`<section>
     <h3>${title}</h3>
     <ul class="rel">
-      ${withRemoved(app, draft.id, relation, removed).map(rowOf)}
+      ${[...withRemoved(app, draft.id, relation, removed).map(rowOf), ...errors.map((error) => html`<li>${error}</li>`)]}
       ${removedRelatives(app, draft.id, relation).map(removedPersonRow)}
       ${fromTwin.map((other) => html`<li>${relativeChip(ix.byId.get(other), tr`will come from the other entry`)}</li>`)}
       <li>

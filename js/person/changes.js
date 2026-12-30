@@ -180,10 +180,9 @@ export function relativeLines({ ix }, anchor, relative) {
   ];
 }
 
-/** Removal from the last file removes the person from the tree. */
+/** With several files each one the person disappears from is named, because it may be someone else's. */
 export function removalLines(app, draft) {
-  const isLast = draft.base.sources.every((i) => draft.removeFrom.has(app.data.files[i].id));
-  if (isLast) return [removed(tr`Person removed`)];
+  if (app.data.files.length === 1) return [removed(tr`Person removed`)];
   const left = draft.base.sources.map((i) => app.data.files[i]).filter(({ id }) => draft.removeFrom.has(id));
   return left.map(({ name }) => removed(tr`Person will be removed from file: ${name}`));
 }

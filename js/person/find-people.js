@@ -1,6 +1,5 @@
 // Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
-import { datesAgree, earlierSurname } from '../data/match.js';
-import { nameKey } from '../data/match-family.js';
+import { datesAgree, earlierSurname, nameKey } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';

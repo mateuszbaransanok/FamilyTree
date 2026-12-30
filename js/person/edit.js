@@ -7,14 +7,7 @@ import { warnField } from '../ui/form.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf, fileNames } from './conflicts.js';
-import {
-  biologicalParentCount,
-  filesOf,
-  linkedDraft,
-  ownFiles,
-  removeEverywhere,
-  unlinkedDraft,
-} from './draft.js';
+import { extraParents, filesOf, linkedDraft, ownFiles, removeEverywhere, unlinkedDraft } from './draft.js';
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
@@ -27,7 +20,7 @@ import { removedSince } from './removed-relations.js';
 import { restorePerson } from '../app/bring-back.js';
 import { unique } from '../lib/collections.js';
 
-const TOO_MANY_PARENTS = tr`There can be at most two biological parents. Change the type or remove one of them.`;
+const TOO_MANY_PARENTS = tr`There can be one biological mother and one biological father. Change the type or remove one of them.`;
 
 /** `isLocked`: no file with the person may be edited, so the form only shows them. */
 export function renderEdit(el, app, { isLocked = false } = {}) {
@@ -149,8 +142,9 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   // ---- Relationships ----
   /** Changes the draft, and reverts it when there would be too many biological parents. */
   const changeParents = (change, undo) => {
+    const before = extraParents(ix, draft); // the files may already hold too many, and then any correction is welcome
     change();
-    if (biologicalParentCount(ix, draft) > 2) {
+    if (extraParents(ix, draft) > before) {
       undo();
       toast(TOO_MANY_PARENTS, 'bad');
     }

@@ -1,10 +1,22 @@
 // Files know nothing about each other. The same person is recognised by e-mail address, or by first name, birth surname
 // (the current one if missing) and at least the year of birth or of death. The second name may be missing.
-// Whoever that is not enough for may be told by their relatives: see match-family.js.
+// The third way is one relative in common, when neither the names nor the dates of the two differ. The first of these that is met decides.
 import { parseDate, readDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
-import { agree, joinByFamily, nameKey, surnameKey } from './match-family.js';
+
+/** Written in place of a name or a place nobody knows. */
+const NO_NAME = /^(n\.? ?n\.?|nieznan[aey]|unknown|\?+)$/;
+export const nameKey = (name) => {
+  const key = fold(name);
+  return NO_NAME.test(key) ? '' : key;
+};
+/** The same for a man and a woman: Kowalski and Kowalska. Only for showing surnames: people with different endings are never joined. */
+export const surnameKey = (surname) => nameKey(surname).replace(/(s|c|dz)ka\b/g, '$1ki');
+
+/** One of the two may be missing or less exact. */
+export const agree = (a, b, separator) =>
+  !a || !b || a === b || a.startsWith(b + separator) || b.startsWith(a + separator);
 
 export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'death_date'];
 
@@ -41,6 +53,25 @@ export const datesAgree = (p, q) =>
 
 export const isKnown = (p) => !!identityKey(p) && [p.birth_date, p.death_date].some((date) => readDate(date));
 export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && isMatch(a, b);
+
+const dateFits = (a, b) => {
+  const [x, y] = [a, b].map((date) => parseDate(date || ''));
+  return !a || !b || a === b || (!!x && !!y && agree(x, y, '-'));
+};
+const nameFits = (a, b) => {
+  const [x, y] = [a, b].map((name) => nameKey(name || ''));
+  return agree(x, y, ' ');
+};
+const surnameFits = (a, b) => !a || !b || a === b;
+/**
+ * Enough next to a relative in common: the first name, the birth surname (the current one if missing) and both dates are the same or missing in one of the two.
+ * The sex counts too, or else a mother and a father without names would be one person. Nothing else does.
+ */
+export const canBeSame = (p, q) =>
+  nameFits(p.first_name, q.first_name) &&
+  surnameFits(surnameOf(p), surnameOf(q)) &&
+  ['birth_date', 'death_date'].every((field) => dateFits(p[field], q[field])) &&
+  (!p.sex || !q.sex || p.sex === q.sex);
 
 function groupsByEmail(files) {
   const accounts = files.flatMap(({ tree }) =>
@@ -94,10 +125,62 @@ function grouping(files) {
   return { membersOf, join, groups: () => unique(groupOf.values()) };
 }
 
-/** Groups of IDs of the same people, at most one from each file. The most reliable signs go first: e-mail, then personal data and relatives. */
+/** Person → their relatives of each kind: { parent, child, partner } with IDs. */
+function relativesIn(files) {
+  const relatives = new Map(
+    files.flatMap(({ tree }) => tree.people.map(({ id }) => [id, { parent: [], child: [], partner: [] }])),
+  );
+  const add = (id, kind, other) => relatives.has(other) && relatives.get(id)?.[kind].push(other);
+  for (const { tree } of files) {
+    for (const { parent_id: parent, child_id: child } of tree.parentChild) {
+      add(child, 'parent', parent);
+      add(parent, 'child', child);
+    }
+    for (const { a_id: a, b_id: b } of tree.partnerships) {
+      add(a, 'partner', b);
+      add(b, 'partner', a);
+    }
+  }
+  return relatives;
+}
+
+/**
+ * Joins the parents, partners or children of someone already joined when their names and dates do not differ, and then theirs in turn.
+ * When two relatives fit, such as two daughters called Ola, nobody is joined.
+ */
+function joinByRelatives(files, { join, groups, membersOf }) {
+  if (files.length < 2) return;
+  const byId = new Map(files.flatMap(({ tree }) => tree.people.map((p) => [p.id, p])));
+  const fileOf = new Map(files.flatMap(({ tree }, i) => tree.people.map((p) => [p.id, i])));
+  const relatives = relativesIn(files);
+  const areAlike = (a, b) => canBeSame(byId.get(a), byId.get(b));
+  const pairsOf = (a, b) =>
+    ['parent', 'child', 'partner'].flatMap((kind) => {
+      const isFree = (id, other) => !membersOf(id).some((x) => fileOf.get(x) === fileOf.get(other));
+      const ours = relatives.get(a)[kind].filter((id) => isFree(id, b));
+      const theirs = relatives.get(b)[kind].filter((id) => isFree(id, a));
+      const like = (id, list) => list.filter((x) => areAlike(id, x));
+      return ours.flatMap((x) => {
+        const [y, another] = like(x, theirs);
+        return y && !another && like(y, ours).length === 1 ? [[x, y]] : [];
+      });
+    });
+  /** Someone without data may fit two people from two other files who do not fit each other. */
+  const joinAll = ([x, y]) =>
+    membersOf(x).every((a) => membersOf(y).every((b) => areAlike(a, b))) && join([x, y]);
+  let next = groups();
+  while (next.length) {
+    const pairs = next.flatMap((group) =>
+      group.flatMap((a, i) => group.slice(i + 1).flatMap((b) => pairsOf(a, b))),
+    );
+    next = unique(pairs.filter(joinAll).map(([x]) => x)).map(membersOf);
+  }
+}
+
+/** Groups of IDs of the same people, at most one from each file. The most reliable signs go first: e-mail, then personal data, then a relative in common. */
 export function matchPeople(files) {
   const found = grouping(files);
   [...groupsByEmail(files), ...groupsByIdentity(files)].forEach(found.join);
-  joinByFamily(files, found);
+  joinByRelatives(files, found);
   return found.groups();
 }

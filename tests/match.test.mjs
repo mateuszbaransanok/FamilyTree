@@ -223,3 +223,63 @@ test('the place of birth does not decide who is who, and the full name of a town
   assert.deepEqual(pairs(file('a', 'Nowa Wieś, powiat elbląski'), file('A', full)), ['a=A']);
   assert.ok(isMoreExact('birth_place', full, 'Nowa Wieś') && !isMoreExact('birth_place', 'Nowa Wieś', full));
 });
+
+test('one relative in common is enough when the names and dates are the same or missing', () => {
+  const ola = '|Ola|Lis|1980|F';
+  const mothers = (a, b, more = {}, theirs = {}) => {
+    const [x, y] = [T([`o${ola}`, `m|${a}`], 'm>o'), T([`O${ola}`, `M|${b}`], 'M>O')];
+    Object.assign(x.people[1], more);
+    Object.assign(y.people[1], theirs);
+    return pairs(x, y).includes('m=M');
+  };
+  assert.ok(mothers('Anna|Lis||F', 'Anna|Lis||F'));
+  assert.ok(mothers('Anna|Lis||F', 'Anna Maria|Lis|1950|F'));
+  assert.ok(mothers('|||F', 'Anna|Lis|1950|F'), 'nothing is known in one file');
+  assert.ok(mothers('Anna|||', 'NN|Lis||F'));
+  assert.ok(!mothers('Anna|Lis|1950|F', 'Anna|Lis|1953|F'), 'two mothers, an error to correct');
+  assert.ok(!mothers('Anna|Lis||F', 'Anna|Kos||F'), 'another surname');
+  assert.ok(!mothers('Anna|Lis||F', 'Maria|Lis||F'), 'another first name');
+  assert.ok(!mothers('|||F', '|||M'), 'a mother and a father');
+  assert.ok(
+    !mothers('Anna|||F', 'Anna|||F', { death_date: '1990' }, { death_date: '1995' }),
+    'another death',
+  );
+  assert.ok(mothers('Anna|||F', 'Anna|||F', { death_date: '1990' }), 'one death is missing');
+  assert.ok(
+    mothers('Anna|||F', 'Anna|||F', { address: 'Sanok' }, { address: 'Krosno' }),
+    'places do not count',
+  );
+  assert.ok(!mothers('Anna|||F', 'Anna|||F', { birth_date: 'before the war' }, { birth_date: '1930' }));
+});
+
+test('next to a relative the birth surname counts, or the usual one when it is missing', () => {
+  const mothers = (a, b) => {
+    const files = ['1', '2'].map((n) => T([`o${n}|Ola|Lis|1980|F`, `m${n}|Anna|||F`], `m${n}>o${n}`));
+    [a, b].forEach(([last_name, birth_name = ''], i) =>
+      Object.assign(files[i].people[1], { last_name, birth_name }),
+    );
+    return pairs(...files).includes('m1=m2');
+  };
+  assert.ok(mothers(['Nowak-Kowalska', 'Nowak'], ['Kowalska', 'Nowak']));
+  assert.ok(mothers(['Kowalska', 'Nowak'], ['Nowak']));
+  assert.ok(mothers(['Nowak-Kowalska'], ['Nowak Kowalska']));
+  assert.ok(!mothers(['Nowak-Kowalska'], ['Kowalska']), 'the whole surname counts');
+  assert.ok(!mothers(['Kowalska', 'Nowak'], ['Kowalska']), 'a married name is not a birth surname');
+});
+
+test('someone without data does not join two people who differ', () => {
+  const file = (n, mother) => T([`o${n}|Ola|Lis|1980|F`, `m${n}|${mother}||F`], `m${n}>o${n}`);
+  const all = pairs(file(1, '|'), file(2, 'Anna|Lis'), file(3, 'Maria|Kos'));
+  assert.deepEqual(all, ['m1=m2', 'o1=o2=o3']);
+});
+
+test('it goes on from relative to relative, but never guesses between two of one name', () => {
+  const line = (n) =>
+    T([`o${n}|Ola|Lis|1980|F`, `m${n}|Anna|Lis||F`, `g${n}|Ewa|Kos||F`], `m${n}>o${n} g${n}>m${n}`);
+  assert.deepEqual(pairs(line(1), line(2)), ['g1=g2', 'm1=m2', 'o1=o2']);
+  assert.equal(pairs(line(1), line(2), line(3)).length, 3);
+
+  const jan = '|Jan|Lis|1950|M';
+  const ours = T([`j${jan}`, 'a|Ola|Lis|1970|F', 'b|Ola|Lis|1980|F'], 'j>a j>b');
+  assert.deepEqual(pairs(ours, T([`J${jan}`, 'O|Ola|Lis||F'], 'J>O')), ['j=J']);
+});

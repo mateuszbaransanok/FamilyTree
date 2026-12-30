@@ -15,7 +15,7 @@ import { aboutPerson, likelyFirst, namesakes } from './find-people.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
-import { RELATIONS, cannotBe, closeRelatives, parentWords } from './relations.js';
+import { RELATIONS, cannotBe, closeRelatives, likelyShared, parentWords } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 // ---- Who can be chosen ----
@@ -88,10 +88,11 @@ function parentKindField(anchor, relation, sex, isFull) {
     ${isFull && html`<p class="hint">Two biological parents are already entered.</p>`}`;
 }
 
-const childrenField = (ix, children, isChecked) =>
+/** `ticked`: those of them ticked at the start. */
+const childrenField = (ix, children, ticked) =>
   html`<fieldset data-children>
     <legend>Also a parent of</legend>
-    ${children.map((id) => checkField('children', id, fullName(ix.byId.get(id)), '', { checked: isChecked }))}
+    ${children.map((id) => checkField('children', id, fullName(ix.byId.get(id)), '', { checked: ticked.includes(id) }))}
   </fieldset>`;
 
 /** `spouse`: the parent already in the tree, when a second one is being added. */
@@ -127,8 +128,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
   const parents = relation === 'child' ? otherParents(app, anchor) : [];
   const children = anchor ? sharedChildren(app, anchor, relation) : [];
   const relatives = anchor ? [anchor.id, ...closeRelatives(app.ix, anchor.id)] : [];
-  // The first partner is most likely the other parent. With another partner that has to be ticked.
-  const areTheirs = relation === 'parent' || (anchor && !app.ix.mates(anchor.id).length);
+  const ticked = anchor ? likelyShared(app.ix, anchor.id, relation, children) : [];
   const parentSex = relation === 'child' ? anchor.sex : state.values.sex;
   return html`<h2>${relation ? tr`Add ${RELATIONS[relation].whom}` : title}</h2>
     ${anchor && html`<p class="muted">For: ${fullName(anchor)}</p>`} ${people.length > 0 && modeSwitch}
@@ -144,7 +144,7 @@ function content(app, { anchor, relation, title, files, isMe, spouse, isFull, pe
           ${relation !== 'partner' && parentKindField(anchor, relation, parentSex, isFull)}
           ${(relation === 'partner' || spouse) && partnerKindField(spouse)}
           ${parents.length > 0 && otherParentField(parents)}
-          ${children.length > 0 && childrenField(app.ix, children, areTheirs)}
+          ${children.length > 0 && childrenField(app.ix, children, ticked)}
         </section>`
       }
       ${hasFileChoice(app.data, files) && fileField(app.data, files)}

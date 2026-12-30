@@ -1,7 +1,6 @@
 // Confirming a save: where the change goes, what it replaces and what will still not be visible.
 import { FIELDS, FIELD_NAMES, equal, shownValue, valueOf } from '../data/fields.js';
-import { IDENTITY, samePerson } from '../data/match.js';
-import { canBeSame } from '../data/match-family.js';
+import { IDENTITY, canBeSame, samePerson } from '../data/match.js';
 import { numberOf } from '../data/tree-format.js';
 import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -60,12 +59,12 @@ function peopleJoined(data, p, patch, isChosen, account) {
     .filter(({ person, byEmail }) => byEmail || samePerson(card, person));
 }
 
-/** Files that may only be viewed, where the person stays with data that contradicts the new one, so the site will take them for someone else. */
+/** Files that may only be viewed, where the person stays with other data than the new one, so the site will take them for someone else. */
 function filesLeft(data, p, next, copies, isChosen, account) {
   const chosen = copies.find(({ file }) => isChosen(file));
   const email = account ?? (chosen && data.emailIn(p.id, chosen.file));
   return copies
-    .filter(({ file, copy }) => !isChosen(file) && !canBeSame(next, copy))
+    .filter(({ file, copy }) => !isChosen(file) && !samePerson(next, copy) && !canBeSame(next, copy))
     .map(({ file }) => file)
     .filter((file) => !email || data.emailIn(p.id, file) !== email);
 }

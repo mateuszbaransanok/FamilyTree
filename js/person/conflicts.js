@@ -1,5 +1,7 @@
 import { equal, isMoreExact, valueOf } from '../data/fields.js';
 import { numberOf } from '../data/tree-format.js';
+import { relationKey } from '../family/links.js';
+import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
@@ -61,6 +63,7 @@ export function conflictCounts(data) {
     ),
     ...[...data.kindDiffs, ...data.relationGaps].flatMap(({ a, b }) => [a, b]),
     ...unique(data.skipped.map((s) => s.child)),
+    ...doubleParents(data).map(({ child }) => child),
   ];
   return new Map([...groupBy(marked, (id) => id)].map(([id, list]) => [id, list.length]));
 }
@@ -71,3 +74,49 @@ export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span
 /** Only some of the files with both people have the relationship between them. */
 export const missingIn = (data, files) =>
   files.length > 1 ? tr`Not in files ${fileNames(data, files)}` : tr`Not in file ${fileNames(data, files)}`;
+
+const TWO_PARENTS = { F: tr`Two biological mothers`, M: tr`Two biological fathers` };
+
+/** Children with two biological mothers or two biological fathers in the tree: [{ child, parents }]. */
+export function doubleParents({ parentChild, byId }) {
+  const biological = parentChild.filter((l) => l.kind === 'biological' && byId.get(l.parent_id)?.sex);
+  return [...groupBy(biological, (l) => `${l.child_id} ${byId.get(l.parent_id).sex}`).values()]
+    .filter((list) => list.length > 1)
+    .map((list) => ({ child: list[0].child_id, parents: list.map((l) => l.parent_id) }));
+}
+
+/**
+ * What is wrong with the parents of a person: [{ title, people }], the people with their files when there are several.
+ * The site does not guess whether two of them are one person. `isKept`: whether a parent is still a biological one in the open card.
+ */
+export function parentProblems({ ix, data }, id, isKept = () => true) {
+  const line = (parent, files) =>
+    data.files.length > 1
+      ? `${fileNames(data, files)}: ${nameWithYears(ix.byId.get(parent))}`
+      : nameWithYears(ix.byId.get(parent));
+  const known = (parent) => line(parent, data.holders.get(relationKey('parent', id, parent)));
+  const sexOf = (parent) => ix.byId.get(parent).sex;
+  const doubled = doubleParents(data)
+    .filter(({ child, parents }) => child === id && parents.every(isKept))
+    .map(({ parents }) => ({ title: TWO_PARENTS[sexOf(parents[0])], people: parents.map(known) }));
+  const skipped = data.skipped
+    .filter((s) => s.child === id)
+    .flatMap(({ parent, file }) => {
+      const left = line(parent, [file]);
+      if (parent === id || ix.descendants(id).has(parent))
+        return [{ title: tr`A descendant is entered as a parent`, people: [left] }];
+      const others = ix.biological(id).filter(isKept);
+      if (others.length < 2) return [];
+      const same = others.filter((other) => sexOf(other) && sexOf(other) === sexOf(parent));
+      return same.length === 1
+        ? [{ title: TWO_PARENTS[sexOf(parent)], people: [known(same[0]), left] }]
+        : [{ title: tr`More than two biological parents`, people: [...others.map(known), left] }];
+    });
+  return [...doubled, ...skipped];
+}
+
+/** The same as warnings for the card. */
+export const parentErrors = (app, id, isKept) =>
+  parentProblems(app, id, isKept).map(({ title, people }) =>
+    warningLine(html`${title}${people.map((text) => html`<small>${text}</small>`)}`),
+  );

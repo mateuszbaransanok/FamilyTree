@@ -126,15 +126,20 @@ export const isDirty = (app) => isChanged(app.draft);
 export const isRemoved = (draft, relation, other) =>
   !!draft?.removedRelations.has(relationId(relation, other));
 
-export function biologicalParentCount(ix, draft) {
-  const restored = [...draft.restoredRelations].filter(
-    ([key, kind]) => splitRelationId(key)[0] === 'parent' && kind === 'biological',
-  );
-  const current = ix.parents(draft.id).filter((parent) => {
-    const kind = draft.changedKinds.get(relationId('parent', parent)) || ix.parentKind(parent, draft.id);
-    return kind === 'biological' && !isRemoved(draft, 'parent', parent);
-  });
-  return current.length + restored.length;
+/** Whether a parent is a biological one after the changes in the draft. */
+export const isBiologicalIn = (ix, draft, parent) =>
+  !isRemoved(draft, 'parent', parent) &&
+  (draft.changedKinds.get(relationId('parent', parent)) || ix.parentKind(parent, draft.id)) === 'biological';
+
+/** How many biological parents are too many in the draft: there can be one mother and one father. */
+export function extraParents(ix, draft) {
+  const restored = [...draft.restoredRelations]
+    .filter(([key, kind]) => splitRelationId(key)[0] === 'parent' && kind === 'biological')
+    .map(([key]) => splitRelationId(key)[1]);
+  const current = ix.parents(draft.id).filter((parent) => isBiologicalIn(ix, draft, parent));
+  const all = [...current, ...restored];
+  const count = (sex) => all.filter((parent) => ix.byId.get(parent)?.sex === sex).length;
+  return Math.max(0, all.length - 2, count('F') - 1, count('M') - 1);
 }
 
 // ---- Linking with another entry ----

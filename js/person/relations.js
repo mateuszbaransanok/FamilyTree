@@ -26,6 +26,12 @@ const ALREADY = {
  */
 export const cannotBe = (ix, id, relation) => [id, ...ALREADY[relation](ix, id)];
 
+/** Children to tick at the start as also having the person being added as a parent. Only a biological parent they share tells that much: an adopted child has other parents than the siblings, and a new partner need not be a parent of earlier children. */
+export const likelyShared = (ix, id, relation, children) =>
+  relation === 'parent'
+    ? children.filter((child) => ix.biological(child).some((parent) => ix.biological(id).includes(parent)))
+    : [];
+
 export const closeRelatives = (ix, id) =>
   [ix.mates, ix.parents, ix.children, ix.siblings].flatMap((list) => list(id));
 

@@ -93,14 +93,30 @@ test('someone who is not chosen does not fall apart when the relative they are r
   assert.equal(s.steps.length, 0);
 });
 
-test('a person without data can be copied only with a relative who tells who they are', async () => {
+test('entries joined only through a third one do not fall apart when it goes away', async () => {
+  const { s } = await drive();
+  const make = (name, person, email) =>
+    s.drive.create(
+      cleanTree({ ...T([person, 'z|Leon|Kot|1970']), accounts: email ? [{ email, person: 'x' }] : [], name }),
+    );
+  const a = await make('A', 'x|Janek|Lis|1951', 'jan@x.pl');
+  const b = await make('B', 'x|Jan|Lis|1950', 'jan@x.pl');
+  const c = await make('C', 'x|Jan|Lis|1950');
+  await s.open([a, b, c]);
+  const jan = (await s.load()).people.find((p) => p.sources.length === 3 && p.last_name === 'Lis').id;
+  await assert.rejects(s.transfer({ ids: [jan], from: [b], stay: [] }), /Nothing was changed/);
+  assert.equal(s.steps.length, 0);
+});
+
+test('nobody blocks copying: who cannot be recognised is named before it and becomes two people', async () => {
   const { s, a, b, id, load } = await open(T(['m||||F', 'o|Ola|Lis|1980|F'], 'm>o'));
-  await assert.rejects(s.transfer({ ids: [id(1)], to: [b], order: [a] }), /too little is known/);
-  assert.equal(s.steps.length, 0, 'nothing waits to be saved');
-  await s.transfer({ ids: [id(1), id(2)], to: [b], order: [a] });
+  const separate = async (ids) => planCopy(await load(), ids, [0], 1).separate;
+  assert.deepEqual(await separate([id(1), id(2)]), [], 'the daughter tells who she is');
+  assert.deepEqual(await separate([id(1)]), [id(1)]);
+  await s.transfer({ ids: [id(1)], to: [b], order: [a] });
   assert.deepEqual(
     (await load()).people.map((p) => p.sources.join('')),
-    ['01', '01'],
+    ['0', '0', '1'],
   );
 });
 

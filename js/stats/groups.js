@@ -1,5 +1,5 @@
 // The groups that the statistics compare.
-import { surnameKey } from '../data/match-family.js';
+import { surnameKey } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';

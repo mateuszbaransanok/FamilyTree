@@ -298,7 +298,11 @@ export const PL = {
   'Both entries are in the file “{0}”, which you can only view. Ask its owner to join them.':
     'Oba wpisy są w pliku „{0}”, który możesz tylko oglądać. Poproś jego właściciela o ich połączenie.',
   'Unknown type of parent.': 'Nieznany rodzaj rodzica.',
-  'This person already has two biological parents.': 'Ta osoba ma już dwoje biologicznych rodziców.',
+  '{0} already has two biological parents.': '{0} ma już dwoje biologicznych rodziców.',
+  '{0} already has a biological mother. Choose another type of parent.':
+    '{0} ma już biologiczną matkę. Wybierz inny rodzaj rodzica.',
+  '{0} already has a biological father. Choose another type of parent.':
+    '{0} ma już biologicznego ojca. Wybierz inny rodzaj rodzica.',
   'A person cannot be their own ancestor.': 'Nikt nie może być własnym przodkiem.',
   'Unknown type of relationship.': 'Nieznany rodzaj związku.',
   'Choose a different person.': 'Wybierz inną osobę.',
@@ -611,7 +615,7 @@ export const PL = {
   'When the same person is in the tree twice': 'Gdy ta sama osoba jest w drzewie dwa razy',
   Relation: 'Relacja',
   '{0} (for: {1})': '{0} (dla: {1})',
-  Removed: 'Usunięcie z pliku',
+  Removed: 'Usunięcie osoby',
   'Changes: {0}': 'Zmiany: {0}',
   'The changes cancel each other out.': 'Zmiany się znoszą, więc nic się nie zmieni.',
   'born {0}': 'z domu {0}',
@@ -629,9 +633,10 @@ export const PL = {
   'Place of residence': 'Miejsce zamieszkania',
   Note: 'Notatka',
   'Basic details': 'Podstawowe dane',
-  '{1} lists this person as a parent, which does not fit the rest. If it is someone from the list, link them while editing.':
-    '{1} podaje tę osobę jako rodzica, a to nie pasuje do reszty. Jeśli to ktoś z listy, powiąż te osoby w edycji.',
-  Open: 'Otwórz',
+  'Two biological mothers': 'Dwie biologiczne matki',
+  'Two biological fathers': 'Dwóch biologicznych ojców',
+  'More than two biological parents': 'Więcej niż dwoje biologicznych rodziców',
+  'A descendant is entered as a parent': 'Potomek jest wpisany jako rodzic',
   'In files': 'Jest w plikach',
   'The files have conflicting data.': 'Pliki podają sprzeczne dane.',
   'Some files give less exact data, e.g. only a year or one of two first names.':
@@ -715,8 +720,10 @@ export const PL = {
   'Remove relation: {0}': 'Usuń relację: {0}',
   'Remove relation': 'Usuń relację',
   'will come from the other entry': 'dojdzie z drugiego wpisu',
-  'There can be at most two biological parents. Change the type or remove one of them.':
-    'Biologicznych rodziców może być najwyżej dwoje. Zmień rodzaj albo usuń jednego z nich.',
+  'There can be one biological mother and one biological father.':
+    'Można mieć jedną biologiczną matkę i jednego biologicznego ojca.',
+  'There can be one biological mother and one biological father. Change the type or remove one of them.':
+    'Można mieć jedną biologiczną matkę i jednego biologicznego ojca. Zmień rodzaj albo usuń jedno z nich.',
   parents: 'rodzice',
   partners: 'partnerzy',
   children: 'dzieci',
@@ -973,6 +980,8 @@ export const PL = {
   Remove: 'Usuń',
   'People removed.': 'Usunięto osoby.',
   'Remove person': 'Usuń osobę',
+  'Removes this person from all these files: {0}.': 'Usuwa tę osobę ze wszystkich tych plików: {0}.',
+  'Will be removed from: {0}.': 'Zniknie z plików: {0}.',
   'After saving, this person will disappear from the tree together with their relations.':
     'Po zapisaniu ta osoba zniknie z drzewa razem ze swoimi relacjami.',
   'After saving, this person will stay only in the files you cannot change: {0}.':
@@ -991,8 +1000,8 @@ export const PL = {
   'In file': 'W pliku',
   'One person, because the files have the same e-mail address.':
     'Połączono, bo w plikach jest ten sam adres e-mail.',
-  'One person, because the files have the same relatives.': 'Połączono, bo w plikach są ci sami krewni.',
-  'a biological child, even without a name.': 'biologiczne dziecko, nawet bez imienia.',
+  'One person, because the files have a relative in common, and the names and dates do not differ.':
+    'Połączono, bo w plikach jest wspólny krewny, a imię, nazwisko i daty się nie różnią.',
   'Saved in:': 'Zapis w:',
   'hidden in the tree, so first show it in “Files”': 'ukryty w drzewie, najpierw pokaż go w oknie „Pliki”',
   'We will also copy to {0}: {1}.': 'Skopiujemy też do {0}: {1}.',
@@ -1013,9 +1022,12 @@ export const PL = {
     '{0} Jeśli to dwie różne osoby, popraw dane jednej z nich w arkuszu.',
   'They will be two separate people, because the current data stays in a file you can only view: {0}.':
     'Będą to dwie osobne osoby, bo obecne dane zostają w pliku, który możesz tylko przeglądać: {0}.',
-  'When some of this is missing, a relative who is already recognised helps: the mother or father of the same child is the same person, even without a name, and so is a partner, parent or child with the same first name. This goes on from relative to relative. In all other cases these are separate people.':
-    'Gdy czegoś brakuje, pomaga krewny, którego strona już rozpoznała: matka lub ojciec tego samego dziecka to ta sama osoba, nawet bez imienia, podobnie partner, rodzic lub dziecko o tym samym imieniu. Tak strona idzie od krewnego do krewnego. W innych przypadkach to osobne osoby.',
-  'the first name and a partner, parent or child,': 'imię oraz partner, rodzic lub dziecko,',
+  'One relative in common is enough too, a parent, partner or child, when the first name, birth surname and dates of birth and death are the same or missing in one of the files. In all other cases these are separate people.':
+    'Wystarczy też jeden wspólny krewny: rodzic, partner lub dziecko, jeśli imię, nazwisko rodowe oraz daty urodzenia i śmierci są takie same albo w którymś pliku puste. W innych przypadkach to osobne osoby.',
+  '{0} will stay too, because the site recognises this person by them':
+    'zostanie też {0}, bo po tej osobie strona rozpoznaje, kto to jest',
+  'Will be in the tree twice, because there is no year and no relative to recognise them by: {0}.':
+    'Będą w drzewie dwa razy, bo nie mają roku ani krewnego, po którym można je rozpoznać: {0}.',
   'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. Nothing else counts, not even the place of birth.':
     'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Nic innego się nie liczy, nawet miejsce urodzenia.',
   'Enter the first name, surname, and at least the year of birth or death. Without them the site cannot recognise this person.':
@@ -1026,6 +1038,8 @@ export const PL = {
     'Połączono, bo w plikach jest to samo imię i nazwisko oraz rok urodzenia lub śmierci.',
   'the first name, birth surname and the year of birth or death,':
     'imię, nazwisko rodowe i rok urodzenia lub śmierci,',
+  'one relative (a parent, partner or child), when the first name, birth surname and dates of birth and death are the same or missing.':
+    'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko rodowe oraz daty urodzenia i śmierci są takie same albo puste.',
   'Copy or remove': 'Kopiuj lub usuń',
   'Created. Add people with “Copy or remove” or while editing a card.':
     'Plik utworzony. Osoby dodasz przyciskiem „Kopiuj lub usuń” albo podczas edycji karty.',
@@ -1036,8 +1050,6 @@ export const PL = {
   'The first file that knows something decides, and the next ones fill in the rest. Drag to change the order.':
     'Decyduje pierwszy plik, w którym coś wpisano, a kolejne uzupełniają resztę. Przeciągnij, aby zmienić kolejność.',
   'has relatives here: {0}': 'ma tu krewnych: {0}',
-  '{0} will stay too, because the site recognises this person by them':
-    'zostanie też {0}, bo po tej osobie strona rozpoznaje, kto to jest',
   'Leave the people who connect the files': 'Zostaw osoby łączące',
   'They have relatives here who are not chosen. Without them in both files these relations will be lost.':
     'Mają tu krewnych, których nie wybrano. Bez tego relacje przepadną.',
