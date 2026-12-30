@@ -5,8 +5,8 @@ const MAX_SCALE = 2;
 const SPARE_ZOOM = 0.7;
 const READABLE_SCALE = 0.75;
 const FAR_SCALE = 0.45;
-/** A card would be narrower than 2 mm, so a simple shape stands for each person. A phone has more pixels in a millimetre. */
-const TINY_SCALE = { phone: 0.08, computer: 0.05 };
+/** A card would be narrower than 1 mm, so a simple shape stands for each person. A phone has more pixels in a millimetre. */
+const TINY_SCALE = { phone: 0.04, computer: 0.025 };
 const MARGIN = 48;
 const TOOLBAR = 40;
 const EDIT_BAR = 24;

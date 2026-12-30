@@ -65,9 +65,9 @@ test('people become simple shapes only where their cards are too small to see', 
   const classes = {};
   el.classList = { toggle: (name, isOn) => (classes[name] = isOn) };
   const view = new Viewport(el, element(), { onChange() {}, boundsOf: () => null });
-  view.place(0, 0, 0.06);
+  view.place(0, 0, 0.03);
   assert.deepEqual(classes, { far: true, tiny: false });
-  view.place(0, 0, 0.04);
+  view.place(0, 0, 0.02);
   assert.deepEqual(classes, { far: true, tiny: true });
 });
 
