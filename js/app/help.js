@@ -242,9 +242,9 @@ export const helpText = () =>
         place of birth.
       </dd>
       <dd>
-        One relative in common is enough too, a parent, partner or child, when the first name, birth surname,
-        dates of birth and death and sex are the same or missing in one of the files. In all other cases these
-        are separate people.
+        One relative in common is enough too, a parent, partner or child, when the first name, surname, dates
+        of birth and death and sex are the same or missing in one of the files. In all other cases these are
+        separate people.
       </dd>
       <dt>Someone is in the tree twice</dt>
       <dd>

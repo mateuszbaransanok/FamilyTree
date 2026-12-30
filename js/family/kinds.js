@@ -16,6 +16,12 @@ export const PARENT_KINDS = {
   foster: tr`Foster`,
   step: tr`Step-parent`,
 };
+/** How many biological parents are too many: there can be one mother and one father. `sexes`: of all of them. */
+export function extraBiological(sexes) {
+  const count = (sex) => sexes.filter((x) => x === sex).length;
+  return Math.max(0, sexes.length - 2, count('F') - 1, count('M') - 1);
+}
+
 export const kindsOf = (relation) => (relation === 'partner' ? COUPLE_KINDS : PARENT_KINDS);
 
 export const bySex = (sex, male, female, unknown) => ({ M: male, F: female })[sex] ?? unknown;

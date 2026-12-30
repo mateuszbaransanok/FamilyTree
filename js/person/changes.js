@@ -1,5 +1,5 @@
 // Turns the card draft into a change to save and a description to confirm: { text, sign } or { label, from, to }, without `from` when it is new.
-import { FIELDS, PHOTO_FIELDS, gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
+import { CARD_KEYS, FIELDS, PHOTO_FIELDS, gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
 import { IDENTITY } from '../data/match.js';
 import { showDate } from '../family/dates.js';
 import { COUPLE_KINDS, kindsOf, parentWord } from '../family/kinds.js';
@@ -11,19 +11,6 @@ import { LABELS, SEX_WORDS, showValue } from './labels.js';
 import { RELATIONS, filesWithout, kindOf, relationWord, splitRelationId } from './relations.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
-const COMPARED = [
-  'first_name',
-  'last_name',
-  'birth_name',
-  'sex',
-  'birth_date',
-  'birth_place',
-  'address',
-  'deceased',
-  'death_date',
-  'cemetery',
-  'bio',
-];
 const SHOW = {
   sex: (value) => SEX_WORDS[value] || '',
   birth_date: showDate,
@@ -37,7 +24,7 @@ const removed = (text) => ({ text, sign: 'minus' });
 // ---- Personal data ----
 function dataChanges(person, base, initial) {
   const before = { ...base, deceased: initial.deceased };
-  const changed = COMPARED.filter((key) => person[key] !== before[key]);
+  const changed = CARD_KEYS.filter((key) => person[key] !== before[key]);
   const show = (key, value) => (SHOW[key] ? SHOW[key](value) : value);
   return {
     patch: Object.fromEntries(changed.map((key) => [key, person[key]])),
@@ -74,7 +61,9 @@ function resolvedChanges(draft, person, patch, lines) {
     PHOTO_FIELDS.includes(field) ? tr`the chosen one` : tr`“${showValue(field, valueOf(now, field))}”`;
   return {
     patch: Object.fromEntries(
-      fields.flatMap((field) => FIELDS[field]).map((key) => [key, key in patch ? patch[key] : now[key]]),
+      fields
+        .flatMap((field) => FIELDS[field] ?? []) // the address is saved on its own
+        .map((key) => [key, key in patch ? patch[key] : now[key]]),
     ),
     lines: fields
       .filter((field) => !listed.has(LABELS[field]))
@@ -151,7 +140,7 @@ export function newPersonLines(person) {
   const show = (key) => (SHOW[key] ? SHOW[key](person[key]) : person[key]);
   const pin = valueOf(person, 'grave_pin');
   return [
-    ...[...COMPARED, 'account'].filter(isListed).map((key) => ({ label: LABELS[key], to: show(key) })),
+    ...[...CARD_KEYS, 'account'].filter(isListed).map((key) => ({ label: LABELS[key], to: show(key) })),
     ...(pin ? [{ label: LABELS.grave_pin, to: pin }] : []),
     ...photoLines(person),
   ];
@@ -194,14 +183,13 @@ export function collectChanges(app, draft) {
   const twin = draft.link && app.ix.byId.get(draft.link.id);
   const own = [dataChanges(person, base, initial), pinChanges(person, initial), photoChanges(draft, person)];
   const patch = Object.assign({}, ...own.map((x) => x.patch));
-  const resolved = resolvedChanges(
-    draft,
-    person,
-    patch,
-    own.flatMap((x) => x.lines),
-  );
   const account = person.account.toLowerCase();
   const accountChanged = account !== initial.account;
+  const ownLines = [
+    ...own.flatMap((x) => x.lines),
+    ...(accountChanged ? [{ label: LABELS.account, from: initial.account, to: account }] : []),
+  ];
+  const resolved = resolvedChanges(draft, person, patch, ownLines);
   // Removals first, because someone else may take the freed place of a biological parent.
   const relations = [
     ...removedRelations(app, draft),
@@ -213,7 +201,7 @@ export function collectChanges(app, draft) {
     card: {
       base: app.ix.byId.get(draft.id),
       patch: { ...patch, ...resolved.patch },
-      account: accountChanged ? account : undefined,
+      account: accountChanged || draft.resolved.has('account') ? account : undefined,
       ops: relations.map((x) => x.op),
       files: ownFiles(app.data, base),
       link: twin && {
@@ -223,8 +211,7 @@ export function collectChanges(app, draft) {
     },
     lines: [
       ...(twin ? [added(tr`Link to entry: ${nameWithYears(twin)} (${spotsOf(app.data, twin)})`)] : []),
-      ...own.flatMap((x) => x.lines),
-      ...(accountChanged ? [{ label: LABELS.account, from: initial.account, to: account }] : []),
+      ...ownLines,
       ...resolved.lines,
       ...relations.map((x) => x.line),
     ],

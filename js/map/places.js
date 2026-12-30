@@ -1,11 +1,12 @@
 // Where to show people on the map. Addresses are looked up in OpenStreetMap (Nominatim) by name, without anyone's name.
-import { gravePinOf } from '../data/fields.js';
+import { PLACE_FIELDS, gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
 import { unique } from '../lib/collections.js';
 import { localStore, readJson, writeJson } from '../lib/storage.js';
 import { clean, fold } from '../lib/text.js';
 
-const PLACE_FIELDS = ['cemetery', 'address', 'birth_place'];
+/** The grave goes first, the place of birth last. */
+const BY_IMPORTANCE = [...PLACE_FIELDS].reverse();
 const PLACES_KEY = 'familytree-places';
 const RECENT_KEY = 'familytree-recent-places';
 const MAX_RECENT = 5;
@@ -58,7 +59,7 @@ const queryOf = (p, field) => (field === 'address' ? townQuery(clean(p[field])) 
 /** The places of these people that have been found, to be saved in their sheet: { text: [latitude, longitude] }. */
 export function foundPlaces(people, saved = {}) {
   const known = { ...saved, ...withFound(recall()) };
-  const queries = people.flatMap((p) => PLACE_FIELDS.map((field) => queryOf(p, field)));
+  const queries = people.flatMap((p) => BY_IMPORTANCE.map((field) => queryOf(p, field)));
   const found = unique(queries).filter((query) => query && known[query]);
   return Object.fromEntries(found.map((query) => [query, known[query]]));
 }
@@ -68,7 +69,7 @@ export function placeOf(p, known = {}, wanted = null) {
   const dead = isDead(p);
   const pin = dead && (!wanted || wanted === 'cemetery') && gravePinOf(p);
   if (pin) return { field: 'cemetery', text: clean(p.cemetery), at: pin, exact: true, dead };
-  const places = PLACE_FIELDS.filter((field) => dead || field !== 'cemetery')
+  const places = BY_IMPORTANCE.filter((field) => dead || field !== 'cemetery')
     .map((field) => ({ field, text: clean(p[field]), query: queryOf(p, field), dead }))
     .filter(({ field, text }) => text && (!wanted || field === wanted));
   const place = places.find(({ query }) => query && known[query] !== null) || places[0];

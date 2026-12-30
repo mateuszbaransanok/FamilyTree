@@ -28,12 +28,16 @@ const howRecognised = html`<div class="hint">
   <p>The site joins entries from different files when one of these agrees:</p>
   <ul class="plain">
     <li>the e-mail address,</li>
-    <li>the first name, birth surname and the year of birth or death,</li>
+    <li>the first name, surname and the year of birth or death,</li>
     <li>
-      one relative (a parent, partner or child), when the first name, birth surname, dates of birth and death
-      and sex are the same or missing.
+      one relative (a parent, partner or child), when the first name, surname, dates of birth and death and
+      sex are the same or missing.
     </li>
   </ul>
+  <p>
+    The birth surname counts, or the current one when it is missing in one of the files. A different sex or
+    another date means two people, unless the e-mail address is the same.
+  </p>
 </div>`;
 
 /** Where the person is saved and how their entries are joined. At the end of the card, so in sight, not folded. */

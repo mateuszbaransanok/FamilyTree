@@ -1,4 +1,5 @@
 // The limbs and roots of the illustrated tree that connect people.
+import { sum } from '../lib/collections.js';
 import { bough, clamp, middleOf, mix, narrowed, outlineOf } from './bough.js';
 import { BELOW_CARD, limbStarts, rootStarts, sideBySide } from './illustration-trunk.js';
 
@@ -12,7 +13,6 @@ const LIMBS_SHARE = 0.17; // how much of the width of a generation its limbs may
 /** When more people stand above the trunk, a few main limbs hold them, and divide further up. */
 const FEW = 4;
 
-const sum = (numbers) => numbers.reduce((total, x) => total + x, 0);
 const endAt = ({ x, y }) => [
   { x, y: y + LABEL_END },
   { x, y },

@@ -1,12 +1,16 @@
 // Confirming a save: where the change goes, what it replaces and what will still not be visible.
-import { FIELDS, FIELD_NAMES, equal, shownValue, valueOf } from '../data/fields.js';
+import { FIELDS, FIELD_NAMES, equal, joinedCopies, valueOf } from '../data/fields.js';
 import { IDENTITY, canBeSame, samePerson } from '../data/match.js';
 import { numberOf } from '../data/tree-format.js';
+import { linkEnds, linkKey } from '../family/links.js';
 import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { unique } from '../lib/collections.js';
 import { shorten } from '../lib/text.js';
 import { html } from '../ui/dom.js';
-import { copiesOf, fileNames, warningLine } from './conflicts.js';
+import { copiesOf, fileNames, notSavedText, warningLine } from './conflicts.js';
+import { isUnsettled } from './draft.js';
+import { keptValues } from './kept-values.js';
 import { LABELS, showValue } from './labels.js';
 
 // ---- List of changes ----
@@ -40,12 +44,10 @@ function replacedValues(data, p, next, copies, fields) {
   );
 }
 
-function hiddenChanges(next, patch, copies, isChosen, fields) {
-  const after = copies.map(({ file, copy }) => (isChosen(file) ? { ...copy, ...patch } : copy));
-  return fields
-    .map((field) => [field, shownValue(after, field)])
-    .filter(([field, value]) => !equal(field, value, valueOf(next, field)))
-    .map(([field, value]) => quotedField(field, value));
+/** The tree will still show something else than the new data. */
+function isHidden(next, patch, copies, isChosen, fields) {
+  const after = joinedCopies(copies.map(({ file, copy }) => (isChosen(file) ? { ...copy, ...patch } : copy)));
+  return fields.some((field) => !equal(field, valueOf(after, field), valueOf(next, field)));
 }
 
 /** People the site will start to join with this one, because the data it recognises people by has changed. */
@@ -59,25 +61,39 @@ function peopleJoined(data, p, patch, isChosen, account) {
     .filter(({ person, byEmail }) => byEmail || samePerson(card, person));
 }
 
+/** A relative in this file and in one of the chosen ones also tells who the person is. */
+const sharesRelative = ({ parentChild, partnerships, holders }, id, file, isChosen) =>
+  [...parentChild, ...partnerships].some((link) => {
+    const files = linkEnds(link).includes(id) ? holders.get(linkKey(link)) : [];
+    return files.includes(file) && files.some(isChosen);
+  });
+
 /** Files that may only be viewed, where the person stays with other data than the new one, so the site will take them for someone else. */
 function filesLeft(data, p, next, copies, isChosen, account) {
   const chosen = copies.find(({ file }) => isChosen(file));
   const email = account ?? (chosen && data.emailIn(p.id, chosen.file));
+  const isRecognised = ({ file, copy }) =>
+    canBeSame(next, copy) &&
+    (account == null || samePerson(next, copy) || sharesRelative(data, p.id, file, isChosen));
   return copies
-    .filter(({ file, copy }) => !isChosen(file) && !canBeSame(next, copy))
+    .filter((entry) => !isChosen(entry.file) && !isRecognised(entry))
     .map(({ file }) => file)
     .filter((file) => !email || data.emailIn(p.id, file) !== email);
 }
 
 /** The view-only files that will differ in what is being changed. */
-const filesDiffering = (data, next, copies, isChosen, fields) =>
+const filesDiffering = (data, p, next, copies, isChosen, fields, account) =>
   copies
     .filter(({ file }) => !isChosen(file) && !data.files[file].canEdit)
-    .filter(({ copy }) => fields.some((field) => !equal(field, valueOf(copy, field), valueOf(next, field))))
+    .filter(
+      ({ file, copy }) =>
+        fields.some((field) => !equal(field, valueOf(copy, field), valueOf(next, field))) ||
+        (account != null && data.emailIn(p.id, file) !== account),
+    )
     .map(({ file }) => file);
 
-/** `files`: IDs of the files to save in. */
-export function saveNote({ data }, p, patch, files, account) {
+/** `files`: IDs of the files to save in, `otherKinds`: view-only files that keep another kind of a relationship. */
+export function saveNote({ data }, p, patch, files, account, otherKinds = []) {
   if (data.files.length < 2) return '';
   const next = { ...p, ...patch };
   const isChosen = (file) => files.includes(data.files[file].id);
@@ -90,9 +106,11 @@ export function saveNote({ data }, p, patch, files, account) {
     copies.filter(({ file }) => isChosen(file)),
     fields,
   );
-  const hidden = hiddenChanges(next, patch, copies, isChosen, fields);
-  const differing = filesDiffering(data, next, copies, isChosen, fields);
-  const left = fields.length ? filesLeft(data, p, next, copies, isChosen, account) : [];
+  const differing = unique([
+    ...filesDiffering(data, p, next, copies, isChosen, fields, account),
+    ...otherKinds,
+  ]);
+  const left = fields.length || account != null ? filesLeft(data, p, next, copies, isChosen, account) : [];
   return html`${
     replaced.length > 0 &&
     html`<p><b>It will also replace other data:</b></p>
@@ -117,13 +135,10 @@ export function saveNote({ data }, p, patch, files, account) {
     !left.length &&
     differing.length > 0 &&
     warningLine(
-      tr`This will not be saved in: ${fileNames(data, differing)}. You have no rights to change it.`,
+      isHidden(next, patch, copies, isChosen, fields)
+        ? tr`${notSavedText(data, differing)} The tree will still show what is there.`
+        : notSavedText(data, differing),
     )
-  }
-  ${
-    !left.length &&
-    hidden.length > 0 &&
-    warningLine(tr`The tree will still show: ${hidden.join(', ')}, because a file you can only view says so.`)
   }`;
 }
 
@@ -136,11 +151,11 @@ export const savedIn = (data, files) =>
     .join(', ');
 
 export function linkNote({ data }, draft) {
-  const { id, base, link, values, resolved } = draft;
-  const next = { ...base, ...values };
+  const { id, link } = draft;
   const numberIn = (file, personId) => numberOf(data.copy(personId, file).id);
-  const unresolved = [...link.conflicts.keys()].filter(
-    (field) => field !== 'account' && !resolved.has(field) && valueOf(base, field) === valueOf(next, field),
+  const unresolved = [...link.conflicts.keys()].filter((field) => isUnsettled(draft, field));
+  const kept = unique(
+    [...FIELD_NAMES, 'account'].flatMap((field) => keptValues(data, draft, field)).map(({ file }) => file),
   );
   return html`${link.sharedFiles.map(
     (file) =>
@@ -154,5 +169,6 @@ export function linkNote({ data }, draft) {
     warningLine(
       tr`The files will still differ: ${unresolved.map((field) => LABELS[field].toLowerCase()).join(', ')}. You can settle this now or later.`,
     )
-  }`;
+  }
+  ${kept.length > 0 && warningLine(notSavedText(data, kept))}`;
 }

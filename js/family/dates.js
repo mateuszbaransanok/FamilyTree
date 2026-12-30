@@ -16,7 +16,7 @@ const FORMATS = {
 };
 
 const daysInMonth = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
-const twoDigits = (n) => n.padStart(2, '0');
+export const twoDigits = (n) => String(n).padStart(2, '0');
 
 /** Also from an unclear date typed in the sheet. */
 export const yearOf = (date) => /\d{4}/.exec(date || '')?.[0] || '';

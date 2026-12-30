@@ -133,6 +133,11 @@ button:disabled {
   color: var(--ink);
 }
 
+/* It only says after a click why nothing can be done. */
+.pill.locked {
+  opacity: 0.45;
+}
+
 .pill.delete:hover {
   background: var(--red-bg);
   color: var(--red-ink);

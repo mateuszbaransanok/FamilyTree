@@ -1,18 +1,22 @@
 import { lower } from '../lib/text.js';
 
-export const TEXT_FIELDS = [
+/** What is written about a person, in the order of the card. The other lists of fields come from this one. */
+export const CARD_KEYS = [
   'first_name',
   'last_name',
   'birth_name',
+  'sex',
   'birth_date',
   'birth_place',
   'address',
+  'deceased',
   'death_date',
   'cemetery',
   'bio',
 ];
+export const TEXT_FIELDS = CARD_KEYS.filter((key) => !['sex', 'deceased'].includes(key));
 export const PHOTO_FIELDS = ['photo', 'grave_photo'];
-const PLACE_FIELDS = ['birth_place', 'address', 'cemetery'];
+export const PLACE_FIELDS = ['birth_place', 'address', 'cemetery'];
 const DATE_FIELDS = ['birth_date', 'death_date', 'death'];
 
 /** The optional exact location of the grave. Other places are only names. */
@@ -27,6 +31,8 @@ export const FIELDS = {
   grave_pin: GRAVE_PIN,
 };
 export const FIELD_NAMES = Object.keys(FIELDS);
+/** The field that a key of a person belongs to. */
+export const fieldOf = (key) => FIELD_NAMES.find((field) => FIELDS[field].includes(key)) ?? key;
 
 // ---- The pin of the grave ----
 const COORDINATES = /^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/;
@@ -84,9 +90,9 @@ export function fillFrom(card, mine, other) {
   }
 }
 
-/** What the screen shows when a person is in several files. */
-export const shownValue = (copies, field) =>
-  copies.reduce((shown, copy) => {
-    const value = valueOf(copy, field);
-    return value && (!shown || lacks(field, value, shown)) ? value : shown;
-  }, '');
+/** One card from the copies of a person: the first one that knows something decides, and a more exact value goes before a less exact one. */
+export function joinedCopies([first, ...others]) {
+  const card = { ...first };
+  others.forEach((copy) => fillFrom(card, card, copy));
+  return card;
+}

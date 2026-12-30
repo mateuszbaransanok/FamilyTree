@@ -1,5 +1,4 @@
 import { COUPLE_KINDS } from '../family/kinds.js';
-import { relationKey } from '../family/links.js';
 import { fullName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
@@ -8,13 +7,23 @@ import { selectOptions } from '../ui/form.js';
 import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fileNames, fromFiles, missingIn, namesAt, parentErrors, warningLine } from './conflicts.js';
-import { isBiologicalIn, isRemoved } from './draft.js';
+import {
+  fileNames,
+  fromFiles,
+  missingIn,
+  namesAt,
+  notSavedText,
+  parentErrors,
+  warningLine,
+} from './conflicts.js';
+import { isBiologicalIn, isRemoved, ownFiles } from './draft.js';
 import { relativeChip } from './entry.js';
+import { filesWithOtherKind } from './kept-values.js';
 import { kindName } from './labels.js';
 import {
   RELATIONS,
   filesWithout,
+  holdersOf,
   kindDiffsOf,
   kindOf,
   parentWords,
@@ -27,11 +36,11 @@ import { removedSince, withRemoved } from './removed-relations.js';
 import { inOneLine } from '../lib/text.js';
 
 // ---- What can be disconnected ----
-/** A relationship stored in a view-only file cannot be removed. */
-const isLocked = ({ data }, id, relation, other) =>
-  (data.holders.get(relationKey(relation, id, other)) || []).some((file) => !data.files[file].canEdit);
+/** A relationship stored in a view-only file cannot be removed: the tree would still show it. */
+const lockedIn = ({ data }, id, relation, other) =>
+  holdersOf(data, id, relation, other).filter((file) => !data.files[file].canEdit);
 
-const isRemovable = (app, id, relation, other) => !isLocked(app, id, relation, other);
+const isRemovable = (app, id, relation, other) => !lockedIn(app, id, relation, other).length;
 
 // ---- Kind of relationship ----
 function kindSelect({ ix }, draft, relation, other) {
@@ -83,7 +92,7 @@ function gapChoice(app, draft, relation, other) {
   const toFill = without.filter((file) => data.files[file].canEdit);
   const canRemove = isRemovable(app, draft.id, relation, other);
   if (!toFill.length && !canRemove) return warningLine(missingIn(data, without));
-  const holders = data.holders.get(relationKey(relation, draft.id, other));
+  const holders = holdersOf(data, draft.id, relation, other);
   const options = [
     toFill.length > 0 && {
       attributes: html`data-keep-relation="${key}"`,
@@ -124,6 +133,13 @@ const removeButton = (p, key) =>
     className: 'delete',
   });
 
+/** Says after a click why the relation cannot be removed. `files`: names of those that hold it. */
+const lockedButton = (p, files) =>
+  iconButton('trash', tr`This relation cannot be removed`, html`data-locked-relation="${files}"`, {
+    label: tr`This relation cannot be removed: ${fullName(p)}`,
+    className: 'locked',
+  });
+
 /** Removed earlier, before moving on from the card. */
 function earlierRow({ ix }, draft, relation, other) {
   const p = ix.byId.get(other);
@@ -140,7 +156,10 @@ function currentRow(app, draft, relation, other) {
   const p = ix.byId.get(other);
   const key = relationId(relation, other);
   if (isRemoved(draft, relation, other)) return removedRow(p, key);
-  const holders = data.holders.get(relationKey(relation, draft.id, other)) || [];
+  const holders = holdersOf(data, draft.id, relation, other);
+  const locked = lockedIn(app, draft.id, relation, other);
+  const canEdit = ownFiles(data, draft.base).length > 0;
+  const keeping = filesWithOtherKind(app, draft, relation, other);
   const canChangeKind = !holders.length || holders.some((file) => data.files[file].canEdit);
   const word =
     !canChangeKind &&
@@ -148,9 +167,11 @@ function currentRow(app, draft, relation, other) {
     relationWord(p.sex, relation, kindOf(ix, draft.id, relation, other));
   return html`<li>
     ${relativeChip(p, inOneLine(word, lifespan(p)))}
-    ${isRemovable(app, draft.id, relation, other) && removeButton(p, key)}
+    ${canEdit && (locked.length ? lockedButton(p, fileNames(data, locked)) : removeButton(p, key))}
     ${canChangeKind && kindSelect(app, draft, relation, other)}
-    ${canChangeKind && kindConflict(app, draft, relation, other)} ${gapChoice(app, draft, relation, other)}
+    ${canChangeKind && kindConflict(app, draft, relation, other)}
+    ${keeping.length > 0 && warningLine(notSavedText(data, keeping))}
+    ${gapChoice(app, draft, relation, other)}
   </li>`;
 }
 

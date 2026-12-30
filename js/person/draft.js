@@ -2,6 +2,7 @@
 import { FIELDS, TEXT_FIELDS, gravePinOf, gravePinPatch } from '../data/fields.js';
 import { shareWaiting } from '../files/share-on-save.js';
 import { showDate } from '../family/dates.js';
+import { extraBiological } from '../family/kinds.js';
 import { isDead } from '../family/names.js';
 import { pairUp } from './pair-up.js';
 import { relationId, splitRelationId } from './relations.js';
@@ -138,8 +139,7 @@ export function extraParents(ix, draft) {
     .map(([key]) => splitRelationId(key)[1]);
   const current = ix.parents(draft.id).filter((parent) => isBiologicalIn(ix, draft, parent));
   const all = [...current, ...restored];
-  const count = (sex) => all.filter((parent) => ix.byId.get(parent)?.sex === sex).length;
-  return Math.max(0, all.length - 2, count('F') - 1, count('M') - 1);
+  return extraBiological(all.map((parent) => ix.byId.get(parent)?.sex));
 }
 
 /** Whether a field whose value differs between files still waits for someone to click or type the right one. */

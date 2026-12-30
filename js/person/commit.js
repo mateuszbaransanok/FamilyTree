@@ -5,7 +5,9 @@ import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
 import { filesOf, isDirty, isLeaving, ownFiles } from './draft.js';
+import { filesWithOtherKind } from './kept-values.js';
 import { LABELS } from './labels.js';
+import { splitRelationId } from './relations.js';
 import { linkNote, saveNote, savedIn } from './save-notes.js';
 
 function removal(app, draft) {
@@ -17,13 +19,21 @@ function removal(app, draft) {
   return { card: { onlyRemove: true, out }, info: { person: base, lines, files: savedIn(app.data, out) } };
 }
 
+/** The view-only files that keep another kind of some relationship changed in the card. */
+const otherKinds = (app, draft) =>
+  [...draft.changedKinds.keys()]
+    .filter((key) => !draft.removedRelations.has(key))
+    .flatMap((key) => filesWithOtherKind(app, draft, ...splitRelationId(key)));
+
 function cardChange(app, draft) {
   const { base, link } = draft;
   const { card, lines } = collectChanges(app, draft);
   const sharing = shareChange(app, draft.values, filesOf(app.data, base));
   if (sharing) lines.push(...sharing.lines);
   if (!lines.length) return null;
-  const note = link ? linkNote(app, draft) : saveNote(app, base, card.patch, card.files, card.account);
+  const note = link
+    ? linkNote(app, draft)
+    : saveNote(app, base, card.patch, card.files, card.account, otherKinds(app, draft));
   return {
     card,
     info: { person: base, lines, note, files: savedIn(app.data, card.files), share: sharing?.share },

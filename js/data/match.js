@@ -12,7 +12,9 @@ export const surnameKey = (surname) => fold(surname).replace(/(s|c|dz)ka\b/g, '$
 export const agree = (a, b, separator) =>
   !a || !b || a === b || a.startsWith(b + separator) || b.startsWith(a + separator);
 
-export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 'death_date', 'sex'];
+/** What the site recognises people by, besides the surnames, which stand for each other: see haveSameSurname. */
+export const PLAIN_IDENTITY = ['first_name', 'birth_date', 'death_date', 'sex'];
+export const IDENTITY = [...PLAIN_IDENTITY, 'last_name', 'birth_name'];
 
 /** The birth surname when it differs from the usual one: there is no point in repeating it next to the name. */
 export const earlierSurname = (p) =>

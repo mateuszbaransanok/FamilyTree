@@ -1,19 +1,8 @@
 import { coupleLink, linkEnds, linkKey, pairKey, parentKey, parentLink } from '../family/links.js';
 import { unique } from '../lib/collections.js';
-import {
-  FIELD_NAMES,
-  PHOTO_FIELDS,
-  TEXT_FIELDS,
-  copyField,
-  equal,
-  isMoreExact,
-  gravePinOf,
-  valueOf,
-} from './fields.js';
+import { FIELD_NAMES, equal, fillFrom, valueOf } from './fields.js';
 import { matchPeople } from './match.js';
 import { numberOf } from './tree-format.js';
-
-const MERGED_KEYS = [...TEXT_FIELDS, 'sex', ...PHOTO_FIELDS];
 
 /** A person gets the ID from the topmost file they are in. */
 function canonicalIds(files, same) {
@@ -29,14 +18,6 @@ function canonicalIds(files, same) {
   return (id) => first.get(id) ?? id;
 }
 
-/** Adds to `person` what only `copy` knows. */
-function fillGaps(person, copy) {
-  for (const key of MERGED_KEYS)
-    if (!person[key] || isMoreExact(key, copy[key], person[key])) person[key] = copy[key];
-  person.deceased ||= copy.deceased;
-  if (!gravePinOf(person)) copyField(person, copy, 'grave_pin');
-}
-
 function mergePeople(files, canon) {
   const byId = new Map();
   const local = files.map(() => new Map());
@@ -47,7 +28,7 @@ function mergePeople(files, canon) {
       local[file].set(id, copy.id);
       if (person) {
         person.sources.push(file);
-        fillGaps(person, copy);
+        fillFrom(person, person, copy);
       } else byId.set(id, { ...copy, id, home: file, sources: [file] });
     }
   });
@@ -158,6 +139,20 @@ export function mergeTrees(files, same = matchPeople(files)) {
 export const copyOf = (files, merged, file, id) =>
   files[file].tree.people.find((p) => p.id === merged.local[file].get(id));
 
+/** The addresses of one person that differ between files. A missing one is no difference, because an address is often only in one of them. */
+function accountDifferences(files, { people, local }) {
+  const emails = files.map(({ tree }) => new Map(tree.accounts.map((a) => [a.person, a.email])));
+  return people.flatMap(({ id, sources }) => {
+    const known = sources
+      .map((file) => ({ file, email: emails[file].get(local[file].get(id)) }))
+      .filter(({ email }) => email);
+    const mine = known[0]?.email;
+    return known
+      .filter(({ email }) => email !== mine)
+      .map(({ file, email }) => ({ id, file, field: 'account', mine, theirs: email }));
+  });
+}
+
 /** What the files hold differently from the screen (`theirs`), also when they lack it (`theirs` empty). Each is a conflict. */
 export function differences(files, merged) {
   const compare = (p, file, copy, field) => {
@@ -167,10 +162,11 @@ export function differences(files, merged) {
     return [{ id: p.id, file, nr: numberOf(copy.id), field, mine, theirs }];
   };
   const copies = files.map(({ tree }) => new Map(tree.people.map((p) => [p.id, p])));
-  return merged.people.flatMap((p) =>
+  const inFields = merged.people.flatMap((p) =>
     p.sources.flatMap((file) => {
       const copy = copies[file].get(merged.local[file].get(p.id));
       return FIELD_NAMES.flatMap((field) => compare(p, file, copy, field));
     }),
   );
+  return [...inFields, ...accountDifferences(files, merged)];
 }

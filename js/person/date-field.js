@@ -1,5 +1,5 @@
 // A calendar below a field with a date: decade, year, month, day. Every choice goes to the field at once, so the year alone, or the year and the month, is enough.
-import { parseDate, showDate, yearOf } from '../family/dates.js';
+import { parseDate, showDate, twoDigits, yearOf } from '../family/dates.js';
 import { lang, tr } from '../i18n/i18n.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { iconButton } from '../ui/icon-button.js';
@@ -32,7 +32,6 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((day) => inLang({ weekday: 'short' },
 
 const range = (from, to, step = 1) =>
   Array.from({ length: Math.max(0, Math.floor((to - from) / step) + 1) }, (_, i) => from + i * step);
-const twoDigits = (n) => String(n).padStart(2, '0');
 const decadeOf = (year) => Math.floor(year / 10) * 10;
 const isoToday = () => {
   const now = new Date();

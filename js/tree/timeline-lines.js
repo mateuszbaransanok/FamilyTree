@@ -6,7 +6,7 @@ import { BELOW_CARD, closestLane, laneNet } from './timeline-lanes.js';
 import { router } from './timeline-routes.js';
 
 const SIDE = 14; // from a card to the nearest bend beside it
-const ENTRIES = [0, 22, -22, 44, -44]; // when several couples are the parents of one child
+export const ENTRIES = [0, 22, -22, 44, -44]; // when several couples are the parents of one child
 const EXITS = [0, -24, 24, -48, 48]; // when several partners are on the same side
 
 const halfUp = (node) => node.y + node.h / 2;

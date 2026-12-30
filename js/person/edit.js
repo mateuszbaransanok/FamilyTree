@@ -1,5 +1,5 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
-import { PHOTO_FIELDS, TEXT_FIELDS, parsePin } from '../data/fields.js';
+import { PHOTO_FIELDS, TEXT_FIELDS, fieldOf, parsePin } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
@@ -19,12 +19,12 @@ import {
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
-import { fieldOf, inputOf, toInput } from './labels.js';
+import { inputOf, toInput } from './labels.js';
 import { drawKeptValues, isSameInCard } from './kept-values.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
-import { RELATIONS, kindOf, splitRelationId } from './relations.js';
+import { RELATIONS, kindOf, relationId, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
 import { restorePerson } from '../app/bring-back.js';
 
@@ -71,11 +71,10 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     );
     drawAges();
   };
-  const isTaken = (field, value) =>
-    (field === 'account' || !isUnsettled(draft, field)) && isSameInCard(draft, field, value);
-  /** Text fields and the sex: they stay empty until someone settles the difference, and a text shows faintly what the tree shows now. */
+  const isTaken = (field, value) => !isUnsettled(draft, field) && isSameInCard(draft, field, value);
+  /** Text fields, the address and the sex: they stay empty until someone settles the difference, and a text shows faintly what the tree shows now. */
   const isEmptied = (field) =>
-    !isLocked && conflicts.has(field) && ['sex', ...TEXT_FIELDS].includes(inputOf(field));
+    !isLocked && conflicts.has(field) && ['sex', 'account', ...TEXT_FIELDS].includes(inputOf(field));
   const hints = new Map(
     [...conflicts.keys()].map((field) => [field, inputs[inputOf(field)]?.placeholder || '']),
   );
@@ -97,7 +96,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       button.setAttribute('aria-pressed', isTaken(take, conflicts.get(take)[index].value));
     });
     drawUnsettled();
-    drawKeptValues(el, app.data, draft, conflicts);
+    drawKeptValues(el, app.data, draft);
   };
   const hideError = () => showError(el, '');
   /** Whatever someone types settles the difference, also the value that the tree shows now. An emptied field waits again. */
@@ -145,7 +144,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       drawDeath();
     }
     fields.drawShare();
-    if (field !== 'account') resolved.add(field);
+    resolved.add(field);
     drawChoices();
     drawAges();
   };
@@ -161,13 +160,14 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     }
     drawRelations();
   };
-  const setKind = (key, kind) => {
+  /** `isSettled`: chosen from the different kinds in the files, so it goes to all of them, also when the tree shows it already. */
+  const setKind = (key, kind, { isSettled = false } = {}) => {
     const { changedKinds } = draft;
     const [relation, other] = splitRelationId(key);
     const before = changedKinds.get(key);
     changeParents(
       () => {
-        if (kind === kindOf(ix, id, relation, other)) changedKinds.delete(key);
+        if (!isSettled && kind === kindOf(ix, id, relation, other)) changedKinds.delete(key);
         else changedKinds.set(key, kind);
       },
       () => {
@@ -222,8 +222,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     take: takeValue,
     takeKind: (value) => {
       const [relation, other, kind] = value.split(' ');
-      draft.changedKinds.set(`${relation} ${other}`, kind);
-      drawRelations();
+      setKind(relationId(relation, other), kind, { isSettled: true });
     },
     keepRelation: (key) => {
       if (!draft.keptRelations.delete(key)) draft.keptRelations.add(key);
@@ -240,6 +239,11 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     add: addRelative,
     go: (other) => app.leaving(() => app.goTo(other)),
     toggleRelation,
+    lockedRelation: (files) =>
+      toast(
+        tr`You cannot remove this relation, because it is in: ${files}. You have no rights to change it.`,
+        'note',
+      ),
     restorePerson: (other) => app.leaving(() => restorePerson(app, other)),
     gravePin: openGraveMap,
     link: () => linkDialog(app, ix.byId.get(id), linkWith),

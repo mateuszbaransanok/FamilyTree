@@ -16,7 +16,7 @@ function checkOwner(work, files, id, owner, email) {
     );
 }
 
-/** `files`: where the address should be, `skip`: files the change must not touch. The address of someone in another file joins the two. */
+/** `files`: where the address should be, `skip`: files the change must not touch. A view-only file keeps its address. The address of someone in another file joins the two. */
 export function setAccount(work, files, personId, email, skip = []) {
   const id = work.canon(personId);
   const owner = email ? work.merged.accounts.get(email) : undefined;
@@ -24,8 +24,8 @@ export function setAccount(work, files, personId, email, skip = []) {
   if (joinsOther) checkOwner(work, files, id, owner, email);
 
   const isMine = (account) => work.canon(account.person) === id;
-  work.files.forEach(({ tree }, i) => {
-    if (skip.includes(i) || !tree.accounts.some(isMine)) return;
+  work.files.forEach(({ tree, canEdit }, i) => {
+    if (!canEdit || skip.includes(i) || !tree.accounts.some(isMine)) return;
     const edited = work.edit(i);
     edited.accounts = edited.accounts.filter((a) => !isMine(a));
   });

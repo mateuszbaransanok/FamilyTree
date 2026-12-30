@@ -13,12 +13,11 @@ import {
 } from './backdrop-shape.js';
 import { bough, clamp, mix, narrowed } from './bough.js';
 import { limbsOfFamily } from './illustration-limbs.js';
-import { FORK, placeNodes } from './illustration-places.js';
+import { AROUND, FORK, placeNodes } from './illustration-places.js';
 import { BELOW_CARD, groundBelow, trunkLine, trunkOf } from './illustration-trunk.js';
 import { FACE, GAP, NO_STRETCH } from './layout.js';
 import { lineage } from './lineage.js';
 
-const AROUND = 100; // leaves and roots beyond the outermost people
 const EDGE = 30;
 /** The size of twigs and leaves follows the size of the tree, because a larger one is seen from further away. */
 const UNIT = { width: 1700, least: 1.1, most: 4 };

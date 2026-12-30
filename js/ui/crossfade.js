@@ -1,4 +1,5 @@
-const isStill = matchMedia('(prefers-reduced-motion: reduce)');
+/** The person asked the system for less movement. */
+export const isStill = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Runs a `change` of what is on the screen, and the old look melts into the new one. Without the effect where the browser does not have it, or the person wants no animations. */
 export function crossfade(change) {

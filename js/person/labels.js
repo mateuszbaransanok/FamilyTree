@@ -1,4 +1,4 @@
-import { FIELDS, PHOTO_FIELDS } from '../data/fields.js';
+import { PHOTO_FIELDS } from '../data/fields.js';
 import { showDate } from '../family/dates.js';
 import { kindsOf } from '../family/kinds.js';
 import { tr } from '../i18n/i18n.js';
@@ -29,7 +29,6 @@ export const toInput = (field, value) => {
   if (value === '?') return '';
   return ['birth_date', 'death'].includes(field) ? showDate(value) : value;
 };
-export const fieldOf = (input) => Object.keys(FIELDS).find((field) => FIELDS[field].includes(input)) || input;
 
 export const SEX_WORDS = { F: tr`female`, M: tr`male` };
 

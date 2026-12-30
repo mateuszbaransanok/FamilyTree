@@ -53,8 +53,7 @@ test('with three files, one of them view-only, the value of the second one goes 
     ['Lesko', [2]],
   ]);
   const { data, p } = before;
-  const kept = (values, resolved) =>
-    keptValues(data, draftOf(p, values, resolved), conflictsOf(data, p.id), 'birth_place');
+  const kept = (values, resolved) => keptValues(data, draftOf(p, values, resolved), 'birth_place');
   assert.deepEqual(kept({}), [], 'nothing is chosen yet');
   assert.deepEqual(kept({ birth_place: 'Krosno' }), [{ file: 2, value: 'Lesko' }]);
   assert.deepEqual(kept({}, ['birth_place']), [{ file: 2, value: 'Lesko' }], 'the one shown now, clicked');
@@ -74,9 +73,8 @@ test('with three files, one of them view-only, the value of the second one goes 
 test('changing what the files agree on warns too, when one of them is view-only', async () => {
   const { see, own } = await zofiaIn('Sanok', 'Sanok', 'Sanok');
   const { data, p } = await see();
-  const none = new Map();
-  assert.deepEqual(keptValues(data, draftOf(p, {}), none, 'birth_place'), []);
-  assert.deepEqual(keptValues(data, draftOf(p, { birth_place: 'Lesko' }), none, 'birth_place'), [
+  assert.deepEqual(keptValues(data, draftOf(p, {}), 'birth_place'), []);
+  assert.deepEqual(keptValues(data, draftOf(p, { birth_place: 'Lesko' }), 'birth_place'), [
     { file: 2, value: 'Sanok' },
   ]);
   assert.match(saveNote({ data }, p, { birth_place: 'Lesko' }, own).toString(), /not be saved in: /);
@@ -86,7 +84,7 @@ test('a death turned on and off again changes nothing, and one without a date st
   const { see } = await zofiaIn('Sanok', 'Sanok', 'Sanok');
   const { data, p } = await see();
   const kept = (values) =>
-    keptValues(data, draftOf({ ...p, deceased: false }, values), new Map(), 'death').map(({ file }) => file);
+    keptValues(data, draftOf({ ...p, deceased: false }, values), 'death').map(({ file }) => file);
   assert.deepEqual(kept({ deceased: false, death_date: '1999' }), []);
   assert.deepEqual(kept({ deceased: true }), [2]);
   assert.deepEqual(kept({ deceased: true, death_date: '1999' }), [2]);

@@ -1,12 +1,12 @@
-import { FIELD_NAMES, copyField, equal, fillFrom, isMoreExact, valueOf } from '../data/fields.js';
-import { dateFits, surnameOf } from '../data/match.js';
+import { FIELD_NAMES, copyField, equal, fieldOf, fillFrom, isMoreExact, valueOf } from '../data/fields.js';
+import { PLAIN_IDENTITY, dateFits, surnameOf } from '../data/match.js';
 import { joinNotes } from '../data/tree-format.js';
 import { unique } from '../lib/collections.js';
 import { copiesOf, spotsOf, valueGroups } from './conflicts.js';
 
 /** Identifying data in a view-only file cannot be changed, so it has to be accepted, unless ours only adds detail to it. */
 function acceptIdentity(card, fixed) {
-  for (const field of ['first_name', 'birth_date', 'death', 'sex'])
+  for (const field of PLAIN_IDENTITY.map(fieldOf))
     if (valueOf(fixed, field) && !isMoreExact(field, valueOf(card, field), valueOf(fixed, field)))
       copyField(card, fixed, field);
   if (surnameOf(card) !== surnameOf(fixed)) card.birth_name = fixed.birth_name || fixed.last_name;
@@ -48,10 +48,12 @@ export function pairUp(data, accounts, p, q) {
   );
 
   const [mine, theirs] = [p, q].map((x) => accounts[x.id] || '');
-  if (mine && theirs && !equal('account', mine, theirs))
+  if (mine && theirs && !equal('account', mine, theirs)) {
+    if (sharedFiles.length) resolved.push('account'); // one row has one address
     conflicts.set('account', [
       { value: mine, files: p.sources, spots: [spotsOf(data, p)] },
       { value: theirs, files: q.sources, spots: [spotsOf(data, q)] },
     ]);
+  }
   return { card, conflicts, sharedFiles, resolved, account: mine || theirs };
 }

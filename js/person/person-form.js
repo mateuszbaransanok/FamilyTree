@@ -1,5 +1,5 @@
 // Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
-import { gravePinOf, gravePinPatch } from '../data/fields.js';
+import { fieldOf, gravePinOf, gravePinPatch } from '../data/fields.js';
 import { readDate, showDate, yearOf } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName, knownName } from '../family/names.js';
@@ -16,7 +16,6 @@ import { busy } from '../ui/feedback.js';
 import { keepEmailText } from '../ui/form.js';
 import { photoUrl, shrink, toDataUrl } from '../ui/images.js';
 import { connectDateField } from './date-field.js';
-import { fieldOf } from './labels.js';
 import { birthNameFor, connectNameField } from './name-hints.js';
 import { gravePhotoMark, gravePinMark } from './person-fields.js';
 

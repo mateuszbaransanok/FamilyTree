@@ -1,6 +1,6 @@
 // When someone else saved the same data while you were editing: everyone it concerns, each difference with your
 // version and the one in the file now, to choose from. The version from the file leaves your change of it out.
-import { FIELDS, valueOf } from '../data/fields.js';
+import { fieldOf, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { dialog } from '../ui/dialog.js';
@@ -10,12 +10,10 @@ import { LABELS, showSample, sourced } from './labels.js';
 
 const SIDES = { mine: () => tr`Your version`, theirs: () => tr`Now in the file` };
 
-const fieldOfKey = (key) => Object.keys(FIELDS).find((field) => FIELDS[field].includes(key)) ?? key;
-
 /** The fields that differ in one change, from `replay`: [{ field, keys, mine, theirs }]. */
 function clashFields({ step, clash, now }) {
   const mine = { ...now, ...step.card.patch };
-  return [...groupBy(clash, fieldOfKey)].map(([field, keys]) => ({
+  return [...groupBy(clash, fieldOf)].map(([field, keys]) => ({
     field,
     keys,
     mine: valueOf(mine, field),

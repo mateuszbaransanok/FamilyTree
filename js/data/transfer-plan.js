@@ -2,20 +2,12 @@
 // `tree`: merged files, as from the store. Files are referred to by their position on the list.
 import { linkEnds, linkKey } from '../family/links.js';
 import { unique } from '../lib/collections.js';
-import { FIELD_NAMES, equal, fillFrom, valueOf } from './fields.js';
+import { FIELD_NAMES, equal, joinedCopies, valueOf } from './fields.js';
 import { isKnown } from './match.js';
 
 const linksOf = ({ parentChild, partnerships }) => [...parentChild, ...partnerships];
 
 // ---- Copying ----
-/** Someone's card made of a few files: the first one that knows something decides, and a more exact value goes before a less exact one. */
-function cardFrom(copies) {
-  const [first, ...others] = copies;
-  const card = { ...first };
-  others.forEach((copy) => fillFrom(card, card, copy));
-  return card;
-}
-
 /** The kind of a relationship in one of the files that have it. */
 function kindIn({ kindDiffs }, link, file) {
   const [a, b] = linkEnds(link);
@@ -65,7 +57,7 @@ export function planCopy(tree, ids, order, i) {
   const plan = { added: [], cards: new Map(), changes: [], related: [], rekinded: [], separate: [] };
   for (const id of ids) {
     const files = inOrder(byId.get(id).sources);
-    const card = cardFrom(files.map((file) => tree.copy(id, file)));
+    const card = joinedCopies(files.map((file) => tree.copy(id, file)));
     const email = files.map((file) => tree.emailIn(id, file)).find(Boolean) || '';
     if (!isIn(id)) {
       plan.added.push(id);

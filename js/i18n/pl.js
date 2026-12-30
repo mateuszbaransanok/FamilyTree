@@ -290,8 +290,8 @@ export const PL = {
     'Adres {0} ma już {1}, czyli przodek, potomek albo partner tej osoby.',
   'The joined notes are too long. Shorten one of them first.':
     'Połączone notatki są za długie. Najpierw skróć jedną z nich.',
-  'After joining, this person would have more than two biological parents. If the parents are also entered twice, link them first.':
-    'Po połączeniu ta osoba miałaby więcej niż dwoje biologicznych rodziców. Jeśli rodzice też są wpisani podwójnie, najpierw powiąż ich.',
+  'After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, link them first.':
+    'Po połączeniu ta osoba miałaby dwie biologiczne matki albo dwóch biologicznych ojców. Jeśli rodzice też są wpisani podwójnie, najpierw powiąż ich.',
   'This is already one person.': 'To już jest jedna osoba.',
   'These people are an ancestor and a descendant or a couple in the tree, so they cannot be one person. If that relation is wrong, remove it first while editing.':
     'Te osoby są w drzewie przodkiem i potomkiem albo parą, więc nie mogą być jedną osobą. Jeśli ta relacja jest błędna, najpierw ją usuń w edycji.',
@@ -1008,8 +1008,11 @@ export const PL = {
   'hidden in the tree, so first show it in “Files”': 'ukryty w drzewie, najpierw pokaż go w oknie „Pliki”',
   'We will also copy to {0}: {1}.': 'Skopiujemy też do {0}: {1}.',
   'A relation needs everyone in one file.': 'Relacja wymaga, żeby wszyscy byli w jednym pliku.',
-  'The tree will still show: {0}, because a file you can only view says so.':
-    'W drzewie nadal będzie widać: {0}, bo tak jest w pliku, który możesz tylko oglądać.',
+  '{0} The tree will still show what is there.': '{0} W drzewie nadal będzie widać to, co tam jest.',
+  'This relation cannot be removed': 'Tej relacji nie można usunąć',
+  'This relation cannot be removed: {0}': 'Tej relacji nie można usunąć: {0}',
+  'You cannot remove this relation, because it is in: {0}. You have no rights to change it.':
+    'Nie możesz usunąć tej relacji, bo jest w: {0}. Nie masz tam praw do zmiany.',
   'Choose “Share” in “Files”, type an address and press Enter. The person appears in the list with every file: choose what they can do in each, and the file is shared at once. Google sends the message from the bottom of the window. Click a person on the list to change their access or remove it.':
     'Wybierz „Udostępnij” w oknie „Pliki”, wpisz adres i naciśnij Enter. Osoba pojawi się na liście ze wszystkimi plikami: wybierz jej dostęp do każdego z nich, a plik zostanie udostępniony od razu. Google wyśle wiadomość z dołu okna. Kliknij osobę na liście, aby zmienić albo odebrać jej dostęp.',
   'What you correct on a card goes to all the files with that person. To copy someone to another file, or to remove them from one, choose “Copy or remove” in “Files”. When you add someone, “Saved in” says where they will be, and you can change it.':
@@ -1024,8 +1027,8 @@ export const PL = {
     '{0} Jeśli to dwie różne osoby, popraw dane jednej z nich w arkuszu.',
   'They will be two separate people, because the current data stays in a file you can only view: {0}.':
     'Będą to dwie osobne osoby, bo obecne dane zostają w pliku, który możesz tylko przeglądać: {0}.',
-  'One relative in common is enough too, a parent, partner or child, when the first name, birth surname, dates of birth and death and sex are the same or missing in one of the files. In all other cases these are separate people.':
-    'Wystarczy też jeden wspólny krewny: rodzic, partner lub dziecko, jeśli imię, nazwisko rodowe, daty urodzenia i śmierci oraz płeć są takie same albo w którymś pliku puste. W innych przypadkach to osobne osoby.',
+  'One relative in common is enough too, a parent, partner or child, when the first name, surname, dates of birth and death and sex are the same or missing in one of the files. In all other cases these are separate people.':
+    'Wystarczy też jeden wspólny krewny: rodzic, partner lub dziecko, jeśli imię, nazwisko, daty urodzenia i śmierci oraz płeć są takie same albo w którymś pliku puste. W innych przypadkach to osobne osoby.',
   '{0} will stay too, because the site recognises this person by them':
     'zostanie też {0}, bo po tej osobie strona rozpoznaje, kto to jest',
   'Will be in the tree twice, because there is no year and no relative to recognise them by: {0}.':
@@ -1038,10 +1041,11 @@ export const PL = {
     '{0}: za mało danych, żeby rozpoznać tę osobę w dwóch plikach. Uzupełnij imię, nazwisko i co najmniej rok urodzenia lub śmierci albo adres e-mail, albo wybierz tylko jeden plik.',
   'One person, because the files have the same name and the same year of birth or death.':
     'Połączono, bo w plikach jest to samo imię i nazwisko oraz rok urodzenia lub śmierci.',
-  'the first name, birth surname and the year of birth or death,':
-    'imię, nazwisko rodowe i rok urodzenia lub śmierci,',
-  'one relative (a parent, partner or child), when the first name, birth surname, dates of birth and death and sex are the same or missing.':
-    'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko rodowe, daty urodzenia i śmierci oraz płeć są takie same albo puste.',
+  'the first name, surname and the year of birth or death,': 'imię, nazwisko i rok urodzenia lub śmierci,',
+  'one relative (a parent, partner or child), when the first name, surname, dates of birth and death and sex are the same or missing.':
+    'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko, daty urodzenia i śmierci oraz płeć są takie same albo puste.',
+  'The birth surname counts, or the current one when it is missing in one of the files. A different sex or another date means two people, unless the e-mail address is the same.':
+    'Liczy się nazwisko rodowe, a gdy w którymś pliku go brakuje, to zwykłe. Inna płeć albo inna data to różne osoby, chyba że mają ten sam adres e-mail.',
   'Copy or remove': 'Kopiuj lub usuń',
   'Created. Add people with “Copy or remove” or while editing a card.':
     'Plik utworzony. Osoby dodasz przyciskiem „Kopiuj lub usuń” albo podczas edycji karty.',

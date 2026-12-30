@@ -22,6 +22,10 @@ export const spotsOf = (data, p) =>
     .map(({ file, copy }) => spotOf(data, file, copy))
     .join(' · ');
 
+/** A field as written in one file, also the address, which is not among the data of the person. */
+export const valueIn = (data, id, { file, copy }, field) =>
+  field === 'account' ? data.emailIn(id, file) : valueOf(copy, field);
+
 // ---- Conflicting data ----
 /** Different values of a field: [{ value, files, spots }]. The first one is what `p` shows. */
 export function valueGroups(data, p, copies, field) {
@@ -45,8 +49,18 @@ const conflictFields = (differences) => unique(differences.map((d) => d.field));
 /** Field → different values from the files. */
 export function conflictsOf(data, id) {
   const p = data.byId.get(id);
-  const fields = conflictFields(data.differences.filter((d) => d.id === id));
-  return new Map(fields.map((field) => [field, valueGroups(data, p, copiesOf(data, p), field)]));
+  const differences = data.differences.filter((d) => d.id === id);
+  const groupsOf = (field) => {
+    if (field !== 'account') return valueGroups(data, p, copiesOf(data, p), field);
+    const known = copiesOf(data, p).filter(({ file }) => data.emailIn(id, file));
+    const byEmail = groupBy(known, ({ file }) => data.emailIn(id, file));
+    return [...byEmail].map(([value, list]) => ({
+      value,
+      files: list.map(({ file }) => file),
+      spots: list.map(({ file, copy }) => spotOf(data, file, copy)),
+    }));
+  };
+  return new Map(conflictFields(differences).map((field) => [field, groupsOf(field)]));
 }
 
 /** Whether the values agree and only differ in detail, e.g. a year against a full day. */
@@ -69,6 +83,9 @@ export function conflictCounts(data) {
 }
 
 // ---- Appearance ----
+/** A view-only file keeps what it has. `files`: positions on the list. */
+export const notSavedText = (data, files) =>
+  tr`This will not be saved in: ${fileNames(data, files)}. You have no rights to change it.`;
 export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span>${content}</span></p>`;
 
 /** Only some of the files with both people have the relationship between them. */

@@ -1,5 +1,5 @@
 // Everyone at once in rows by generation, the oldest at the bottom. Partners share a card, and each person stands once.
-import { groupBy } from '../lib/collections.js';
+import { groupBy, sum } from '../lib/collections.js';
 import { onlyPeople } from './generations.js';
 import { GAP, H, NO_STRETCH, PAD, TILE, boundsOf } from './layout.js';
 import { cardsOf, groupsOf, levelsOf } from './lineage-cards.js';
@@ -8,17 +8,16 @@ import { orderRows } from './lineage-order.js';
 import { placeRows } from './lineage-places.js';
 import { roundedPath } from './timeline-curve.js';
 import { couplesOf, familiesOf } from './timeline-families.js';
-import { withHalos } from './timeline-lines.js';
+import { ENTRIES, withHalos } from './timeline-lines.js';
 import { orderPeople } from './timeline-order.js';
 import { birthYears } from './timeline-years.js';
 
 const FAMILY_GAP = 120;
 const ROOM = 34; // between a card and the nearest line going sideways
 const PORT = 16; // between the lines of two families that start at the same place
-const ENTRIES = [0, 22, -22, 44, -44]; // when several couples are the parents of one child
 const SNAP = 20; // a line this close to straight becomes straight
 
-const middle = (numbers) => numbers.reduce((sum, x) => sum + x, 0) / numbers.length;
+const middle = (numbers) => sum(numbers) / numbers.length;
 
 /** A card as an item of a row. `at`: how far a person is from its middle. */
 function cardItem(ids, row, place) {

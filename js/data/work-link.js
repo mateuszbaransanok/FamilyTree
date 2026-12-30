@@ -1,9 +1,10 @@
 import { buildIndex } from '../family/family-index.js';
+import { extraBiological } from '../family/kinds.js';
 import { coupleLink, pairKey, parentKey } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { equal, fillFrom } from './fields.js';
-import { isKnown, matchPeople, samePerson, surnameOf } from './match.js';
+import { PLAIN_IDENTITY, isKnown, matchPeople, samePerson, surnameOf } from './match.js';
 import { MAX_TEXT, cleanPerson, joinNotes } from './tree-format.js';
 
 // ---- Two entries in one file ----
@@ -31,8 +32,16 @@ function moveLinks(links, [from, to], [a, b], keyOf) {
   });
 }
 
+/** How many biological parents of this person are too many in one file. */
+function extraParentsIn(tree, child) {
+  const sexOf = new Map(tree.people.map(({ id, sex }) => [id, sex]));
+  const biological = tree.parentChild.filter((l) => l.child_id === child && l.kind === 'biological');
+  return extraBiological(biological.map((l) => sexOf.get(l.parent_id)));
+}
+
 function mergeRows(work, i, kept, gone) {
   const tree = work.edit(i);
+  const extraBefore = Math.max(...[kept, gone].map(({ id }) => extraParentsIn(tree, id)));
   const ids = [gone.id, kept.id];
   const rename = (id) => (id === gone.id ? kept.id : id);
   const merged = mergedPerson(kept, gone);
@@ -41,9 +50,9 @@ function mergeRows(work, i, kept, gone) {
   tree.partnerships = moveLinks(tree.partnerships, ids, ['a_id', 'b_id'], pairKey).map((l) =>
     coupleLink(l.a_id, l.b_id, l.kind),
   );
-  if (tree.parentChild.filter((l) => l.child_id === kept.id && l.kind === 'biological').length > 2)
+  if (extraParentsIn(tree, kept.id) > extraBefore)
     throw new Error(
-      tr`After joining, this person would have more than two biological parents. If the parents are also entered twice, link them first.`,
+      tr`After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, link them first.`,
     );
   const keptHasAccount = tree.accounts.some((a) => a.person === kept.id);
   tree.accounts = tree.accounts
@@ -93,7 +102,7 @@ function checkMatch(work, rows, data) {
 
 function identityPatch(copy, data) {
   const patch = {};
-  for (const field of ['first_name', 'sex', 'birth_date', 'death_date'])
+  for (const field of PLAIN_IDENTITY)
     if (data[field] && !equal(field, copy[field], data[field])) patch[field] = data[field];
   const surnameField = data.birth_name ? 'birth_name' : 'last_name';
   if (surnameOf(copy) !== surnameOf(data) && data[surnameField]) patch[surnameField] = data[surnameField];

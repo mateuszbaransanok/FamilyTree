@@ -1,10 +1,11 @@
 // The trembling of a drawn tree where the mouse passes. It soon settles.
+import { isStill } from '../ui/crossfade.js';
+
 const REACH = 150; // pixels of the screen, like the other ones here
 const MAX_SHIFT = 3;
 const CALMING = 0.94;
 const FULL_SPEED = 14;
 
-const isStill = matchMedia('(prefers-reduced-motion: reduce)');
 const smoothStep = (x) => x * x * (3 - 2 * x);
 
 /** `draw(moving)` is called for each frame with the dots that move in it, and only while something does. */

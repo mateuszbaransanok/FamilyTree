@@ -9,3 +9,5 @@ export function groupBy(list, keyOf) {
 }
 
 export const unique = (list) => [...new Set(list)];
+
+export const sum = (numbers) => numbers.reduce((total, x) => total + x, 0);

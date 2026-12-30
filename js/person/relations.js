@@ -1,4 +1,5 @@
 import { PARENT_KINDS, childWord, parentWord, partnerWord } from '../family/kinds.js';
+import { relationKey } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 
 /** In the order of sections on the card, the same as in the tree: children at the top, parents at the bottom. */
@@ -61,6 +62,10 @@ function about(list, id, relation, other) {
 
 /** A different kind of the same relationship in a later file. */
 export const kindDiffsOf = (data, id, relation, other) => about(data.kindDiffs, id, relation, other);
+
+/** Files that have this relationship. */
+export const holdersOf = (data, id, relation, other) =>
+  data.holders.get(relationKey(relation, id, other)) ?? [];
 
 /** Files that have both people but not this relationship. */
 export const filesWithout = (data, id, relation, other) =>
