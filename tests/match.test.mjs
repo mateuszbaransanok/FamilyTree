@@ -84,8 +84,13 @@ test('without an e-mail address only the first name, birth surname and year of b
   assert.deepEqual(m(['a|Anna|Kowalska|1960-01-01'], ['A|Anna|Zięba|1960-01-01', 'Kowalska']), ['a=A']);
   assert.deepEqual(
     m(['a|Ewa|Lis|1960-01-01'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
+    ['a=A'],
+    'the same usual surname is enough when one birth surname is missing',
+  );
+  assert.deepEqual(
+    m(['a|Ewa|Lis|1960-01-01', 'Wrona'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
     [],
-    'the same usual surname is not enough when the birth one differs',
+    'but not when the birth ones differ',
   );
   assert.deepEqual(
     m(['a|Jan|Nowak|1900-01-01', '', 'Sanok'], ['A|Jan|Nowak|1900-01-01', '', 'Gdańsk']),
@@ -252,19 +257,45 @@ test('one relative in common is enough when the names and dates are the same or 
   assert.ok(!mothers('Anna|||F', 'Anna|||F', { birth_date: 'before the war' }, { birth_date: '1930' }));
 });
 
-test('next to a relative the birth surname counts, or the usual one when it is missing', () => {
-  const mothers = (a, b) => {
-    const files = ['1', '2'].map((n) => T([`o${n}|Ola|Lis|1980|F`, `m${n}|Anna|||F`], `m${n}>o${n}`));
-    [a, b].forEach(([last_name, birth_name = ''], i) =>
-      Object.assign(files[i].people[1], { last_name, birth_name }),
-    );
-    return pairs(...files).includes('m1=m2');
+for (const [how, year, link] of [
+  ['a relative', '', true],
+  ['a year', '1950', false],
+])
+  test(`next to ${how} birth surnames count, or the usual ones when one is missing`, () => {
+    const mothers = (a, b) => {
+      const files = ['1', '2'].map((n) =>
+        T([`o${n}|Ola|Lis|1980|F`, `m${n}|Anna||${year}|F`], link ? `m${n}>o${n}` : ''),
+      );
+      [a, b].forEach(([last_name, birth_name = ''], i) =>
+        Object.assign(files[i].people[1], { last_name, birth_name }),
+      );
+      return pairs(...files).includes('m1=m2');
+    };
+    assert.ok(mothers(['Nowak-Kowalska', 'Nowak'], ['Kowalska', 'Nowak']));
+    assert.ok(mothers(['Kowalska', 'Nowak'], ['Nowak']));
+    assert.ok(mothers(['Nowak-Kowalska'], ['Nowak Kowalska']));
+    assert.ok(!mothers(['Nowak-Kowalska'], ['Kowalska']), 'the whole surname counts');
+    assert.ok(mothers(['Kowalska', 'Nowak'], ['Kowalska']), 'one birth surname is missing');
+    assert.ok(mothers(['Kowalska', 'NN'], ['Kowalska', 'Nowak']), 'an unknown one is missing too');
+    assert.ok(!mothers(['Kowalska', 'Nowak'], ['Kowalska', 'Lis']));
+    assert.ok(!mothers(['Kowalska', 'Nowak'], ['Lis']));
+  });
+
+test('a woman without a birth surname is not joined with one of two who differ in it', () => {
+  const file = (id, last_name, birth_name = '') => {
+    const tree = T([`${id}|Anna||1950|F`]);
+    Object.assign(tree.people[0], { last_name, birth_name });
+    return tree;
   };
-  assert.ok(mothers(['Nowak-Kowalska', 'Nowak'], ['Kowalska', 'Nowak']));
-  assert.ok(mothers(['Kowalska', 'Nowak'], ['Nowak']));
-  assert.ok(mothers(['Nowak-Kowalska'], ['Nowak Kowalska']));
-  assert.ok(!mothers(['Nowak-Kowalska'], ['Kowalska']), 'the whole surname counts');
-  assert.ok(!mothers(['Kowalska', 'Nowak'], ['Kowalska']), 'a married name is not a birth surname');
+  assert.deepEqual(
+    pairs(file('a', 'Kowalska', 'Nowak'), file('b', 'Kowalska'), file('c', 'Kowalska', 'Lis')),
+    [],
+  );
+  assert.deepEqual(
+    pairs(file('a', 'Kowalska', 'Nowak'), file('b', 'Kowalska'), file('c', 'Nowak')),
+    ['a=c'],
+    'the birth surname tells more',
+  );
 });
 
 test('someone without data does not join two people who differ', () => {

@@ -1,5 +1,5 @@
-// Files know nothing about each other. The same person is recognised by e-mail address, or by first name, birth surname
-// (the current one if missing) and at least the year of birth or of death. The second name may be missing.
+// Files know nothing about each other. The same person is recognised by e-mail address, or by first name, surname
+// (see haveSameSurname) and at least the year of birth or of death. The second name may be missing.
 // The third way is one relative in common, when neither the names nor the dates of the two differ. The first of these that is met decides.
 import { parseDate, readDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
@@ -24,13 +24,16 @@ export const IDENTITY = ['first_name', 'last_name', 'birth_name', 'birth_date', 
 export const earlierSurname = (p) =>
   surnameKey(p.birth_name) !== surnameKey(p.last_name) ? p.birth_name : '';
 /** Exactly as written, apart from letter case and diacritics: Kowalski and Kowalska are different. */
-export const surnameOf = (p) => nameKey(p.birth_name || p.last_name);
+export const surnameOf = (p) => nameKey(p.birth_name) || nameKey(p.last_name);
+/** Birth surnames when both have one. When one is missing, the current one stands for it, and the same current surnames are enough too. */
+const haveSameSurname = (p, q) => {
+  const [a, b] = [p, q].map(surnameOf);
+  const isOneMissing = [p, q].some((x) => !nameKey(x.birth_name));
+  return !!a && !!b && (a === b || (isOneMissing && nameKey(p.last_name) === nameKey(q.last_name)));
+};
 
 /** What has to be the same, next to a year: see haveSameYear. The rest only must not contradict: see detailsAgree. */
-const identityKey = (p) => {
-  const parts = [nameKey(p.first_name).split(' ')[0], surnameOf(p)];
-  return parts.every(Boolean) ? parts.join('|') : '';
-};
+const firstNameOf = (p) => nameKey(p.first_name).split(' ')[0];
 /** A rough year, e.g. "ca. 1890", tells something only when both have the same one. */
 const datesOf = (p, q, field) => {
   const [a, b] = [p, q].map((x) => readDate(x[field]));
@@ -51,8 +54,10 @@ const isMatch = (p, q) => haveSameYear(p, q) && detailsAgree(p, q);
 export const datesAgree = (p, q) =>
   ['birth_date', 'death_date'].every((field) => agree(...datesOf(p, q, field), '-'));
 
-export const isKnown = (p) => !!identityKey(p) && [p.birth_date, p.death_date].some((date) => readDate(date));
-export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && isMatch(a, b);
+export const isKnown = (p) =>
+  !!firstNameOf(p) && !!surnameOf(p) && [p.birth_date, p.death_date].some((date) => readDate(date));
+export const samePerson = (a, b) =>
+  isKnown(a) && firstNameOf(a) === firstNameOf(b) && haveSameSurname(a, b) && isMatch(a, b);
 
 const dateFits = (a, b) => {
   const [x, y] = [a, b].map((date) => parseDate(date || ''));
@@ -62,14 +67,13 @@ const nameFits = (a, b) => {
   const [x, y] = [a, b].map((name) => nameKey(name || ''));
   return agree(x, y, ' ');
 };
-const surnameFits = (a, b) => !a || !b || a === b;
 /**
- * Enough next to a relative in common: the first name, the birth surname (the current one if missing) and both dates are the same or missing in one of the two.
+ * Enough next to a relative in common: the first name, the surname (see haveSameSurname) and both dates are the same or missing in one of the two.
  * The sex counts too, or else a mother and a father without names would be one person. Nothing else does.
  */
 export const canBeSame = (p, q) =>
   nameFits(p.first_name, q.first_name) &&
-  surnameFits(surnameOf(p), surnameOf(q)) &&
+  (!surnameOf(p) || !surnameOf(q) || haveSameSurname(p, q)) &&
   ['birth_date', 'death_date'].every((field) => dateFits(p[field], q[field])) &&
   (!p.sex || !q.sex || p.sex === q.sex);
 
@@ -84,22 +88,34 @@ function groupsByEmail(files) {
     .map((list) => list.map((a) => a.people[0]));
 }
 
+/** The same birth surnames go before the same current ones, which tell less. */
 function groupsByIdentity(files) {
-  const entries = files.flatMap(({ tree }, file) =>
-    tree.people.filter(isKnown).map((p) => ({ ...p, file, key: identityKey(p) })),
-  );
-  return [...groupBy(entries, (x) => x.key).values()]
-    .filter((list) => list.length > 1)
-    .flatMap(pairsByDetails);
+  const entries = files.flatMap(({ tree }, file) => tree.people.filter(isKnown).map((p) => ({ ...p, file })));
+  const pairsBy = (keyOf, isSameSurname) =>
+    [...groupBy(entries, keyOf).values()]
+      .filter((list) => list.length > 1)
+      .flatMap((list) => pairsByDetails(list, isSameSurname));
+  return [
+    ...pairsBy(
+      (p) => `${firstNameOf(p)}|${surnameOf(p)}`,
+      () => true,
+    ),
+    ...pairsBy(firstNameOf, haveSameSurname),
+  ];
 }
 
 /**
- * Pairs of the same people. Anyone who matches two people who contradict each other (e.g. Jan against Jan Adam and Jan Piotr) is joined
+ * Pairs of the same people. Anyone who matches two people who contradict each other (e.g. Jan against Jan Adam and Jan Piotr, or Kowalska against two with other birth surnames) is joined
  * with neither, and nobody is joined with one of two people from the same file.
  */
-function pairsByDetails(list) {
-  const matches = new Map(list.map((x) => [x, list.filter((y) => y !== x && isMatch(x, y))]));
-  const isClear = (x) => matches.get(x).every((a) => matches.get(x).every((b) => detailsAgree(a, b)));
+function pairsByDetails(list, isSameSurname) {
+  const matches = new Map(
+    list.map((x) => [x, list.filter((y) => y !== x && isSameSurname(x, y) && isMatch(x, y))]),
+  );
+  const isClear = (x) =>
+    matches
+      .get(x)
+      .every((a) => matches.get(x).every((b) => a === b || (isSameSurname(a, b) && detailsAgree(a, b))));
   const isOnly = (x, y) =>
     x.file !== y.file && matches.get(x).filter(({ file }) => file === y.file).length === 1;
   const clear = list.filter(isClear);

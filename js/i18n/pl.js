@@ -1028,8 +1028,8 @@ export const PL = {
     'zostanie też {0}, bo po tej osobie strona rozpoznaje, kto to jest',
   'Will be in the tree twice, because there is no year and no relative to recognise them by: {0}.':
     'Będą w drzewie dwa razy, bo nie mają roku ani krewnego, po którym można je rozpoznać: {0}.',
-  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. Nothing else counts, not even the place of birth.':
-    'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Nic innego się nie liczy, nawet miejsce urodzenia.',
+  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same current surname is enough. Nothing else counts, not even the place of birth.':
+    'Taka osoba jest w drzewie raz. Strona rozpoznaje ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Gdy w którymś pliku brakuje nazwiska rodowego, wystarczy to samo zwykłe nazwisko. Nic innego się nie liczy, nawet miejsce urodzenia.',
   'Enter the first name, surname, and at least the year of birth or death. Without them the site cannot recognise this person.':
     'Podaj imię, nazwisko i co najmniej rok urodzenia lub śmierci. Bez nich strona nie rozpozna tej osoby.',
   '{0}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.':

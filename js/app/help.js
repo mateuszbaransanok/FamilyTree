@@ -236,7 +236,8 @@ export const helpText = () =>
       <dd>
         The tree shows such a person once. The site recognises them by the e-mail address, or by the first
         name, birth surname and at least the year of birth or death. The second name may be missing, but
-        Kowalska and Kowalski are different surnames. Nothing else counts, not even the place of birth.
+        Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same
+        current surname is enough. Nothing else counts, not even the place of birth.
       </dd>
       <dd>
         One relative in common is enough too, a parent, partner or child, when the first name, birth surname

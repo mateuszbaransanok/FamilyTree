@@ -79,11 +79,12 @@ What is written about the person decides, compared each time the files are opene
 **B. The same data:**
 
 1. first name,
-2. birth surname, or the current one when it is empty,
+2. surname: the birth surname when both files have it. When it is missing in one of them, it is enough that the current surname stands for it, or that the current surnames are the same,
 3. date of birth, at least the year, or the date of death when one of the two has no date of birth.
 
 - The second first name may be missing: "Jan" matches "Jan Piotr", but "Jan Adam" and "Jan Piotr" are different names. Letter case and Polish diacritics do not matter, but the ending does: Kowalska and Kowalski are different surnames.
 - A date may be a year, a year with a month, or a full day. A less exact one matches every more exact one within it: `1943` and `1943-05-12`. The more exact one is shown, and the person gets a warning to make the files the same. Two different days or months are two people.
+- So "Kowalska, born Nowak" is the same as "Kowalska" and as "Nowak", but not as "Kowalska, born Lis". The whole surname counts: Nowak-Kowalska and Kowalska are different. Someone who matches two people with different birth surnames is joined with neither.
 - When a year alone matches two people with different days, it is joined with neither.
 - A rough year (`ca. 1890`) counts only when both files have the same one. It does not match `1890`.
 - Any other text in a date (e.g. "before the war") is not erased: it is shown as it is, listed in the "Files" dialog as an entry to correct, and joins nobody.
@@ -97,7 +98,7 @@ What is written about the person decides, compared each time the files are opene
 - **Separating:** by correcting the data of one of the two in the sheet of that file. The card writes to every file with the person, so it does not separate. Each of the two then has the data and the family of their own file.
 - **Nothing about joining is kept in the files.** Copying never stops for someone about whom too little is known: the question before saving says who will be in the tree twice. Adding a new person without relationships to several files needs a year or an address.
 
-**C. One relative in common**, when the first name, the birth surname (the current one if missing) and the dates of birth and death are the same or missing in one of the files:
+**C. One relative in common**, when the first name, the surname (as in B) and the dates of birth and death are the same or missing in one of the files:
 
 - The relative is a parent, partner or child who is one person in both files, in the same role.
 - "NN", "nieznana" and "?" count as missing. The sex must not contradict either, or else a mother and a father without names would be one person. Nothing else counts, not even places.
