@@ -4,6 +4,11 @@ import { lang } from '../i18n/i18n.js';
 const YEAR_FIRST = /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/;
 const YEAR_LAST = [/^(?:(\d{1,2})\.)?(\d{1,2})\.(\d{4})$/, /^(?:(\d{1,2})-)?(\d{1,2})-(\d{4})$/];
 
+/** A year known only roughly, however it was typed. Sheets always get "ca. 1890". */
+const ROUGH_YEAR = /^(?:(?:ok|ca|c|abt)\.?|około|circa|about|~)\s*(\d{4})$/i;
+const ROUGH = 'ca. ';
+const ROUGHLY = { pl: 'ok. ', en: ROUGH };
+
 /** How each language shows a date. It has to be a format that parseDate reads, because fields show it too. */
 const FORMATS = {
   pl: (date) => date.split('-').reverse().join('.'),
@@ -29,5 +34,15 @@ export function parseDate(input) {
   return [year, ...[month, day].filter(Boolean).map(twoDigits)].join('-');
 }
 
+/** Like parseDate, but also "ca. 1890" for a year known only roughly. */
+export function readDate(input) {
+  const [, year] = ROUGH_YEAR.exec(String(input || '').trim()) || [];
+  return year ? ROUGH + year : parseDate(input);
+}
+
 /** A date that is not clear is shown as it is in the sheet. */
-export const showDate = (date) => (YEAR_FIRST.test(date || '') ? FORMATS[lang](date) : date || '');
+export function showDate(date) {
+  const [, year] = ROUGH_YEAR.exec(date || '') || [];
+  if (year) return ROUGHLY[lang] + year;
+  return YEAR_FIRST.test(date || '') ? FORMATS[lang](date) : date || '';
+}

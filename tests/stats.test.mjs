@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { generationScale, peopleIn } from '../js/person/scope.js';
 import { COMPARISONS, groupsFor, peopleByGroup, isPossible } from '../js/stats/groups.js';
-import { birthYear, birthday, living, missing, periods, topNames } from '../js/stats/counts.js';
+import { birthYear, birthday, living, missing, periods, toCheck, topNames } from '../js/stats/counts.js';
 import { MEASURES, entriesOf, ranges, summary, yearsBetween } from '../js/stats/measures.js';
 
 const person = (id, sex, birth_date, more = {}) => ({
@@ -303,4 +303,27 @@ test('compared people with the same name are told apart', () => {
       ['b', 'Jan (b. 1930)'],
     ],
   );
+});
+
+test('to check: conflicting files, a parent not older than a child, and a year hard to believe', () => {
+  const family = buildIndex({
+    people: [
+      { id: 'p', first_name: 'P', birth_date: '1990' },
+      { id: 'c', first_name: 'C', birth_date: '1980' },
+      { id: 'o', first_name: 'O', birth_date: '0194' },
+      { id: 'x', first_name: 'X', birth_date: '1950' },
+    ],
+    parentChild: [{ parent_id: 'p', child_id: 'c' }],
+    partnerships: [],
+  });
+  const rows = toCheck([...family.byId.values()], family, new Map([['x', 2]]));
+  assert.deepEqual(
+    rows.map(({ name, people: ids }) => [name, ids.join('')]),
+    [
+      ['Conflicting data in files', 'x'],
+      ['Parent not older than a child', 'p'],
+      ['Year to check', 'o'],
+    ],
+  );
+  assert.deepEqual(toCheck([family.byId.get('x')], family, new Map()), []);
 });

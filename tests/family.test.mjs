@@ -5,7 +5,7 @@ import { readRelations } from '../js/sheet/read-relations.js';
 import { ourTree } from './helpers/families.js';
 import { kinFamily } from './helpers/kin-family.js';
 import { buildIndex, defaultRoot } from '../js/family/family-index.js';
-import { parseDate, showDate } from '../js/family/dates.js';
+import { parseDate, readDate, showDate } from '../js/family/dates.js';
 import { guessSex } from '../js/family/guess-sex.js';
 import { fullName } from '../js/family/names.js';
 import { cannotBe } from '../js/person/relations.js';
@@ -72,6 +72,11 @@ test('dates', () => {
   const bad = ['13.1943', '1943-00', '43', 'ca. 1890', '31.02.1950', '1.13.1943', 'long ago'];
   for (const text of [...bad, '12.05-1943', '12/05/1943', '1943.05.12'])
     assert.equal(parseDate(text), null, text);
+  for (const text of ['ca. 1890', 'ok. 1890', 'OK 1890', 'około 1890', 'c1890', 'about 1890', '~1890'])
+    assert.equal(readDate(text), 'ca. 1890', text);
+  for (const text of bad.filter((x) => x !== 'ca. 1890')) assert.equal(readDate(text), null, text);
+  assert.deepEqual(['5.1943', ''].map(readDate), ['1943-05', '']);
+  assert.equal(showDate('ok. 1890'), 'ca. 1890');
   assert.equal(showDate('1943-05-12'), '1943-05-12');
   assert.equal(showDate('1943-05'), '1943-05');
   assert.equal(showDate('1890'), '1890');

@@ -101,8 +101,8 @@ export const PL = {
   'If you do not know yet how someone is related, use the button with a person and a plus next to “Save”.':
     'Jeśli nie wiesz jeszcze, z kim ktoś jest spokrewniony, użyj przycisku z osobą i plusem obok „Zapisz”.',
   'When you do not know everything': 'Gdy nie wszystko wiadomo',
-  'One thing about a person is enough, for example the sex or a note. In a date you can give the year alone, or the year and the month. “What is missing” in the statistics shows what is left to fill in.':
-    'Wystarczy jedna informacja o osobie, na przykład płeć albo notatka. W dacie możesz podać sam rok albo rok i miesiąc. W statystykach „Czego brakuje” pokazuje, co jeszcze zostało do uzupełnienia.',
+  'One thing about a person is enough, for example the sex or a note. In a date you can give the year alone, the year and the month, or a rough year, e.g. ca. 1890. “What is missing” in the statistics shows what is left to fill in.':
+    'Wystarczy jedna informacja o osobie, na przykład płeć albo notatka. W dacie możesz podać sam rok, rok i miesiąc albo rok w przybliżeniu, np. ok. 1890. W statystykach „Czego brakuje” pokazuje, co jeszcze zostało do uzupełnienia.',
   Suggestions: 'Podpowiedzi',
   'While you type a name or a place, the site suggests those already in the family. A new child gets the surname after the father, or after the mother when there is no father, and you can change it. When a woman’s surname changes, the earlier one goes to the birth surname by itself.':
     'Gdy wpisujesz imię, nazwisko albo miejsce, strona podpowiada te, które już są w rodzinie. Nowe dziecko dostaje nazwisko po ojcu, a gdy go nie ma, po matce. Możesz je zmienić. Gdy kobieta zmienia nazwisko, poprzednie samo trafia do nazwiska rodowego.',
@@ -477,6 +477,8 @@ export const PL = {
     'Nie masz dostępu do tego pliku albo trzeba go najpierw wskazać.',
   'Google is not responding right now. Try again in a minute.':
     'Google chwilowo nie odpowiada. Spróbuj za minutę.',
+  'To share the tree with someone, ask the owner of the file.':
+    'Aby udostępnić komuś drzewo, poproś właściciela pliku.',
   'The owner’s Google Drive is full.': 'Na Dysku Google właściciela skończyło się miejsce.',
   'Google does not allow this change. Check that you can edit the file.':
     'Google nie pozwala na tę zmianę. Sprawdź, czy masz prawo edycji pliku.',
@@ -779,8 +781,8 @@ export const PL = {
   'Unknown person': 'Nieznana osoba',
   'This sheet was saved by a newer version of the site. Refresh the page and try again.':
     'Ten arkusz zapisała nowsza wersja strony. Odśwież stronę i spróbuj ponownie.',
-  '{0}: enter e.g. 1943-05-12, 1943-05 or 1943, or leave the field empty.':
-    '{0}: wpisz np. 12.05.1943, 05.1943 lub 1943 albo zostaw pole puste.',
+  '{0}: enter e.g. 1943-05-12, 1943-05, 1943 or ca. 1943, or leave the field empty.':
+    '{0}: wpisz np. 12.05.1943, 05.1943, 1943 lub ok. 1943 albo zostaw pole puste.',
   columns: 'kolumn',
   column: 'kolumny',
   'This is not a tree sheet: the first row of the people tab is missing the {0} {1}.':
@@ -791,8 +793,8 @@ export const PL = {
     'id {0} jest już zajęte w wierszu {1}, więc osoba dostanie nowe.',
   'the id “{0}” is not a number, so the person will get a new one.':
     'id „{0}” nie jest liczbą, więc osoba dostanie nowe.',
-  'the date “{0}” in {1} is not clear. Enter e.g. 1943-05-12, 1943-05 or 1943. It stays as it is until you correct it.':
-    'nie rozumiem daty „{0}” w {1}. Wpisz np. 1943-05-12, 1943-05 albo 1943. Zostanie taka, dopóki jej nie poprawisz.',
+  'the date “{0}” in {1} is not clear. Enter e.g. 1943-05-12, 1943-05, 1943 or ca. 1943. It stays as it is until you correct it.':
+    'nie rozumiem daty „{0}” w {1}. Wpisz np. 1943-05-12, 1943-05, 1943 albo ca. 1943. Zostanie taka, dopóki jej nie poprawisz.',
   'the sex “{0}” is not clear. Enter male or female.': 'nie rozumiem płci „{0}”. Wpisz male albo female.',
   'the location “{0}” is not clear. Enter e.g. 51.1079, 17.0385.':
     'nie rozumiem położenia „{0}”. Wpisz np. 51.1079, 17.0385.',
@@ -865,6 +867,12 @@ export const PL = {
     'Ile lat żyli w tym samym czasie, gdy jedno z nich już zmarło. Zero oznacza też, że się nie poznali.',
   'People living in a given year': 'Ile osób żyło w danym roku',
   'Without those who have died and have no date of death.': 'Bez zmarłych, u których brakuje daty śmierci.',
+  'To check': 'Do sprawdzenia',
+  'Click a bar to see whose data may be wrong. The card of each person says what to correct.':
+    'Kliknij pasek, żeby zobaczyć, czyje dane mogą być błędne. Karta każdej osoby mówi, co poprawić.',
+  'Conflicting data in files': 'Sprzeczne dane w plikach',
+  'Parent not older than a child': 'Rodzic nie starszy od dziecka',
+  'Year to check': 'Rok do sprawdzenia',
   'What is missing': 'Czego brakuje',
   'Click a bar to see whose data can be filled in.':
     'Kliknij słupek, żeby zobaczyć, komu można uzupełnić dane.',

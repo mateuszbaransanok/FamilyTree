@@ -9,7 +9,17 @@ import { $, html, onButtons, put } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { columns, comparison, rowBars, valuesBelow } from './charts.js';
 import { COMPARISONS, groupsFor, isPossible, peopleByGroup } from './groups.js';
-import { birthYear, birthday, living, missing, months, periods, topNames, topPlaces } from './counts.js';
+import {
+  birthYear,
+  birthday,
+  living,
+  missing,
+  months,
+  periods,
+  toCheck,
+  topNames,
+  topPlaces,
+} from './counts.js';
 import { MEASURES, entriesOf, ranges, summary } from './measures.js';
 
 const MAX_LISTED = 100;
@@ -124,10 +134,10 @@ function listOf(ix, { name, entries }, measure) {
 }
 
 /**
- * `filter`: whom the statistics are about, `onFilter` gets every change of it. `state`: what they showed before, `onStep` runs a change that the
+ * `filter`: whom the statistics are about, `onFilter` gets every change of it. `conflicts`: people whose files have conflicting data. `state`: what they showed before, `onStep` runs a change that the
  * back button of the browser undoes.
  */
-export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
+export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep, conflicts = new Map() }) {
   const choice = startingChoice(ix, filter, { compare: state?.compare || 'none' });
   let list = null; // the open list of people: { card, row }, or { card, edge }
   const measured = Object.fromEntries(Object.entries(MEASURES).map(([key, { read }]) => [key, read(ix)]));
@@ -201,6 +211,13 @@ export function statsDialog(ix, { filter, onFilter, state, onPerson, onStep }) {
       ...measureCards(ids),
       countCard(ix, { title: tr`First names`, groups: topNames(people), chart: rowBars }),
       countCard(ix, { title: tr`Places of birth`, groups: topPlaces(people), chart: rowBars }),
+      countCard(ix, {
+        title: tr`To check`,
+        about: tr`Click a bar to see whose data may be wrong. The card of each person says what to correct.`,
+        groups: toCheck(people, ix, conflicts),
+        chart: rowBars,
+        detailOf: birthYear,
+      }),
       countCard(ix, {
         title: tr`What is missing`,
         about: tr`Click a bar to see whose data can be filled in.`,

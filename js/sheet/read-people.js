@@ -1,4 +1,4 @@
-import { parseDate } from '../family/dates.js';
+import { readDate } from '../family/dates.js';
 import { gravePinPatch, isBlank, parsePin } from '../data/fields.js';
 import { personId } from '../data/tree-format.js';
 import { tr } from '../i18n/i18n.js';
@@ -57,11 +57,11 @@ function readDates(cell, person, note) {
       person.deceased = true;
       continue;
     }
-    const date = parseDate(raw);
+    const date = readDate(raw);
     person[column] = date ?? raw;
     if (date === null)
       note(
-        tr`the date “${raw}” in ${column} is not clear. Enter e.g. 1943-05-12, 1943-05 or 1943. It stays as it is until you correct it.`,
+        tr`the date “${raw}” in ${column} is not clear. Enter e.g. 1943-05-12, 1943-05, 1943 or ca. 1943. It stays as it is until you correct it.`,
       );
   }
 }

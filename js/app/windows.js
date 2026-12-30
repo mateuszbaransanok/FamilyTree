@@ -26,7 +26,10 @@ export function connectWindows(app) {
   const windows = {
     files: () => app.outsideEdit(() => onStep(() => filesDialog(app))),
     map: (state) => app.leaving(() => onStep(() => mapDialog(app.ix, { state, ...about() }))),
-    stats: (state) => app.leaving(() => onStep(() => statsDialog(app.ix, { state, ...about(), onStep }))),
+    stats: (state) =>
+      app.leaving(() =>
+        onStep(() => statsDialog(app.ix, { state, ...about(), onStep, conflicts: app.live?.conflicts })),
+      ),
     picture: (state) => app.leaving(() => onStep(() => pictureDialog(app.tree, { state, ...about() }))),
   };
   /** Any other name is a tab of the help window. */

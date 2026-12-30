@@ -1,5 +1,5 @@
 import { gravePinPatch, isBlank } from '../data/fields.js';
-import { parseDate } from '../family/dates.js';
+import { parseDate, readDate } from '../family/dates.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { isEmail } from '../lib/text.js';
@@ -8,12 +8,12 @@ import { LABELS } from './labels.js';
 const formError = (message, field) => appError(message, { field });
 
 /** An unclear date already in the sheet does not block other changes. */
-function readDate(field, text, base) {
-  const date = parseDate(text);
+function dateFrom(field, text, base) {
+  const date = readDate(text);
   if (date !== null) return date;
   if (text === base[field]) return text;
   throw formError(
-    tr`${LABELS[field]}: enter e.g. 1943-05-12, 1943-05 or 1943, or leave the field empty.`,
+    tr`${LABELS[field]}: enter e.g. 1943-05-12, 1943-05, 1943 or ca. 1943, or leave the field empty.`,
     field,
   );
 }
@@ -33,7 +33,7 @@ export function readPersonForm(values, { base = {}, newPhotos = {} } = {}) {
     Object.entries(own).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]),
   );
   if (!person.deceased) person.death_date = '';
-  for (const field of ['birth_date', 'death_date']) person[field] = readDate(field, person[field], base);
+  for (const field of ['birth_date', 'death_date']) person[field] = dateFrom(field, person[field], base);
   if (diesBeforeBirth(person))
     throw formError(
       tr`The date of death is earlier than the date of birth. Correct one of them.`,

@@ -1,4 +1,4 @@
-// Simple counts: names, places, dates and missing data, as [{ name, label, people }].
+// Simple counts: names, places, dates, missing data and data to check, as [{ name, label, people }].
 import { parseDate, yearOf } from '../family/dates.js';
 import { gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
@@ -6,6 +6,7 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { townQuery } from '../map/places.js';
+import { wrongAges, yearWarnings } from '../person/age-check.js';
 
 const TOP = 8;
 
@@ -105,6 +106,18 @@ export function missing(people, ix) {
   ];
   return lacking
     .map(([name, isLacking]) => ({ name, people: people.filter(isLacking).map(({ id }) => id) }))
+    .filter((row) => row.people.length);
+}
+
+/** What may be wrong. `conflicts`: people whose files have conflicting data, see js/person/conflicts.js. */
+export function toCheck(people, ix, conflicts) {
+  const checks = [
+    [tr`Conflicting data in files`, (p) => conflicts.has(p.id)],
+    [tr`Parent not older than a child`, (p) => wrongAges(ix, p.id, 'child').length > 0],
+    [tr`Year to check`, (p) => yearWarnings(p).length > 0],
+  ];
+  return checks
+    .map(([name, isWrong]) => ({ name, people: people.filter(isWrong).map(({ id }) => id) }))
     .filter((row) => row.people.length);
 }
 

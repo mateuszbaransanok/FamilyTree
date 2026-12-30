@@ -53,18 +53,18 @@ test('a difference with a view-only file stays visible, because only its owner c
 test('an unclear date stays in the sheet and is reported, but joins nobody and blocks no other change', async () => {
   const x = await chain();
   const { s, mine, cousin, tab } = x;
-  tab(mine, 'people')[2][H('birth_date')] = 'ca. 1950';
-  tab(cousin, 'people')[1][H('birth_date')] = 'ca. 1950';
+  tab(mine, 'people')[2][H('birth_date')] = 'spring 1950';
+  tab(cousin, 'people')[1][H('birth_date')] = 'spring 1950';
   await s.open([mine, cousin]);
   const d = await s.load();
   assert.equal(d.people.filter((p) => p.first_name === 'Adam').length, 2);
-  assert.match(d.files[0].issues[0].text, /“ca. 1950” in birth_date is not clear/);
+  assert.match(d.files[0].issues[0].text, /“spring 1950” in birth_date is not clear/);
 
   const base = d.byId.get(`n2-${mine}`);
-  assert.equal(readPersonForm({ ...base, bio: 'x' }, { base }).birth_date, 'ca. 1950');
-  assert.throws(() => readPersonForm({ ...base, birth_date: 'ca. 1951' }, { base }), /enter e\.g\./);
+  assert.equal(readPersonForm({ ...base, bio: 'x' }, { base }).birth_date, 'spring 1950');
+  assert.throws(() => readPersonForm({ ...base, birth_date: 'spring 1951' }, { base }), /enter e\.g\./);
   await save(s, base.id, { patch: { bio: 'x' }, files: [mine] });
-  assert.deepEqual([cell(x, mine, 2, 'birth_date'), cell(x, mine, 2, 'note')], ['ca. 1950', 'x']);
+  assert.deepEqual([cell(x, mine, 2, 'birth_date'), cell(x, mine, 2, 'note')], ['spring 1950', 'x']);
 });
 
 test('a year joins a full date, the full one is shown and the difference is reported until the files agree', async () => {

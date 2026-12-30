@@ -1,6 +1,6 @@
 // Brings the fields from person-fields.js to life: whatever is typed, pinned or uploaded goes to `state`.
 import { gravePinOf, gravePinPatch } from '../data/fields.js';
-import { parseDate, showDate, yearOf } from '../family/dates.js';
+import { readDate, showDate, yearOf } from '../family/dates.js';
 import { guessSex } from '../family/guess-sex.js';
 import { fullName, knownName } from '../family/names.js';
 import { letter } from '../files/letter.js';
@@ -97,7 +97,7 @@ export function personForm(
   };
   /** Whatever format was typed, the field shows the usual one. An unclear date stays as typed. */
   const tidyDate = (input) => {
-    const date = parseDate(input.value);
+    const date = readDate(input.value);
     if (date) input.value = values[input.name] = showDate(date);
   };
   const setGravePin = (at) => {

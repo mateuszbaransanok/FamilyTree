@@ -31,3 +31,15 @@ test('zooming out never enlarges a small chart', () => {
   zoomOut(view, 3);
   assert.equal(view.scale, 0.6);
 });
+
+test('when the browser scrolls to a card with the focus, the view moves instead, so later people are not pushed aside', () => {
+  const el = element();
+  const listeners = {};
+  el.addEventListener = (name, run) => (listeners[name] = run);
+  const view = new Viewport(el, element(), { onChange() {}, boundsOf: () => null });
+  view.place(0, 0, 1);
+  const { x, y } = view;
+  Object.assign(el, { scrollLeft: 300, scrollTop: 120 });
+  listeners.scroll();
+  assert.deepEqual([el.scrollLeft, el.scrollTop, view.x, view.y], [0, 0, x - 300, y - 120]);
+});

@@ -18,6 +18,9 @@ const canModify = (data) => {
   return files.length > 1 && files.some((file) => file.canEdit);
 };
 
+/** Only then the window for sharing has any file to choose. */
+const canShare = (data) => [...data.files, ...data.hidden].some((file) => file.canShare);
+
 const heading = (data) =>
   html`Files
     <help-tip
@@ -32,8 +35,9 @@ const content = (data, ids, hidden) =>
   html`<ul class="list files">
       ${fileRows(data, ids, hidden)} ${data.lost.map(lostRow)}
     </ul>
+    ${!canShare(data) && html`<p class="muted">To share the tree with someone, ask the owner of the file.</p>`}
     <div class="actions">
-      <button class="btn" data-share>Share</button>
+      ${canShare(data) && html`<button class="btn" data-share>Share</button>`}
       ${canModify(data) && html`<button class="btn" data-modify>Copy or remove</button>`}
       <button class="btn" data-new>Create a new file</button>
       <button class="btn" data-pick>Add from Drive</button>

@@ -28,7 +28,18 @@ test('without an e-mail address only the first name, birth surname and year of b
   assert.deepEqual(m(['a|Jan|Nowak|1900-05'], ['A|Jan|Nowak|1900-05-02']), ['a=A']);
   assert.deepEqual(m(['a|Jan|Nowak|1900-06'], ['A|Jan|Nowak|1900-05-02']), [], 'a different month');
   assert.deepEqual(m(['a|Jan|Nowak|1901'], ['A|Jan|Nowak|1900-05-02']), []);
-  assert.deepEqual(m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|1900']), [], 'an unclear date joins nobody');
+  assert.deepEqual(
+    m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|1900']),
+    [],
+    'a rough year is not the same as a sure one',
+  );
+  assert.deepEqual(m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|ok. 1900']), ['a=A'], 'the same rough year');
+  assert.deepEqual(m(['a|Jan|Nowak|ca. 1900'], ['A|Jan|Nowak|ca. 1901']), []);
+  assert.deepEqual(
+    m(['a|Jan|Nowak|spring 1900'], ['A|Jan|Nowak|spring 1900']),
+    [],
+    'an unclear date joins nobody',
+  );
   assert.deepEqual(
     pairs(P(['a|Jan|Nowak|1900']), P(['b|Jan|Nowak|1900-05-02']), P(['c|Jan|Nowak|1900-06-02'])),
     [],

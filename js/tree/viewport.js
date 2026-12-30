@@ -14,6 +14,7 @@ export class Viewport {
   constructor(el, world, { onChange, boundsOf }) {
     Object.assign(this, { el, world, onChange, boundsOf, x: 0, y: 0, scale: 1, fitted: false });
     this.gestures = followGestures(el, this);
+    el.addEventListener('scroll', () => this.takeScroll());
   }
 
   get wasDragged() {
@@ -31,6 +32,14 @@ export class Viewport {
     this.world.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.scale})`;
     this.el.classList.toggle('far', this.scale < FAR_SCALE);
     this.onChange(this);
+  }
+
+  /** The browser scrolls to a card that gets the focus from the keyboard. Left there, the scroll would push aside everyone shown later. */
+  takeScroll() {
+    const { scrollLeft: dx, scrollTop: dy } = this.el;
+    if (!dx && !dy) return;
+    this.el.scrollLeft = this.el.scrollTop = 0;
+    this.move(-dx, -dy);
   }
 
   move(dx, dy, isSmooth = false) {
@@ -82,6 +91,11 @@ export class Viewport {
     const { w, h } = this.size();
     Object.assign(this, { fitted: false, scale, x: w / 2 - x * scale, y: h / 2 - y * scale });
     this.apply(false);
+  }
+
+  /** Names can be read without zooming in. */
+  get isReadable() {
+    return this.scale >= READABLE_SCALE;
   }
 
   center(node) {

@@ -164,7 +164,7 @@ export function renderShell(app) {
   connectSearch($('.find'), {
     ix: () => app.ix,
     people: () => [...app.ix.byId.values()],
-    onPick: (id) => app.leaving(() => app.goTo(id)),
+    onPick: (id) => app.leaving(() => app.goTo(id, { isFocusMoving: true })),
   });
   app.placeBackdrop($('.tree'));
   loadLeaflet(); // in advance, so that the map opens at once

@@ -1,7 +1,7 @@
 // Files know nothing about each other. The same person is recognised by e-mail address, or by first name, birth surname
 // (the current one if missing) and at least the year of birth or of death. The second name may be missing.
 // Whoever that is not enough for may be told by their relatives: see match-family.js.
-import { parseDate } from '../family/dates.js';
+import { parseDate, readDate } from '../family/dates.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { agree, joinByFamily, nameKey, surnameKey } from './match-family.js';
@@ -19,7 +19,11 @@ const identityKey = (p) => {
   const parts = [nameKey(p.first_name).split(' ')[0], surnameOf(p)];
   return parts.every(Boolean) ? parts.join('|') : '';
 };
-const datesOf = (p, q, field) => [p, q].map((x) => parseDate(x[field]));
+/** A rough year, e.g. "ca. 1890", tells something only when both have the same one. */
+const datesOf = (p, q, field) => {
+  const [a, b] = [p, q].map((x) => readDate(x[field]));
+  return a === b ? [a, b] : [p, q].map((x) => parseDate(x[field]));
+};
 /** The date of death decides only when one of the two has no date of birth. */
 const datesToCompare = (p, q) => {
   const births = datesOf(p, q, 'birth_date');
@@ -31,8 +35,7 @@ const detailsAgree = (p, q) =>
   agree(fold(p.first_name), fold(q.first_name), ' ') && agree(...datesToCompare(p, q), '-');
 const isMatch = (p, q) => haveSameYear(p, q) && detailsAgree(p, q);
 
-export const isKnown = (p) =>
-  !!identityKey(p) && [p.birth_date, p.death_date].some((date) => parseDate(date));
+export const isKnown = (p) => !!identityKey(p) && [p.birth_date, p.death_date].some((date) => readDate(date));
 export const samePerson = (a, b) => isKnown(a) && identityKey(a) === identityKey(b) && isMatch(a, b);
 
 function groupsByEmail(files) {

@@ -17,7 +17,7 @@ test('without a chosen language the site is in Polish', () => {
 });
 
 test('Polish dates', () => {
-  assert.deepEqual(['1943-05-12', '1943-05', '1943', 'ok. 1890'].map(showDate), [
+  assert.deepEqual(['1943-05-12', '1943-05', '1943', 'ca. 1890'].map(showDate), [
     '12.05.1943',
     '05.1943',
     '1943',

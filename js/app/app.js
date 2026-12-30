@@ -214,7 +214,7 @@ export class App {
     if (!ix.byId.has(this.draft?.id) || !isDirty(this)) this.draft = null; // an untouched one would keep the old data
     const isFirst = !tree.layout;
     drawLiveTree(this, { isReloaded: true });
-    if (isFirst && !restoreView(this)) this.showEveryone();
+    if (isFirst && !restoreView(this)) this.showStart();
   }
 
   refreshPanel() {
@@ -233,8 +233,7 @@ export class App {
     if (this.selected && !this.panel.hidden) renderPanel(this.panel, this, this.selected);
   }
 
-  select(id) {
-    const isFocusMoving = focusGoesAlong(this.panel);
+  select(id, { isFocusMoving = focusGoesAlong(this.panel) } = {}) {
     if (this.draft?.id !== id) this.draft = null;
     this.selected = id;
     this.panel.hidden = this.isCardClosed = false;
@@ -375,15 +374,15 @@ export class App {
   }
 
   // ---- Moving around the tree ----
-  /** `isPlace`: it is about the place in the tree. On a phone the card would cover it, so it stays closed. */
-  goTo(person, { isPlace = false } = {}) {
+  /** `isPlace`: it is about the place in the tree. On a phone the card would cover it, so it stays closed. `isFocusMoving`: the focus goes to the card. */
+  goTo(person, { isPlace = false, isFocusMoving } = {}) {
     return visit(this, async () => {
       const id = await reach(this, person);
       if (!id) return;
       if (isPlace && !this.isWide) {
         this.closePanel();
         this.tree.select(id);
-      } else this.select(id);
+      } else this.select(id, { isFocusMoving });
       this.tree.reveal(id);
     });
   }
@@ -399,6 +398,15 @@ export class App {
     this.tree.setGroup([]);
     this.tree.showAll();
     this.drawViewControls();
+  }
+
+  /** The first view of the files. On a phone the whole tree is too small to read, so it starts from the signed-in person, or from the founder when it is not known who that is. */
+  showStart() {
+    this.showEveryone();
+    if (this.isWide || this.tree.view.isReadable) return;
+    const me = this.current(this.access.me);
+    if (me) this.tree.select(me);
+    this.tree.reveal(me ?? this.tree.founder);
   }
 
   showMe() {
