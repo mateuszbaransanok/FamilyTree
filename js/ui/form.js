@@ -92,7 +92,7 @@ export const selectOptions = (entries, selected) =>
  * `isWrong`: the field also gets a red edge, see css/forms.css. Returns false for a field without its own name to stand next to.
  */
 export function warnField(input, texts, { isWrong = false } = {}) {
-  const isField = input?.matches?.('input:not([type="radio"], [type="checkbox"]), textarea');
+  const isField = input?.matches?.('input:not([type="radio"], [type="checkbox"], [type="file"]), textarea');
   const label = isField ? input.closest('label') : null;
   if (!label) return false;
   input.classList.toggle('wrong', isWrong && texts.length > 0);
