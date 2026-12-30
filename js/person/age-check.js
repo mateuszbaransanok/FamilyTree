@@ -3,9 +3,7 @@
 import { isEarlier, readDate, yearOf } from '../family/dates.js';
 import { isDead, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { warningLine } from './conflicts.js';
 import { isRemoved } from './draft.js';
-import { LABELS } from './labels.js';
 import { kindOf, relationId, relatives } from './relations.js';
 
 const FIRST_YEAR = 1500; // an earlier year is most likely mistyped, such as 0194
@@ -53,55 +51,54 @@ export function lateBirths(ix, id, relation, draft) {
   });
 }
 
-/** `values`: a person, or what is typed in the open card. */
-export function yearWarnings(values, fields = ['birth_date', 'death_date']) {
-  const isWrong = (year) => year && (+year < FIRST_YEAR || +year > new Date().getFullYear());
-  return fields
-    .filter((field) => (field !== 'death_date' || values.deceased) && isWrong(yearOf(values[field])))
-    .map((field) => warningLine(tr`${LABELS[field]}: check the year ${yearOf(values[field])}.`));
-}
+const isOddYear = (year) => year && (+year < FIRST_YEAR || +year > new Date().getFullYear());
 
 /** Dates that the site cannot read, as they are in the sheet. */
 export const unclearDates = (values, fields = ['birth_date', 'death_date']) =>
   fields.filter((field) => readDate(values[field]) === null);
 
+/** Dates with a year hardly possible, such as 0194 or one still to come. */
+export const oddYears = (values, fields = ['birth_date', 'death_date']) =>
+  fields.filter((field) => isOddYear(yearOf(values[field])));
+
 /** The date of death is earlier than the date of birth. */
 export const diesTooEarly = (values) => !!values.deceased && isEarlier(values.death_date, values.birth_date);
 
-/** A date that the site cannot read, or a death before the birth. `fields`: which dates to check. `isOrderTold`: also a death before the birth, which the form shows by the edges of both dates instead. */
-export function dateWarnings(values, fields = ['birth_date', 'death_date'], { isOrderTold = true } = {}) {
-  const isShown = (field) => field !== 'death_date' || values.deceased;
-  const unclear = unclearDates(values, fields.filter(isShown)).map((field) =>
-    warningLine(tr`${LABELS[field]}: the date is not clear: ${values[field]}.`),
-  );
-  const isTooEarly = isOrderTold && fields.includes('death_date') && diesTooEarly(values);
+const namesOf = (ix, ids) => ids.map((other) => nameWithYears(ix.byId.get(other))).join(', ');
+
+/** What is wrong with one date in itself, shown next to that field. */
+function ownTexts(values, field) {
   return [
-    ...unclear,
-    ...(isTooEarly ? [warningLine(tr`The date of death is earlier than the date of birth.`)] : []),
+    ...unclearDates(values, [field]).map(() => tr`The date is not clear: ${values[field]}.`),
+    ...oddYears(values, [field]).map(() => tr`Check the year ${yearOf(values[field])}.`),
+    ...(diesTooEarly(values) ? [tr`The date of death is earlier than the date of birth.`] : []),
   ];
 }
 
-const namesOf = (ix, ids) => ids.map((other) => nameWithYears(ix.byId.get(other))).join(', ');
-
-export const ageWarnings = (ix, id, draft) =>
-  Object.keys(MESSAGES).flatMap((relation) => {
-    const wrong = wrongAges(ix, id, relation, draft);
-    const late = lateBirths(ix, id, relation, draft);
-    return [
-      ...(wrong.length ? [warningLine(MESSAGES[relation](namesOf(ix, wrong)))] : []),
-      ...(late.length ? [warningLine(LATE_MESSAGES[relation](namesOf(ix, late)))] : []),
-    ];
-  });
+/**
+ * What cannot be right about the dates of a person, for each of the two date fields: { birth_date, death_date }.
+ * `draft`: the open card, with what is typed in it and its unsaved relations.
+ */
+export function dateTexts(ix, id, draft) {
+  const p = ix.byId.get(id);
+  const values = draft ? draft.values : { ...p, deceased: isDead(p) };
+  const told = (ids, message) => (ids.length ? [message(namesOf(ix, ids))] : []);
+  const birth = [
+    ...ownTexts(values, 'birth_date'),
+    ...told(wrongAges(ix, id, 'child', draft), MESSAGES.child),
+    ...told(wrongAges(ix, id, 'parent', draft), MESSAGES.parent),
+    ...told(lateBirths(ix, id, 'parent', draft), LATE_MESSAGES.parent),
+  ];
+  const death = values.deceased
+    ? [...ownTexts(values, 'death_date'), ...told(lateBirths(ix, id, 'child', draft), LATE_MESSAGES.child)]
+    : [];
+  return { birth_date: birth, death_date: death };
+}
 
 /** Whether any date of a person cannot be right, by any of the checks above. */
 export function hasWrongDates(ix, id) {
-  const p = ix.byId.get(id);
-  const values = { ...p, deceased: isDead(p) };
-  const isWrongWith = (relation) =>
-    wrongAges(ix, id, relation).length + lateBirths(ix, id, relation).length > 0;
-  return (
-    yearWarnings(values).length + dateWarnings(values).length > 0 || ['child', 'parent'].some(isWrongWith)
-  );
+  const { birth_date: birth, death_date: death } = dateTexts(ix, id);
+  return birth.length + death.length > 0;
 }
 
 export const peopleWithWrongDates = (ix) =>

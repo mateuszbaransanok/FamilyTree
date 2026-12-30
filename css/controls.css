@@ -675,6 +675,24 @@ help-tip:hover > button {
   color: var(--ink);
 }
 
+/* Something to correct in the field it stands next to. */
+label > help-tip[kind='warn'] {
+  margin-inline-start: var(--space-1);
+}
+
+help-tip[kind='warn'] > button,
+help-tip[kind='warn']:hover > button {
+  color: var(--warn);
+}
+
+help-tip[kind='warn'] > [popover] p {
+  margin: 0;
+}
+
+help-tip[kind='warn'] > [popover] p + p {
+  margin-top: var(--space-2);
+}
+
 help-tip > [popover] {
   position: fixed;
   inset: auto;

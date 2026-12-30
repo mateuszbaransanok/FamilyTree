@@ -1,5 +1,6 @@
 // <help-tip>How it works</help-tip>: a question mark in a circle, next to what it explains. The text shows after pointing at it, on a phone after
 // a tap, and on the keyboard with the focus. Only for explanations: a state, an error or a consequence has to be seen at once.
+// <help-tip kind="warn">: a triangle next to the name of a field that is to correct, the triangle seen at once, what is wrong behind it.
 import { tr } from '../i18n/i18n.js';
 import { icon } from './icons.js';
 
@@ -25,9 +26,10 @@ class HelpTip extends HTMLElement {
     this.#text.popover = 'manual';
     this.#button = document.createElement('button');
     this.#button.type = 'button';
-    this.#button.ariaLabel = tr`Explanation`;
+    const isWarning = this.getAttribute('kind') === 'warn';
+    this.#button.ariaLabel = isWarning ? tr`What is wrong` : tr`Explanation`;
     this.#button.setAttribute('aria-describedby', this.#text.id);
-    this.#button.innerHTML = icon('help');
+    this.#button.innerHTML = icon(isWarning ? 'warn' : 'help');
     this.append(this.#button, this.#text);
 
     this.addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && this.#show());

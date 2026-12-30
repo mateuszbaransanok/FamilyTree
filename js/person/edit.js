@@ -3,7 +3,8 @@ import { PHOTO_FIELDS, parsePin, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
-import { ageWarnings, dateWarnings, diesTooEarly, yearWarnings } from './age-check.js';
+import { warnField } from '../ui/form.js';
+import { dateTexts, diesTooEarly } from './age-check.js';
 import { commitRelative } from './commit.js';
 import { conflictsOf, fileNames } from './conflicts.js';
 import {
@@ -17,7 +18,7 @@ import {
 import { editForm } from './edit-form.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
-import { inputOf, toInput } from './labels.js';
+import { fieldOf, inputOf, toInput } from './labels.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
@@ -41,18 +42,26 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   // ---- Refreshing parts ----
   const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
+  /** A triangle next to the name of each field with something to correct: values that differ between files, a date that cannot be right. */
   const drawAges = () => {
-    const warnings = [
-      ...yearWarnings(values),
-      ...dateWarnings(values, undefined, { isOrderTold: false }),
-      ...ageWarnings(ix, id, draft),
-    ];
-    // A death before the birth: both dates get a red edge, as long as it lasts.
-    const isTooEarly = diesTooEarly(values);
-    for (const name of ['birth_date', 'death_date']) inputs[name]?.classList.toggle('wrong', isTooEarly);
-    const box = $('[data-ages]', el);
-    box.hidden = !warnings.length;
-    put(box, warnings);
+    const texts = new Map();
+    const add = (name, more) => texts.set(name, [...(texts.get(name) ?? []), ...more]);
+    for (const field of conflicts.keys())
+      add(inputOf(field), [tr`The data differs. Choose the correct value.`]);
+    const dates = dateTexts(ix, id, draft);
+    add('birth_date', dates.birth_date);
+    add('death_date', dates.death_date);
+    const isTooEarly = diesTooEarly(values); // both dates get a red edge, as long as it lasts
+    for (const [name, list] of texts) {
+      const isTold = warnField(inputs[name], list, { isWrong: isTooEarly && name.endsWith('_date') });
+      // The values to choose from stay below the field, their warning is in the triangle.
+      const note =
+        isTold &&
+        $(`[data-take="${fieldOf(name)}"]`, el)
+          ?.closest('.choose')
+          ?.querySelector(':scope > p');
+      if (note) note.hidden = true;
+    }
   };
   const drawRelations = () => {
     redraw(

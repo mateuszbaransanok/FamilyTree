@@ -699,7 +699,7 @@ export const PL = {
   '{0}. Keep this relation or remove it?': '{0}. Zachować tę relację czy usunąć?',
   '{0}. It will be added.': '{0}. Zostanie dopisana.',
   'relation to be removed': 'relacja do usunięcia',
-  '{0}: check the year {1}.': '{0}: sprawdź rok {1}.',
+  'Check the year {0}.': 'Sprawdź rok {0}.',
   'The year of birth does not fit the children: {0}. A parent has to be older than their child.':
     'Rok urodzenia nie pasuje do dzieci: {0}. Rodzic musi być starszy od dziecka.',
   'The year of birth does not fit the parents: {0}. A parent has to be older than their child.':
@@ -883,7 +883,8 @@ export const PL = {
     'Dzieci urodzone po śmierci tej osoby: {0}. Sprawdź daty.',
   'A parent died before this person was born: {0}. Check the dates.':
     'Rodzic zmarł przed urodzeniem tej osoby: {0}. Sprawdź daty.',
-  '{0}: the date is not clear: {1}.': '{0}: niejasna data: {1}.',
+  'The date is not clear: {0}.': 'Niejasna data: {0}.',
+  'What is wrong': 'Co jest nie tak',
   'The date of death is earlier than the date of birth.':
     'Data śmierci jest wcześniejsza niż data urodzenia.',
   'Click a bar to see whose data may be wrong. The card of each person says what to correct.':

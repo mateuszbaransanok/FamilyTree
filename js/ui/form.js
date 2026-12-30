@@ -1,6 +1,6 @@
 import { tr } from '../i18n/i18n.js';
 import { emailText } from '../lib/text.js';
-import { html } from './dom.js';
+import { $, html, put } from './dom.js';
 
 const SEX_OPTIONS = [
   ['F', tr`Female`],
@@ -86,3 +86,28 @@ export const selectOptions = (entries, selected) =>
     ([value, label]) =>
       html`<option value="${value}" ${value === selected && html`selected`}>${label}</option>`,
   );
+
+/**
+ * A triangle next to the name of the field, which tells `texts` after pointing at it, or nothing when they are empty.
+ * `isWrong`: the field also gets a red edge, see css/forms.css. Returns false for a field without its own name to stand next to.
+ */
+export function warnField(input, texts, { isWrong = false } = {}) {
+  const isField = input?.matches?.('input:not([type="radio"], [type="checkbox"]), textarea');
+  const label = isField ? input.closest('label') : null;
+  if (!label) return false;
+  input.classList.toggle('wrong', isWrong && texts.length > 0);
+  const key = texts.join('\n');
+  const before = $(':scope > help-tip[kind="warn"]', label);
+  if ((before?.dataset.texts ?? '') === key) return true;
+  before?.remove();
+  if (!texts.length) return true;
+  const tip = document.createElement('help-tip');
+  tip.setAttribute('kind', 'warn');
+  tip.dataset.texts = key;
+  put(
+    tip,
+    texts.map((text) => html`<p>${text}</p>`),
+  );
+  input.before(tip);
+  return true;
+}

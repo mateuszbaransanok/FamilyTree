@@ -116,7 +116,6 @@ export function personFields(app, state, { relatives = [], hasAccount = true, ch
     ${hasAccount && accountField(state, choice)} ${nameField(state, choice, 'first_name')}
     ${nameField(state, choice, 'last_name')} ${nameField(state, choice, 'birth_name')} ${sexField(values.sex)}
     ${choice('sex')} ${dateField(state, 'birth_date')} ${choice('birth_date')}
-    <div data-ages role="status" hidden></div>
     ${placeField(state, choice, 'birth_place')} ${placeField(state, choice, 'address')}
     <label class="switch"
       ><input type="checkbox" name="deceased" ${values.deceased && html`checked`} />Deceased</label

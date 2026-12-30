@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import {
-  ageWarnings,
-  dateWarnings,
-  lateBirths,
-  peopleWithWrongDates,
-  wrongAges,
-  yearWarnings,
-} from '../js/person/age-check.js';
+import { dateTexts, lateBirths, oddYears, peopleWithWrongDates, wrongAges } from '../js/person/age-check.js';
+
+/** What the card tells next to the two date fields, one list. */
+const texts = (ix, id, draft) => Object.values(dateTexts(ix, id, draft)).flat();
+const alone = (values) => {
+  const ix = buildIndex({ people: [{ id: 'p', ...values }], parentChild: [], partnerships: [] });
+  return dateTexts(ix, 'p', { values, removedRelations: new Set(), changedKinds: new Map() });
+};
 
 const family = (fatherBorn, kind = 'biological') =>
   buildIndex({
@@ -29,15 +29,15 @@ test('a parent who is not older than their child is pointed out on both cards', 
     assert.deepEqual(wrongAges(family(date), 'father', 'child'), ['son'], date);
     assert.deepEqual(wrongAges(family(date), 'son', 'parent'), ['father'], date);
   }
-  assert.match(String(ageWarnings(family('2024'), 'father')), /Krzysztof/);
-  for (const date of ['1958', '']) assert.equal(ageWarnings(family(date), 'father').length, 0);
-  assert.equal(ageWarnings(family('2024', 'step'), 'father').length, 0, 'a step-parent may be younger');
+  assert.match(dateTexts(family('2024'), 'father').birth_date.join(), /Krzysztof/);
+  for (const date of ['1958', '']) assert.equal(texts(family(date), 'father').length, 0);
+  assert.equal(texts(family('2024', 'step'), 'father').length, 0, 'a step-parent may be younger');
 });
 
 test('while editing the warning follows the date and the relations on the open card', () => {
   const ix = family('2024');
   const draft = { values: { birth_date: '2024' }, removedRelations: new Set(), changedKinds: new Map() };
-  const isWarned = (changes) => ageWarnings(ix, 'father', { ...draft, ...changes }).length > 0;
+  const isWarned = (changes) => /Krzysztof/.test(texts(ix, 'father', { ...draft, ...changes }).join());
   assert.ok(isWarned({}));
   assert.ok(!isWarned({ values: { birth_date: '05.1958' } }));
   assert.ok(!isWarned({ values: { birth_date: '19' } }), 'a half-typed date');
@@ -45,27 +45,31 @@ test('while editing the warning follows the date and the relations on the open c
   assert.ok(!isWarned({ changedKinds: new Map([['child son', 'step']]) }));
 });
 
-test('a year that is hardly possible is pointed out', () => {
+test('a year that is hardly possible is pointed out next to its date', () => {
   const next = String(new Date().getFullYear() + 1);
-  const warned = (values) => yearWarnings(values).map(String);
   for (const birth_date of ['0194', '12.05.0943', next])
-    assert.equal(warned({ birth_date }).length, 1, birth_date);
+    assert.deepEqual(oddYears({ birth_date }), ['birth_date'], birth_date);
   for (const birth_date of ['', '19', '1500', '1943-05-12', 'ca. 1890'])
-    assert.deepEqual(warned({ birth_date }), []);
-  assert.match(warned({ birth_date: '1943', death_date: '0198', deceased: true })[0], /death.*0198/);
-  assert.deepEqual(warned({ death_date: '0198', deceased: false }), [], 'the date is not saved then');
+    assert.deepEqual(oddYears({ birth_date }), []);
+  const told = alone({ birth_date: '1943', death_date: next, deceased: true });
+  assert.deepEqual(told.birth_date, []);
+  assert.match(told.death_date.join(), new RegExp(next));
+  assert.deepEqual(
+    alone({ death_date: '0198', deceased: false }).death_date,
+    [],
+    'the date is not saved then',
+  );
 });
 
-test('a death before the birth and a date the site cannot read are pointed out', () => {
-  const warned = (values) => dateWarnings(values).map(String);
-  assert.equal(warned({ birth_date: '1994-02-20', death_date: '1994-02-19', deceased: true }).length, 1);
-  assert.equal(
-    warned({ birth_date: '1994-02', death_date: '1994', deceased: true }).length,
-    0,
-    'not certain',
-  );
-  assert.equal(warned({ birth_date: 'wiosna 1950' }).length, 1);
-  assert.equal(warned({ birth_date: 'ca. 1950', death_date: 'x', deceased: false }).length, 0);
+test('a death before the birth is told next to both dates, an unclear date next to itself', () => {
+  const early = alone({ birth_date: '1994-02-20', death_date: '1994-02-19', deceased: true });
+  assert.equal(early.birth_date.length, 1);
+  assert.equal(early.death_date.length, 1);
+  const vague = alone({ birth_date: '1994-02', death_date: '1994', deceased: true });
+  assert.equal(vague.birth_date.length + vague.death_date.length, 0, 'not certain');
+  assert.deepEqual(alone({ birth_date: 'wiosna 1950' }).birth_date.length, 1);
+  const unsure = alone({ birth_date: 'ca. 1950', death_date: 'x', deceased: false });
+  assert.equal(unsure.birth_date.length + unsure.death_date.length, 0);
 });
 
 test('a child born after a parent died: the mother at once, the father after more than a year', () => {
@@ -85,7 +89,8 @@ test('a child born after a parent died: the mother at once, the father after mor
   assert.deepEqual(lateBirths(ix, 'late', 'parent'), ['mum']);
   assert.deepEqual(lateBirths(ix, 'later', 'parent').sort(), ['dad', 'mum']);
   assert.deepEqual(lateBirths(ix, 'dad', 'child'), ['later']);
-  assert.equal(ageWarnings(ix, 'mum').length, 1);
+  assert.equal(dateTexts(ix, 'mum').death_date.length, 1, 'next to the date of death of the parent');
+  assert.equal(dateTexts(ix, 'late').birth_date.length, 1, 'next to the date of birth of the child');
 });
 
 test('everyone with a date that cannot be right is marked, by any check', () => {

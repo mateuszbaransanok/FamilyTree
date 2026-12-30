@@ -6,7 +6,7 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { townQuery } from '../map/places.js';
-import { lateBirths, unclearDates, wrongAges, yearWarnings } from '../person/age-check.js';
+import { lateBirths, oddYears, unclearDates, wrongAges } from '../person/age-check.js';
 
 const TOP = 8;
 
@@ -117,7 +117,7 @@ export function toCheck(people, ix, conflicts) {
     [tr`Born after a parent died`, (p) => lateBirths(ix, p.id, 'parent').length > 0],
     [tr`Death before birth`, (p) => isEarlier(p.death_date, p.birth_date)],
     [tr`Date not clear`, (p) => unclearDates(p).length > 0],
-    [tr`Year to check`, (p) => yearWarnings(p).length > 0],
+    [tr`Year to check`, (p) => oddYears(p).length > 0],
   ];
   return checks
     .map(([name, isWrong]) => ({ name, people: people.filter(isWrong).map(({ id }) => id) }))
