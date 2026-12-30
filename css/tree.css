@@ -522,6 +522,7 @@ body:has(.tree.illustration) .backdrop {
 .floating-button {
   justify-content: center;
   flex: none;
+  padding-inline: calc(var(--space-1) + 10px); /* the text stands as far from the edge as in .toolbar */
 }
 
 .floating-button:hover {
