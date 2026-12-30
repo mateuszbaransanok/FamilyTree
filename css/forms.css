@@ -62,9 +62,10 @@ textarea,
   border-color: var(--trunk);
 }
 
-/* The field to correct, js/ui/feedback.js showError. The message itself shows in the corner. */
-:is(input, textarea, drop-list)[aria-invalid='true'],
-:is(input, textarea, drop-list)[aria-invalid='true']:hover {
+/* The field to correct: after a failed save (showError in js/ui/feedback.js, with a message in the corner), or while
+   the dates do not fit together (.wrong, js/person/edit.js). */
+:is(input, textarea, drop-list):is([aria-invalid='true'], .wrong),
+:is(input, textarea, drop-list):is([aria-invalid='true'], .wrong):hover {
   border-color: var(--red-ink);
   box-shadow: 0 0 0 1px var(--red-ink);
 }

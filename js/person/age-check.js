@@ -65,14 +65,16 @@ export function yearWarnings(values, fields = ['birth_date', 'death_date']) {
 export const unclearDates = (values, fields = ['birth_date', 'death_date']) =>
   fields.filter((field) => readDate(values[field]) === null);
 
-/** A date that the site cannot read, or a death before the birth. `fields`: which dates to check. */
-export function dateWarnings(values, fields = ['birth_date', 'death_date']) {
+/** The date of death is earlier than the date of birth. */
+export const diesTooEarly = (values) => !!values.deceased && isEarlier(values.death_date, values.birth_date);
+
+/** A date that the site cannot read, or a death before the birth. `fields`: which dates to check. `isOrderTold`: also a death before the birth, which the form shows by the edges of both dates instead. */
+export function dateWarnings(values, fields = ['birth_date', 'death_date'], { isOrderTold = true } = {}) {
   const isShown = (field) => field !== 'death_date' || values.deceased;
   const unclear = unclearDates(values, fields.filter(isShown)).map((field) =>
     warningLine(tr`${LABELS[field]}: the date is not clear: ${values[field]}.`),
   );
-  const isTooEarly =
-    fields.includes('death_date') && isShown('death_date') && isEarlier(values.death_date, values.birth_date);
+  const isTooEarly = isOrderTold && fields.includes('death_date') && diesTooEarly(values);
   return [
     ...unclear,
     ...(isTooEarly ? [warningLine(tr`The date of death is earlier than the date of birth.`)] : []),
