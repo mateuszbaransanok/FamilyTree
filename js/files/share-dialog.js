@@ -5,7 +5,7 @@ import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { isEmail, namesOfFiles } from '../lib/text.js';
 import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, html, onButtons, put } from '../ui/dom.js';
+import { $, bold, html, onButtons, put } from '../ui/dom.js';
 import { busy, showFailure, toast } from '../ui/feedback.js';
 import { accessList } from './access-list.js';
 import { carryOut, typedEmails } from './invites.js';
@@ -39,7 +39,7 @@ const publicNotice = ({ file, id }) =>
 const confirmRole = (email, file, role, isNew) =>
   confirmDialog(
     isNew ? tr`Share the tree?` : tr`Change access?`,
-    html`<p>${tr`${email} will have access to the file “${file.name}”: ${roleName(role)}.`}</p>
+    html`<p>${bold(email)} will have access to the file ${bold(file.name)}: ${roleName(role)}.</p>
       ${
         isNew &&
         html`<p class="muted">
@@ -53,7 +53,7 @@ const confirmRole = (email, file, role, isNew) =>
 const confirmRevoke = (email, files) =>
   confirmDialog(
     tr`Remove access?`,
-    tr`${email} will lose access to: ${namesOfFiles(files)}.`,
+    html`<p>${bold(email)} will lose access to: ${bold(namesOfFiles(files))}.</p>`,
     tr`Remove access`,
   );
 
@@ -61,7 +61,10 @@ const confirmRevoke = (email, files) =>
 const confirmLeaving = (emails) =>
   confirmDialog(
     tr`Close without sharing?`,
-    tr`Not invited yet: ${emails.join(', ')}. To invite them, choose the access to a file next to each one.`,
+    html`<p>
+      Not invited yet: ${emails.map((email, i) => html`${i > 0 && ', '}${bold(email)}`)}. To invite them,
+      choose the access to a file next to each one.
+    </p>`,
     tr`Close`,
     { back: tr`Back to sharing`, kind: 'primary' },
   );
@@ -69,7 +72,7 @@ const confirmLeaving = (emails) =>
 const confirmClosing = (file) =>
   confirmDialog(
     tr`Turn off link access?`,
-    tr`Only people with access will open the file “${file.name}”.`,
+    html`<p>Only people with access will open the file ${bold(file.name)}.</p>`,
     tr`Turn off`,
     { kind: 'primary' },
   );

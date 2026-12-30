@@ -25,7 +25,7 @@ import { drawEditBar } from './edit-bar.js';
 import { emptyTreeGate, errorGate, filesGate, loginGate } from './gates.js';
 import { drawLiveTree } from './live-tree.js';
 import { reopenWindow, restoreView } from './place.js';
-import { filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
+import { confirmSignOut, filesToOpen, forgetEverything, forgetFiles, rememberFiles } from './session.js';
 import { renderShell } from './shell.js';
 import { isTyping } from './typing.js';
 import { recordChanges, startHistory } from './undo.js';
@@ -151,13 +151,7 @@ export class App {
   }
 
   async askToSignOut() {
-    const confirmed = await confirmDialog(
-      tr`Sign out?`,
-      tr`Signed in as ${this.store.email}. The site will forget your open files and their order, so you will choose them again next time. The files stay on Drive.`,
-      tr`Sign out`,
-      { kind: 'primary' },
-    );
-    if (confirmed) this.signOut();
+    if (await confirmSignOut(this.store.email)) this.signOut();
   }
 
   // ---- Refreshing ----

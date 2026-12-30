@@ -3,7 +3,7 @@ import { PHOTO_FIELDS } from '../data/fields.js';
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { confirmDialog } from '../ui/dialog.js';
-import { html } from '../ui/dom.js';
+import { bold, html } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { changedName } from './commit.js';
@@ -27,12 +27,13 @@ function confirmOverwrite({ clash, now, step }) {
   const lines = clash.map((key) =>
     isShort(key)
       ? { label: LABELS[key], from: String(now[key]), to: String(step.card.patch[key]) }
-      : { label: tr`Photo or coordinates`, from: tr`changed`, to: tr`your version` },
+      : { label: tr`Photo or coordinates`, to: tr`your version` },
   );
   return confirmDialog(
     tr`Someone changed the same data`,
     html`<p class="muted">
-        ${fullName(now)}: someone else saved this data while you were editing. You can replace it with yours.
+        ${bold(fullName(now))}: someone else saved this data while you were editing. You can replace it with
+        yours.
       </p>
       ${changeList(lines)}`,
     tr`Save my version`,
@@ -44,7 +45,7 @@ function confirmOverwrite({ clash, now, step }) {
 const confirmSkip = ({ step, message }, isOnly) =>
   confirmDialog(
     tr`This change cannot be saved`,
-    html`<p><b>${changedName(step)}</b>: ${message}</p>
+    html`<p>${bold(changedName(step))}: ${message}</p>
       ${changeList(step.info.lines)}`,
     isOnly ? tr`Discard this change` : tr`Skip it and save the rest`,
   );

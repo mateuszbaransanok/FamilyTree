@@ -23,11 +23,7 @@ export const aboutCopy = (plan) => {
 const changeRow = (data, { id, field, from, to }) =>
   html`<li>
     <small>${nameWithYears(data.byId.get(id))} · ${LABELS[field]}</small>
-    <span
-      >${from && html`<span class="old">${showSample(field, from)}</span> → `}<b
-        >${showSample(field, to)}</b
-      ></span
-    >
+    <span><b>${showSample(field, to)}</b>${from && html`<s class="old">${showSample(field, from)}</s>`}</span>
   </li>`;
 
 export function copySummary(data, plans) {

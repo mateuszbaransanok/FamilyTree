@@ -12,8 +12,9 @@ export const PL = {
   'Files not opened: {0}. See the reason in “Files”.':
     'Nie udało się otworzyć: {0}. Powód jest w oknie „Pliki”.',
   'Sign out?': 'Wylogować?',
-  'Signed in as {0}. The site will forget your open files and their order, so you will choose them again next time. The files stay on Drive.':
-    'Zalogowano jako {0}. Strona zapomni otwarte pliki i ich kolejność, więc po zalogowaniu wskażesz je od nowa. Pliki zostaną na Dysku.',
+  'Signed in as {0}.': 'Zalogowano jako {0}.',
+  'The site will forget your open files and their order, so you will choose them again next time. The files stay on Drive.':
+    'Strona zapomni otwarte pliki i ich kolejność, więc po zalogowaniu wskażesz je od nowa. Pliki zostaną na Dysku.',
   'Sign out': 'Wyloguj',
   'Point to yourself in the tree': 'Wskaż siebie w drzewie',
   'This relation is in the file “{0}”, which you can only view. Ask its owner to make this change.':
@@ -465,7 +466,7 @@ export const PL = {
   'Access changed.': 'Zmieniono dostęp.',
   'They can': 'Uprawnienia',
   'Turn off link access?': 'Wyłączyć dostęp przez link?',
-  'Only people with access will open the file “{0}”.': 'Plik „{0}” otworzą tylko osoby z dostępem.',
+  'Only people with access will open the file {0}.': 'Plik {0} otworzą tylko osoby z dostępem.',
   'Remove access?': 'Odebrać dostęp?',
   'Remove access': 'Odbierz dostęp',
   'Access removed.': 'Odebrano dostęp.',
@@ -774,7 +775,6 @@ export const PL = {
   'You can restore the previous version in the sheet: File > Version history.':
     'Poprzednią wersję przywrócisz w arkuszu Google: ikona zegara w prawym górnym rogu (historia zmian).',
   Save: 'Zapisz',
-  changed: 'zmienione',
   'your version': 'Twoja wersja',
   'Someone changed the same data': 'Ktoś zmienił te same dane',
   '{0}: someone else saved this data while you were editing. You can replace it with yours.':
@@ -1100,7 +1100,7 @@ export const PL = {
   'I invite you to our family tree – {0}:': 'Zapraszam do naszego drzewa genealogicznego – {0}:',
   'Share the tree?': 'Udostępnić drzewo?',
   'Change access?': 'Zmienić dostęp?',
-  '{0} will have access to the file “{1}”: {2}.': '{0} będzie mieć dostęp do pliku „{1}”: {2}.',
+  '{0} will have access to the file {1}: {2}.': '{0} będzie mieć dostęp do pliku {1}: {2}.',
   'They will see everything in it, including addresses and dates of living people.':
     'Zobaczą tam wszystko, także adresy i daty żyjących.',
   'Yes, change': 'Tak, zmień',

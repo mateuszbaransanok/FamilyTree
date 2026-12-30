@@ -25,6 +25,9 @@ export function html(strings, ...values) {
   return new Raw(parts.map((part, i) => (i ? toMarkup(valueAt(i - 1)) : '') + part).join(''));
 }
 
+/** A name, an address or a file that a sentence is about, to see at a glance. */
+export const bold = (text) => html`<b>${text}</b>`;
+
 export function put(el, content) {
   el.innerHTML = toMarkup(content);
   return el;
