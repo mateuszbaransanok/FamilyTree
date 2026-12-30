@@ -21,10 +21,9 @@ const MAX_EMAIL = 254;
 export const isEmail = (text) => text.length <= MAX_EMAIL && /^[^\s@]+@[^\s@?&=]+\.[^\s@?&=]+$/.test(text);
 
 const NOT_IN_EMAIL = /[^a-z0-9.!#$%&'*+/=?^_`{|}~@-]/gi;
-const NOT_IN_EMAILS = /[^a-z0-9.!#$%&'*+/=?^_`{|}~@\s,;-]/gi;
 
-/** Only the characters an address may have. `isMany`: several addresses, so also what separates them. */
-export const emailText = (text, isMany = false) => text.replace(isMany ? NOT_IN_EMAILS : NOT_IN_EMAIL, '');
+/** Only the characters an address may have. */
+export const emailText = (text) => text.replace(NOT_IN_EMAIL, '');
 
 /** Most people have an address in Gmail, so its ending may be left out: ola → ola@gmail.com. */
 export function fullEmail(text) {

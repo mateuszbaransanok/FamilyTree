@@ -1,4 +1,5 @@
 import { tr } from '../i18n/i18n.js';
+import { emailText } from '../lib/text.js';
 import { html } from './dom.js';
 
 const SEX_OPTIONS = [
@@ -7,16 +8,29 @@ const SEX_OPTIONS = [
   ['', tr`Not given`],
 ];
 
+/** For an address the field is a plain one with the keyboard for addresses, because in a field of the `email` type the code does not see the spaces typed at its ends, and could not take them away. */
+const emailAttributes = html`inputmode="email" autocapitalize="off" spellcheck="false"`;
+
 export const textField = (name, label, value = '', { hint = '', type = 'text' } = {}) =>
   html`<label
     >${label}<input
       name="${name}"
-      type="${type}"
+      type="${type === 'email' ? 'text' : type}"
+      ${type === 'email' && emailAttributes}
       value="${value}"
       maxlength="120"
       autocomplete="off"
       placeholder="${hint}"
   /></label>`;
+
+/** Takes out of the field what an address cannot have, at once, so that it never shows. The cursor stays where it was. */
+export function keepEmailText(input) {
+  const text = emailText(input.value);
+  if (text === input.value) return;
+  const at = emailText(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+  input.value = text;
+  input.setSelectionRange(at, at);
+}
 
 /** `entries`: pairs of [value, label]. */
 const switchOptions = (name, entries, selected) =>

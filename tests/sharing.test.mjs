@@ -140,10 +140,10 @@ test('one typed address without @ gets the Gmail ending, several do not', () => 
   assert.deepEqual(typedEmails('Jan Kowalski'), ['jan', 'kowalski'], 'then they are refused as wrong');
 });
 
-test('an address field takes only the characters of an address, and the list of them also separators', () => {
+test('an address field takes only the characters of an address, without spaces or separators', () => {
   assert.equal(emailText('ola.kos+1@x.pl'), 'ola.kos+1@x.pl');
-  assert.equal(emailText('óla <kos>@x.pl; '), 'lakos@x.pl');
-  assert.equal(emailText('a@x.pl, b@y.pl;c@z.pl', true), 'a@x.pl, b@y.pl;c@z.pl');
+  assert.equal(emailText(' óla <kos>@x.pl; '), 'lakos@x.pl');
+  assert.equal(emailText('a@x.pl, b@y.pl'), 'a@x.plb@y.pl');
 });
 
 test('the invitation has the plain address of the site and fits what people can do', () => {

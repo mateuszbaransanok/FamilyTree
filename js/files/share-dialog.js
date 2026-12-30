@@ -180,6 +180,7 @@ export async function shareDialog({ store: { drive, ids }, data }) {
     if (event.key !== 'Enter' || event.isComposing || event.target !== field) return;
     event.preventDefault();
     addTyped();
+    field.blur(); // on a phone this hides the keyboard, so that the list of people shows
   };
   form.onsubmit = (event) => event.preventDefault();
 
