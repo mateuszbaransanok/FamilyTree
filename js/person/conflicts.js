@@ -4,7 +4,6 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { showSample, sourced } from './labels.js';
 
 // ---- Where an entry comes from ----
 /** `files`: positions on the list of files. */
@@ -72,12 +71,3 @@ export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span
 /** Only some of the files with both people have the relationship between them. */
 export const missingIn = (data, files) =>
   files.length > 1 ? tr`Not in files ${fileNames(data, files)}` : tr`Not in file ${fileNames(data, files)}`;
-
-export const otherValues = (data, conflicts, fields) =>
-  fields.flatMap((field) =>
-    (conflicts.get(field) || [])
-      .slice(1)
-      .map((group) =>
-        warningLine(sourced(fromFiles(namesAt(data, group.files)), showSample(field, group.value))),
-      ),
-  );

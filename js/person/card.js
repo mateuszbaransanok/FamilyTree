@@ -14,35 +14,26 @@ import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
 import { ageWarnings, yearWarnings } from './age-check.js';
-import {
-  conflictsOf,
-  differOnlyInDetail,
-  fromFiles,
-  missingIn,
-  otherValues,
-  warningLine,
-} from './conflicts.js';
+import { conflictsOf, differOnlyInDetail, warningLine } from './conflicts.js';
 import { closeButton, relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
-import { kindName, sourced } from './labels.js';
-import { RELATIONS, filesWithout, kindDiffsOf, kindOf, relationWord, relatives } from './relations.js';
+import { RELATIONS, kindOf, relationWord, relatives } from './relations.js';
 
 const photoLink = (photo, content) =>
   html`<a href="${photoUrl(photo)}" target="_blank" rel="noopener">${content}</a>`;
 
-/** The photo leads to the person in the tree, as the card may cover them or they may be far away. */
-const header = (p, others) =>
+/** The photo leads to the person in the tree, as the card may cover them or they may be far away. What other files say shows only while editing. */
+const header = (p) =>
   html`<header class="person-head">
     <button type="button" class="to-tree" data-find title="Show in the tree">${avatar(p)}</button>
     <div>
       <h2>${fullName(p)}</h2>
       ${earlierSurname(p) && knownName(p) && html`<p>born ${p.birth_name}</p>`}
-      ${others('first_name', 'last_name', 'birth_name', 'sex', 'photo')}
     </div>
   </header>`;
 
 // ---- Basic information ----
-/** Only what is known. An empty row stays only for what other files say or for a warning. `extra`: a list of them. */
+/** Only what is known. An empty row stays only for a warning. `extra`: a list of them. */
 const fact = (label, value, extra = []) =>
   (value || extra.some(Boolean)) &&
   html`<div>
@@ -80,21 +71,13 @@ const graveButtons = (at) =>
     >
   </div>`;
 
-const gravePhoto = (photo, others) =>
-  photo &&
-  html`${photoLink(
-    photo,
-    html`<img src="${photoUrl(photo)}" alt="Photo of the grave" loading="lazy" />`,
-  )}${others('grave_photo')}`;
+const gravePhoto = (photo) =>
+  photo && photoLink(photo, html`<img src="${photoUrl(photo)}" alt="Photo of the grave" loading="lazy" />`);
 
-function facts(ix, p, account, others) {
+function facts(ix, p, account) {
   const dead = isDead(p);
   const gravePin = gravePinOf(p);
-  const buried = [
-    ...others('cemetery', 'grave_pin'),
-    gravePhoto(p.grave_photo, others),
-    gravePin && graveButtons(gravePin),
-  ];
+  const buried = [gravePhoto(p.grave_photo), gravePin && graveButtons(gravePin)];
   const rows = [
     account &&
       html`<div>
@@ -102,15 +85,13 @@ function facts(ix, p, account, others) {
         <dd>${accountValue(account)}</dd>
       </div>`,
     fact(tr`Date of birth`, showDate(p.birth_date), [
-      ...others('birth_date'),
       ...yearWarnings(p, ['birth_date']),
       ...ageWarnings(ix, p.id),
     ]),
-    placeFact(p, tr`Place of birth`, 'birth_place', { extra: others('birth_place') }),
-    placeFact(p, tr`Place of residence`, 'address', { extra: others('address') }),
+    placeFact(p, tr`Place of birth`, 'birth_place', {}),
+    placeFact(p, tr`Place of residence`, 'address', {}),
     dead &&
       fact(tr`Date of death`, showDate(p.death_date), [
-        ...others('death'),
         ...yearWarnings({ ...p, deceased: dead }, ['death_date']),
       ]),
     dead &&
@@ -122,7 +103,7 @@ function facts(ix, p, account, others) {
     p.bio &&
       html`<div>
         <dt>Note</dt>
-        <dd><span class="bio">${p.bio}</span>${others('bio')}</dd>
+        <dd><span class="bio">${p.bio}</span></dd>
       </div>`,
   ].filter(Boolean);
   return (
@@ -143,7 +124,7 @@ function otherParentNote(ix, id, child) {
   return `${parentWord(p.sex, ix.parentKind(other, child))}: ${fullName(p)}`;
 }
 
-function relativeRow({ ix, data }, id, relation, other) {
+function relativeRow({ ix }, id, relation, other) {
   const p = ix.byId.get(other);
   const word =
     relation === 'partner'
@@ -151,14 +132,7 @@ function relativeRow({ ix, data }, id, relation, other) {
       : relationWord(p.sex, relation, kindOf(ix, id, relation, other));
   const parent = relation === 'child' && otherParentNote(ix, id, other);
   const note = inOneLine(word, lifespan(p), parent);
-  const without = filesWithout(data, id, relation, other);
-  return html`<li>
-    ${relativeChip(p, note)}
-    ${kindDiffsOf(data, id, relation, other).map((diff) =>
-      warningLine(sourced(fromFiles([data.files[diff.file].name]), kindName(relation, diff.kind))),
-    )}
-    ${without.length > 0 && warningLine(missingIn(data, without))}
-  </li>`;
+  return html`<li>${relativeChip(p, note)}</li>`;
 }
 
 const skippedParent = ({ ix, data }, { parent, file }) =>
@@ -217,18 +191,17 @@ export function renderCard(el, app, id) {
   const canEdit = access.editable.has(id);
   const account = access.accounts[id];
   const conflicts = conflictsOf(data, id);
-  const others = (...fields) => otherValues(data, conflicts, fields);
   put(
     el,
-    html`${closeButton} ${header(p, others)}
+    html`${closeButton} ${header(p)}
     ${
       app.conflictCounts.has(id) &&
       html`<div class="warn">
         ${icon('warn')}${conflictText(app.conflictCounts.get(id), conflicts, canEdit)}
       </div>`
     }
-    ${facts(ix, p, account, others)}
-    ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,
+    ${facts(ix, p, account)} ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))}
+    ${footer(app, p, canEdit)}`,
   );
   el.onchange = el.oninput = null;
   onButtons(el, {
