@@ -6,6 +6,7 @@ const NONE = 'none';
 export const FILLS = {
   white: { name: tr`White`, about: tr`The same as in the chart` },
   green: { name: tr`Green`, about: tr`The colour of the branches, with a light edge` },
+  orange: { name: tr`Orange`, about: tr`A pale background with an orange edge` },
   [NONE]: { name: tr`No background`, about: tr`Only the photos and the names` },
 };
 export const EFFECTS = {
@@ -25,7 +26,8 @@ const OPACITY = { solid: 1, blurred: 0.55, clear: 0.55 };
 /** White cards on white paper need an edge. */
 const COLORS = {
   white: { fill: 'card', edge: 'line', edgeWidth: 1 },
-  green: { fill: 'marked', edge: 'marked-edge', edgeWidth: 3, isDark: true },
+  green: { fill: 'green', edge: 'green-edge', edgeWidth: 3, isDark: true },
+  orange: { fill: 'marked', edge: 'grave', edgeWidth: 3, isDark: true },
   [NONE]: { fill: null },
 };
 

@@ -5,11 +5,12 @@ const KEY_ZOOMS = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`. `signal`: when to stop listening to the window. */
+/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`, and may have `inFrame`, which draws several moves at once. `signal`: when to stop listening to the window. */
 export function followGestures(el, view, signal) {
   const pointers = new Map();
   const starts = new Map(); // where each finger touched
   const state = { wasDragged: false };
+  const together = (change) => (view.inFrame ? view.inFrame(change) : change());
   const pointOf = (event) => {
     const { left, top } = el.getBoundingClientRect();
     return { x: event.clientX - left, y: event.clientY - top };
@@ -40,7 +41,7 @@ export function followGestures(el, view, signal) {
     pointers.set(event.pointerId, now);
   };
   // On the whole window, because a drag may leave the tree.
-  addEventListener('pointermove', drag, { signal });
+  addEventListener('pointermove', (event) => together(() => drag(event)), { signal });
   const release = (event) => {
     pointers.delete(event.pointerId);
     starts.delete(event.pointerId);
@@ -53,7 +54,8 @@ export function followGestures(el, view, signal) {
     (event) => {
       event.preventDefault();
       const delta = Math.max(-60, Math.min(60, event.deltaY));
-      view.zoom(Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.004)), pointOf(event), false);
+      const factor = Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.004));
+      together(() => view.zoom(factor, pointOf(event), false));
     },
     { passive: false },
   );

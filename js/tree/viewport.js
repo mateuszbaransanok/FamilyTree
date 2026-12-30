@@ -5,6 +5,8 @@ const MAX_SCALE = 2;
 const SPARE_ZOOM = 0.7;
 const READABLE_SCALE = 0.75;
 const FAR_SCALE = 0.45;
+/** A card would be narrower than 5 mm, so a simple shape stands for each person. A phone has more pixels in a millimetre. */
+const TINY_SCALE = { phone: 0.2, computer: 0.125 };
 const MARGIN = 48;
 const TOOLBAR = 40;
 const EDIT_BAR = 24;
@@ -12,7 +14,10 @@ const EDIT_BAR = 24;
 /** Panning and scale. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
   constructor(el, world, { onChange, boundsOf }) {
-    Object.assign(this, { el, world, onChange, boundsOf, x: 0, y: 0, scale: 1, fitted: false });
+    Object.assign(this, { el, world, onChange, boundsOf, x: 0, y: 0, scale: 1, fitted: false, frame: 0 });
+    this.tinyScale = globalThis.matchMedia?.('(pointer: coarse)').matches
+      ? TINY_SCALE.phone
+      : TINY_SCALE.computer;
     this.gestures = followGestures(el, this);
     el.addEventListener('scroll', () => this.takeScroll());
   }
@@ -27,10 +32,27 @@ export class Viewport {
     return { w: this.el.clientWidth - covered, h: this.el.clientHeight };
   }
 
+  /** Fingers report many moves for one frame, so what `change` does to the view is drawn once, with the next frame. */
+  inFrame(change) {
+    this.isWaiting = true;
+    try {
+      change();
+    } finally {
+      this.isWaiting = false;
+    }
+  }
+
   apply(isSmooth) {
+    if (this.isWaiting) {
+      this.frame ||= requestAnimationFrame(() => this.apply(false));
+      return;
+    }
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
     this.world.classList.toggle('smooth', isSmooth);
     this.world.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.scale})`;
     this.el.classList.toggle('far', this.scale < FAR_SCALE);
+    this.el.classList.toggle('tiny', this.scale < this.tinyScale);
     this.onChange(this);
   }
 

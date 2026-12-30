@@ -83,6 +83,42 @@ function roomAround(points) {
   return { add, isFree };
 }
 
+/**
+ * Gives every goal the nearest tip, when one is closer than what it had: `nearest` and `distance`. With thousands of both, comparing
+ * each with each is what the whole tree would wait for, so the tips are sorted by x, and each goal looks to both sides only as far
+ * as something closer can be.
+ */
+function findNearest(goals, tips, points) {
+  const order = tips
+    .map((i, turn) => ({ i, turn, x: points[i].x, y: points[i].y }))
+    .sort((a, b) => a.x - b.x);
+  const xs = Float64Array.from(order, ({ x }) => x);
+  for (const goal of goals) {
+    let turn = -1; // of the nearest one from these tips: out of two equally close the earlier one counts
+    const look = (tip) => {
+      const distance = Math.hypot(goal.x - tip.x, goal.y - tip.y);
+      const isCloser = distance < goal.distance || (distance === goal.distance && tip.turn < turn);
+      if (!isCloser) return;
+      goal.distance = distance;
+      goal.nearest = tip.i;
+      turn = tip.turn;
+    };
+    let [low, high] = [0, xs.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (xs[middle] < goal.x) low = middle + 1;
+      else high = middle;
+    }
+    let [left, right] = [low - 1, low];
+    while (left >= 0 || right < xs.length) {
+      const toLeft = left >= 0 ? goal.x - xs[left] : Infinity;
+      const toRight = right < xs.length ? xs[right] - goal.x : Infinity;
+      if (Math.min(toLeft, toRight) > goal.distance) break;
+      look(order[toLeft < toRight ? left-- : right++]);
+    }
+  }
+}
+
 /** Branches grow towards the targets, so they fill the whole space and do not cross. */
 export function grow(points, starts, goals, random, direction) {
   const bend = direction === 'up' ? UPWARDS : DOWNWARDS;
@@ -90,15 +126,7 @@ export function grow(points, starts, goals, random, direction) {
   let tips = starts;
   let left = goals.map((goal) => ({ ...goal, nearest: -1, distance: Infinity }));
   for (let round = 0; round < MAX_ROUNDS && left.length && tips.length; round++) {
-    for (const goal of left)
-      for (const i of tips) {
-        const [dx, dy] = [goal.x - points[i].x, goal.y - points[i].y];
-        if (Math.abs(dx) >= goal.distance || Math.abs(dy) >= goal.distance) continue; // the root is slow, and this runs millions of times
-        const distance = Math.hypot(dx, dy);
-        if (distance >= goal.distance) continue;
-        goal.distance = distance;
-        goal.nearest = i;
-      }
+    findNearest(left, tips, points);
     left = left.filter((goal) => goal.distance > REACHED);
     const pulls = new Map();
     for (const { x, y, nearest, distance } of left) {

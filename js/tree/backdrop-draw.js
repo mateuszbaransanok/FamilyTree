@@ -44,14 +44,13 @@ function curve(context, line) {
   context.lineTo(line.at(-1).x, line.at(-1).y);
 }
 
-/** The strip of a branch between two sides: -1 is its left edge, 1 the right one. */
+/** The strip of a branch between two sides: -1 is its left edge, 1 the right one. Only for filling, which closes it by itself: with closePath() Chrome gets slower with every strip. */
 function strip(context, line, left, right) {
   const [out, back] = [beside(line, left), beside(line, right).reverse()];
   context.moveTo(out[0].x, out[0].y);
   curve(context, out);
   context.lineTo(back[0].x, back[0].y);
   curve(context, back);
-  context.closePath();
 }
 
 /** Broken, slightly wavy grooves. The thicker the wood, the more of them. */

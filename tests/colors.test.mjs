@@ -43,6 +43,7 @@ for (const [name, v] of Object.entries({ jasna: light, ciemna: dark }))
       ['on-b', 'b'],
       ['ink', 'hover'],
       ['ink', 'marked'],
+      ['ink', 'green'],
       ['red-ink', 'red-bg'],
     ])
       need(4.5, v[a], v[b], `${a} on ${b}`);
@@ -54,6 +55,8 @@ for (const [name, v] of Object.entries({ jasna: light, ciemna: dark }))
       ['field', 'card'],
       ['b', 'card'],
       ['b', 'marked'],
+      ['b', 'green'],
+      ['grave', 'bg'],
       ['grave', 'card'],
       ['residence', 'card'],
       ['birth', 'card'],

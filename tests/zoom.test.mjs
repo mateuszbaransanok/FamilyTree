@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { leafOf } from '../js/tree/card.js';
 import { Viewport } from '../js/tree/viewport.js';
 
 globalThis.addEventListener ??= () => {};
@@ -42,4 +43,36 @@ test('when the browser scrolls to a card with the focus, the view moves instead,
   Object.assign(el, { scrollLeft: 300, scrollTop: 120 });
   listeners.scroll();
   assert.deepEqual([el.scrollLeft, el.scrollTop, view.x, view.y], [0, 0, x - 300, y - 120]);
+});
+
+test('many moves of the fingers in one frame are drawn once, and a move by code at once', () => {
+  const frames = [];
+  globalThis.requestAnimationFrame = (run) => frames.push(run);
+  globalThis.cancelAnimationFrame = () => (frames.length = 0);
+  let drawn = 0;
+  const view = new Viewport(element(), element(), { onChange: () => drawn++, boundsOf: () => null });
+  for (let i = 0; i < 3; i++) view.inFrame(() => view.move(10, 0));
+  assert.deepEqual([view.x, drawn, frames.length], [30, 0, 1]);
+  frames.shift()();
+  assert.equal(drawn, 1);
+  view.inFrame(() => view.move(10, 0));
+  view.move(5, 0);
+  assert.deepEqual([view.x, drawn, frames.length], [45, 2, 0], 'nothing left for the next frame');
+});
+
+test('people become simple shapes only where their cards are too small to see', () => {
+  const el = element();
+  const classes = {};
+  el.classList = { toggle: (name, isOn) => (classes[name] = isOn) };
+  const view = new Viewport(el, element(), { onChange() {}, boundsOf: () => null });
+  view.place(0, 0, 0.13);
+  assert.deepEqual(classes, { far: true, tiny: false });
+  view.place(0, 0, 0.12);
+  assert.deepEqual(classes, { far: true, tiny: true });
+});
+
+test('everyone has the same leaf each time, and all the shapes are used', () => {
+  const ids = Array.from({ length: 60 }, (_, i) => `p${i}`);
+  assert.deepEqual(ids.map(leafOf), ids.map(leafOf));
+  assert.deepEqual([...new Set(ids.map(leafOf))].sort(), [0, 1, 2, 3, 4, 5]);
 });

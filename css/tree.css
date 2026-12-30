@@ -228,6 +228,83 @@ main:has(.panel[hidden]) {
   filter: none;
 }
 
+/* Cards too small to see: a leaf for each person, which a phone also draws much faster while zooming. */
+.tiny .card {
+  background: none;
+  box-shadow: none;
+}
+
+.tiny .tile > :not(.who) {
+  visibility: hidden;
+}
+
+/* The same leaf as on the tree: it grows from the end of the branch, and partners grow from one place, to both sides. */
+.tiny .tile > .who {
+  --leaf: color-mix(in srgb, var(--b) var(--tone, 78%), var(--bg));
+  position: absolute;
+  top: 76px;
+  left: calc(var(--from, 50%) - 112px);
+  width: 112px;
+  height: 112px;
+  border-radius: 0 100%;
+  background: var(--leaf);
+  box-shadow: none;
+  transition: none;
+  transform-origin: 100% 100%;
+  rotate: calc(45deg + var(--aim, 0deg) + var(--turn, 0deg));
+  scale: var(--size, 1);
+}
+
+.tiny .tile:first-child:not(:last-child) > .who {
+  --from: 100%;
+  --aim: -46deg;
+}
+
+.tiny .tile:last-child:not(:first-child) > .who {
+  --from: 0%;
+  --aim: 46deg;
+}
+
+.tiny .who[data-leaf='1'] {
+  --turn: 14deg;
+  --size: 0.9;
+  --tone: 66%;
+}
+
+.tiny .who[data-leaf='2'] {
+  --turn: -16deg;
+  --size: 1.05;
+}
+
+.tiny .who[data-leaf='3'] {
+  --turn: 7deg;
+  --size: 1.1;
+  --tone: 88%;
+}
+
+.tiny .who[data-leaf='4'] {
+  --turn: -8deg;
+  --size: 0.84;
+  --tone: 72%;
+}
+
+.tiny .who[data-leaf='5'] {
+  --turn: 20deg;
+  --tone: 84%;
+}
+
+.tiny .who > *,
+.tiny .who::before,
+.tiny .who::after {
+  display: none;
+}
+
+/* Marked for the scope, or with the card open: like a leaf in autumn. */
+.tiny .marked .tile > .who,
+.tiny .tile > .who.sel {
+  --leaf: var(--grave); /* the orange of the palette */
+}
+
 /* A finger resting on a photo must not make the browser offer to save or drag it. */
 @media (pointer: coarse) {
   .who .av {
@@ -397,15 +474,20 @@ body:has(.tree.illustration) .backdrop {
   stroke-width: 7;
 }
 
-/* Marked for the scope: the colour of the limbs on the whole card and a light edge. Of an open one only the avatar stands out. */
+/* Marked for the scope: orange, like the leaves from afar. Of an open one only the avatar stands out. */
 .card.marked {
   --card: var(--marked);
   --mute: var(--ink); /* the years would be too pale */
-  outline: 2px solid var(--marked-edge);
+  outline: 3px solid var(--grave);
 }
 
 .far .card.marked {
   outline-width: 4px;
+}
+
+/* From afar the leaves themselves have another colour. */
+.tiny .card.marked {
+  outline: none;
 }
 
 /* The card pointed at, with the cards of the parents, partners and children. */

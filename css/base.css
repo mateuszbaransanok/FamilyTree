@@ -15,8 +15,9 @@
   --on-b: #ffffff;
   --tint: #dcebe5;
   --hover: #c3dcd3;
-  --marked: #aec9c3; /* like the limbs of the tree */
-  --marked-edge: #ffffff;
+  --marked: #efdac9; /* marked cards, also in a picture: a tint of --grave, which is their edge */
+  --green: #aec9c3; /* cards in a picture, like the limbs of the tree */
+  --green-edge: #ffffff;
   --note: #d8e6e0;
   --on-note: #16302c;
   --btn: #14403b;
@@ -81,8 +82,9 @@
   --on-b: #0c211e;
   --tint: #34574d;
   --hover: #436c60;
-  --marked: #315149;
-  --marked-edge: #c9e2db;
+  --marked: #4d4830;
+  --green: #315149;
+  --green-edge: #c9e2db;
   --note: #35524a;
   --on-note: #e4ede9;
   --btn: #2b7c6b;

@@ -58,6 +58,7 @@ const touches = (a, b) => a.x0 <= b.x1 && a.x1 >= b.x0 && a.y0 <= b.y1 && a.y1 >
 
 /** Puts the tree behind the people. Returns a function that draws another layout, or nothing without wood. */
 export function woodLayer(canvas) {
+  const isMovable = matchMedia('(any-hover: hover)').matches; // only a mouse moves the leaves, so a phone need not get ready for that
   let shown = null;
   let dots = [];
   let boxes = []; // of the branches
@@ -86,31 +87,27 @@ export function woodLayer(canvas) {
   };
   const wind = trembling(drawPart);
 
-  canvas.closest('.tree').addEventListener(
-    'pointermove',
-    (event) => {
-      if (!shown) return;
-      const { left, top, width } = canvas.getBoundingClientRect();
-      const { wood, bounds } = shown;
-      const scale = width / (bounds.x1 - bounds.x0);
-      wind.follow(event, {
-        placeOf: (x, y) => ({ x: (x - left) / scale + bounds.x0, y: (y - top) / scale + bounds.y0 }),
-        scale,
-        easeOf: (i) => clamp(FREE / wood.points[i].w, LEAST_EASE, 1),
-      });
-    },
-    { passive: true },
-  );
+  const followMouse = () =>
+    canvas.closest('.tree').addEventListener(
+      'pointermove',
+      (event) => {
+        if (!shown) return;
+        const { left, top, width } = canvas.getBoundingClientRect();
+        const { wood, bounds } = shown;
+        const scale = width / (bounds.x1 - bounds.x0);
+        wind.follow(event, {
+          placeOf: (x, y) => ({ x: (x - left) / scale + bounds.x0, y: (y - top) / scale + bounds.y0 }),
+          scale,
+          easeOf: (i) => clamp(FREE / wood.points[i].w, LEAST_EASE, 1),
+        });
+      },
+      { passive: true },
+    );
+  if (isMovable) followMouse();
   new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
-  return (layout) => {
-    shown = layout.wood ? layout : null;
-    canvas.hidden = !shown;
-    dots = wind.plant(shown ? dotsOf(shown.wood) : []);
-    if (!shown) {
-      canvas.width = canvas.height = 0;
-      return;
-    }
-    const { points, chains, unit } = layout.wood;
+
+  /** What the wind needs to know about every dot. */
+  const measure = ({ points, chains, unit }) => {
     boxes = chains.map((chain) => {
       const thickest = Math.max(...chain.map((i) => points[i].w));
       return boxAround(
@@ -131,6 +128,22 @@ export function woodLayer(canvas) {
           ),
         ]);
       });
+  };
+
+  const isDrawn = ({ wood, bounds }) =>
+    shown?.wood === wood && Object.entries(bounds).every(([edge, place]) => shown.bounds[edge] === place);
+
+  return (layout) => {
+    if (layout.wood && isDrawn(layout)) return;
+    shown = layout.wood ? layout : null;
+    canvas.hidden = !shown;
+    dots = shown ? dotsOf(shown.wood) : [];
+    if (isMovable) dots = wind.plant(dots);
+    if (!shown) {
+      canvas.width = canvas.height = 0;
+      return;
+    }
+    if (isMovable) measure(layout.wood);
     const { x0, x1, y0, y1 } = layout.bounds;
     const [width, height] = [x1 - x0, y1 - y0];
     const area = matchMedia('(pointer: coarse)').matches ? MAX_AREA.phone : MAX_AREA.computer;

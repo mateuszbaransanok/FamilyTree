@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { scopeOf } from '../js/person/scope.js';
+import { grow } from '../js/tree/backdrop-shape.js';
 import { illustration } from '../js/tree/illustration.js';
 import { sideBySide } from '../js/tree/illustration-trunk.js';
 import { FACE, personX } from '../js/tree/layout.js';
@@ -116,4 +117,33 @@ test('a finer branch or root is never thicker than what it grows out of', () => 
     points.filter((p) => p.up >= 0 && p.w > points[p.up].w + 1e-9),
     [],
   );
+});
+
+test('the tree stays the same object until its limbs change, so that it is not grown and drawn again', () => {
+  const ix = bigFamily(60);
+  const { wood } = illustration(ix, 'p0');
+  assert.equal(illustration(bigFamily(60), 'p0').wood, wood, 'the same family read again');
+  const other = illustration(bigFamily(61), 'p0').wood;
+  assert.notEqual(other, wood);
+  assert.deepEqual(illustration(ix, 'p0').wood, wood, 'grown again, and the same');
+});
+
+test('branches grow to the nearest goals', () => {
+  const points = [
+    { x: -100, y: 0 },
+    { x: 100, y: 0 },
+  ];
+  grow(points, [0, 1], [{ x: -100, y: -60 }, { x: 130, y: -50 }], () => 0.5, 'up'); // prettier-ignore
+  const from = (i) => (points[i].up === undefined ? i : from(points[i].up));
+  const nearest = (x, y) =>
+    points.map((p, i) => ({ i, far: Math.hypot(p.x - x, p.y - y) })).sort((a, b) => a.far - b.far)[0];
+  for (const [x, y, start] of [
+    [-100, -60, 0],
+    [130, -50, 1],
+  ]) {
+    // prettier-ignore
+    const { i, far } = nearest(x, y);
+    assert.ok(far <= 19);
+    assert.equal(from(i), start);
+  }
 });

@@ -158,10 +158,32 @@ function growAround({ points, chains }, { crown, roots, starts, ground, unit }, 
     p.w = Math.min(caps[i], taperOf(ends[i], away) * THICKER, below);
   }
   return {
+    unit,
     points,
     chains: [...chains, ...findForks(points, heirs, first)],
     leaves: addLeaves(points, ends, heirs, [first, firstRoot], random),
   };
+}
+
+/** The order of the family is the same for every sketch of the chart, and finding it takes long. `only` is made anew for every chart. */
+let lastOrder = null;
+function orderOf(everyone, home, options) {
+  const { only, gap } = options;
+  const isSame =
+    lastOrder?.everyone === everyone &&
+    lastOrder.home === home &&
+    lastOrder.only === only &&
+    lastOrder.gap === gap;
+  if (!isSame) lastOrder = { everyone, home, only, gap, layout: lineage(everyone, home, options) };
+  return lastOrder.layout;
+}
+
+/** The last tree stays as long as the limbs with people are the same, because a corrected note or photo does not change it. */
+let lastWood = null;
+function woodAround(framed, places, random) {
+  const key = JSON.stringify([framed, places]);
+  if (lastWood?.key !== key) lastWood = { key, wood: growAround(framed, places, random) };
+  return lastWood.wood;
 }
 
 /**
@@ -174,7 +196,7 @@ export function illustration(
   home,
   { stretch = NO_STRETCH, gap = GAP, isSketch = false, ...options } = {},
 ) {
-  const layout = lineage(everyone, home, { ...options, gap, isAgeFirm: true }); // limbs that cross look natural
+  const layout = orderOf(everyone, home, { ...options, gap, isAgeFirm: true }); // limbs that cross look natural
   const { ix } = layout;
   const random = randomFrom(29);
   const places = placeNodes(ix, layout, { stretch, gap }, groundBelow);
@@ -226,7 +248,7 @@ export function illustration(
     return isOne && y > trunk.neck && y < ground;
   };
   const { points, chains } = framework([middle, ...above, ...roots], unit, isHidden);
-  const wood = growAround(
+  const wood = woodAround(
     { points, chains },
     {
       crown: {
@@ -259,7 +281,7 @@ export function illustration(
     ...layout,
     nodes: cards,
     links,
-    wood: { ...wood, unit },
+    wood,
     bounds: {
       x0: Math.min(...xs) - EDGE,
       x1: Math.max(...xs) + EDGE,

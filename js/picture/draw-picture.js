@@ -39,7 +39,21 @@ function lightColors() {
   el.className = 'light-palette';
   document.body.append(el);
   const style = getComputedStyle(el);
-  const names = ['bg', 'card', 'ink', 'mute', 'line', 'trunk', 'b', 'on-b', 'tint', 'marked', 'marked-edge'];
+  const names = [
+    'bg',
+    'card',
+    'ink',
+    'mute',
+    'line',
+    'trunk',
+    'b',
+    'on-b',
+    'tint',
+    'green',
+    'green-edge',
+    'marked',
+    'grave',
+  ];
   const colors = Object.fromEntries(names.map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
   el.remove();
   return colors;

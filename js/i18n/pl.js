@@ -235,6 +235,8 @@ export const PL = {
   White: 'Białe',
   'The same as in the chart': 'Takie jak na wykresie',
   Green: 'Zielone',
+  Orange: 'Pomarańczowe',
+  'A pale background with an orange edge': 'Jasne tło z pomarańczową ramką',
   'The colour of the branches, with a light edge': 'W kolorze konarów, z jasną ramką',
   'No background': 'Bez tła',
   'Only the photos and the names': 'Tylko zdjęcia i podpisy',
