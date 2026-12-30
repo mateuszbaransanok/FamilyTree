@@ -32,6 +32,7 @@ legend {
 
 /* ---- Fields ---- */
 label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), drop-list),
+.add-person input, /* its label stands above, apart from the list of hints */
 :is(.format, .quality) > drop-list,
 .option > drop-list,
 textarea,
@@ -50,6 +51,7 @@ textarea,
 
 :is(
   label > input,
+  .add-person input,
   label > drop-list,
   .format > drop-list,
   .quality > drop-list,
