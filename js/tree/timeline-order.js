@@ -8,12 +8,12 @@ export function orderPeople(ix, home) {
   const free = (ids) => ids.filter((id) => !taken.has(id));
   const take = (ids) => ids.forEach((id) => taken.add(id));
   const hasFreeParents = (id) => free(ix.parents(id)).length > 0;
-  const bringsFamily = (id) => free(ix.partners(id)).some(hasFreeParents);
+  const bringsFamily = (id) => free(ix.mates(id)).some(hasFreeParents);
 
   /** A person with partners and descendants. Partners whose parents are still to be placed are added to `waiting`. */
   const branch = (id, side, waiting) => {
     if (taken.has(id)) return [];
-    const mates = free(ix.partners(id));
+    const mates = free(ix.mates(id));
     take([id, ...mates]);
     waiting[side].push(...mates.filter(hasFreeParents));
     const kidsWith = (mate) => ix.children(id).filter((kid) => ix.otherParent(id, kid) === mate);
@@ -51,7 +51,7 @@ export function orderPeople(ix, home) {
     const [first, ...rest] = free(ix.parents(id));
     let list = people;
     if (first) {
-      const second = rest.find((x) => ix.partners(first).includes(x));
+      const second = rest.find((x) => ix.mates(first).includes(x));
       const pair = second ? [first, second] : [first];
       take(pair);
       const siblings = free(ix.children(first)).filter((x) => !second || ix.parents(x).includes(second));
@@ -63,7 +63,7 @@ export function orderPeople(ix, home) {
       pair.forEach((parent, i) => {
         const outside = i ? 'right' : 'left';
         const beyond = noOne();
-        const others = free(ix.partners(parent)).flatMap((mate) => {
+        const others = free(ix.mates(parent)).flatMap((mate) => {
           const group = branch(mate, outside, beyond);
           if (hasFreeParents(mate)) beyond[outside].push(mate);
           return group;
@@ -84,7 +84,7 @@ export function orderPeople(ix, home) {
     const side = bringsFamily(start) ? 'left' : null;
     const list = around(start, branch(start, 'right', waiting), side, waiting);
     for (let i = 0; i < list.length; i++) {
-      const missing = [...ix.parents(list[i]), ...ix.partners(list[i]), ...ix.children(list[i])];
+      const missing = [...ix.parents(list[i]), ...ix.mates(list[i]), ...ix.children(list[i])];
       for (const id of missing) {
         if (taken.has(id)) continue;
         const more = noOne();

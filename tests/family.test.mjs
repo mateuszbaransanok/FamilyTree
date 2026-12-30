@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { cleanTree } from '../js/data/tree-format.js';
+import { readRelations } from '../js/sheet/read-relations.js';
 import { ourTree } from './helpers/families.js';
 import { kinFamily } from './helpers/kin-family.js';
 import { buildIndex, defaultRoot } from '../js/family/family-index.js';
@@ -98,7 +100,7 @@ test('captions say who everyone is to the selected person', () => {
     grandsonsWife: 'grandson’s wife',
     cousinsPartner: 'cousin’s partner',
     halfSister: 'half-sister',
-    fathersPartner: 'father’s partner',
+    fathersPartner: 'half-sister’s mother',
     greatGrandson: 'great-grandson',
     wifesGrandfather: 'wife’s grandfather',
   });
@@ -127,7 +129,7 @@ test('someone without a name is shown by what is known, and only a completely em
   readPersonForm(values, { newPhotos: { photo: 'data:image/png;base64,AAAA' } });
 });
 
-test('after a death the one who lived longer is a widow or widower, and in-laws stay in-laws', () => {
+test('when one of a married couple has died the other is a widow or widower, and in-laws stay in-laws', () => {
   const words = (jan, ewa) => {
     const pair = buildIndex({
       people: [
@@ -136,7 +138,7 @@ test('after a death the one who lived longer is a widow or widower, and in-laws 
         { id: 'mother', sex: 'F' },
       ],
       parentChild: [{ parent_id: 'mother', child_id: 'jan' }],
-      partnerships: [{ a_id: 'ewa', b_id: 'jan', kind: 'widowed' }],
+      partnerships: [{ a_id: 'ewa', b_id: 'jan', kind: 'marriage' }],
     });
     assert.equal(relations(pair, 'ewa').get('mother'), 'mother-in-law');
     return [relations(pair, 'ewa').get('jan'), relations(pair, 'jan').get('ewa')];
@@ -144,11 +146,35 @@ test('after a death the one who lived longer is a widow or widower, and in-laws 
   const died = (death_date) => ({ death_date });
   assert.deepEqual(words(died('?'), {}), ['late husband', 'widow']);
   assert.deepEqual(words({}, died('1950')), ['widower', 'late wife']);
-  assert.deepEqual(words(died('1950-05'), died('1971')), ['late husband', 'widow']);
   for (const [jan, ewa] of [
-    [died('1950'), died('1950-05')],
+    [died('1950-05'), died('1971')],
     [died('?'), died('1950')],
     [{}, {}],
   ])
-    assert.deepEqual(words(jan, ewa), ['husband', 'wife'], 'it is not known who died first');
+    assert.deepEqual(words(jan, ewa), ['husband', 'wife'], 'both have died, or neither');
+});
+
+test('a child together does not make people partners, but it seats them together', () => {
+  const people = [
+    { id: 'jan', sex: 'M' },
+    { id: 'ewa', sex: 'F' },
+    { id: 'ola', sex: 'F' },
+    { id: 'kid', sex: 'F' },
+  ];
+  const parentChild = ['jan', 'ewa'].map((parent_id) => ({ parent_id, child_id: 'kid' }));
+  const partnerships = [{ a_id: 'jan', b_id: 'ola', kind: 'marriage' }];
+  const pair = buildIndex({ people, parentChild, partnerships });
+  assert.deepEqual([pair.partners('jan'), pair.partners('ewa')], [['ola'], []]);
+  assert.deepEqual([pair.mates('jan'), pair.mates('ewa')], [['ewa', 'ola'], ['jan']]);
+  assert.equal(relations(pair, 'jan').get('ewa'), 'child’s mother');
+  assert.equal(relations(pair, 'ewa').get('jan'), 'child’s father');
+  assert.equal(pair.otherParent('jan', 'kid'), 'ewa');
+});
+
+test('a widowed couple from an older sheet is read as a marriage', () => {
+  const people = [{ id: 'a' }, { id: 'b' }];
+  const tree = cleanTree({ people, partnerships: [{ a_id: 'a', b_id: 'b', kind: 'widowed' }] });
+  assert.equal(tree.partnerships[0].kind, 'marriage');
+  const { partnerships } = readRelations([[], ['1', 'couple', '2', 'widowed']], (x) => x, assert.fail);
+  assert.equal(partnerships[0].kind, 'marriage');
 });

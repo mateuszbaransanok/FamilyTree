@@ -142,8 +142,6 @@ export const PL = {
   'The eye hides a file for a while. The bin only takes it off the list, and the file stays on Drive.':
     'Oko ukrywa plik na jakiś czas. Kosz tylko zdejmuje go z listy, a sam plik zostaje na Dysku.',
   'Sharing the tree': 'Udostępnianie drzewa',
-  'In the same window, click a person to change or remove their access. It also shows the files they can open although they have no card there. Below are the people with an address on their card who have no access yet.':
-    'W tym samym oknie kliknij osobę, żeby zmienić albo odebrać jej dostęp. Zobaczysz tam też pliki, do których ma dostęp, choć nie ma w nich swojej karty. Niżej są osoby z adresem na karcie, które nie mają jeszcze dostępu.',
   'Many people at once': 'Wiele osób naraz',
   'Google Sheet': 'Arkusz Google',
   'All the data is in an ordinary Google Sheet, but change it only on this site. In the sheet you can restore an earlier version (File > Version history), make a copy or download an Excel file.':
@@ -347,7 +345,6 @@ export const PL = {
   Partnership: 'Związek partnerski',
   Divorced: 'Po rozwodzie',
   Separated: 'Po rozstaniu',
-  'After a death (widow or widower)': 'Po śmierci (wdowa lub wdowiec)',
   Biological: 'Biologiczny',
   Adoptive: 'Adopcyjny',
   Foster: 'Zastępczy',
@@ -428,15 +425,6 @@ export const PL = {
   'Removed from the list. The file itself stays on Drive.': 'Usunięto z listy. Sam plik zostaje na Dysku.',
   'These files are already on the list.': 'Te pliki są już na liście.',
   'This file is already on the list.': 'Ten plik jest już na liście.',
-  'I invite you to our family tree – {0}:': 'Zapraszam do naszego drzewa genealogicznego – {0}:',
-  'All the data is in a Google Sheets file that I am sharing with you now. The site shows it as a tree.':
-    'Wszystkie dane są w arkuszu Google, który właśnie Ci udostępniam. Strona pokazuje je jako drzewo.',
-  'All the data is in Google Sheets files that I am sharing with you now. The site shows them as one tree.':
-    'Wszystkie dane są w arkuszach Google, które właśnie Ci udostępniam. Strona pokazuje je jako jedno drzewo.',
-  'Please change the data only on the site, not in the sheet itself: click “Edit”, and then “Save”. Everyone with access will see the changes.':
-    'Dane zmieniaj tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Zmiany zobaczą wszyscy, którzy mają dostęp.',
-  'You can look through the whole tree. If you notice a mistake or know something that is missing, write to me and I will add it.':
-    'Możesz przeglądać całe drzewo. Jeśli zauważysz błąd albo wiesz coś, czego w nim brakuje, napisz do mnie, a ja to uzupełnię.',
   'Text of the invitation': 'Treść zaproszenia',
   'New file': 'Nowy plik',
   Name: 'Nazwa',
@@ -452,7 +440,6 @@ export const PL = {
     '{2} Arkusz drzewa ma zakładkę people z kolumnami first_name i last_name. Najprościej założyć go na tej stronie, przyciskiem „Utwórz plik”.',
   Owner: 'Właściciel',
   'files: {0} of {1}': 'pliki: {0} z {1}',
-  'Remove all access': 'Odbierz cały dostęp',
   'No access': 'Bez dostępu',
   'View and edit': 'Edycja',
   'View only': 'Podgląd',
@@ -467,8 +454,6 @@ export const PL = {
   'They can': 'Uprawnienia',
   'Turn off link access?': 'Wyłączyć dostęp przez link?',
   'Only people with access will open the file “{0}”.': 'Plik „{0}” otworzą tylko osoby z dostępem.',
-  'Yes, change': 'Tak, zmień',
-  'Change access?': 'Zmienić dostęp?',
   'Remove access?': 'Odebrać dostęp?',
   'Remove access': 'Odbierz dostęp',
   'Access removed.': 'Odebrano dostęp.',
@@ -476,11 +461,7 @@ export const PL = {
   'Share the tree': 'Udostępnij drzewo',
   'Anyone with the link can open: {0}': 'Każdy, kto ma link, może otworzyć: {0}',
   'Turn off': 'Wyłącz',
-  '{0} will have access to the file “{1}”: {2}.': '{0} będzie mieć dostęp do pliku „{1}”: {2}.',
   '{0} will lose access to: {1}.': '{0} straci dostęp do: {1}.',
-  'Share the tree?': 'Udostępnić drzewo?',
-  'They will see everything in it, including addresses and dates of living people.':
-    'Zobaczą tam wszystko, także adresy i daty żyjących.',
   '“{0}” does not look like an e-mail address.': '„{0}” nie wygląda na adres e-mail.',
   'Failed: {0}': 'Nie udało się: {0}',
   'Shared.': 'Udostępniono.',
@@ -717,8 +698,6 @@ export const PL = {
   'Remove relation: {0}': 'Usuń relację: {0}',
   'Remove relation': 'Usuń relację',
   'will come from the other entry': 'dojdzie z drugiego wpisu',
-  'A partner with shared children cannot be removed. You can change the type of relationship.':
-    'Partnera, z którym są wspólne dzieci, nie da się odłączyć. Możesz zmienić rodzaj związku.',
   'There can be at most two biological parents. Change the type or remove one of them.':
     'Biologicznych rodziców może być najwyżej dwoje. Zmień rodzaj albo usuń jednego z nich.',
   parents: 'rodzice',
@@ -885,7 +864,6 @@ export const PL = {
   'Click a bar to see whose data can be filled in.':
     'Kliknij słupek, żeby zobaczyć, komu można uzupełnić dane.',
   'Number of relationships': 'Liczba związków',
-  'Marriages, partners and parents of the same child.': 'Małżeństwa, partnerzy i rodzice wspólnego dziecka.',
   Least: 'Najmniej',
   Most: 'Najwięcej',
   Relatives: 'Krewni',
@@ -907,8 +885,6 @@ export const PL = {
   'Age of the living': 'Wiek żyjących',
   'How old they are today.': 'Ile mają dziś lat.',
   'Age difference in couples': 'Różnica wieku w parze',
-  'Married couples, partners and parents of the same child.':
-    'Małżeństwa, partnerzy i rodzice wspólnego dziecka.',
   'Number of children': 'Liczba dzieci',
   'Only people who have any children in the tree.': 'Tylko osoby, które mają w drzewie dzieci.',
   Descendants: 'Potomkowie',
@@ -988,8 +964,8 @@ export const PL = {
   'A relation needs everyone in one file.': 'Relacja wymaga, żeby wszyscy byli w jednym pliku.',
   'The tree will still show: {0}, because a file you can only view says so.':
     'W drzewie nadal będzie widać: {0}, bo tak jest w pliku, który możesz tylko oglądać.',
-  'Choose “Share” in “Files”, type an address and press Enter. You share all the files you see, unless you choose only some of them. You can add more people, and then send all the invitations with the “Share” button. Instead of an address you can type the name of a file, to add everyone who has access to it, with the same permissions.':
-    'Wybierz „Udostępnij” w oknie „Pliki”, wpisz adres i naciśnij Enter. Udostępniasz wszystkie widoczne pliki, chyba że wybierzesz tylko niektóre. Możesz dodać więcej osób i wysłać wszystkie zaproszenia przyciskiem „Udostępnij”. Zamiast adresu możesz wpisać nazwę pliku, aby dodać wszystkich, którzy mają do niego dostęp, z takimi samymi uprawnieniami.',
+  'Choose “Share” in “Files”, type an address and press Enter. The person appears in the list with every file: choose what they can do in each, and the file is shared at once. Google sends the message from the bottom of the window. Click a person on the list to change their access or remove it.':
+    'Wybierz „Udostępnij” w oknie „Pliki”, wpisz adres i naciśnij Enter. Osoba pojawi się na liście ze wszystkimi plikami: wybierz jej dostęp do każdego z nich, a plik zostanie udostępniony od razu. Google wyśle wiadomość z dołu okna. Kliknij osobę na liście, aby zmienić albo odebrać jej dostęp.',
   'What you correct on a card goes to all the files with that person. To copy someone to another file, or to remove them from one, choose “Copy or remove” in “Files”. When you add someone, “Saved in” says where they will be, and you can change it.':
     'Poprawki z karty trafiają do wszystkich plików, w których jest ta osoba. Aby kogoś skopiować do innego pliku albo usunąć z jednego, wybierz „Kopiuj lub usuń” w oknie „Pliki”. Przy dodawaniu osoby „Zapis w” mówi, gdzie się znajdzie, i można to zmienić.',
   'Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh. People whose data does not agree are never joined, unless they have the same e-mail address.':
@@ -1050,7 +1026,6 @@ export const PL = {
   'From where {0}': 'Skąd {0}',
   '{0} They will be joined when you close the card or click someone else.':
     '{0} Połączą się, gdy zamkniesz kartę albo klikniesz inną osobę.',
-  'Add {7}': 'Dodaj {7}',
   'You may not edit any file with this person, so their card cannot be changed.':
     'Nie możesz edytować żadnego pliku z tą osobą, więc jej karty nie da się zmienić.',
   'You have no rights to the files {0} to change this value.':
@@ -1069,4 +1044,27 @@ export const PL = {
   'Linking entries': 'Powiązanie wpisów',
   'You can also tick “Share the files” under the address when you edit or add someone. They get the files they are in once you save.':
     'Możesz też zaznaczyć „Udostępnij pliki” pod adresem, gdy edytujesz lub dodajesz osobę. Dostanie ona pliki, w których jest, dopiero po zapisie.',
+  'child’s father': 'ojciec dziecka',
+  'child’s mother': 'matka dziecka',
+  'child’s parent': 'rodzic dziecka',
+  'Marriages and partnerships, also those that ended.': 'Małżeństwa i związki partnerskie, także zakończone.',
+  'Add {6}': 'Dodaj {6}',
+  'A person on the list also shows the files they can open although they have no card there. Below are the people with an address on their card who have no access yet.':
+    'Przy osobie na liście widać też pliki, które może otworzyć, choć nie ma w nich karty. Niżej są osoby z adresem na karcie, które nie mają jeszcze dostępu.',
+  'Remove all access': 'Odbierz cały dostęp',
+  'All the data is in Google Sheets files that I am sharing with you now. The site shows them as one tree.':
+    'Wszystkie dane są w arkuszach Google, które właśnie Ci udostępniam. Strona pokazuje je jako jedno drzewo.',
+  'All the data is in a Google Sheets file that I am sharing with you now. The site shows it as a tree.':
+    'Wszystkie dane są w arkuszu Google, który właśnie Ci udostępniam. Strona pokazuje je jako drzewo.',
+  'Please change the data only on the site, not in the sheet itself: click “Edit”, and then “Save”. Everyone with access will see the changes.':
+    'Dane zmieniaj tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Zmiany zobaczą wszyscy, którzy mają dostęp.',
+  'You can look through the whole tree. If you notice a mistake or know something that is missing, write to me and I will add it.':
+    'Możesz przeglądać całe drzewo. Jeśli zauważysz błąd albo wiesz coś, czego w nim brakuje, napisz do mnie, a ja to uzupełnię.',
+  'I invite you to our family tree – {0}:': 'Zapraszam do naszego drzewa genealogicznego – {0}:',
+  'Share the tree?': 'Udostępnić drzewo?',
+  'Change access?': 'Zmienić dostęp?',
+  '{0} will have access to the file “{1}”: {2}.': '{0} będzie mieć dostęp do pliku „{1}”: {2}.',
+  'They will see everything in it, including addresses and dates of living people.':
+    'Zobaczą tam wszystko, także adresy i daty żyjących.',
+  'Yes, change': 'Tak, zmień',
 };

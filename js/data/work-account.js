@@ -10,7 +10,7 @@ function checkOwner(work, files, id, owner, email) {
       tr`The address ${email} already belongs to ${fullName(p)} in the file “${work.files[shared].name}”. If it is the same person, choose “Link to another entry of this person” while editing.`,
     );
   const ix = buildIndex(work.merged);
-  if (ix.descendants(id).has(owner) || ix.descendants(owner).has(id) || ix.partners(id).includes(owner))
+  if (ix.descendants(id).has(owner) || ix.descendants(owner).has(id) || ix.mates(id).includes(owner))
     throw new Error(
       tr`The address ${email} already belongs to ${fullName(p)}, who is an ancestor, descendant or partner of this person.`,
     );

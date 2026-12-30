@@ -70,11 +70,12 @@ export const SCOPE_CHOICES = {
 /** Between the key of a choice and the scope of a filter. */
 export const scopeFrom = (key) => (key === EVERYONE ? null : key);
 
-const withPartners = (ix, ids) => [...ids, ...ids.flatMap((id) => ix.partners(id))];
+/** Also those who only have a child together, so that the child keeps both parents. */
+const withPartners = (ix, ids) => [...ids, ...ids.flatMap((id) => ix.mates(id))];
 
 /** The people on the card of this person. */
 function closestOf(ix, id) {
-  return [id, ...Object.keys(RELATIONS).flatMap((relation) => relatives(ix, id, relation))];
+  return [id, ...Object.keys(RELATIONS).flatMap((relation) => relatives(ix, id, relation)), ...ix.mates(id)];
 }
 
 function branchOf(ix, id) {

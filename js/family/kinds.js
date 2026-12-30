@@ -5,8 +5,11 @@ export const COUPLE_KINDS = {
   partner: tr`Partnership`,
   divorced: tr`Divorced`,
   separated: tr`Separated`,
-  widowed: tr`After a death (widow or widower)`,
 };
+/** Kinds from older sheets. A death shows from the data of the person. */
+const OLD_COUPLE_KINDS = { widowed: 'marriage' };
+export const coupleKind = (kind) => OLD_COUPLE_KINDS[kind] ?? kind;
+
 export const PARENT_KINDS = {
   biological: tr`Biological`,
   adoptive: tr`Adoptive`,
@@ -19,10 +22,11 @@ export const bySex = (sex, male, female, unknown) => ({ M: male, F: female })[se
 
 const spouseWord = (sex) => bySex(sex, tr`husband`, tr`wife`, tr`spouse`);
 
-export const partnerWord = (sex, kind = 'partner') =>
+/** Without a kind they only have a child together. */
+export const partnerWord = (sex, kind = '') =>
   ({
     marriage: spouseWord(sex),
-    widowed: spouseWord(sex),
+    '': bySex(sex, tr`child’s father`, tr`child’s mother`, tr`child’s parent`),
     partner: bySex(sex, tr`partner`, tr`partner|female`, tr`partner|any sex`),
     divorced: bySex(sex, tr`ex-husband`, tr`ex-wife`, tr`ex-spouse`),
     separated: bySex(sex, tr`ex-partner`, tr`ex-partner|female`, tr`ex-partner|any sex`),

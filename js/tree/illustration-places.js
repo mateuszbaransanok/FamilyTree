@@ -31,7 +31,7 @@ const sum = (numbers) => numbers.reduce((total, x) => total + x, 0);
 /** How many of the people are in the row, or are ancestors, descendants, or partners of these. */
 function reachOf(ix, ids, isHere) {
   const kin = new Set(ids.flatMap((id) => [id, ...ix.ancestors(id), ...ix.descendants(id)]));
-  for (const id of [...kin]) ix.partners(id).forEach((other) => kin.add(other));
+  for (const id of [...kin]) ix.mates(id).forEach((other) => kin.add(other));
   return [...kin].filter(isHere).length;
 }
 

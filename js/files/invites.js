@@ -2,16 +2,15 @@
 import { changeRole, invite } from '../google/sharing.js';
 import { unique } from '../lib/collections.js';
 import { messageOf } from '../lib/errors.js';
-import { fullEmail, lower } from '../lib/text.js';
+import { lower } from '../lib/text.js';
 
-/** Addresses from one field, with the ending when it was left out. */
+/** Addresses from one field. */
 export const emailsIn = (text) =>
   unique(
     text
       .toLowerCase()
       .split(/[\s,;]+/)
-      .filter(Boolean)
-      .map(fullEmail),
+      .filter(Boolean),
   );
 
 /** `list`: [{ file, access }], `people`: [{ email, role, isKnown }]; with `isKnown` the access they already have stays as it is. Returns [{ file, email, role, id }], where `id` is the access someone already has, but of another kind. */

@@ -21,7 +21,7 @@ function guess(ix, id, years) {
   const from = (ids, shift) => ids.filter((x) => years.has(x)).map((x) => years.get(x) + shift);
   const line = [...from(ix.parents(id), GENERATION), ...from(ix.children(id), -GENERATION)];
   if (line.length) return median(line);
-  const beside = from([...ix.partners(id), ...ix.siblings(id)], 0);
+  const beside = from([...ix.mates(id), ...ix.siblings(id)], 0);
   return beside.length ? median(beside) : null;
 }
 

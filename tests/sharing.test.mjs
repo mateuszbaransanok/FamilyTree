@@ -128,8 +128,8 @@ test('people are listed once, with their access to every file', () => {
   );
 });
 
-test('the ending of a Gmail address may be left out', () => {
-  assert.deepEqual(emailsIn('Ola, jan@x.pl;ola@gmail.com'), ['ola@gmail.com', 'jan@x.pl']);
+test('one field takes many addresses, and does not guess the ending', () => {
+  assert.deepEqual(emailsIn('Ola@x.pl, jan@x.pl;ola@x.pl ewa'), ['ola@x.pl', 'jan@x.pl', 'ewa']);
   assert.deepEqual(emailsIn(' '), []);
 });
 

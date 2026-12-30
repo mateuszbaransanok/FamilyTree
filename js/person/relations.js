@@ -16,7 +16,7 @@ export const relatives = (ix, id, relation) =>
   ({ parent: ix.parents, partner: ix.partners, child: ix.children })[relation](id);
 
 export const closeRelatives = (ix, id) =>
-  [ix.partners, ix.parents, ix.children, ix.siblings].flatMap((list) => list(id));
+  [ix.mates, ix.parents, ix.children, ix.siblings].flatMap((list) => list(id));
 
 export function kindOf(ix, id, relation, other) {
   if (relation === 'partner') return ix.kind(id, other);
