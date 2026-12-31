@@ -4,7 +4,7 @@ import { cleanTree } from '../js/data/tree-format.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { alikeWarning, alikeNote, newlyAlike, othersLike, peopleAlike } from '../js/person/alike-note.js';
 import { commitDraft, draftChange, filesSplitOff } from '../js/person/commit.js';
-import { conflictCounts, conflictsOf } from '../js/person/conflicts.js';
+import { conflictCounts, conflictsOf, deathQuestions } from '../js/person/conflicts.js';
 import { createDraft } from '../js/person/draft.js';
 import { filesSection } from '../js/person/files-section.js';
 import { drive, T, readOnly } from './helpers/google.js';
@@ -98,6 +98,33 @@ test('the older entry goes only with the save after which nothing differs', asyn
     [[newer, child]],
   );
   assert.equal(people[0].cemetery, 'Lesko', 'what only the older one knew');
+});
+
+test('someone alive in one entry and deceased in the other is a conflict, also in one file', async () => {
+  for (const death of [{ deceased: true }, { death_date: '2001' }]) {
+    const x = await open(withData(T(['a|Jan|Lis|1950', 'b|Jan|Lis|1950']), {}, death));
+    const conflicts = conflictsOf(x.data, x.data.people[0].id);
+    const { isLifeUnclear, isDateUnclear } = deathQuestions(conflicts);
+    assert.deepEqual([[...conflicts.keys()], isLifeUnclear, isDateUnclear], [['death'], true, false]);
+
+    let app = appWith(x, 'Jan');
+    app.draft.values.bio = 'A note';
+    commitDraft(app);
+    await x.s.saveEdits();
+    const data = await x.load();
+    assert.equal(data.differences.length, 1, 'both entries stay until someone chooses');
+
+    app = appWith({ ...x, data }, 'Jan');
+    Object.assign(app.draft.values, { deceased: false, death_date: '' });
+    app.draft.resolved.add('death');
+    commitDraft(app);
+    await x.s.saveEdits();
+    const { people } = (await x.s.readFile(x.ids[0])).tree;
+    assert.deepEqual(
+      people.map((p) => [p.deceased, p.death_date]),
+      [[false, '']],
+    );
+  }
 });
 
 test('two entries that differ in a relationship stay until it is settled', async () => {

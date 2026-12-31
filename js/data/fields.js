@@ -57,6 +57,9 @@ export function valueOf(p, field) {
   return p[field] || '';
 }
 
+/** Left empty, so another entry may fill it. No death is an answer too: this person is alive. */
+export const isUnknown = (p, field) => field !== 'death' && !valueOf(p, field);
+
 /** Nothing at all is known about this person. */
 export const isBlank = (p) => !FIELD_NAMES.some((field) => valueOf(p, field));
 

@@ -2,7 +2,7 @@
 import { extraBiological } from '../family/kinds.js';
 import { coupleLink, linkKey, pairKey, parentKey, renamedLink } from '../family/links.js';
 import { groupBy, unique } from '../lib/collections.js';
-import { FIELD_NAMES, fillFrom, valueOf } from './fields.js';
+import { FIELD_NAMES, fillFrom, isUnknown, valueOf } from './fields.js';
 import { cleanPerson, numberOf } from './tree-format.js';
 
 /** When both entries had the same relationship, one remains. */
@@ -24,7 +24,8 @@ const isOneValue = (values) => unique(values.filter(Boolean)).length <= 1;
 function areSettled(work, i, ids) {
   const { tree } = work.files[i];
   const rows = tree.people.filter(({ id }) => ids.includes(id));
-  if (!FIELD_NAMES.every((field) => isOneValue(rows.map((row) => valueOf(row, field))))) return false;
+  const known = (field) => rows.filter((row) => !isUnknown(row, field)).map((row) => valueOf(row, field));
+  if (!FIELD_NAMES.every((field) => unique(known(field)).length <= 1)) return false;
   if (!isOneValue(tree.accounts.filter((a) => ids.includes(a.person)).map((a) => a.email))) return false;
   const links = [...tree.parentChild, ...tree.partnerships].map((link) =>
     renamedLink(link, (id) => work.canon(id)),

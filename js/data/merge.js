@@ -1,6 +1,6 @@
 import { coupleLink, linkEnds, linkKey, pairKey, parentKey, parentLink } from '../family/links.js';
 import { unique } from '../lib/collections.js';
-import { FIELD_NAMES, equal, fillFrom, valueOf } from './fields.js';
+import { FIELD_NAMES, equal, fillFrom, isUnknown, valueOf } from './fields.js';
 import { matchPeople } from './match.js';
 import { numberOf } from './tree-format.js';
 
@@ -151,7 +151,7 @@ export const copiesIn = (files, { rows }, { id, sources }) =>
 
 /** An empty place in one entry says nothing when another entry of the same file fills it. */
 export const isFilledIn = (copies, { file, copy }, field) =>
-  !valueOf(copy, field) &&
+  isUnknown(copy, field) &&
   copies.some((other) => other.file === file && other.copy !== copy && valueOf(other.copy, field));
 
 /** The addresses of one person that differ. A missing one is no difference, because an address is often only in one of the files. */
