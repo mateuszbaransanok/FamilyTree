@@ -2,7 +2,7 @@
 import { relationId } from '../person/relations.js';
 import { $$ } from '../ui/dom.js';
 
-const WHOLE = ['.choose', '.chip.add', 'li', 'label'].join();
+const WHOLE = ['.answers', '.chip.add', 'li', 'label'].join();
 
 /** Keys that are only in one of the collections or have different values. */
 function changedKeys(a, b) {
@@ -56,7 +56,7 @@ export function changedPlaces([earlier, later], canon) {
 export function showChange(panel, places) {
   if (panel.hidden || !places.length) return;
   const visible = $$(places.join(), panel)
-    .map((el) => el.closest('fieldset') || el.closest(WHOLE) || el)
+    .map((el) => el.closest('.differs') || el.closest('fieldset') || el.closest(WHOLE) || el)
     .filter((el) => el.getClientRects().length);
   const rows = visible.filter((el) => !('add' in el.dataset));
   const shown = rows.length ? rows : visible;

@@ -42,12 +42,13 @@ export function filesWithOtherKind({ ix, data }, draft, relation, other) {
   );
 }
 
-/** Below the values to choose from, or below the field itself. */
+/** Below the values to choose from, or below the field itself. For someone alive the date of death is hidden, so its note goes below the switch. */
 function placeOf(el, field) {
-  const choice = $(`[data-take="${field}"]${field === 'death' ? ', [data-life]' : ''}`, el)?.closest(
-    '.choose',
-  );
-  return choice ?? $(`[name="${inputOf(field)}"]`, el)?.closest('.hinted, fieldset, label:not(.file)');
+  const isDeath = field === 'death';
+  const choice = $(isDeath ? '[data-life], [data-take="death"]' : `[data-take="${field}"]`, el);
+  if (choice) return choice.closest('.answers');
+  const name = isDeath && $('[data-dead]', el)?.hidden ? 'deceased' : inputOf(field);
+  return $(`[name="${name}"]`, el)?.closest('.hinted, fieldset, label:not(.file)');
 }
 
 export function drawKeptValues(el, data, draft) {

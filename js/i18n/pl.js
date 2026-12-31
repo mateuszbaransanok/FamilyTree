@@ -1043,7 +1043,7 @@ export const PL = {
   'This relation cannot be removed': 'Tej relacji nie można usunąć',
   'This relation cannot be removed: {0}': 'Tej relacji nie można usunąć: {0}',
   'You cannot remove this relation, because it is in: {0}. You have no rights to change it.':
-    'Nie możesz usunąć tej relacji, bo jest w: {0}. Nie masz tam praw do zmiany.',
+    'Nie możesz usunąć tej relacji, bo jest w: {0}. Nie masz tam praw do edycji.',
   'Choose “Share”, the person with a plus at the top of “Files”, type an address and press Enter. The person appears in the list with every file: choose what they can do in each, and the file is shared at once. Google sends the message from the bottom of the window. Click a person on the list to change their access or remove it.':
     'Wybierz „Udostępnij”, czyli osobę z plusem na górze okna „Pliki”, wpisz adres i naciśnij Enter. Osoba pojawi się na liście ze wszystkimi plikami: wybierz jej dostęp do każdego z nich, a plik zostanie udostępniony od razu. Google wyśle wiadomość z dołu okna. Kliknij osobę na liście, aby zmienić albo odebrać jej dostęp.',
   'What you correct on a card goes to all the files with that person. To copy someone to another file, or to remove them from one, choose “Move people”, the arrows at the top of “Files”. When you add someone, “Saved in” says where they will be, and you can change it.':
@@ -1112,7 +1112,7 @@ export const PL = {
   'You may not edit any file with this person, so their card cannot be changed.':
     'Nie możesz edytować żadnego pliku z tą osobą, więc jej karty nie da się zmienić.',
   'This will not be saved in: {0}. You have no rights to change it.':
-    'Nie zapisze się w: {0}. Nie masz tam praw do zmiany.',
+    'Nie zapisze się w: {0}. Nie masz tam praw do edycji.',
   ', cannot be edited': ', bez prawa edycji',
   'Cannot be edited': 'Bez prawa edycji',
   'The date of death is earlier than the date of birth. Correct one of them.':
