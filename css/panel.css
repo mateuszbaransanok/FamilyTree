@@ -305,8 +305,20 @@
 
 .twins .chip {
   padding: var(--space-2) var(--space-3);
+  position: relative;
   box-shadow: inset 0 0 0 1px var(--line);
   cursor: pointer;
+}
+
+/* Not seen, but it still takes the focus and the arrow keys. */
+.twins input {
+  position: absolute;
+  opacity: 0;
+}
+
+.twins .chip:has(:focus-visible) {
+  outline: 2px solid var(--b);
+  outline-offset: 2px;
 }
 
 .twins .chip:hover {
