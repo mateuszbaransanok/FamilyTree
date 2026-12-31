@@ -218,11 +218,12 @@ function linksOf(families, tops, height) {
   });
 }
 
-/** The view called “Generations”. The same shape as from timeline(), but without `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. `height`: of the cards, `isAgeFirm`: brothers and sisters stand from the oldest also when more lines cross. */
+/** The view called “Generations”. The same shape as from timeline(), but with `generations` (their numbers, from 1 for the oldest one of the whole family, and the heights of the middles of their rows) instead of `years`. The links have also their `points` (`end`: the last one, at the child), and `ix` has only the people shown. `height`: of the cards, `isAgeFirm`: brothers and sisters stand from the oldest also when more lines cross. */
 export function lineage(everyone, home, options = {}) {
   const { only = null, stretch = NO_STRETCH, gap = GAP, height = H, isAgeFirm = false } = options;
   const together = cardsOf(everyone);
   const numbers = levelsOf(everyone, together, birthYears(everyone), home);
+  const oldest = Math.min(...numbers.values());
   const chosen = [...numbers].filter(([id]) => !only || only.has(id));
   const rows = [...new Set(chosen.map(([, number]) => number))].sort((a, b) => a - b);
   const shown = new Set(chosen.map(([id]) => id));
@@ -248,6 +249,7 @@ export function lineage(everyone, home, options = {}) {
     ix,
     nodes,
     links: withHalos(linksOf(families, tops, height)),
+    generations: rows.map((level, row) => ({ number: level - oldest + 1, middle: tops[row] + height / 2 })),
     bounds: boundsOf(nodes),
   };
 }

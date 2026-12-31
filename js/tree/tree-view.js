@@ -3,6 +3,7 @@ import { peopleIn, rangeWith } from '../person/scope.js';
 import { $, $$, html, put } from '../ui/dom.js';
 import { treeCard } from './card.js';
 import { ALL } from './generations.js';
+import { drawEdgeLabels } from './edge-labels.js';
 import { followHolding } from './holding.js';
 import { keptLayout } from './kept-layout.js';
 import { hasPerson, personX } from './layout.js';
@@ -14,7 +15,6 @@ import { Viewport } from './viewport.js';
 import { VIEWS } from './views.js';
 import { sharpWood } from './sharp-wood.js';
 import { woodLayer } from './wood.js';
-import { drawYears } from './year-lines.js';
 
 const RESHAPE_AFTER = 200; // milliseconds without a change of the window
 const SAME_SHAPE = 0.02;
@@ -39,14 +39,14 @@ export class TreeView {
     this.markups = new WeakMap();
     put(
       el,
-      html`<div class="year-lines" aria-hidden="true"></div>
+      html`<div class="edge-lines" aria-hidden="true"></div>
         <div class="world">
           <canvas class="wood" aria-hidden="true" hidden></canvas>
           <div class="sharp-wood" aria-hidden="true"></div>
           <svg class="links"></svg>
           <div class="nodes"></div>
         </div>
-        <div class="year-labels" aria-hidden="true"></div>`,
+        <div class="edge-labels" aria-hidden="true"></div>`,
     );
     this.links = $('.links', el);
     this.box = $('.nodes', el);
@@ -55,7 +55,7 @@ export class TreeView {
     this.view = new Viewport(el, $('.world', el), {
       onChange: (view) => {
         onZoom(view.scale);
-        drawYears(el, this.layout?.years, view);
+        drawEdgeLabels(el, this.layout, view);
         sharpen(view, this.layout);
       },
       boundsOf: () => this.layout?.bounds,

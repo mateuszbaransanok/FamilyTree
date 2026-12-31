@@ -276,22 +276,22 @@ main:has(.panel[hidden]) {
   stroke-width: 2.5;
 }
 
-/* ---- Timeline: everyone at once, by year of birth ---- */
-:is(.year-lines, .year-labels) {
+/* ---- Heights: years on the timeline, numbers of the generations in “Generations” ---- */
+:is(.edge-lines, .edge-labels) {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-.year-lines i {
+.edge-lines i {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px solid color-mix(in srgb, var(--trunk) 28%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--trunk) 18%, transparent);
 }
 
-.year-labels span {
+.edge-labels span {
   position: absolute;
   left: var(--space-2);
   transform: translateY(-50%);

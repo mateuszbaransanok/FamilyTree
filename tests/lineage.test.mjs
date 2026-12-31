@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIndex } from '../js/family/family-index.js';
+import { buildIndex, defaultRoot } from '../js/family/family-index.js';
 import { lineage } from '../js/tree/lineage.js';
 import { generationsOf } from '../js/tree/lineage-cards.js';
 import { assignTracks } from '../js/tree/lineage-lines.js';
@@ -263,4 +263,20 @@ test('lines turn at such heights that they do not cross without need, also with 
   assignTracks(turns);
   const [first, second, third] = turns.map(({ track }) => track);
   assert.ok(third < second && second < first);
+});
+
+test('every row has the number of its generation, also when the oldest ones are hidden', () => {
+  for (const { ix } of charts) {
+    const levels = generationsOf(ix);
+    const oldest = Math.min(...levels.values());
+    const only = new Set([...levels].filter(([, level]) => level > oldest).map(([id]) => id));
+    const { nodes, generations } = lineage(ix, defaultRoot(ix), { only });
+    assert.equal(generations[0].number, 2);
+    for (const { y, h, rows } of nodes)
+      for (const { id } of rows)
+        assert.equal(
+          generations.find(({ middle }) => middle === y + h / 2).number,
+          levels.get(id) - oldest + 1,
+        );
+  }
 });
