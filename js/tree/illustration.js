@@ -178,12 +178,12 @@ function woodAround(framed, places, random) {
 export function illustration(
   everyone,
   home,
-  { only = null, stretch = NO_STRETCH, gap = GAP, isSketch = false } = {},
+  { only = null, stretch = NO_STRETCH, gap = GAP, spare = 1, isSketch = false } = {},
 ) {
   const layout = orderOf(everyone, home, only, gap);
   const { ix } = layout;
   const random = randomFrom(29);
-  const places = placeNodes(ix, layout, { stretch, gap }, groundBelow);
+  const places = placeNodes(ix, layout, { stretch, gap, spare }, groundBelow);
   const { nodes, spans, half, ground, isOne, rx, under: room } = places;
   const isBare = isOne && nodes.every(({ row }) => row <= 0);
   const trunk = trunkOf({ isOne, half, ground, isBare, held: spans.trunk.half });

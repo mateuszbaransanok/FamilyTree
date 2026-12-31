@@ -54,3 +54,14 @@ for (const mode of Object.keys(VIEWS))
       assert.ok(leastRoomIn(chart(mode, family, SIZES[1], 0.5)) > 12);
     }
   });
+
+for (const mode of Object.keys(VIEWS))
+  test(`the slider makes people larger in a picture of a large family too: ${mode}`, () => {
+    for (const ratio of [1.4, 1 / 1.4]) {
+      const [usual, larger, largest] = [1, 1.1, SIZES[1]].map((size) =>
+        photoOn(chart(mode, [big, 'p60', null], size, ratio), ratio),
+      );
+      assert.ok(larger > usual * 1.05, `${ratio}: ${larger / usual}`);
+      assert.ok(largest > usual * 1.15, `${ratio}: ${largest / usual}`);
+    }
+  });

@@ -121,10 +121,10 @@ function closer(nodes, most) {
 
 /**
  * The trunk stands at x = 0, and its people at y = 0. `groundOf(isOne, half)`: how far below them the ground is.
- * `stretch`, `gap`: see layout.js.
+ * `stretch`, `gap`: see layout.js, `spare`: see look.js.
  * Every node gets its new `x` and `y`, and `row`: 0 at the trunk, more in the crown, less among the roots.
  */
-export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
+export function placeNodes(ix, { nodes, links }, { stretch, gap, spare }, groundOf) {
   const tops = [...new Set(nodes.map(({ y }) => y))].sort((a, b) => b - a);
   const cardsIn = (top) => nodes.filter(({ y }) => y === top).map(({ rows }) => rows.map(({ id }) => id));
   const trunk = trunkRow(ix, tops.map(cardsIn));
@@ -175,8 +175,8 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
   };
   const rise = Math.min(RISE, (spans.roots.half * 0.4) / Math.max(1, trunk), mostRise());
 
-  /** Half of the width of the whole crown. */
-  const rx = Math.max(across, highest * usual.crown * CROWN_WIDTH * stretch.x);
+  /** Half of the width of the whole crown. A high one is wider than its people, unless their cards should be as large as possible. */
+  const rx = Math.max(across, highest * usual.crown * CROWN_WIDTH * stretch.x * spare);
   const roundTop = -Math.min(rx, LOW_CROWN) * CROWN_HEIGHT * stretch.y;
   const crownTopOver = (y) => Math.min(y - OVER_PEOPLE, roundTop);
   /** How much lower the people in the crown are, to stand in the middle of its height, as far as there is room above the trunk. */
