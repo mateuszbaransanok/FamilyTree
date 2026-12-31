@@ -17,12 +17,12 @@ function median(numbers) {
   return (sorted[Math.floor(half)] + sorted[Math.ceil(half)]) / 2;
 }
 
+/** Like the partners, or without them like the brothers and sisters. Only without both, a generation away from the parents and children. */
 function guess(ix, id, years) {
-  const from = (ids, shift) => ids.filter((x) => years.has(x)).map((x) => years.get(x) + shift);
-  const line = [...from(ix.parents(id), GENERATION), ...from(ix.children(id), -GENERATION)];
-  if (line.length) return median(line);
-  const beside = from([...ix.mates(id), ...ix.siblings(id)], 0);
-  return beside.length ? median(beside) : null;
+  const from = (ids, shift = 0) => ids.filter((x) => years.has(x)).map((x) => years.get(x) + shift);
+  const line = () => [...from(ix.parents(id), GENERATION), ...from(ix.children(id), -GENERATION)];
+  const known = [from(ix.mates(id)), from(ix.siblings(id)), line()].find((found) => found.length);
+  return known ? median(known) : null;
 }
 
 /** Person → year. Spreads from people with a date, one step of kinship at a time. */

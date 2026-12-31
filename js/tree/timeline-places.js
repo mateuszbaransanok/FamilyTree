@@ -1,7 +1,9 @@
 // Where everyone stands from left to right. People keep their order, and move until as many children as possible stand
 // straight above the line between their parents. Then the shorter the lines, the better.
 const BEND = 60; // how much longer a line may get to become straight
-const COUPLE_PULL = 0.4;
+// How much a pixel between partners costs, against 1 for a pixel of a line to a child. First the lines get straight. Then partners who are
+// still far apart come together, even when the lines to their own parents get longer by as much.
+const COUPLE_PULLS = [0.4, 1.2];
 const ROUNDS = 12;
 const SHARES = [1, 0.5, 0.25]; // when there is no room for the whole move, a part of it may do
 export const SNAP = 24; // a line this close to straight becomes straight
@@ -44,9 +46,9 @@ const familyPart = ({ ids, kids }) => ({
     return total;
   },
 });
-const couplePart = ({ ids: [a, b] }) => ({
+const couplePart = ({ ids: [a, b] }, pull) => ({
   people: [a, b],
-  cost: (at) => COUPLE_PULL * Math.abs(at[a] - at[b]),
+  cost: (at) => pull * Math.abs(at[a] - at[b]),
 });
 
 /**
@@ -66,12 +68,17 @@ export function placePeople({ order, couples: mates, families: homes, spaceOf })
   order.forEach((_, i) => (x[i] = Math.max(0, ...left[i].map(([a, space]) => x[a] + space))));
   const middleAt = (ids) => middleOf(ids.map((id) => x[id]));
 
-  const [familyParts, coupleParts] = [families.map(familyPart), couples.map(couplePart)];
-  const partsOf = order.map(() => []);
-  for (const part of [...familyParts, ...coupleParts]) {
-    part.now = part.cost(x);
-    part.people.forEach((id) => partsOf[id].push(part));
-  }
+  const familyParts = families.map(familyPart);
+  let coupleParts = [];
+  let partsOf = [];
+  const pullWith = (pull) => {
+    coupleParts = couples.map((couple) => couplePart(couple, pull));
+    partsOf = order.map(() => []);
+    for (const part of [...familyParts, ...coupleParts]) {
+      part.now = part.cost(x);
+      part.people.forEach((id) => partsOf[id].push(part));
+    }
+  };
 
   const next = Float64Array.from(x); // the places being tried
   const isListed = new Uint8Array(order.length); // who is on the list being made
@@ -164,12 +171,15 @@ export function placePeople({ order, couples: mates, families: homes, spaceOf })
     return SHARES.map((share) => improve(part, [a], [b], spare * share)).some(Boolean);
   };
 
-  for (let round = 0; round < ROUNDS; round++) {
-    const better = [
-      ...families.map((family, i) => straighten(family, familyParts[i])),
-      ...couples.map((couple, i) => bringCloser(couple, coupleParts[i])),
-    ];
-    if (!better.some(Boolean)) break;
+  for (const pull of COUPLE_PULLS) {
+    pullWith(pull);
+    for (let round = 0; round < ROUNDS; round++) {
+      const better = [
+        ...families.map((family, i) => straighten(family, familyParts[i])),
+        ...couples.map((couple, i) => bringCloser(couple, coupleParts[i])),
+      ];
+      if (!better.some(Boolean)) break;
+    }
   }
   return new Map(order.map((id, i) => [id, x[i]]));
 }

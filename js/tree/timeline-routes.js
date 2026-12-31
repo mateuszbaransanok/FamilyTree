@@ -10,8 +10,10 @@ const PRICE = {
   nearCard: 16, // along a card
   back: 8, // away from the other end
   above: 60, // up, above the children it leads to
-  offHeight: 5, // from the height at which it should bend
+  offHeight: 8, // from the height at which it should bend
 };
+
+const AROUND = 400; // how far beyond its two ends a line looks for a way at first
 
 /** Things to visit from the cheapest one. Prices are whole numbers, and a new one is never lower than the last visited. */
 function queue() {
@@ -34,6 +36,7 @@ export function router({ lanes, steps, isOnCard, isNearCard, isNearLine, isCross
   const best = new Float64Array(states).fill(Infinity);
   const reached = []; // states to be cleared before the next line
   const cameFrom = new Int32Array(states);
+  const isDone = new Uint8Array(states); // its cheapest way is known
   const xOf = (state) => lanes[0][(state >> 1) % width];
   const yOf = (state) => lanes[1][Math.floor((state >> 1) / width)];
   const placeOf = (state) => [xOf(state), yOf(state)];
@@ -43,16 +46,21 @@ export function router({ lanes, steps, isOnCard, isNearCard, isNearLine, isCross
   };
 
   /**
-   * The points of the cheapest way between two points.
+   * The points of the cheapest way between two points, or null when there is none within `around` to the sides.
    * `axis`: along which one it leaves both of them, 0 for horizontal and 1 for vertical.
    * `ceiling`: the height above which it should not go. `bendAt`: the height for the first and the last bend.
    * `flatAt`: the place where it has to be horizontal.
    */
-  return (start, end, net, { axis: outAxis, ceiling = -Infinity, bendAt = null, flatAt = null }) => {
+  const find = (around, start, end, net, options) => {
+    const { axis: outAxis, ceiling = -Infinity, bendAt = null, flatAt = null } = options;
     const [first, goal] = [stateAt(start, outAxis), stateAt(end, outAxis)];
     const [startX, endX] = [xOf(first), xOf(goal)];
+    const [leftmost, rightmost] = [Math.min(startX, endX) - around, Math.max(startX, endX) + around];
     const waiting = queue();
-    for (const state of reached) best[state] = Infinity;
+    for (const state of reached) {
+      best[state] = Infinity;
+      isDone[state] = 0;
+    }
     reached.length = 0;
 
     /** The least that is still to pay, so that the search goes towards the end. */
@@ -65,6 +73,7 @@ export function router({ lanes, steps, isOnCard, isNearCard, isNearLine, isCross
     };
     const reach = (state, price, from) => {
       if (price >= best[state]) return;
+      isDone[state] = 0;
       if (best[state] === Infinity) reached.push(state);
       best[state] = price;
       cameFrom[state] = from;
@@ -98,6 +107,7 @@ export function router({ lanes, steps, isOnCard, isNearCard, isNearLine, isCross
       const nextCell = cell + sign * steps[axis];
       const piece = Math.min(cell, nextCell);
       if (next === undefined || isOnCard(axis, piece)) return;
+      if (axis === 0 && (next < leftmost || next > rightmost)) return;
       const way = Math.abs(next - lanes[axis][number]) * pixelPrice(axis, piece, state, next);
       const crossing = isCrossing(axis, nextCell, net) ? PRICE.crossing : 0;
       reach(2 * nextCell + axis, best[state] + way + crossing, state);
@@ -105,15 +115,19 @@ export function router({ lanes, steps, isOnCard, isNearCard, isNearLine, isCross
 
     reach(first, 0, -1);
     for (let state = waiting.next(); state !== undefined && state !== goal; state = waiting.next()) {
+      if (isDone[state]) continue;
+      isDone[state] = 1;
       reach(state ^ 1, best[state] + bendPrice(state), state);
       goOn(state, -1);
       goOn(state, 1);
     }
 
-    if (best[goal] === Infinity) return [start, end];
+    if (best[goal] === Infinity) return null;
     const bends = [];
     for (let state = goal; state !== first; state = cameFrom[state])
       if (cameFrom[state] === (state ^ 1)) bends.unshift(placeOf(state));
     return [start, ...bends, end];
   };
+  return (start, end, ...rest) =>
+    find(AROUND, start, end, ...rest) ?? find(Infinity, start, end, ...rest) ?? [start, end];
 }

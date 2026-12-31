@@ -284,7 +284,8 @@ test('a line to a child bends at a distance from the card', () => {
       const { id, y, h } = byId.get(people.at(-1));
       const room = Number(d.match(/^M\S+ (\S+?)[LQ]/)[1]) - y - h;
       const bend = Number([...d.matchAll(/Q\S+ (\S+)/g)].at(-1)[1]) - y - h;
-      const least = room > 0 ? Math.min(24, room / 2) : 24;
+      const gaps = people.slice(0, -1).map((parent) => byId.get(parent).y - y - h);
+      const least = room > 0 ? Math.min(24, Math.min(room, ...gaps.filter((gap) => gap > 0)) / 2) : 24;
       assert.ok(bend > least - 1, `the line to ${id} bends ${bend} from the card`);
     }
   }

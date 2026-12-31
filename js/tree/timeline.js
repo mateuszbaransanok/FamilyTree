@@ -3,7 +3,7 @@ import { FACE, H, NO_STRETCH, PAD, TILE, boundsOf } from './layout.js';
 import { onlyPeople } from './generations.js';
 import { couplesOf, familiesOf } from './timeline-families.js';
 import { drawLines } from './timeline-lines.js';
-import { orderPeople } from './timeline-order.js';
+import { orderPeople, seatParents } from './timeline-order.js';
 import { placePeople } from './timeline-places.js';
 import { birthYears } from './timeline-years.js';
 
@@ -32,11 +32,14 @@ function placeFamilies({ ix, home, couples, families, years, gap }) {
     if (ix.mates(a).includes(b)) return WIDTH + gap + MORE.partners;
     return isClose(a, b) ? WIDTH + gap : 0;
   };
+  const yearOf = ({ ids: [id] }) => years.get(id);
+  const fromOldest = [...families].sort((a, b) => yearOf(a) - yearOf(b));
   const places = new Map();
   let edge = 0;
   for (const order of orderPeople(ix, home)) {
     const isHere = new Set(order);
     const ofFamily = (list) => list.filter(({ ids }) => isHere.has(ids[0]));
+    seatParents(order, ofFamily(fromOldest), isClose);
     const x = placePeople({
       order,
       couples: ofFamily(couples),

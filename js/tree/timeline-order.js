@@ -96,3 +96,22 @@ export function orderPeople(ix, home) {
 
   return [home, ...ix.byId.keys()].flatMap((id) => (ix.byId.has(id) && !taken.has(id) ? [family(id)] : []));
 }
+
+/**
+ * Parents stand next to each other under the middle one of their children, and not at the two ends of the whole family. Only people of
+ * a similar age (`isClose`) stand in one another's way, so this moves those who would come between the parents, such as a much older
+ * partner of a child, to their outer side. `families`: from the oldest, because the younger ones are inside them. Changes `order`.
+ */
+export function seatParents(order, families, isClose) {
+  for (const { ids, kids } of families) {
+    if (ids.length < 2) continue;
+    const [first, last] = ids.map((id) => order.indexOf(id)).sort((a, b) => a - b);
+    const parents = [order[first], order[last]];
+    const between = order.slice(first + 1, last);
+    const isKid = new Set(kids.map(({ id }) => id));
+    const inside = between.filter((id) => isKid.has(id));
+    if (!inside.length || !between.some((id) => parents.some((parent) => isClose(parent, id)))) continue;
+    const middle = between.indexOf(inside[(inside.length - 1) >> 1]) + 1;
+    order.splice(first, last - first + 1, ...between.slice(0, middle), ...parents, ...between.slice(middle));
+  }
+}

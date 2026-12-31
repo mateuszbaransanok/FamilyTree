@@ -1,7 +1,7 @@
 // The net of lanes on which the lines of the timeline run, and what already stands on it: cards and other lines.
 import { clamp } from './bough.js';
 
-const LANE = 12;
+const LANE = 18;
 const APART = 9; // between lines of different couples
 const BEND_ROOM = 24; // around a bend and a knot
 const BESIDE_CARD = 9;
@@ -40,7 +40,7 @@ export function closestLane(lanes, place, low, high) {
 }
 
 /** The straight pieces of a line. Axis 0 is horizontal, 1 is vertical, and `at` is the place on the other one. */
-const piecesOf = (points) =>
+export const piecesOf = (points) =>
   points.slice(1).map((b, i) => {
     const a = points[i];
     const axis = Math.abs(a[1] - b[1]) < 0.5 ? 0 : 1;
@@ -127,6 +127,9 @@ export function laneNet(cards, xs, ys) {
         });
         return isGood;
       }),
+
+    /** Forgets all the drawn lines, but not the cards. */
+    clear: () => netAt.forEach((cells) => cells.fill(0)),
 
     /** Remembers a drawn line, so that the next ones keep away from it. */
     keep(points, net) {
