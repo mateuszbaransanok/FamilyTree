@@ -28,19 +28,20 @@ export const valueIn = (data, id, { file, copy }, field) =>
   field === 'account' ? data.emailIn(id, file) : valueOf(copy, field);
 
 // ---- Conflicting data ----
-/** Different values of a field: [{ value, files, spots }]. The first one is what `p` shows. */
+/** Different values of a field: [{ value, files, spots, numbers }]. The first one is what `p` shows. `numbers`: of the entries, from their IDs. */
 export function valueGroups(data, p, copies, field) {
   const mine = valueOf(p, field);
-  const groups = [{ value: mine, files: [], spots: [] }];
+  const groups = [{ value: mine, files: [], spots: [], numbers: [] }];
   for (const { file, copy } of copies) {
     const value = valueOf(copy, field);
     let group = groups.find((g) => equal(g.value, value));
     if (!group) {
-      group = { value, files: [], spots: [] };
+      group = { value, files: [], spots: [], numbers: [] };
       groups.push(group);
     }
     group.files.push(file);
     group.spots.push(spotOf(data, file, copy));
+    group.numbers.push(numberOf(copy.id));
   }
   return groups;
 }
@@ -59,10 +60,24 @@ export function conflictsOf(data, id) {
       value,
       files: list.map(({ file }) => file),
       spots: list.map(({ file, copy }) => spotOf(data, file, copy)),
+      numbers: list.map(({ copy }) => numberOf(copy.id)),
     }));
   };
   return new Map(conflictFields(differences).map((field) => [field, groupsOf(field)]));
 }
+
+const lowest = (numbers = []) => Math.min(...numbers.filter(Number.isFinite));
+/** The values to choose from go by the lowest number of their entries, then by files. Those from no entry, such as one just typed, go last. */
+export const inOrder = (conflicts) =>
+  new Map(
+    [...conflicts].map(([field, groups]) => [
+      field,
+      [...groups].sort((a, b) => {
+        const [x, y] = [a, b].map((group) => lowest(group.numbers));
+        return x === y ? lowest(a.files) - lowest(b.files) || 0 : x - y;
+      }),
+    ]),
+  );
 
 /** Whether the values agree and only differ in detail, e.g. a year against a full day. */
 export const differOnlyInDetail = (conflicts) =>

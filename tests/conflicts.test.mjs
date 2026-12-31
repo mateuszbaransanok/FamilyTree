@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conflictCounts, conflictsOf, differOnlyInDetail } from '../js/person/conflicts.js';
+import { conflictCounts, conflictsOf, differOnlyInDetail, inOrder } from '../js/person/conflicts.js';
 import { readPersonForm } from '../js/person/validate.js';
 import { chain, readOnly, cell, H } from './helpers/google.js';
 import { save } from './helpers/save.js';
@@ -144,4 +144,17 @@ test('a field that differs waits until someone clicks or types a value', () => {
   assert.ok(!isUnsettled(draft({ resolved: new Set(['birth_place']) }), 'birth_place'), 'clicked');
   assert.ok(!isUnsettled(draft({ values: { birth_place: 'Krosno' } }), 'birth_place'), 'typed');
   assert.ok(!isUnsettled(draft({ newPhotos: { photo: 'data:' } }), 'photo'), 'a new photo');
+});
+
+test('the values to choose from go by the number of the entry, and the one just typed goes last', () => {
+  const group = (value, numbers, files, more) => ({ value, numbers, files, ...more });
+  const order = (...groups) =>
+    inOrder(new Map([['address', groups]]))
+      .get('address')
+      .map(({ value }) => value)
+      .join();
+  assert.equal(order(group('c', [12], [0]), group('a', [7, 2], [1]), group('b', [3], [0])), 'a,b,c');
+  assert.equal(order(group('b', [2], [1]), group('a', [2], [0])), 'a,b', 'the same number in two files');
+  assert.equal(order(group('b', [9], [0]), group('typed', undefined, [], { isTyped: true })), 'b,typed');
+  assert.equal(order(group('typed', undefined, []), group('b', [undefined, 4], [0])), 'b,typed');
 });

@@ -1,6 +1,6 @@
 import { FIELD_NAMES, copyField, equal, fieldOf, fillFrom, isMoreExact, valueOf } from '../data/fields.js';
 import { PLAIN_IDENTITY, dateFits, surnameOf } from '../data/match.js';
-import { joinNotes } from '../data/tree-format.js';
+import { joinNotes, numberOf } from '../data/tree-format.js';
 import { unique } from '../lib/collections.js';
 import { copiesOf, spotsOf, valueGroups } from './conflicts.js';
 
@@ -48,10 +48,11 @@ export function pairUp(data, accounts, p, q) {
   if (p.sex && q.sex && p.sex !== q.sex) mustDecide.push('sex');
 
   const [mine, theirs] = [p, q].map((x) => accounts[x.id] || '');
+  const numbersOf = (x) => copiesOf(data, x).map(({ copy }) => numberOf(copy.id));
   if (mine && theirs && !equal(mine, theirs)) {
     conflicts.set('account', [
-      { value: mine, files: p.sources, spots: [spotsOf(data, p)] },
-      { value: theirs, files: q.sources, spots: [spotsOf(data, q)] },
+      { value: mine, files: p.sources, spots: [spotsOf(data, p)], numbers: numbersOf(p) },
+      { value: theirs, files: q.sources, spots: [spotsOf(data, q)], numbers: numbersOf(q) },
     ]);
   }
   const fields = [...conflicts.keys()];

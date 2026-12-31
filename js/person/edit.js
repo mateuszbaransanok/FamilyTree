@@ -7,7 +7,7 @@ import { showError, toast } from '../ui/feedback.js';
 import { warnField } from '../ui/form.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
 import { commitRelative } from './commit.js';
-import { conflictsOf } from './conflicts.js';
+import { conflictsOf, inOrder } from './conflicts.js';
 import {
   extraParents,
   filesOf,
@@ -36,7 +36,9 @@ const TOO_MANY_PARENTS = tr`There can be one biological mother and one biologica
 export function renderEdit(el, app, { isLocked = false } = {}) {
   const { ix, draft } = app;
   const { values, initial, id, newPhotos, resolved } = draft;
-  const conflicts = draft.link?.conflicts || new Map([...conflictsOf(app.data, id), ...(draft.typed ?? [])]);
+  const conflicts = inOrder(
+    draft.link?.conflicts || new Map([...conflictsOf(app.data, id), ...(draft.typed ?? [])]),
+  );
 
   put(el, editForm(app, draft, conflicts, isLocked));
   const form = $('form', el);
