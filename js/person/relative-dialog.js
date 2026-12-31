@@ -16,7 +16,7 @@ import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
 import { RELATIONS, cannotBe, closeRelatives, likelyShared, parentWords } from './relations.js';
-import { askAboutTwins, openJoined } from './twins.js';
+import { askAboutTwins } from './twins.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 // ---- Who can be chosen ----
@@ -310,7 +310,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     onSelect: update,
   });
   const kin = anchor ? relations(app.ix, anchor.id) : new Map();
-  const finder = connectPicker($('.picker', el), {
+  const { input: finder, choose } = connectPicker($('.picker', el), {
     ix: app.ix,
     people,
     extraOf: (p) => kin.has(p.id) && tr`Now: ${kin.get(p.id)}`,
@@ -320,17 +320,31 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       drawFiles();
     },
   });
+  const setMode = (next) => {
+    mode = next;
+    $$('[data-mode]', el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    $$('[data-part]', el).forEach((part) => {
+      part.hidden = part.dataset.part !== mode;
+    });
+    drawParent();
+    drawFiles();
+  };
+  /** Someone in the tree takes the place of what was typed, as if chosen under “Already in the tree”. */
+  const takeExisting = (p, submitter) => {
+    if (!people.includes(p)) {
+      el.close(); // nothing to add: without a relation, or already in this one
+      app.goTo(p.id);
+      return;
+    }
+    setMode('old');
+    choose(p);
+    form.requestSubmit(submitter);
+  };
   onButtons(el, {
     gravePin: fields.openGraveMap,
     removePhoto: fields.removePhoto,
     mode: (next) => {
-      mode = next;
-      $$('[data-mode]', el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-      $$('[data-part]', el).forEach((part) => {
-        part.hidden = part.dataset.part !== mode;
-      });
-      drawParent();
-      drawFiles();
+      setMode(next);
       if (mode === 'old') focusWithMouse(finder);
     },
   });
@@ -349,24 +363,25 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       return;
     }
     let relative;
-    let answer = {};
+    let answer;
     try {
       relative = readRelative(el, form, { relation, spouse }, mode, state);
       if (relative.person) {
         const related = sameRelatives(app.ix, anchor, relative);
-        const canJoin = (p) => !anchor || related.has(p.id) || people.includes(p);
-        answer = await askAboutTwins(app, relative.person, { files: chosen, related, canJoin });
+        const canChoose = (p) => !anchor || related.has(p.id) || people.includes(p);
+        answer = await askAboutTwins(app, relative.person, { files: chosen, related, canChoose });
       }
     } catch (error) {
       showError(el, messageOf(error), inputs[error.field]);
       return;
     }
-    if (!answer) return;
-    if (answer.hasEmail) relative.person.account = ''; // it comes back with the other entry
+    if (answer && !answer.isNew) {
+      if (answer.twin) takeExisting(answer.twin, submitter);
+      return;
+    }
     busy(submitter, async () => {
       await onDone(relative, chosen);
       el.close();
-      if (answer.twin) await openJoined(app, answer.twin);
     });
   };
   focusWithMouse(inputs.first_name);

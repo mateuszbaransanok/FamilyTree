@@ -260,7 +260,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     link: () => linkDialog(app, ix.byId.get(id), linkWith),
     joinTwin: () => {
       try {
-        linkWith(chosenTwin(app, $('[data-twin]', el), draft.base.sources, id));
+        linkWith(chosenTwin(app, $('[data-twin]', el), draft));
       } catch (error) {
         toast(messageOf(error), 'bad');
       }

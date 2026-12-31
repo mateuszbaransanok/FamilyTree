@@ -35,11 +35,11 @@ export const PL = {
   '{0} is in the tree twice. First join these two entries on the card of that person.':
     '{0} – ta osoba jest w drzewie dwa razy. Najpierw połącz te dwa wpisy na jej karcie.',
   'Join with this person': 'Połącz z tą osobą',
-  'Change the data': 'Zmień dane',
+  'Back to editing': 'Wróć do edycji',
+  'Choose this person': 'Wybierz tę osobę',
   'If this is someone else, change the data so that they differ.':
     'Jeśli to ktoś inny, zmień dane, żeby się różnili.',
-  'Join with this person, and settle on the card what differs. If this is someone else, change the data.':
-    'Połącz z tą osobą, a na karcie wybierz to, co się różni. Jeśli to ktoś inny, zmień dane.',
+  'If this is someone else, go back and change the data.': 'Jeśli to ktoś inny, wróć i zmień dane.',
   '{0} is already in the tree. Join with this person or change the data.':
     '{0} – ta osoba jest już w drzewie. Połącz z tą osobą albo zmień dane.',
   '{0} is already in the tree and cannot have this relation. Change the data.':
@@ -177,8 +177,8 @@ export const PL = {
   'In “Files” it opens the list of entries to fix in the sheet.':
     'W oknie „Pliki” otwiera listę wpisów do poprawy w arkuszu.',
   'Someone is in the tree twice': 'Ktoś jest w drzewie dwa razy',
-  'By the same rules the site finds people entered twice in one file, and marks them with a triangle. While editing, choose “Join with this person” on the card, settle what differs and save. The relatives of both stay, and the older entry disappears from the sheet. The same choice shows when the data you enter are those of someone already in the tree. If this is someone else, change the data.':
-    'Według tych samych zasad strona znajduje osoby wpisane dwa razy w jednym pliku i oznacza je trójkątem. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się, gdy wpisujesz dane kogoś, kto już jest w drzewie. Jeśli to ktoś inny, zmień dane.',
+  'By the same rules the site finds people entered twice in one file, and marks them with a triangle. While editing, choose “Join with this person” on the card, settle what differs and save. The relatives of both stay, and the older entry disappears from the sheet. The same choice shows on the card when you change the data into those of someone already in the tree. When you add someone who is already there, just choose that person. If this is someone else, change the data.':
+    'Według tych samych zasad strona znajduje osoby wpisane dwa razy w jednym pliku i oznacza je trójkątem. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się na karcie, gdy zmienisz dane na dane kogoś, kto już jest w drzewie. Gdy dodajesz kogoś, kto już w nim jest, po prostu wybierz tę osobę. Jeśli to ktoś inny, zmień dane.',
   'When the site does not find them, choose “Join with another entry of this person” and find the other entry.':
     'Gdy strona ich nie znajdzie, wybierz „Połącz z innym wpisem tej osoby” i znajdź ten wpis.',
   'Two people were joined into one': 'Dwie osoby połączyły się w jedną',

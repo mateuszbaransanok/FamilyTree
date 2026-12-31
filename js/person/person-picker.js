@@ -21,7 +21,7 @@ export const personPicker = (label) =>
     <div class="chosen" data-chosen hidden></div>
   </div>`;
 
-/** `extraOf(p)`: another line about a person, such as who they already are to the first one. Returns the search field. */
+/** `extraOf(p)`: another line about a person, such as who they already are to the first one. Returns { input, choose }: the search field and a function that chooses someone. */
 export function connectPicker(root, { ix, people, extraOf = () => '', onPick }) {
   const [input, list, search, chosen] = ['[data-query]', '.people', '[data-search]', '[data-chosen]'].map(
     (selector) => $(selector, root),
@@ -68,13 +68,13 @@ export function connectPicker(root, { ix, people, extraOf = () => '', onPick }) 
     event.preventDefault();
     (buttons[at + step] || (step < 0 ? input : buttons.at(-1)))?.focus();
   });
+  const choose = (p) => {
+    show(p);
+    onPick(p);
+    $('[data-change]', chosen)?.focus();
+  };
   onButtons(root, {
-    id: (id) => {
-      const p = people.find((x) => x.id === id);
-      show(p);
-      onPick(p);
-      $('[data-change]', chosen)?.focus();
-    },
+    id: (id) => choose(people.find((p) => p.id === id)),
     change: () => {
       show(null);
       onPick(null);
@@ -83,5 +83,5 @@ export function connectPicker(root, { ix, people, extraOf = () => '', onPick }) 
     },
   });
   draw();
-  return input;
+  return { input, choose };
 }

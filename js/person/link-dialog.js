@@ -24,7 +24,7 @@ export function linkDialog(app, p, onPick) {
       ${personPicker(tr`Find a person`)}`,
     { className: 'wide' },
   );
-  const input = connectPicker($('.picker', el), {
+  const { input } = connectPicker($('.picker', el), {
     ix: app.ix,
     people: linkCandidates(app, p),
     extraOf: (x) => spotsOf(app.data, x),

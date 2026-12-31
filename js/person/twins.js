@@ -10,7 +10,7 @@ import { dialog } from '../ui/dialog.js';
 import { $, html } from '../ui/dom.js';
 import { showError } from '../ui/feedback.js';
 import { icon } from '../ui/icons.js';
-import { createDraft, isUnsettled, linkedDraft } from './draft.js';
+import { isUnsettled } from './draft.js';
 import { personRow } from './entry.js';
 import { aboutPerson } from './find-people.js';
 import { LABELS, inputOf } from './labels.js';
@@ -53,13 +53,17 @@ const twinChoice = (app, twins) =>
         )}
       </fieldset>`;
 
-/** The person chosen in `el`, to join with `id` from the files `sources`. Throws when nobody is chosen, or when they are in another file twice. */
-export function chosenTwin({ data }, el, sources, id) {
-  const chosen = $('[name="twin"]:is(:checked, [type="hidden"])', el)?.value;
-  if (!chosen) throw new Error(tr`Choose a person from the list.`);
-  const twin = data.byId.get(chosen);
-  const isInFile = twin.sources.some((i) => sources.includes(i));
-  if (!isInFile && twinsOf(data, twin, twin.sources).some((p) => p.id !== id))
+function chosenPerson({ data }, el) {
+  const id = $('[name="twin"]:is(:checked, [type="hidden"])', el)?.value;
+  if (!id) throw new Error(tr`Choose a person from the list.`);
+  return data.byId.get(id);
+}
+
+/** The person chosen in the card of `draft`, to join with. Throws also when they are in another file twice. */
+export function chosenTwin(app, el, { id, base }) {
+  const twin = chosenPerson(app, el);
+  const isInFile = twin.sources.some((i) => base.sources.includes(i));
+  if (!isInFile && twinsOf(app.data, twin, twin.sources).some((p) => p.id !== id))
     throw new Error(
       tr`${nameWithYears(twin)} is in the tree twice. First join these two entries on the card of that person.`,
     );
@@ -105,25 +109,22 @@ export function checkTwins(app, draft) {
 }
 
 // ---- While adding someone ----
-/** Returns the person to join with, or null when the user goes back to change the data. */
-const askWhom = (app, twins, sources) =>
+/** Returns the person chosen, or null when the user goes back to the form. */
+const askWhom = (app, twins) =>
   new Promise((resolve) => {
     let twin = null;
     const el = dialog(
       html`<h2>${titleOf(twins)}</h2>
         ${twinChoice(app, twins)}
-        <p>
-          Join with this person, and settle on the card what differs. If this is someone else, change the
-          data.
-        </p>
+        <p>If this is someone else, go back and change the data.</p>
         <div class="actions">
-          <button class="btn" data-close>Change the data</button>
-          <button class="btn primary" data-join>Join with this person</button>
+          <button class="btn" data-close>Back to editing</button>
+          <button class="btn primary" data-choose>Choose this person</button>
         </div>`,
     );
-    $('[data-join]', el).onclick = () => {
+    $('[data-choose]', el).onclick = () => {
       try {
-        twin = chosenTwin(app, el, sources);
+        twin = chosenPerson(app, el);
         el.close();
       } catch (error) {
         showError(el, messageOf(error));
@@ -133,34 +134,20 @@ const askWhom = (app, twins, sources) =>
   });
 
 /**
- * Asks about people in the tree who may be the one being added (`person`). `files`: IDs of the files chosen, `related`: IDs of those
- * with the same relative, `canJoin`: whether the relation being added allows it. Returns null when the user goes back to the form,
- * {} for someone new, and { twin, hasEmail } when both are to be joined. `hasEmail`: the address typed is already at the other
- * entry in the same file, where it may be written only once.
+ * Asks about people in the tree who may be the one being added (`person`), so that nobody is added twice. `files`: IDs of the files
+ * chosen, `related`: IDs of those with the same relative, `canChoose`: whether the relation being added allows it. Returns
+ * { isNew: true } for someone new, and otherwise { twin }: the person to take instead, or null to go back to the form.
  */
-export async function askAboutTwins(app, person, { files = [], related, canJoin }) {
+export async function askAboutTwins(app, person, { files = [], related, canChoose }) {
   const { data } = app;
   const sources = files.map((id) => data.files.findIndex((file) => file.id === id));
-  const email = lower(person.account);
-  const { twins } = findTwins(data, person, sources, { email, related });
-  if (!twins.length) return {};
-  const allowed = twins.filter(canJoin);
+  const { twins } = findTwins(data, person, sources, { email: lower(person.account), related });
+  if (!twins.length) return { isNew: true };
+  const allowed = twins.filter(canChoose);
   if (!allowed.length)
     throw appError(
       tr`${nameWithYears(twins[0])} is already in the tree and cannot have this relation. Change the data.`,
       { field: 'first_name' },
     );
-  const twin = await askWhom(app, allowed, sources);
-  if (!twin) return null;
-  const isInFile = twin.sources.some((i) => sources.includes(i));
-  return { twin, hasEmail: isInFile && twin.sources.some((i) => data.emailIn(twin.id, i) === email) };
-}
-
-/** Opens the card of the person just added, joined with their earlier entry. Entries in different files have joined on their own. */
-export function openJoined(app, twin) {
-  const { data, store } = app;
-  const added = store.steps.at(-1).created.find((entry) => !entry.source);
-  const [id, other] = [added.id, twin.id].map((x) => data.canon(x));
-  if (id !== other) app.draft = linkedDraft(app, createDraft(app, data.byId.get(id)), data.byId.get(other));
-  return app.goTo(id);
+  return { twin: await askWhom(app, allowed) };
 }
