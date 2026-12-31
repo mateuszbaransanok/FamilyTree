@@ -12,7 +12,8 @@ import {
   taperOf,
 } from './backdrop-shape.js';
 import { bough, clamp, mix, narrowed } from './bough.js';
-import { crownOf, goalsInCrown, massOfLeaves } from './illustration-crown.js';
+import { goalsInCrown, massOfLeaves } from './crown.js';
+import { crownOf } from './illustration-crown.js';
 import { limbsOfFamily } from './illustration-limbs.js';
 import { AROUND, placeNodes } from './illustration-places.js';
 import { BELOW_CARD, groundBelow, trunkLine, trunkOf } from './illustration-trunk.js';

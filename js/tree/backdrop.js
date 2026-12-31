@@ -1,10 +1,10 @@
 // Background: a tree with roots. It trembles slightly where the cursor passes and soon settles.
-import { drawTree } from './backdrop-draw.js';
+import { drawClumps, drawTree } from './backdrop-draw.js';
 import { shape } from './backdrop-shape.js';
 import { trembling } from './tremble.js';
 
 const MARGIN = 40;
-const LEAF_SPACE = 30;
+const LEAF_SPACE = 60;
 
 function plant(ratio) {
   const tree = shape(ratio);
@@ -27,6 +27,7 @@ export function backdrop() {
   canvas.className = 'backdrop';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.prepend(canvas);
+  const still = document.createElement('canvas'); // the clumps of leaves, which do not tremble, so they are drawn only once
   let tree = null;
   let dots = [];
   let scale = 1;
@@ -35,8 +36,20 @@ export function backdrop() {
   const draw = () => {
     if (!tree) return;
     context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(still, 0, 0, innerWidth, innerHeight);
     context.fillStyle = context.strokeStyle = getComputedStyle(canvas).color;
-    drawTree(context, tree, dots, scale);
+    drawTree(context, { ...tree, clumps: null }, dots, scale);
+  };
+
+  const drawAll = () => {
+    if (!tree) return;
+    still.width = canvas.width; // also clears it
+    still.height = canvas.height;
+    const behind = still.getContext('2d');
+    behind.setTransform(context.getTransform());
+    behind.fillStyle = getComputedStyle(canvas).color;
+    drawClumps(behind, tree.clumps, dots, scale);
+    draw();
   };
 
   const wind = trembling(draw);
@@ -59,7 +72,7 @@ export function backdrop() {
         y: top + height / 2 + (p.y - (y0 + y1) / 2) * scale,
       })),
     );
-    draw();
+    drawAll();
   };
 
   const isHidden = () => !canvas.getClientRects().length; // the view “Tree” has its own one
@@ -71,7 +84,7 @@ export function backdrop() {
   const resized = new ResizeObserver(place);
   addEventListener('resize', place);
   addEventListener('pointermove', onMove, { passive: true });
-  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  new MutationObserver(drawAll).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   place();
   return (el = null) => {
     resized.disconnect();

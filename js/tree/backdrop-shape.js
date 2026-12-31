@@ -1,3 +1,5 @@
+import { FULL, crownFrom, goalsInCrown, massOfLeaves } from './crown.js';
+
 const STEP = 18;
 const APART = STEP * 0.45; // between points
 const REACHED = 19;
@@ -19,6 +21,16 @@ const MIN_ROOT_POINTS = 4;
 const UPWARDS = -0.22;
 const DOWNWARDS = 0.12;
 const GOLDEN_ANGLE = 2.39996;
+/** From the lowest leaves to the top of the full part of the crown. */
+const CROWN = { y0: -690, y1: -250 };
+/** The clumps that stand out of the crown, as if from families: [middle, half of the width, both for the width of the tree, top, bottom]. */
+const CLUMPS = [
+  [-0.36, 0.13, -590, -330],
+  [-0.2, 0.15, -750, -430],
+  [0.06, 0.12, -725, -450],
+  [0.25, 0.15, -690, -400],
+  [0.4, 0.1, -560, -320],
+];
 /** The trunk ends in a wedge below the ground, between the roots. */
 const WEDGE = { x: 2, y: 30, up: -1 };
 const WEDGE_WIDTH = 0.8;
@@ -203,6 +215,15 @@ export function addLeaves(points, ends, heirs, [from, to], random) {
   return leaves;
 }
 
+/** The area for one branch, for the width of the tree: a narrow one, as on a phone, has little room, so its branches are denser. */
+const areaFor = (width) => Math.min(560, Math.max(240, width * 0.4));
+
+const crownOf = (width) =>
+  crownFrom([
+    { x: 0, rx: width * 0.46, ...CROWN, ...FULL },
+    ...CLUMPS.map(([x, rx, y0, y1]) => ({ x: x * width, rx: rx * width, y0, y1 })),
+  ]);
+
 /** How many ends grow from each segment. Ends have 1. Points before `first` do not count. */
 export function countEnds(points, first = 1) {
   const ends = points.map(() => 0);
@@ -223,7 +244,7 @@ export function taperOf(ends, away = null) {
 /**
  * A tree about 1000 high and `ratio` times as wide. The y axis points down, the ground is at 0.
  * `points`: { x, y, up: previous point, w: width }, `chains`: whole branches as lists of points,
- * `leaves`: a list for every tone, from the furthest: { at, angle, size, dx, dy }.
+ * `leaves`: a list for every tone, from the furthest: { at, angle, size, dx, dy }, `clumps`: the mass of leaves behind them.
  */
 export function shape(ratio) {
   const random = randomFrom(29);
@@ -232,9 +253,8 @@ export function shape(ratio) {
 
   for (const [x, y] of TRUNK) points.push({ x, y, up: points.length - 1 });
   const firstBranch = points.length;
-  const crownSize = Math.round(300 + (620 * width) / 1000);
-  const crown = { cy: -430, rx: width * 0.49, ry: 270, below: 0.62, above: 1 };
-  grow(points, [firstBranch - 1], cloud(random, crownSize, crown), random, 'up');
+  const { goals, apart } = goalsInCrown(crownOf(width), 1, random, areaFor(width));
+  grow(points, [firstBranch - 1], goals, random, 'up');
 
   const firstRoot = points.length;
   const feet = ROOTS.map(([x, y, up]) => points.push({ x, y, up }) - 1);
@@ -265,5 +285,6 @@ export function shape(ratio) {
       (chain) => chain[1] < firstRoot || chain.length >= MIN_ROOT_POINTS,
     ),
     leaves: addLeaves(points, ends, heirs, [firstBranch, firstRoot], random),
+    clumps: massOfLeaves(heirs, [firstBranch, firstRoot], apart, random),
   };
 }

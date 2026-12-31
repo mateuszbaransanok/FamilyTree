@@ -146,7 +146,7 @@ function drawLeaves(context, leaves, dots, scale, opacity) {
 export const reachOfClump = (size) => size * OUTER;
 
 /** The mass of leaves far behind the branches, which stays still: soft clumps that flow into each other, and denser ones in their upper part. */
-function drawClumps(context, { clumps, points }, scale) {
+export function drawClumps(context, clumps, dots, scale) {
   for (const [part, shift] of [
     [1, 0],
     [0.62, 0.3],
@@ -154,7 +154,7 @@ function drawClumps(context, { clumps, points }, scale) {
     context.globalAlpha = CLUMPS;
     context.beginPath();
     for (const { at, size, turn } of clumps) {
-      const [x, y] = [points[at].x * scale, (points[at].y - size * shift) * scale];
+      const [x, y] = [dots[at].x, dots[at].y - size * shift * scale];
       const r = size * part * scale;
       // An uneven edge with a few bumps, like leaves seen from afar.
       const edge = (k, away) => {
@@ -169,11 +169,11 @@ function drawClumps(context, { clumps, points }, scale) {
   }
 }
 
-/** Some leaves are behind the branches and some in front of them. */
+/** Some leaves are behind the branches and some in front of them. Without `clumps` something else has drawn them already. */
 export function drawTree(context, tree, dots, scale) {
   const [far, middle, near] = tree.leaves;
   context.lineCap = context.lineJoin = 'round';
-  if (tree.clumps) drawClumps(context, tree, scale);
+  if (tree.clumps) drawClumps(context, tree.clumps, dots, scale);
   drawLeaves(context, far, dots, scale, 0.3);
   drawWood(context, tree, dots, scale);
   drawLeaves(context, middle, dots, scale, 0.42);
