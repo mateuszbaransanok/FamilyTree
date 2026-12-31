@@ -49,6 +49,20 @@ async function linking(files, { locked } = {}) {
 const JAN = 'a|Jan|Lis|1950|M';
 const PAWEL = 'b|Paweł|Kos|1951-02-03|M';
 
+test('someone linked without choosing whether they are alive keeps both answers', async () => {
+  const tree = T([JAN, 'b|Jan Adam|Lis|1950|M']);
+  tree.people[1].death_date = '2001';
+  const { app, settle, save } = await linking([tree]);
+  assert.ok(conflictsOf(app.data, app.draft.id).has('death'));
+  settle({ first_name: 'Jan Adam' });
+  const { people, differences } = await save();
+  assert.equal(people.length, 1);
+  assert.deepEqual(
+    differences.map(({ field, mine, theirs }) => [field, mine, theirs]),
+    [['death', '2001', '']],
+  );
+});
+
 test('a linked person shows as one, and asks for the data that differ', async () => {
   const { app } = await linking([[JAN, PAWEL]]);
   assert.equal(app.data.people.length, 1);

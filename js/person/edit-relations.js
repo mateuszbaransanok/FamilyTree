@@ -193,10 +193,11 @@ function skippedRow({ ix, data }, draft, relation, { other, kind, files }) {
   const p = ix.byId.get(other);
   const key = relationId(relation, other);
   if (isRemoved(draft, relation, other)) return removedRow(p, key);
+  const canEdit = ownFiles(data, draft.base).length > 0;
   const locked = files.filter((file) => !data.files[file].canEdit);
   return html`<li>
     ${relativeChip(p, inOneLine(relationWord(p.sex, relation, kind), lifespan(p)))}
-    ${locked.length ? lockedButton(p, fileNames(data, locked)) : removeButton(p, key)}
+    ${canEdit && (locked.length ? lockedButton(p, fileNames(data, locked)) : removeButton(p, key))}
   </li>`;
 }
 

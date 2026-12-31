@@ -1,5 +1,5 @@
 // Two people linked by hand. Files keep nothing about it, so after the change their data have to be the same, or else they would fall apart.
-import { fullName } from '../family/names.js';
+import { fullName, isDead } from '../family/names.js';
 import { linkEnds } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
@@ -18,11 +18,12 @@ export function linkPeople(work, ids) {
   work.sync();
 }
 
-/** In one file a name or a date fills the empty place in the other row, as nobody was asked about it. */
+/** In one file a name or a date fills the empty place in the other row, as nobody was asked about it. Whether someone is alive was asked, so a date of death goes only to someone deceased. */
 function fillIdentity(work, i, id) {
   const rows = work.copiesOf(id).filter(({ file }) => file === i);
   if (rows.length < 2) return;
-  const patch = IDENTITY.flatMap((key) => {
+  const isAlive = rows.some(({ copy }) => !isDead(copy));
+  const patch = IDENTITY.filter((key) => key !== 'death_date' || !isAlive).flatMap((key) => {
     const values = unique(rows.map(({ copy }) => copy[key]));
     const [value, ...others] = values.filter(Boolean);
     return value && !others.length && values.length > 1 ? [[key, value]] : [];
