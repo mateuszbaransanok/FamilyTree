@@ -258,7 +258,8 @@ export const helpText = () =>
         While editing, choose “Join with this person” on the card, settle what differs and save. The relatives
         of both stay, and the older entry disappears from the sheet. The same choice shows on the card when
         you change the data into those of someone already in the tree. When you add someone who is already
-        there, just choose that person. If this is someone else, change the data.
+        there, you can join with them too: what you typed fills in their data, and you settle the differences
+        on their card. If this is someone else, change the data.
       </dd>
       <dd>
         When the site does not find them, choose “Join with another entry of this person” and find the other

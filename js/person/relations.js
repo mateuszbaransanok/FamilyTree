@@ -1,5 +1,6 @@
 import { PARENT_KINDS, childWord, parentWord, partnerWord } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
+import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 
 /** In the order of sections on the card, the same as in the tree: children at the top, parents at the bottom. */
@@ -70,3 +71,22 @@ export const holdersOf = (data, id, relation, other) =>
 /** Files that have both people but not this relationship. */
 export const filesWithout = (data, id, relation, other) =>
   about(data.relationGaps, id, relation, other).flatMap((gap) => gap.files);
+
+/** The parent already in the tree, when a second one is being added. */
+export function firstParent({ ix }, anchor, relation) {
+  const known = relation === 'parent' ? ix.biological(anchor.id) : [];
+  return known.length === 1 ? ix.byId.get(known[0]) : null;
+}
+
+/** Children with one parent who could also have the new person as a parent. */
+export function sharedChildren({ ix }, anchor, relation) {
+  const candidates = { parent: ix.siblings, partner: ix.children }[relation]?.(anchor.id) || [];
+  return candidates.filter((id) => ix.biological(id).length === 1);
+}
+
+/** The current partner first. */
+export const otherParents = ({ ix }, anchor) =>
+  ix
+    .mates(anchor.id)
+    .reverse()
+    .map((id) => [id, fullName(ix.byId.get(id))]);

@@ -12,6 +12,7 @@ import { closeRelatives } from './relations.js';
 
 // ---- Different values from files ----
 function groupNote({ data }, { link }, group) {
+  if (group.isTyped) return tr`Entered now`;
   if (link?.sharedFiles.length) return fromFiles(group.spots);
   return group.files.length ? fromFiles(namesAt(data, group.files)) : tr`From several files`;
 }
@@ -59,6 +60,9 @@ function linkSection(app, { link }) {
   </section>`;
 }
 
+const namesOfFields = (conflicts) =>
+  [...conflicts.keys()].map((field) => LABELS[field].toLowerCase()).join(', ');
+
 export function editForm(app, draft, conflicts, isLocked) {
   const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
@@ -68,6 +72,14 @@ export function editForm(app, draft, conflicts, isLocked) {
       html`<div class="warn">
         ${icon('info')}<span
           >You may not edit any file with this person, so their card cannot be changed.</span
+        >
+      </div>`
+    }
+    ${
+      draft.typed?.size > 0 &&
+      html`<div class="warn">
+        ${icon('warn')}<span
+          >${tr`This person is already in the tree with other data: ${namesOfFields(draft.typed)}. Choose the correct values.`}</span
         >
       </div>`
     }

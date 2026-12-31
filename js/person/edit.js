@@ -36,7 +36,7 @@ const TOO_MANY_PARENTS = tr`There can be one biological mother and one biologica
 export function renderEdit(el, app, { isLocked = false } = {}) {
   const { ix, draft } = app;
   const { values, initial, id, newPhotos, resolved } = draft;
-  const conflicts = draft.link?.conflicts || conflictsOf(app.data, id);
+  const conflicts = draft.link?.conflicts || new Map([...conflictsOf(app.data, id), ...(draft.typed ?? [])]);
 
   put(el, editForm(app, draft, conflicts, isLocked));
   const form = $('form', el);

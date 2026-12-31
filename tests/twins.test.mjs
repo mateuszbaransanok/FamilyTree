@@ -6,6 +6,7 @@ import { conflictCounts } from '../js/person/conflicts.js';
 import { checkTwins } from '../js/person/twins.js';
 import { createDraft, linkedDraft } from '../js/person/draft.js';
 import { commitAccount, commitDraft } from '../js/person/commit.js';
+import { typedDraft } from '../js/person/typed-data.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { drive, T, readOnly } from './helpers/google.js';
 
@@ -174,4 +175,40 @@ test('the address of someone else means the same person, also with other data', 
       [1, 'Jan', ['jan@example.com']],
     );
   }
+});
+
+test('what was typed about someone already in the tree fills in their card, and only real differences wait', async () => {
+  const x = await drive();
+  const tree = T(['a|Jan|Lis|1950-05-05']);
+  Object.assign(tree.people[0], { address: 'Sanok', birth_place: '', bio: 'Stolarz' });
+  const file = await x.s.drive.create(cleanTree({ ...tree, name: 'A' }));
+  await x.s.open([file]);
+  const app = appWith({ s: x.s, data: await x.s.load() });
+  const [jan] = app.data.people;
+  const typed = (more) => ({
+    person: { first_name: 'Jan', last_name: 'Lis', birth_date: '1950', account: '', ...more },
+  });
+  const quiet = typedDraft(app, jan, typed({ birth_place: 'Lesko', bio: 'Grał na skrzypcach' }));
+  assert.deepEqual([...quiet.typed], [], 'a year against a full day is not a difference');
+  assert.equal(quiet.values.birth_date, quiet.initial.birth_date);
+  assert.deepEqual([quiet.values.birth_place, quiet.values.address], ['Lesko', 'Sanok']);
+  assert.equal(quiet.values.bio, 'Stolarz\n\nGrał na skrzypcach');
+
+  app.draft = typedDraft(app, jan, typed({ address: 'Krosno', birth_place: 'Lesko' }));
+  assert.deepEqual(
+    app.draft.typed.get('address').map(({ value, isTyped }) => [value, !!isTyped]),
+    [
+      ['Sanok', false],
+      ['Krosno', true],
+    ],
+  );
+  assert.throws(() => commitDraft(app), { field: 'address' });
+  app.draft.values.address = 'Krosno';
+  app.draft.resolved.add('address');
+  assert.ok(commitDraft(app));
+  const saved = (await x.s.load()).people;
+  assert.deepEqual(
+    saved.map((p) => [p.address, p.birth_place]),
+    [['Krosno', 'Lesko']],
+  );
 });

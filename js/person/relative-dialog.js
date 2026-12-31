@@ -15,8 +15,18 @@ import { surnameAfterSpouse } from './name-hints.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
-import { RELATIONS, cannotBe, closeRelatives, likelyShared, parentWords } from './relations.js';
+import {
+  RELATIONS,
+  cannotBe,
+  closeRelatives,
+  firstParent,
+  likelyShared,
+  otherParents,
+  parentWords,
+  sharedChildren,
+} from './relations.js';
 import { askAboutTwins } from './twins.js';
+import { addTyped } from './typed-data.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 // ---- Who can be chosen ----
@@ -31,25 +41,6 @@ function existingPeople({ ix }, anchor, relation) {
     anchor,
     relation,
   );
-}
-
-/** The current partner first. */
-const otherParents = ({ ix }, anchor) =>
-  ix
-    .mates(anchor.id)
-    .reverse()
-    .map((id) => [id, fullName(ix.byId.get(id))]);
-
-/** The parent already in the tree, when a second one is being added. */
-function firstParent({ ix }, anchor, relation) {
-  const known = relation === 'parent' ? ix.biological(anchor.id) : [];
-  return known.length === 1 ? ix.byId.get(known[0]) : null;
-}
-
-/** Children with one parent who could also have the new person as a parent. */
-function sharedChildren({ ix }, anchor, relation) {
-  const candidates = { parent: ix.siblings, partner: ix.children }[relation]?.(anchor.id) || [];
-  return candidates.filter((id) => ix.biological(id).length === 1);
 }
 
 // ---- Form ----
@@ -192,6 +183,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   const form = $('form', el);
   const inputs = form.elements;
   let mode = 'new';
+  let typed = null; // the data of someone who turned out to be in the tree already
   let firstKind; // for these two the kind of the other parent was last drawn
   let otherId;
 
@@ -315,6 +307,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     people,
     extraOf: (p) => kin.has(p.id) && tr`Now: ${kin.get(p.id)}`,
     onPick: (p) => {
+      typed = null;
       inputs.existing.value = p?.id || '';
       drawParent();
       drawFiles();
@@ -329,15 +322,16 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
     drawParent();
     drawFiles();
   };
-  /** Someone in the tree takes the place of what was typed, as if chosen under “Already in the tree”. */
-  const takeExisting = (p, submitter) => {
+  /** Someone in the tree gets the relation, as if chosen under “Already in the tree”, and then what was typed. */
+  const takeExisting = (p, relative, submitter) => {
     if (!people.includes(p)) {
       el.close(); // nothing to add: without a relation, or already in this one
-      app.goTo(p.id);
+      busy(null, () => addTyped(app, p.id, relative, { isAlone: true }));
       return;
     }
     setMode('old');
     choose(p);
+    typed = relative;
     form.requestSubmit(submitter);
   };
   onButtons(el, {
@@ -376,12 +370,13 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       return;
     }
     if (answer && !answer.isNew) {
-      if (answer.twin) takeExisting(answer.twin, submitter);
+      if (answer.twin) takeExisting(answer.twin, relative, submitter);
       return;
     }
     busy(submitter, async () => {
       await onDone(relative, chosen);
       el.close();
+      if (typed) await addTyped(app, relative.existing, typed, { isAlone: false });
     });
   };
   focusWithMouse(inputs.first_name);
