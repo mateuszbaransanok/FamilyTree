@@ -3,14 +3,8 @@ import assert from 'node:assert/strict';
 import { ourTree } from './helpers/families.js';
 import { cleanPerson } from '../js/data/tree-format.js';
 import { buildIndex } from '../js/family/family-index.js';
-import {
-  aboutPerson,
-  findPeople,
-  likelyFirst,
-  namesakes,
-  reasonsFor,
-  sameRelatives,
-} from '../js/person/find-people.js';
+import { findTwins } from '../js/data/twins.js';
+import { aboutPerson, findPeople, likelyFirst, reasonsFor, sameRelatives } from '../js/person/find-people.js';
 
 const ix = buildIndex(ourTree());
 const everyone = [...ix.byId.values()];
@@ -66,17 +60,17 @@ test('someone being added may be a person with the same data and a year, or with
     add('piotr', 'Piotr', 'Mazur', '1983-04-02'),
     add('nobody', '', 'Lis'),
   ];
-  const tree = buildIndex({
-    people: family,
+  const data = {
+    people: family.map((p) => ({ ...p, sources: [0] })),
+    files: [{ canEdit: true }],
     parentChild: [link('gran', 'mum'), link('mum', 'kid'), link('mum', 'nobody')],
     partnerships: [{ a_id: 'mum', b_id: 'dad', kind: 'marriage' }],
-  });
+  };
+  const tree = buildIndex(data);
   const same = (relative, ...about) =>
-    namesakes(
-      family,
-      add('new', ...about),
-      sameRelatives(tree, relative && tree.byId.get('mum'), relative || {}),
-    ).map(({ id }) => id);
+    findTwins(data, add('new', ...about), [0], {
+      related: sameRelatives(tree, relative && tree.byId.get('mum'), relative || {}),
+    }).twins.map(({ id }) => id);
   const child = { relation: 'child' };
   assert.deepEqual(same(child, 'Anna', 'Lis'), [], 'a granddaughter called like her grandmother');
   assert.deepEqual(same({ relation: 'parent' }, 'Anna', 'Lis'), ['gran'], 'the mother is there already');

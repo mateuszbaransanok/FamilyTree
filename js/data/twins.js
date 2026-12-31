@@ -23,12 +23,12 @@ function relativesIn({ parentChild, partnerships }) {
 }
 
 /**
- * The people whom `person` can be joined with. `sources`: positions of the files `person` is in, `email`: the address typed for them,
- * `related`: for someone not in the tree yet, IDs of those who have the same relative.
+ * Who in the tree may be `person`: { twins, isClear }. `isClear`: they are certainly this person. Otherwise someone has to choose,
+ * e.g. when a year alone fits two different days. `sources`: positions of the files `person` is in, `email`: the address typed for
+ * them, `related`: for someone not in the tree yet, IDs of those who have the same relative.
  * Those from the same file go first, because until they are joined the site cannot tell whom an entry from another file is about.
- * Nobody when it is not clear who is who, e.g. a year alone fits two different days.
  */
-export function twinsOf(
+export function findTwins(
   data,
   person,
   sources,
@@ -38,7 +38,7 @@ export function twinsOf(
   const sharedWith = (q) => q.sources.filter((i) => sources.includes(i));
   const canJoin = (q) => sharedWith(q).every((i) => data.files[i].canEdit);
   const owner = email && others.find((q) => q.sources.some((i) => data.emailIn(q.id, i) === email));
-  if (owner) return [owner].filter(canJoin);
+  if (owner) return { twins: [owner].filter(canJoin), isClear: true };
 
   const areRelated = (x, y) => (x === person && related ? related.has(y.id) : haveRelative(x.id, y.id));
   /** Without a first name a relative in common tells nothing: every child of the same parents has one. */
@@ -46,10 +46,17 @@ export function twinsOf(
     samePerson(x, y) || (!!x.first_name && !!y.first_name && canBeSame(x, y) && areRelated(x, y));
   const same = others.filter((q) => areSame(person, q));
   const all = others.filter((r) => same.includes(r) || same.some((q) => areSame(q, r)));
-  if (![person, ...same].every((x) => all.every((r) => r === x || canBeSame(x, r)))) return [];
+  const isOne = [person, ...same].every((x) => all.every((r) => r === x || canBeSame(x, r)));
+  if (!isOne) return { twins: same.filter(canJoin), isClear: false };
   const near = same.filter((q) => sharedWith(q).length);
-  if (near.length) return near.filter(canJoin);
-  return same.length === 1 ? same : [];
+  if (near.length) return { twins: near.filter(canJoin), isClear: true };
+  return { twins: same, isClear: same.length === 1 };
+}
+
+/** The other entries of this person, without those that only may be. */
+export function twinsOf(...about) {
+  const { twins, isClear } = findTwins(...about);
+  return isClear ? twins : [];
 }
 
 /** IDs of everyone who is in the tree twice. */

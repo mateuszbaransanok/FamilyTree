@@ -28,10 +28,12 @@ export const PL = {
   'Discard changes': 'Porzuć zmiany',
   'Discard this change': 'Porzuć tę zmianę',
   'Nothing was saved.': 'Nic nie zapisano.',
-  'Go back': 'Wróć',
-  'Is it the same person?': 'Czy to ta sama osoba?',
   'This person is in the tree twice.': 'Ta osoba jest w drzewie dwa razy.',
   'This person is already in the tree': 'Ta osoba jest już w drzewie',
+  'This person may already be in the tree': 'Ta osoba może już być w drzewie',
+  'Which of these people is it?': 'Która to osoba?',
+  '{0} is in the tree twice. First join these two entries on the card of that person.':
+    '{0} – ta osoba jest w drzewie dwa razy. Najpierw połącz te dwa wpisy na jej karcie.',
   'Join with this person': 'Połącz z tą osobą',
   'Change the data': 'Zmień dane',
   'If this is someone else, change the data so that they differ.':
@@ -43,10 +45,6 @@ export const PL = {
   '{0} is already in the tree and cannot have this relation. Change the data.':
     '{0} – ta osoba jest już w drzewie i nie może mieć tej relacji. Zmień dane.',
   'The entries differ: {0}. Choose the correct value.': 'Wpisy się różnią: {0}. Wybierz prawidłową wartość.',
-  'Someone like that is already in the tree:': 'Ktoś taki jest już w drzewie:',
-  'If it is them, go back and choose “Already in the tree”.':
-    'Jeśli to ta osoba, wróć i wybierz „Jest już w drzewie”.',
-  'Add another person': 'Dodaj inną osobę',
   'What you entered here will be lost.': 'To, co tu wpisano, przepadnie.',
   'Keep editing': 'Wróć do edycji',
   'Turn on tree editing': 'Włącz edycję drzewa',

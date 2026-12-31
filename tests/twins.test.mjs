@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanTree } from '../js/data/tree-format.js';
-import { peopleTwice, twinsOf } from '../js/data/twins.js';
+import { findTwins, peopleTwice, twinsOf } from '../js/data/twins.js';
 import { conflictCounts } from '../js/person/conflicts.js';
 import { checkTwins } from '../js/person/twins.js';
 import { createDraft, linkedDraft } from '../js/person/draft.js';
@@ -39,6 +39,12 @@ test('people with the same data in one file are found and marked', async () => {
 test('a year alone that fits two different days tells nothing', async () => {
   const { data } = await open(['a|Jan|Lis|1950', 'b|Jan|Lis|1950-05-05', 'c|Jan|Lis|1950-07-01']);
   assert.deepEqual(peopleTwice(data), []);
+  const { twins: fitting, isClear } = findTwins(data, data.people[0], [0]);
+  assert.deepEqual(
+    [fitting.map((p) => p.birth_date), isClear],
+    [['1950-05-05', '1950-07-01'], false],
+    'someone has to choose',
+  );
 });
 
 test('two entries in a file that can only be viewed are left to its owner', async () => {

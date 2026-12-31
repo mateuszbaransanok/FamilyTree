@@ -1,5 +1,5 @@
 // Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
-import { canBeSame, earlierSurname, samePerson } from '../data/match.js';
+import { earlierSurname } from '../data/match.js';
 import { yearOf } from '../family/dates.js';
 import { byName, fullName, knownName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -87,15 +87,3 @@ export function sameRelatives(ix, anchor, { relation, other, spouse, children = 
   };
   return new Set(anchor ? listed[relation]() : []);
 }
-
-/**
- * People who may be the one being added, by the same rules as in different files: the same data with a year, or the same relative (`related`)
- * when nothing differs. The first name has to be known.
- */
-export const namesakes = (people, person, related = new Set()) =>
-  people.filter(
-    (p) =>
-      !!p.first_name &&
-      !!person.first_name &&
-      (samePerson(p, person) || (related.has(p.id) && canBeSame(p, person))),
-  );

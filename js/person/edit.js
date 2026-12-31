@@ -1,6 +1,7 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
 import { PHOTO_FIELDS, TEXT_FIELDS, fieldOf, parsePin } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
+import { messageOf } from '../lib/errors.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { warnField } from '../ui/form.js';
@@ -26,7 +27,7 @@ import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
 import { RELATIONS, kindOf, relationId, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
-import { twinSection } from './twins.js';
+import { chosenTwin, twinSection } from './twins.js';
 import { restorePerson } from '../app/bring-back.js';
 
 const TOO_MANY_PARENTS = tr`There can be one biological mother and one biological father. Change the type or remove one of them.`;
@@ -43,8 +44,13 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
 
   // ---- Refreshing parts ----
   const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
-  /** Drawn again only for someone else, so that a click on it right after typing is not lost. */
-  const drawTwin = () => !isLocked && redraw($('[data-twin]', el), twinSection(app, draft) || '');
+  let shownTwins = '';
+  /** Drawn again only when other people fit, so that the choice among them stays. */
+  const drawTwin = () => {
+    const section = (!isLocked && twinSection(app, draft)) || '';
+    if (String(section) !== shownTwins) redraw($('[data-twin]', el), section);
+    shownTwins = String(section);
+  };
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
   /** A triangle next to the name of each field with something to correct: values that differ between files, a date that cannot be right. */
   const drawAges = () => {
@@ -252,7 +258,13 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     gravePin: openGraveMap,
     removePhoto: fields.removePhoto,
     link: () => linkDialog(app, ix.byId.get(id), linkWith),
-    joinTwin: (twin) => linkWith(app.data.byId.get(twin)),
+    joinTwin: () => {
+      try {
+        linkWith(chosenTwin(app, $('[data-twin]', el), draft.base.sources, id));
+      } catch (error) {
+        toast(messageOf(error), 'bad');
+      }
+    },
     unlink: () => replaceDraft(unlinkedDraft(draft)),
   });
   form.onsubmit = (event) => {
