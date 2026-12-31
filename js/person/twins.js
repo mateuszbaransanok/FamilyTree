@@ -73,11 +73,11 @@ export function checkTwins(app, draft) {
 // ---- While adding someone ----
 /**
  * Asks about people in the tree who may be the one being added (`person`). `files`: IDs of the files chosen, `related`: IDs of those
- * with the same relative, `canJoin`: whether the relation being added allows it. Returns null when the user goes back to the form,
+ * with the same relative, `canJoin`: whether the relation being added allows it, `canChoose`: whether the window lets choose them from the tree. Returns null when the user goes back to the form,
  * {} for someone new, and { twin, hasEmail } when both are to be joined. `hasEmail`: the address typed is already at the other
  * entry in the same file, where it may be written only once.
  */
-export async function askAboutTwins(app, person, { files = [], related, canJoin }) {
+export async function askAboutTwins(app, person, { files = [], related, canJoin, canChoose }) {
   const { data, ix } = app;
   const sources = files.map((id) => data.files.findIndex((file) => file.id === id));
   const email = lower(person.account);
@@ -108,7 +108,7 @@ export async function askAboutTwins(app, person, { files = [], related, canJoin 
     tr`Is it the same person?`,
     html`<p>Someone like that is already in the tree:</p>
       ${alike.map((p) => personChip(app, p))}
-      ${alike.some(canJoin) && html`<p class="muted">If it is them, go back and choose “Already in the tree”.</p>`}`,
+      ${alike.some(canChoose) && html`<p class="muted">If it is them, go back and choose “Already in the tree”.</p>`}`,
     tr`Add another person`,
     { back: tr`Go back`, kind: 'primary' },
   );

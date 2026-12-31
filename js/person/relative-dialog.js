@@ -354,8 +354,9 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       relative = readRelative(el, form, { relation, spouse }, mode, state);
       if (relative.person) {
         const related = sameRelatives(app.ix, anchor, relative);
-        const canJoin = (p) => !anchor || related.has(p.id) || people.includes(p);
-        answer = await askAboutTwins(app, relative.person, { files: chosen, related, canJoin });
+        const canChoose = (p) => people.includes(p);
+        const canJoin = (p) => !anchor || related.has(p.id) || canChoose(p);
+        answer = await askAboutTwins(app, relative.person, { files: chosen, related, canJoin, canChoose });
       }
     } catch (error) {
       showError(el, messageOf(error), inputs[error.field]);
