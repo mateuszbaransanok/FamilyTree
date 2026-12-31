@@ -57,10 +57,9 @@ export function fileRow(data, file) {
   </li>`;
 }
 
+/** A file that cannot be opened, mostly because the access to it was taken away. */
 export const lostRow = (file) =>
   html`<li>
     <div><b>${file.name}</b><small>${file.reason}</small></div>
-    <span class="tools"
-      >${!file.invalid && html`<button class="btn small" data-join="${file.id}">Choose on Drive</button>`}${removeButton(file)}</span
-    >
+    <span class="tools">${sheetLink(file, tr`Open the Google Sheet`)}${removeButton(file)}</span>
   </li>`;

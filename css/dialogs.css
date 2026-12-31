@@ -262,10 +262,6 @@ dialog.progress {
   background: var(--card);
 }
 
-.files li:has([data-join]) {
-  flex-wrap: wrap;
-}
-
 .files [data-issues] .i {
   color: var(--warn);
 }
@@ -310,15 +306,6 @@ dialog.progress {
 @media (max-width: 679px) {
   .files li {
     gap: 0 var(--space-2);
-  }
-
-  /* The button with a text has no room beside the name, so it goes below. */
-  .files li:has([data-join]) > div {
-    flex-basis: 100%;
-  }
-
-  .files li:has([data-join]) .tools {
-    flex: 1;
   }
 
   .files .tools {

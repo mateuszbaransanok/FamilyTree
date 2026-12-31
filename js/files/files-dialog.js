@@ -47,17 +47,6 @@ const content = (data) =>
       <button class="btn primary" data-pick>${icon('folder')}<span>Add from Drive</span></button>
     </div>`;
 
-/** The file may have been shared in the meantime. Being offline or signed out is not the same as having no access. */
-async function isReadable(drive, id) {
-  try {
-    await drive.peek(id);
-    return true;
-  } catch (error) {
-    if (error.offline || error.signedOut) throw error;
-    return false;
-  }
-}
-
 /** The only place to manage files: adding, creating, ordering, access, the sheet itself and removing from the list. */
 export function filesDialog(app) {
   const { store } = app;
@@ -109,15 +98,11 @@ export function filesDialog(app) {
         await refresh();
         toast(tr`Removed from the list. The file itself stays on Drive.`);
       }),
-    join: (id, button) =>
-      busy(button, async () => {
-        if ((await isReadable(store.drive, id)) || (await pickFiles(app, [id]))) await adding([id]);
-      }),
     pick: (_, button) =>
       busy(button, async () => {
         const ids = await pickFiles(app);
         if (!ids) return;
-        const added = ids.filter((id) => !store.ids.includes(id));
+        const added = ids.filter((id) => !fileById(id)); // one that could not be opened before is read again
         if (added.length) await adding(added);
         else
           toast(

@@ -28,7 +28,7 @@ function refusalError(status, { message, errors, details = [] }) {
       tr`The Google Sheets API or Google Drive API is not enabled in the Google project, or the site key does not allow it.`,
     );
   if (status === 404)
-    return appError(tr`You do not have access to this file, or it has to be chosen first.`, {
+    return appError(tr`You do not have access to this file.`, {
       missing: true,
     });
   if (status === 429 || status >= 500 || /rateLimit/i.test(reasons))

@@ -430,7 +430,6 @@ export const PL = {
   'view only': 'tylko do oglądania',
   'no shared people': 'brak wspólnych osób',
   'Open the Google Sheet': 'Otwórz arkusz Google',
-  'Choose on Drive': 'Wskaż na Dysku',
   'The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.':
     'Pliki tworzą razem jedno drzewo. Gdy dane się różnią, widać te z pliku, który stoi wyżej. Kolejność zmienisz, przeciągając uchwyt.',
   'The arrows at the top move people between the files.': 'Strzałki na górze przenoszą osoby między plikami.',
@@ -488,8 +487,7 @@ export const PL = {
   // Google
   'The Google Sheets API or Google Drive API is not enabled in the Google project, or the site key does not allow it.':
     'W projekcie Google nie jest włączone Google Sheets API albo Google Drive API, albo klucz strony na nie nie pozwala.',
-  'You do not have access to this file, or it has to be chosen first.':
-    'Nie masz dostępu do tego pliku albo trzeba go najpierw wskazać.',
+  'You do not have access to this file.': 'Nie masz dostępu do tego pliku.',
   'Google is not responding right now. Try again in a minute.':
     'Google chwilowo nie odpowiada. Spróbuj za minutę.',
   'To share the tree with someone, ask the owner of the file.':

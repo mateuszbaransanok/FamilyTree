@@ -131,7 +131,7 @@ The end of the card says why the entries were joined.
 - A new relative goes by default to the files of the person they are added to. "Saved in" says which ones, and unfolds to choose others. The relation needs both people, so whoever is missing in a file is copied there with all their data, and the window says who. Someone already in the tree needs no choice: a file both people share is used, or else the one of the person they are added to.
 - A relationship that would give someone a third biological parent or a loop is skipped. The card of the child shows it as an error, also while editing: e.g. two biological mothers, each with her file. The site does not suggest that the two are one person (`parentProblems` in `js/person/conflicts.js`).
 - Only the chosen files open.
-- Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with a "Choose on Drive" button.
+- Someone without access to one of the files sees the tree without that branch, and the file itself in the "Files" dialog with the reason. It opens again by itself once there is access, or after it is chosen with "Add from Drive".
 - Everyone picks a file shared with them once, because the site gets access only to files chosen by the user.
 
 ### The same person in several files
