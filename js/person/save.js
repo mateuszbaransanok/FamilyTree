@@ -9,11 +9,11 @@ import { chooseVersions } from './clash-dialog.js';
 import { changeList } from './save-notes.js';
 import { changesSummary } from './summary.js';
 
-export const confirmSave = ({ steps }) =>
+export const confirmSave = (store) =>
   confirmDialog(
     html`Confirm changes
       <help-tip>You can restore the previous version in the sheet: File > Version history.</help-tip>`,
-    changesSummary(steps),
+    changesSummary(store),
     tr`Save`,
     { kind: 'primary', className: 'wide' },
   );

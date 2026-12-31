@@ -1,11 +1,10 @@
 // Turns the card draft into a change to save and a description to confirm: { text, sign } or { label, from, to }, without `from` when it is new.
 import { CARD_KEYS, FIELDS, PHOTO_FIELDS, gravePinOf, gravePinPatch, valueOf } from '../data/fields.js';
-import { IDENTITY } from '../data/match.js';
 import { showDate } from '../family/dates.js';
 import { COUPLE_KINDS, kindsOf, parentWord } from '../family/kinds.js';
-import { fullName, nameWithYears } from '../family/names.js';
+import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { fileNames, spotsOf } from './conflicts.js';
+import { fileNames } from './conflicts.js';
 import { ownFiles } from './draft.js';
 import { LABELS, SEX_WORDS, showValue } from './labels.js';
 import { RELATIONS, filesWithout, kindOf, relationWord, splitRelationId } from './relations.js';
@@ -17,6 +16,9 @@ const SHOW = {
   death_date: showDate,
   deceased: (value) => (value ? tr`yes` : tr`no`),
 };
+
+/** The same data are listed file by file when people are linked, see link-summary.js. */
+export const aboutData = (line) => ({ ...line, isData: true });
 
 const added = (text) => ({ text, sign: 'plus' });
 const removed = (text) => ({ text, sign: 'minus' });
@@ -195,7 +197,6 @@ export function removalLines(app, draft) {
 export function collectChanges(app, draft) {
   const { base, initial } = draft;
   const person = readPersonForm(draft.values, draft);
-  const twin = draft.link && app.ix.byId.get(draft.link.id);
   const own = [dataChanges(person, base, initial), pinChanges(person, initial), photoChanges(draft, person)];
   const patch = Object.assign({}, ...own.map((x) => x.patch));
   const account = person.account.toLowerCase();
@@ -215,20 +216,12 @@ export function collectChanges(app, draft) {
   return {
     card: {
       base: app.ix.byId.get(draft.id),
+      link: draft.link?.ids,
       patch: { ...patch, ...resolved.patch },
       account: accountChanged || draft.resolved.has('account') ? account : undefined,
       ops: relations.map((x) => x.op),
       files: ownFiles(app.data, base),
-      link: twin && {
-        id: twin.id,
-        data: Object.fromEntries(IDENTITY.map((key) => [key, person[key]])),
-      },
     },
-    lines: [
-      ...(twin ? [added(tr`Joining with entry: ${nameWithYears(twin)} (${spotsOf(app.data, twin)})`)] : []),
-      ...ownLines,
-      ...resolved.lines,
-      ...relations.map((x) => x.line),
-    ],
+    lines: [...[...ownLines, ...resolved.lines].map(aboutData), ...relations.map((x) => x.line)],
   };
 }

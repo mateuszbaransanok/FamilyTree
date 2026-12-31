@@ -17,15 +17,13 @@ export function isSameInCard({ values, newPhotos }, field, value) {
   return now === toInput(field, value);
 }
 
-/** What stays in the view-only files against a field changed in the card: [{ file, value }]. A linked entry counts too. */
+/** What stays in the view-only files against a field changed in the card: [{ file, value }]. */
 export function keptValues(data, draft, field) {
   if (isUnsettled(draft, field)) return [];
   const card = data.byId.get(draft.id) ?? draft.base;
-  const linked = draft.link ? [data.byId.get(draft.link.id)] : [];
-  return [card, ...linked]
-    .flatMap((p) => copiesOf(data, p).map((entry) => ({ ...entry, id: p.id })))
+  return copiesOf(data, card)
     .filter(({ file }) => !data.files[file].canEdit)
-    .map(({ id, ...entry }) => ({ file: entry.file, value: valueIn(data, id, entry, field) }))
+    .map((entry) => ({ file: entry.file, value: valueIn(data, card.id, entry, field) }))
     .filter(({ value }) => !isSameInCard(draft, field, value));
 }
 

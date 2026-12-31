@@ -1,26 +1,27 @@
 // The card in edit mode: every change goes to the draft, and after leaving the card to the list to save (commit.js).
 import { PHOTO_FIELDS, TEXT_FIELDS, fieldOf, parsePin } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
-import { messageOf } from '../lib/errors.js';
+import { lower } from '../lib/text.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { warnField } from '../ui/form.js';
 import { addRelative } from './add-relative.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
+import { alikeNote, othersLike, typedPerson } from './alike-note.js';
 import { openPrevious } from './card-trail.js';
 import { conflictsOf, deathQuestions, inOrder } from './conflicts.js';
-import { extraParents, filesOf, isUnsettled, linkedDraft, removeEverywhere, unlinkedDraft } from './draft.js';
+import { extraParents, filesOf, isUnsettled, removeEverywhere } from './draft.js';
 import { editForm } from './edit-form.js';
 import { drawDifferences, openAgain } from './differences.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
 import { inputOf, toInput } from './labels.js';
 import { drawKeptValues, isSameInCard } from './kept-values.js';
+import { cancelLink, linkWith } from './link.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
 import { RELATIONS, kindOf, relationId, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
-import { chosenTwin, twinSection } from './twins.js';
 import { restorePerson } from '../app/bring-back.js';
 
 const TOO_MANY_PARENTS = tr`There can be one biological mother and one biological father. Change the type or remove one of them.`;
@@ -29,9 +30,7 @@ const TOO_MANY_PARENTS = tr`There can be one biological mother and one biologica
 export function renderEdit(el, app, { isLocked = false } = {}) {
   const { ix, draft } = app;
   const { values, initial, id, newPhotos, resolved } = draft;
-  const conflicts = inOrder(
-    draft.link?.conflicts || new Map([...conflictsOf(app.data, id), ...(draft.typed ?? [])]),
-  );
+  const conflicts = inOrder(conflictsOf(app.data, id), draft.link?.rows);
   const { isLifeUnclear, isDateUnclear } = deathQuestions(conflicts);
 
   put(el, editForm(app, draft, conflicts, isLocked));
@@ -39,14 +38,12 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const inputs = form.elements;
 
   // ---- Refreshing parts ----
-  const drawWarning = () => !isLocked && drawDifferences(el, draft);
-  const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
-  let shownTwins = '';
-  /** Drawn again only when other people fit, so that the choice among them stays. */
-  const drawTwin = () => {
-    const section = (!isLocked && twinSection(app, draft)) || '';
-    if (String(section) !== shownTwins) redraw($('[data-twin]', el), section);
-    shownTwins = String(section);
+  const drawWarning = () => !isLocked && drawDifferences(el);
+  const drawFiles = () => put($('[data-files]', el), filesSection(app, draft, { isLocked }));
+  const drawAlike = () => {
+    if (draft.link || isLocked) return; // one at a time
+    const email = lower(values.account.trim());
+    redraw($('[data-alike]', el), alikeNote(app, othersLike(app, typedPerson(draft), email)));
   };
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
   /** A triangle next to the name of each field with a date that cannot be right. */
@@ -111,12 +108,6 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     if (isEmptied(field) && isGiven && isUnsettled(draft, field)) resolved.add(field);
     drawChoices();
   };
-  const replaceDraft = (next) => {
-    app.draft = next;
-    renderEdit(el, app);
-    app.showChanges();
-    el.scrollTop = 0;
-  };
 
   // ---- Fields ----
   const fields = personForm(el, app, draft, {
@@ -126,7 +117,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       hideError();
       settle(field);
       drawAges();
-      drawTwin();
+      drawAlike();
       app.showChanges();
     },
     isWaiting: (field) => !isLocked && conflicts.has(field) && isUnsettled(draft, field),
@@ -229,7 +220,6 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       const anchor = app.ix.byId.get(app.selected);
       if (anchor) addRelative(app, anchor, relation); // there is none after the card was accepted with a removal
     });
-  const linkWith = (twin) => replaceDraft(linkedDraft(app, draft, twin));
 
   // ---- Events ----
   onButtons(el, {
@@ -255,6 +245,9 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       drawRemoval();
     },
     add,
+    link: (other) => linkWith(app, other),
+    linkOther: () => linkDialog(app, draft.base, (other) => linkWith(app, other.id)),
+    cancelLink: () => cancelLink(app),
     go: (other) => app.leaving(() => app.goTo(other)),
     toggleRelation,
     lockedRelation: (files) =>
@@ -265,15 +258,6 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     restorePerson: (other) => app.leaving(() => restorePerson(app, other)),
     gravePin: openGraveMap,
     removePhoto: fields.removePhoto,
-    link: () => linkDialog(app, ix.byId.get(id), linkWith),
-    joinTwin: () => {
-      try {
-        linkWith(chosenTwin(app, $('[data-twin]', el), draft));
-      } catch (error) {
-        toast(messageOf(error), 'bad');
-      }
-    },
-    unlink: () => replaceDraft(unlinkedDraft(draft)),
   });
   form.onsubmit = (event) => {
     event.preventDefault();
@@ -281,7 +265,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   };
 
   drawFiles();
-  drawTwin();
+  drawAlike();
   drawRemoval();
   drawRelations();
   drawChoices();

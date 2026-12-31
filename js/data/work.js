@@ -2,7 +2,7 @@
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { isKnown, matchPeople } from './match.js';
-import { copyOf, mergeTrees } from './merge.js';
+import { copiesIn, copyOf, mergeTrees } from './merge.js';
 import { cleanPerson, numberOf, personId } from './tree-format.js';
 
 /** Every row is a new object, but the long texts of photos stay shared, which makes the copy quick. */
@@ -37,6 +37,12 @@ export class Work {
   sync() {
     if (this.isWaiting) return;
     this.merged = mergeTrees(this.files, this.same);
+  }
+
+  /** After a change someone may have become the same as another entry. */
+  rematch() {
+    this.same.push(...matchPeople(this.files));
+    this.sync();
   }
 
   result() {
@@ -77,6 +83,15 @@ export class Work {
     return copyOf(this.files, this.merged, i, this.canon(id));
   }
 
+  copiesOf(id) {
+    return copiesIn(this.files, this.merged, this.person(id));
+  }
+
+  emailIn(id, i) {
+    const rows = this.merged.rows[i].get(this.canon(id)) || [];
+    return this.files[i].tree.accounts.find((a) => rows.includes(a.person))?.email || '';
+  }
+
   isIn(i, id) {
     return this.merged.local[i].has(this.canon(id));
   }
@@ -98,7 +113,8 @@ export class Work {
     tree.last = number;
     tree.people.push(cleanPerson({ ...person, id }));
     this.created.push({ id, file: this.files[i].id, source });
-    this.sync();
+    if (source || !isKnown(person)) this.sync();
+    else this.rematch();
     return id;
   }
 
@@ -114,9 +130,9 @@ export class Work {
     return local;
   }
 
-  /** The entries of a person: [{ i, id }], one for each of their files. */
+  /** The entries of a person: [{ i, id }]. */
   entriesOf({ id, sources }) {
-    return sources.map((i) => ({ i, id: this.merged.local[i].get(id) }));
+    return sources.flatMap((i) => this.merged.rows[i].get(id).map((row) => ({ i, id: row })));
   }
 
   /**
@@ -138,15 +154,16 @@ export class Work {
       );
     if (known.length)
       throw new Error(
-        tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${known.map(fullName).join(', ')}. Untick these people or join their entries first.`,
+        tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${known.map(fullName).join(', ')}. Untick these people or correct their data first.`,
       );
   }
 
+  /** All the entries of the person in this file get the same. */
   patch(i, id, patch) {
-    const copy = this.copy(i, id);
-    if (!copy) throw new Error(tr`This person is no longer in the file “${this.files[i].name}”.`);
+    const rows = this.merged.rows[i].get(this.canon(id));
+    if (!rows) throw new Error(tr`This person is no longer in the file “${this.files[i].name}”.`);
     const tree = this.edit(i);
-    tree.people = tree.people.map((p) => (p === copy ? cleanPerson({ ...p, ...patch }) : p));
+    tree.people = tree.people.map((p) => (rows.includes(p.id) ? cleanPerson({ ...p, ...patch }) : p));
     this.sync();
   }
 }

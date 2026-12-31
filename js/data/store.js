@@ -4,7 +4,8 @@ import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { appError, messageOf } from '../lib/errors.js';
 import { applyStep, repeatSteps, replay } from './edits.js';
-import { copyOf, differences, mergeTrees, relationGaps } from './merge.js';
+import { matchPeople } from './match.js';
+import { copiesIn, copyOf, differences, mergeTrees, relationGaps } from './merge.js';
 import { cleanTree, emptyTree } from './tree-format.js';
 import { setAccount } from './work-account.js';
 import { Work } from './work.js';
@@ -129,15 +130,16 @@ export class Store {
     return files;
   }
 
-  async load() {
+  /** `linked`: IDs of two people to show as one, while their data are being settled on the card. */
+  async load({ linked } = {}) {
     const files = this.files || (this.steps.length ? this.shown : await this.readAll({ ready: this.ready }));
     this.shown = files;
     this.files = null; // the next load reads fresh files
-    return this.describe(files);
+    return this.describe(files, linked);
   }
 
-  describe(files) {
-    const merged = mergeTrees(files);
+  describe(files, linked) {
+    const merged = mergeTrees(files, [...matchPeople(files), ...(linked ? [linked] : [])]);
     /** Addresses on the cards of living people. */
     const emailsOf = (tree) =>
       tree.accounts
@@ -160,8 +162,12 @@ export class Store {
       differences: differences(files, merged),
       relationGaps: relationGaps(merged),
       copy: (id, i) => copyOf(files, merged, i, id),
-      emailIn: (id, i) =>
-        files[i].tree.accounts.find((a) => a.person === merged.local[i].get(id))?.email || '',
+      copiesOf: (p) => copiesIn(files, merged, p),
+      /** `row`: the ID of one entry, when the person has several in this file. */
+      emailIn: (id, i, row) => {
+        const rows = row ? [row] : merged.rows[i].get(id);
+        return files[i].tree.accounts.find((a) => rows?.includes(a.person))?.email || '';
+      },
       access: {
         email: this.email,
         canEdit: files.some((f) => f.canEdit),
@@ -240,6 +246,11 @@ export class Store {
     this.steps.push({ id, card, info, created, saved, before: this.shown });
     this.files = this.shown = files;
     return saved;
+  }
+
+  /** The next load shows the same files again, without reading them. */
+  keepShown() {
+    this.files = this.shown;
   }
 
   /** The changes that took someone out of the tree, each with the people from just before it. */

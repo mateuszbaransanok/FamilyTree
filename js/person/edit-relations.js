@@ -29,7 +29,6 @@ import {
   parentWords,
   relationId,
   relationWord,
-  relatives,
 } from './relations.js';
 import { removedRelatives } from './removed-people.js';
 import { removedSince, withRemoved } from './removed-relations.js';
@@ -55,7 +54,7 @@ function kindSelect({ ix }, draft, relation, other) {
   </drop-list>`;
 }
 
-/** A kind of relationship given differently in the files. The one clicked goes to all the files. */
+/** A kind of relationship given differently in the files. The one clicked goes to all the files. While linking, the one of the person it started from is first. */
 function kindConflict({ ix, data }, draft, relation, other) {
   const diffs = kindDiffsOf(data, draft.id, relation, other);
   if (!diffs.length) return '';
@@ -72,6 +71,8 @@ function kindConflict({ ix, data }, draft, relation, other) {
       ),
     ]),
   ];
+  const first = draft.link?.kinds[key];
+  options.sort(([a], [b]) => (b === first) - (a === first));
   return conflictChoice(
     fullName(ix.byId.get(other)),
     options.map(([kind, note]) => ({
@@ -176,20 +177,15 @@ function currentRow(app, draft, relation, other) {
 export function relationEditor(app, draft, relation) {
   const { ix } = app;
   const { title, whom } = RELATIONS[relation];
-  const current = relatives(ix, draft.id, relation);
   const removed = removedSince(app, draft.id, relation);
   const rowOf = (other) => (removed.has(other) ? earlierRow : currentRow)(app, draft, relation, other);
   const errors =
     relation === 'parent' ? parentErrors(app, draft.id, (parent) => isBiologicalIn(ix, draft, parent)) : [];
-  const fromTwin = draft.link
-    ? relatives(ix, draft.link.id, relation).filter((x) => !current.includes(x))
-    : [];
   return html`<section>
     <h3>${title}</h3>
     <ul class="rel">
       ${[...withRemoved(app, draft.id, relation, removed).map(rowOf), ...errors.map((error) => html`<li>${error}</li>`)]}
       ${removedRelatives(app, draft.id, relation).map(removedPersonRow)}
-      ${fromTwin.map((other) => html`<li>${relativeChip(ix.byId.get(other), tr`will come from the other entry`)}</li>`)}
       <li>
         <button type="button" class="chip add" data-add="${relation}">
           <i>${icon('plus')}</i>Add ${whom}

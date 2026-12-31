@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { conflictCounts, conflictsOf } from '../js/person/conflicts.js';
-import { createDraft, linkedDraft } from '../js/person/draft.js';
-import { filesWithOtherKind, keptValues } from '../js/person/kept-values.js';
+import { createDraft } from '../js/person/draft.js';
+import { filesWithOtherKind } from '../js/person/kept-values.js';
 import { relationEditor } from '../js/person/edit-relations.js';
 import { saveNote } from '../js/person/save-notes.js';
 import { T, drive, readOnly } from './helpers/google.js';
@@ -76,25 +76,4 @@ test('another kind of a relationship warns about the view-only file that keeps t
   assert.match(shown, /not be saved in: Theirs/);
   assert.match(shown, /data-locked-relation="Theirs"/);
   assert.doesNotMatch(shown, /data-toggle-relation/);
-});
-
-test('a linked entry in a view-only file is told about too', async () => {
-  const app = await (await twoFiles([T([JAN]), T(['j|Janek|Lis|1980-01-01|M'])])).see();
-  app.store.steps = [];
-  const draft = linkedDraft(app, createDraft(app, byName(app, 'Jan')), byName(app, 'Janek'));
-  assert.deepEqual(keptValues(app.data, draft, 'bio'), []);
-  draft.values.bio = 'A note';
-  assert.deepEqual(keptValues(app.data, draft, 'bio'), [{ file: 1, value: '' }]);
-});
-
-test('joining two entries never gives two biological mothers', async () => {
-  const { s } = await drive();
-  const people = [JAN, 'k|Jan|Lis|1980-01-01|M', EWA, 'o|Ola|Bak|1952-01-01|F'];
-  const id = await s.drive.create({ ...T(people, 'e>j o>k'), name: 'Mine' });
-  await s.open([id]);
-  const [a, b] = (await s.load()).people.filter((p) => p.first_name === 'Jan');
-  await assert.rejects(
-    save(s, a.id, { link: { id: b.id, data: a }, files: [id] }),
-    /two biological mothers|dwie biologiczne matki/,
-  );
 });

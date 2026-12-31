@@ -15,55 +15,55 @@ export const filesLine = (data, p) =>
 /** Why entries from different files are shown as one person. */
 function reasonFor(data, p) {
   const [{ file, copy }, ...others] = copiesOf(data, p);
-  const email = data.emailIn(p.id, file);
-  if (email && others.every((other) => email === data.emailIn(p.id, other.file)))
-    return tr`One person, because the files have the same e-mail address.`;
+  const email = data.emailIn(p.id, file, copy.id);
+  if (email && others.every((other) => email === data.emailIn(p.id, other.file, other.copy.id)))
+    return tr`One person, because the e-mail address is the same.`;
   if (others.every((other) => samePerson(copy, other.copy)))
-    return tr`One person, because the files have the same name and the same year of birth or death.`;
-  return tr`One person, because the files have a relative in common, and the names and dates do not differ.`;
+    return tr`One person, because the first name, surname and date are the same.`;
+  return tr`One person, because they have a relative in common, and the first name, surname and date do not differ.`;
 }
 
 const howRecognised = html`<div class="hint">
   <b>When is it the same person?</b>
   <p>One of these is enough:</p>
   <ul class="plain">
-    <li>the e-mail address,</li>
-    <li>the first name, surname and the year of birth or death,</li>
-    <li>
-      one relative (a parent, partner or child), when the first name, surname, dates of birth and death and
-      sex are the same or missing.
-    </li>
+    <li>the same e-mail address,</li>
+    <li>the same first name, surname and date of birth (or of death, when there is no date of birth),</li>
+    <li>one relative in common, when these data are the same, even if a date is missing in both entries.</li>
   </ul>
   <p>
-    The birth surname counts, or the current one when it is missing in one of the files. A different sex or
-    another date means two people, unless the e-mail address is the same.
+    The birth surname counts, or the current one when it is missing. Everything has to be exactly the same:
+    Jan is not Jan Adam, and 1950 is not 12.03.1950.
   </p>
 </div>`;
 
-/** Where the person is saved and how their entries are joined. At the end of the card, so in sight, not folded. */
-export function filesSection({ data }, draft) {
-  const hasManyFiles = data.files.length > 1;
-  const canLink = data.people.length > 1;
-  if (draft.link || (!hasManyFiles && !canLink)) return '';
-  const p = draft.base;
-  return html`<h3>${hasManyFiles ? tr`Files and joining entries` : tr`Joining entries`}</h3>
+/** Where the person is saved and why the entries are one person. At the end of the card, so in sight, not folded. */
+export function filesSection({ data }, { base: p, link }, { isLocked = false } = {}) {
+  const copies = copiesOf(data, p);
+  const crowded = p.sources.filter((i) => copies.filter(({ file }) => file === i).length > 1);
+  const linkButton =
+    !link &&
+    !isLocked &&
+    data.people.length > 1 &&
+    html`<button type="button" class="btn" data-link-other>
+      ${icon('link')}<span>Link with another person</span>
+    </button>`;
+  if (link || (data.files.length < 2 && !crowded.length)) return linkButton;
+  return html`<h3>Files</h3>
     ${filesLine(data, p)}
     ${
-      p.sources.length > 1 &&
+      crowded.length > 0 &&
+      html`<p class="hint">
+        ${tr`This person is entered more than once in: ${fileNames(data, crowded)}. The extra entries will go once nothing differs in them and you save a change of this card.`}
+      </p>`
+    }
+    ${
+      copies.length > 1 &&
       html`<p class="hint">
         ${reasonFor(data, p)} If these are two people, correct the data of one of them in the sheet.
       </p>`
     }
-    ${hasManyFiles && howRecognised}
-    ${
-      canLink &&
-      html`<div class="twice">
-        <b>When the same person is in the tree twice</b>
-        <button type="button" class="btn primary" data-link>
-          ${icon('link')}<span>Join with another entry of this person</span>
-        </button>
-      </div>`
-    }`;
+    ${howRecognised} ${linkButton}`;
 }
 
 /** The end of the card: removing the person from every file at once. */

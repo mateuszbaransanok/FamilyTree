@@ -1,17 +1,15 @@
 // Someone being added, whose card is open but who is not in the tree yet. Leaving the card adds them.
-import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { lower } from '../lib/text.js';
 import { visit } from '../app/visits.js';
-import { findTwins } from '../data/twins.js';
+import { findAlike } from '../data/alike.js';
 import { toast } from '../ui/feedback.js';
+import { checkPossible, typedPerson } from './alike-note.js';
 import { commitNewPerson, commitRelative } from './commit.js';
 import { blankPerson, isChanged, noChoices, ownFiles } from './draft.js';
 import { sameRelatives } from './find-people.js';
-import { filesForExisting, likelySurname, possiblePeople, relativeFrom } from './relation-fields.js';
-import { typedPerson } from './twins.js';
-import { addTyped } from './typed-data.js';
+import { likelySurname, possiblePeople, relativeFrom } from './relation-fields.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 let lastNew = 0;
@@ -61,28 +59,31 @@ function readNew(app, { about, answers, values, newPhotos }) {
   };
 }
 
-/** Positions of the files they will be in. */
-export const fileIndexes = ({ data }, { files }) =>
-  [...files].map((id) => data.files.findIndex((file) => file.id === id));
-
-/** Who in the tree may be the one being added: { twins, isPossible }. `isPossible`: whether they can have this relation. */
-export function newTwins(app, draft) {
+/** Who in the tree is or may be the one being added: { same, alike, impossible }. `impossible`: the same data, but they cannot have this relation. */
+export function likeNew(app, draft) {
   const { data, ix } = app;
   const { about, answers, values } = draft;
   const related = about ? sameRelatives(ix, about.anchor, relativeFrom(app, about, answers)) : new Set();
-  const { twins } = findTwins(data, typedPerson(draft), fileIndexes(app, draft), {
-    email: lower(values.account.trim()),
-    related,
-  });
+  const email = lower(values.account.trim());
+  const sources = [...draft.files].map((id) => data.files.findIndex((file) => file.id === id));
+  const { same, alike } = findAlike(
+    data,
+    { ...typedPerson(draft), id: draft.id },
+    { email, sources, related },
+  );
   const possible = about && new Set(possiblePeople(app, about).map((p) => p.id));
-  const allowed = twins.filter(({ id }) => !possible || related.has(id) || possible.has(id));
-  return allowed.length ? { twins: allowed, isPossible: true } : { twins, isPossible: false };
+  const canBe = ({ id }) => !possible || related.has(id) || possible.has(id);
+  return {
+    same: same.filter(canBe),
+    alike: alike.filter(canBe),
+    impossible: same.filter((p) => !canBe(p)),
+  };
 }
 
 /** The change as the tree shows it while someone types, or null when there is nothing to show. */
 export function newChange(app) {
   const { draft } = app;
-  if (!isChanged(draft) || !draft.files.size || newTwins(app, draft).twins.length) return null;
+  if (!isChanged(draft) || !draft.files.size) return null;
   const { sharing: _, ...relative } = readNew(app, draft);
   const files = [...draft.files];
   return draft.about
@@ -109,37 +110,12 @@ export async function acceptNew(app) {
   }
   const relative = readNew(app, draft);
   if (!draft.files.size) throw appError(tr`Tick at least one file to save to.`, { field: 'files' });
-  const { twins, isPossible } = newTwins(app, draft);
-  if (twins.length)
-    throw appError(
-      isPossible
-        ? tr`${fullName(twins[0])} is already in the tree. Join with this person or change the data.`
-        : tr`${fullName(twins[0])} is already in the tree and cannot have this relation. Change the data.`,
-      { field: 'first_name' },
-    );
+  const others = likeNew(app, draft);
+  checkPossible(others);
   const files = [...draft.files];
-  if (draft.about) commitRelative(app, draft.about.anchor.id, relative, files);
-  else commitNewPerson(app, relative.person, files, relative.sharing);
+  if (draft.about) commitRelative(app, draft.about.anchor.id, relative, files, others.same);
+  else commitNewPerson(app, relative.person, files, relative.sharing, others.same);
   app.selected = app.store.steps.at(-1).info.person.id; // their card stays open, now as of anyone else
   app.draft = null;
   await app.reload();
-}
-
-/** No second entry of someone already in the tree: they get the relation, and what was typed goes to their card, which opens. */
-export async function joinNew(app, twin) {
-  const { draft } = app;
-  const relative = readNew(app, draft);
-  const { about } = draft;
-  if (about && possiblePeople(app, about).some(({ id }) => id === twin.id)) {
-    const { person: _, sharing: __, ...relation } = relative;
-    commitRelative(
-      app,
-      about.anchor.id,
-      { ...relation, ...relativeFrom(app, about, draft.answers, twin.id) },
-      filesForExisting(app, about.anchor, twin),
-    );
-    app.draft = null;
-    await app.reload();
-  }
-  await addTyped(app, twin.id, relative);
 }

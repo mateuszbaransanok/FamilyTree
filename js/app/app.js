@@ -161,7 +161,7 @@ export class App {
   // ---- Refreshing ----
   /** `onRead`: runs before anything is drawn. */
   async reload({ onRead } = {}) {
-    const data = await this.store.load();
+    const data = await this.store.load({ linked: this.draft?.link?.ids });
     this.data = data;
     data.files.forEach(({ places }) => learnPlaces(places));
     this.access = data.access;

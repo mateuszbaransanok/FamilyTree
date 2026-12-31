@@ -5,11 +5,10 @@ import { isMoreExact } from '../js/data/fields.js';
 import { samePerson } from '../js/data/match.js';
 import { mergeTrees } from '../js/data/merge.js';
 import { cleanTree } from '../js/data/tree-format.js';
-import { saveNote } from '../js/person/save-notes.js';
 import { drive, T, pairs } from './helpers/google.js';
 import { save } from './helpers/save.js';
 
-test('without an e-mail address only the first name, birth surname and year of birth or death decide that it is the same person', () => {
+test('without an e-mail address exactly the same first name, surname and date make one person', () => {
   const P = (...list) => {
     const t = T(list.map((x) => x[0]));
     return cleanTree({
@@ -24,8 +23,8 @@ test('without an e-mail address only the first name, birth surname and year of b
   const m = (a, b) => pairs(P(a), P(b));
   assert.deepEqual(m(['a|Jan|Nowak|1900-05-02'], ['A|jan|NOWAK|1900-05-02']), ['a=A']);
   assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900']), ['a=A'], 'a year alone is enough');
-  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900-05-02']), ['a=A']);
-  assert.deepEqual(m(['a|Jan|Nowak|1900-05'], ['A|Jan|Nowak|1900-05-02']), ['a=A']);
+  assert.deepEqual(m(['a|Jan|Nowak|1900'], ['A|Jan|Nowak|1900-05-02']), [], 'a year is not a full date');
+  assert.deepEqual(m(['a|Jan|Nowak|1900-05'], ['A|Jan|Nowak|1900-05-02']), []);
   assert.deepEqual(m(['a|Jan|Nowak|1900-06'], ['A|Jan|Nowak|1900-05-02']), [], 'a different month');
   assert.deepEqual(m(['a|Jan|Nowak|1901'], ['A|Jan|Nowak|1900-05-02']), []);
   assert.deepEqual(
@@ -47,15 +46,15 @@ test('without an e-mail address only the first name, birth surname and year of b
   assert.deepEqual(
     pairs(P(['a|Jan|Nowak|1900']), P(['b|Jan|Nowak|1900-05-02']), P(['c|Jan|Nowak|1900-06-02'])),
     [],
-    'the year alone matches two different days, so it joins neither',
+    'three different dates',
   );
   assert.deepEqual(m(['a|Jan|Nowak|1900-05-02'], ['A|Jan|Nowak|1900-05-03']), [], 'two different days');
   assert.deepEqual(m(['a|Jan|Nowak|1900-01-01'], ['A|Jan|Nowak|1901-01-01']), []);
   assert.deepEqual(m(['a|Jan|Nowak'], ['A|Jan|Nowak']), [], 'without a date of birth nobody is joined');
   assert.deepEqual(
     m(['a|Jan|Nowak|1900'], ['A|Jan Adam|Nowak|1900']),
-    ['a=A'],
-    'the second name may be missing',
+    [],
+    'the second name has to be there too',
   );
   assert.deepEqual(m(['a|Anna-Maria|Nowak|1900'], ['A|Anna Maria|Nowak|1900']), ['a=A']);
   assert.deepEqual(
@@ -68,7 +67,7 @@ test('without an e-mail address only the first name, birth surname and year of b
   assert.deepEqual(
     pairs(P(['a|Jan|Nowak|1900']), P(['b|Jan Adam|Nowak|1900']), P(['c|Jan Piotr|Nowak|1900'])),
     [],
-    'one name matches two different people, so it joins neither',
+    'three different names',
   );
   assert.deepEqual(
     m(['a|Ewa|Kos|1960-01-01'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
@@ -88,8 +87,8 @@ test('without an e-mail address only the first name, birth surname and year of b
   assert.deepEqual(m(['a|Anna|Kowalska|1960-01-01'], ['A|Anna|Zięba|1960-01-01', 'Kowalska']), ['a=A']);
   assert.deepEqual(
     m(['a|Ewa|Lis|1960-01-01'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
-    ['a=A'],
-    'the same usual surname is enough when one birth surname is missing',
+    [],
+    'the birth surname against the usual one',
   );
   assert.deepEqual(
     m(['a|Ewa|Lis|1960-01-01', 'Wrona'], ['A|Ewa|Lis|1960-01-01', 'Kos']),
@@ -107,8 +106,8 @@ test('without an e-mail address only the first name, birth surname and year of b
       P(['c|Jan|Nowak|1900-01-01']),
       P(['d|Jan|Nowak|1900-01-01']),
     ),
-    ['c=d'],
-    'two identical ones in one file: no guessing',
+    ['a=b=c=d'],
+    'also two in one file',
   );
   assert.ok(
     samePerson(
@@ -129,17 +128,13 @@ test('the year of death is enough when a date of birth is missing', () => {
     const tree = T([`${id}|Jan|Lis|${birth_date}`]);
     return cleanTree({ ...tree, people: tree.people.map((p) => ({ ...p, death_date })) });
   };
-  assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1980-05-01')), ['a=b']);
-  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '', '1980')), ['a=b']);
-  assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1981')), []);
-  assert.deepEqual(pairs(P('a', '1900', ''), P('b', '', '1980')), [], 'no year to compare');
+  assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1980')), ['a=b']);
+  assert.deepEqual(pairs(P('a', '', '1980'), P('b', '', '1980-05-01')), [], 'a year is not a full date');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '', '1980')), [], 'a birth is not a death');
   assert.deepEqual(pairs(P('a', '1901', '1980'), P('b', '1900', '1980')), [], 'other years of birth');
   assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1981')), [], 'other years of death');
-  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1980-05-12')), ['a=b'], 'a more exact one');
+  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '1980-05-12')), ['a=b'], 'the birth decides');
   assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', '')), ['a=b'], 'a missing one');
-  assert.deepEqual(pairs(P('a', '1900', '1980'), P('b', '1900', ''), P('c', '1900', '1981')), [], 'unclear');
-  assert.deepEqual(pairs(P('a', '1900', ''), P('b', '1900', '1980'), P('c', '', '1980')), ['a=b=c']);
-  assert.deepEqual(pairs(P('a', '1901', '1980'), P('b', '1900', '1980'), P('c', '', '1980')), [], 'unclear');
 });
 
 test('the same e-mail address joins a person despite different data', async () => {
@@ -159,8 +154,8 @@ test('the same e-mail address joins a person despite different data', async () =
   );
   assert.deepEqual(
     pairs(P(['a|Ewa|Lis|1960-01-01'], { a: e }), P(['A|Ewunia|Kos', 'B|Ewa|Lis|1960-01-01'], { A: e })),
-    ['a=A'],
-    'the address matters more than the data',
+    ['a=A=B'],
+    'one by the address and one by the data',
   );
   assert.deepEqual(
     pairs(
@@ -199,8 +194,6 @@ test('the same e-mail address joins a person despite different data', async () =
     ['new@x.pl', e, 5],
     'an unticked file stays unchanged',
   );
-  const note = saveNote({ data: d }, d.byId.get(`n1-${b}`), {}, [b], 'new@x.pl').toString();
-  assert.match(note, /the same e-mail address.*Ewa Lis/s);
   await save(s, `n1-${b}`, { account: 'new@x.pl', files: [b] });
   assert.deepEqual(
     (await see()).byId.get(`n1-${a}`).sources,
@@ -236,7 +229,7 @@ test('the place of birth does not decide who is who, and the full name of a town
   assert.ok(isMoreExact('birth_place', full, 'Nowa Wieś') && !isMoreExact('birth_place', 'Nowa Wieś', full));
 });
 
-test('one relative in common is enough when the names and dates are the same or missing', () => {
+test('one relative in common is enough when the names and dates are the same, also when they are missing in both', () => {
   const ola = '|Ola|Lis|1980|F';
   const mothers = (a, b, more = {}, theirs = {}) => {
     const [x, y] = [T([`o${ola}`, `m|${a}`], 'm>o'), T([`O${ola}`, `M|${b}`], 'M>O')];
@@ -245,34 +238,39 @@ test('one relative in common is enough when the names and dates are the same or 
     return pairs(x, y).includes('m=M');
   };
   assert.ok(mothers('Anna|Lis||F', 'Anna|Lis||F'));
-  assert.ok(mothers('Anna|Lis||F', 'Anna Maria|Lis|1950|F'));
-  assert.ok(mothers('|||F', 'Anna|Lis|1950|F'), 'nothing is known in one file');
-  assert.ok(mothers('Anna|||', '|Lis||F'));
-  assert.ok(!mothers('NN|Lis||F', 'Anna|Lis||F'), 'NN is a name like any other');
-  assert.ok(!mothers('Anna|Lis|1950|F', 'Anna|Lis|1953|F'), 'two mothers, an error to correct');
-  assert.ok(!mothers('Anna|Lis||F', 'Anna|Kos||F'), 'another surname');
-  assert.ok(!mothers('Anna|Lis||F', 'Maria|Lis||F'), 'another first name');
+  assert.ok(mothers('|||F', '|||F'), 'one unknown mother in each file');
   assert.ok(!mothers('|||F', '|||M'), 'a mother and a father');
-  assert.ok(
-    !mothers('Anna|||F', 'Anna|||F', { death_date: '1990' }, { death_date: '1995' }),
-    'another death',
-  );
-  assert.ok(mothers('Anna|||F', 'Anna|||F', { death_date: '1990' }), 'one death is missing');
-  assert.ok(
-    mothers('Anna|||F', 'Anna|||F', { address: 'Sanok' }, { address: 'Krosno' }),
-    'places do not count',
-  );
-  assert.ok(
-    mothers('Anna|||F', 'Anna|||F', { birth_date: 'ca. 1925' }, { birth_date: '1930' }),
-    'a rough year',
-  );
+  assert.ok(!mothers('Anna|Lis||F', 'Anna|Lis|1950|F'), 'a date in one of them');
+  assert.ok(!mothers('Anna|Lis||F', 'Anna Maria|Lis||F'), 'a second name in one of them');
+  assert.ok(!mothers('|||F', 'Anna|Lis||F'), 'a name in one of them');
+  assert.ok(!mothers('Anna|Lis||F', 'Anna|Kos||F'), 'another surname');
+  assert.ok(!mothers('Anna|||F', 'Anna|||F', { death_date: '1990' }, { death_date: '1995' }));
+  assert.ok(mothers('Anna|||F', 'Anna|||F', { address: 'Sanok' }, { address: 'Krosno' }), 'no places');
+  assert.ok(mothers('Anna|||F', 'Anna|||F', { birth_date: 'ca. 1925' }), 'a rough year is no date');
+});
+
+test('two unknown children of the same parents in one file stay two', () => {
+  assert.deepEqual(pairs(T(['m|Maria|Lis|1920', 'a||Lis', 'b||Lis'], 'm>a m>b')), []);
+  assert.deepEqual(pairs(T(['m|Maria|Lis|1920', 'a|Jan|Lis', 'b|Jan|Lis'], 'm>a m>b')), ['a=b']);
+});
+
+test('opening another file does not change what two entries are to each other', () => {
+  const file = (id, name, date) => T([`${id}|${name}|Lis|${date}`]);
+  const [a, b] = [file('a', 'Jan', '1950'), file('b', 'Jan', '1950')];
+  const others = [
+    file('c', 'Jan', '1950-03-12'),
+    file('d', 'Jan Adam', '1950'),
+    file('e', 'Jan', '1950-08-05'),
+  ];
+  assert.deepEqual(pairs(a, b), ['a=b']);
+  assert.deepEqual(pairs(a, b, ...others), ['a=b']);
 });
 
 for (const [how, year, link] of [
   ['a relative', '', true],
   ['a year', '1950', false],
 ])
-  test(`next to ${how} birth surnames count, or the usual ones when one is missing`, () => {
+  test(`next to ${how} birth surnames count, or the usual one when it is missing`, () => {
     const mothers = (a, b) => {
       const files = ['1', '2'].map((n) =>
         T([`o${n}|Ola|Lis|1980|F`, `m${n}|Anna||${year}|F`], link ? `m${n}>o${n}` : ''),
@@ -286,42 +284,15 @@ for (const [how, year, link] of [
     assert.ok(mothers(['Kowalska', 'Nowak'], ['Nowak']));
     assert.ok(mothers(['Nowak-Kowalska'], ['Nowak Kowalska']));
     assert.ok(!mothers(['Nowak-Kowalska'], ['Kowalska']), 'the whole surname counts');
-    assert.ok(mothers(['Kowalska', 'Nowak'], ['Kowalska']), 'one birth surname is missing');
+    assert.ok(!mothers(['Kowalska', 'Nowak'], ['Kowalska']), 'Nowak is not Kowalska');
     assert.ok(!mothers(['Kowalska', 'NN'], ['Kowalska', 'Nowak']), 'NN is a surname like any other');
     assert.ok(!mothers(['Kowalska', 'Nowak'], ['Kowalska', 'Lis']));
     assert.ok(!mothers(['Kowalska', 'Nowak'], ['Lis']));
   });
 
-test('a woman without a birth surname is not joined with one of two who differ in it', () => {
-  const file = (id, last_name, birth_name = '') => {
-    const tree = T([`${id}|Anna||1950|F`]);
-    Object.assign(tree.people[0], { last_name, birth_name });
-    return tree;
-  };
-  assert.deepEqual(
-    pairs(file('a', 'Kowalska', 'Nowak'), file('b', 'Kowalska'), file('c', 'Kowalska', 'Lis')),
-    [],
-  );
-  assert.deepEqual(
-    pairs(file('a', 'Kowalska', 'Nowak'), file('b', 'Kowalska'), file('c', 'Nowak')),
-    ['a=c'],
-    'the birth surname tells more',
-  );
-});
-
-test('someone without data does not join two people who differ', () => {
-  const file = (n, mother) => T([`o${n}|Ola|Lis|1980|F`, `m${n}|${mother}||F`], `m${n}>o${n}`);
-  const all = pairs(file(1, '|'), file(2, 'Anna|Lis'), file(3, 'Maria|Kos'));
-  assert.deepEqual(all, ['m1=m2', 'o1=o2=o3']);
-});
-
-test('it goes on from relative to relative, but never guesses between two of one name', () => {
+test('it goes on from relative to relative', () => {
   const line = (n) =>
     T([`o${n}|Ola|Lis|1980|F`, `m${n}|Anna|Lis||F`, `g${n}|Ewa|Kos||F`], `m${n}>o${n} g${n}>m${n}`);
   assert.deepEqual(pairs(line(1), line(2)), ['g1=g2', 'm1=m2', 'o1=o2']);
   assert.equal(pairs(line(1), line(2), line(3)).length, 3);
-
-  const jan = '|Jan|Lis|1950|M';
-  const ours = T([`j${jan}`, 'a|Ola|Lis|1970|F', 'b|Ola|Lis|1980|F'], 'j>a j>b');
-  assert.deepEqual(pairs(ours, T([`J${jan}`, 'O|Ola|Lis||F'], 'J>O')), ['j=J']);
 });

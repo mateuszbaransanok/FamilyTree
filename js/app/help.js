@@ -240,37 +240,28 @@ export const helpText = () =>
         list everyone with such data under “To check”.
       </dd>
       <dd>In “Files” it opens the list of entries to fix in the sheet.</dd>
-      <dt>The same person in two files</dt>
+      <dt>The same person entered twice</dt>
       <dd>
-        The tree shows such a person once. The site recognises them by the e-mail address, or by the first
-        name, birth surname and at least the year of birth or death. The second name may be missing, but
-        Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same
-        current surname is enough. The sex and the date of death may be missing, but when they differ, these
-        are two people. A rough year, e.g. ca. 1890, is the same as no date. Nothing else counts, not even the
-        place of birth.
+        The tree shows such a person once, whether the entries are in one file or in several. One of these is
+        enough: the same e-mail address; the same first name, surname and date of birth, or of death when
+        there is no date of birth; one relative in common, when these data are the same, even if a date is
+        missing in both entries. The birth surname counts, or the current one when it is missing.
       </dd>
       <dd>
-        One relative in common is enough too, a parent, partner or child, when the first name, surname, dates
-        of birth and death and sex are the same or missing in one of the files. In all other cases these are
-        separate people.
-      </dd>
-      <dt>Someone is in the tree twice</dt>
-      <dd>
-        By the same rules the site finds people entered twice in one file, and marks them with a triangle.
-        While editing, choose “Join with this person” on the card, settle what differs and save. The relatives
-        of both stay, and the older entry disappears from the sheet. The same choice shows on the card when
-        you change the data into those of someone already in the tree. When you add someone who is already
-        there, you can join with them too: what you typed fills in their data, and the differences show on
-        their card. If this is someone else, change the data.
+        The data have to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950. When someone is
+        similar, the card shows a warning. Choose “Link” next to that person, and the card asks which of the
+        data both will have. For anyone else choose “Link with another person” at the end of the card. Before
+        saving, the site says who will be joined.
       </dd>
       <dd>
-        When the site does not find them, choose “Join with another entry of this person” and find the other
-        entry.
+        What differs shows on the card like any other difference, and it may stay. When both entries are in
+        one file, the older one disappears from the sheet once nothing differs and you save a change of that
+        card.
       </dd>
       <dt>Two people were joined into one</dt>
       <dd>
         Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh.
-        People whose data does not agree are never joined, unless they have the same e-mail address.
+        People whose data differ are joined only when they have the same e-mail address.
       </dd>
     </dl>
   </div>`;

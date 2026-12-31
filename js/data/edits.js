@@ -1,20 +1,31 @@
 // Changes made in edit mode. They go to a copy of the files in the browser first, and on save all at once to freshly read ones.
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
+import { checkLinked, linkPeople } from './work-link.js';
 import { transferPeople } from './transfer.js';
-import { linkPeople } from './work-link.js';
+import { tidyRows } from './work-rows.js';
 import { createPerson, removePerson, saveCard } from './work-save.js';
 import { Work } from './work.js';
+
+/** Everyone the relationships in this change are about. */
+const peopleIn = ({ ops = [] }) =>
+  ops.flatMap(({ x, existing, other, spouse, children = [] }) =>
+    [x, existing, other, spouse, ...children].filter(Boolean),
+  );
 
 /**
  * `transfer`: copying or removing many people, `create`: a new person without relationships, for the files `files`.
  * `base` is the person as they were when edited: if someone else has changed the same fields since, we must ask.
- * `onlyRemove`: the person disappears from the files `out`, `link`: the person's other entry.
+ * `link`: IDs of two people who become one.
+ * `onlyRemove`: the person disappears from the files `out`.
  * Returns the person's ID, or undefined when they are no longer in any file.
  */
 function applyCard(work, step, theirs) {
   const { card } = step;
   const saved = applyChange(work, step, theirs);
+  if (card.link) checkLinked(work, saved);
+  if (!card.transfer && !card.onlyRemove)
+    tidyRows(work, [saved, ...work.created.map(({ id }) => id), ...peopleIn(card)]);
   // Copying many people checks this on its own.
   const placed = card.transfer ? [] : work.created.filter((entry) => entry.source && work.has(entry.id));
   work.checkRecognised(
@@ -23,7 +34,7 @@ function applyCard(work, step, theirs) {
       return { person, entries: work.entriesOf(person).map((x) => x.id) };
     }),
   );
-  return saved;
+  return saved && work.canon(saved);
 }
 
 /** `theirs`: the data someone else changed in the meantime that stays as they saved it. Without it such data stops the save. */
@@ -32,14 +43,14 @@ function applyChange(work, { id, card }, theirs) {
   if (card.create) return createPerson(work, card);
   if (card.onlyRemove) return removePerson(work, id, card.out);
   const { base, link, ...changes } = card;
+  if (link) linkPeople(work, link);
   const now = work.person(id);
   const { patch = {} } = changes;
   const clash = Object.keys(patch).filter((k) => base && now[k] !== base[k] && now[k] !== patch[k]);
   if (clash.length && !theirs)
     throw appError(tr`Someone has changed the same data in the meantime.`, { clash, now });
   const kept = Object.entries(patch).filter(([key]) => !(clash.includes(key) && theirs.has(key)));
-  const linked = link ? linkPeople(work, id, link.id, link.data, changes.files) : id;
-  return saveCard(work, linked, { ...changes, patch: Object.fromEntries(kept) });
+  return saveCard(work, id, { ...changes, patch: Object.fromEntries(kept) });
 }
 
 /** The first run of a change, on the copy in the browser. */
@@ -64,6 +75,7 @@ export function repeatSteps(files, steps) {
       ...step.info,
       person: { ...person, id: translate(person.id, renamed) },
       touched: translate(touched, renamed),
+      linked: translate(step.info.linked, renamed),
     };
     const next = { id, card, info, created, saved, before: current };
     current = after;

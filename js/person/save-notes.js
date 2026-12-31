@@ -1,16 +1,12 @@
 // Confirming a save: where the change goes, what it replaces and what will still not be visible.
 import { FIELDS, FIELD_NAMES, equal, joinedCopies, valueOf } from '../data/fields.js';
 import { IDENTITY, canBeSame, samePerson } from '../data/match.js';
-import { numberOf } from '../data/tree-format.js';
 import { linkEnds, linkKey } from '../family/links.js';
-import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { shorten } from '../lib/text.js';
 import { html } from '../ui/dom.js';
 import { copiesOf, fileNames, notSavedText, warningLine } from './conflicts.js';
-import { isUnsettled } from './draft.js';
-import { keptValues } from './kept-values.js';
 import { LABELS, showValue } from './labels.js';
 
 // ---- List of changes ----
@@ -47,17 +43,6 @@ function replacedValues(data, p, next, copies, fields) {
 function isHidden(next, patch, copies, isChosen, fields) {
   const after = joinedCopies(copies.map(({ file, copy }) => (isChosen(file) ? { ...copy, ...patch } : copy)));
   return fields.some((field) => !equal(valueOf(after, field), valueOf(next, field)));
-}
-
-/** People the site will start to join with this one, because the data it recognises people by has changed. */
-function peopleJoined(data, p, patch, isChosen, account) {
-  if (!account && !IDENTITY.some((key) => key in patch)) return [];
-  const card = { ...p, ...patch };
-  const hasEmail = (q) => !!account && q.sources.some((file) => data.emailIn(q.id, file) === account);
-  return data.people
-    .filter((q) => q.id !== p.id && !q.sources.some(isChosen))
-    .map((q) => ({ person: q, byEmail: hasEmail(q) }))
-    .filter(({ person, byEmail }) => byEmail || samePerson(card, person));
 }
 
 /** A relative in this file and in one of the chosen ones also tells who the person is. */
@@ -99,8 +84,8 @@ export function splitFrom({ data }, p, { patch, files, account }) {
   return fileNames(data, filesLeft(data, p, { ...p, ...patch }, copiesOf(data, p), isChosen, account));
 }
 
-/** `files`: IDs of the files to save in, `otherKinds`: view-only files that keep another kind of a relationship. */
-export function saveNote({ data }, p, patch, files, account, otherKinds = []) {
+/** `files`: IDs of the files to save in, `otherKinds`: view-only files that keep another kind of a relationship, `isListed`: every value replaced is on the list of changes. */
+export function saveNote({ data }, p, patch, files, account, otherKinds = [], { isListed = false } = {}) {
   if (data.files.length < 2) return '';
   const next = { ...p, ...patch };
   const isChosen = (file) => files.includes(data.files[file].id);
@@ -119,19 +104,13 @@ export function saveNote({ data }, p, patch, files, account, otherKinds = []) {
   ]);
   const left = fields.length || account != null ? filesLeft(data, p, next, copies, isChosen, account) : [];
   return html`${
+    !isListed &&
     replaced.length > 0 &&
     html`<p><b>It will also replace other data:</b></p>
       <ul class="plain">
         ${replaced.map((text) => html`<li>${text}</li>`)}
       </ul>`
   }
-  ${peopleJoined(data, p, patch, isChosen, account).map(
-    ({ person, byEmail }) =>
-      html`<p>
-        Will be joined with the person who has ${byEmail ? tr`the same e-mail address` : tr`the same data`}:
-        <b>${nameWithYears(person)}</b> (${fileNames(data, person.sources)}).
-      </p>`,
-  )}
   ${
     left.length > 0 &&
     warningLine(
@@ -156,27 +135,3 @@ export const savedIn = (data, files) =>
     .filter(({ id }) => files.includes(id))
     .map(({ name }) => name)
     .join(', ');
-
-export function linkNote({ data }, draft) {
-  const { id, link } = draft;
-  const numbersIn = (file) => [id, link.id].map((x) => numberOf(data.copy(x, file).id));
-  const unresolved = [...link.conflicts.keys()].filter((field) => isUnsettled(draft, field));
-  const kept = unique(
-    [...FIELD_NAMES, 'account'].flatMap((field) => keptValues(data, draft, field)).map(({ file }) => file),
-  );
-  return html`${link.sharedFiles.map(
-    (file) =>
-      html`<p>
-        One entry (id ${Math.max(...numbersIn(file))}) will stay in file ${data.files[file].name}, with the
-        parents, partners and children of both. The other one (id ${Math.min(...numbersIn(file))}) will be
-        removed.
-      </p>`,
-  )}
-  ${
-    unresolved.length > 0 &&
-    warningLine(
-      tr`The files will still differ: ${unresolved.map((field) => LABELS[field].toLowerCase()).join(', ')}. You can settle this now or later.`,
-    )
-  }
-  ${kept.length > 0 && warningLine(notSavedText(data, kept))}`;
-}

@@ -1,14 +1,9 @@
 import { COUPLE_KINDS, PARENT_KINDS, coupleKind } from '../family/kinds.js';
 import { isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { PHOTO_FIELDS, TEXT_FIELDS, equal, gravePinOf, gravePinPatch } from './fields.js';
+import { PHOTO_FIELDS, TEXT_FIELDS, gravePinOf, gravePinPatch } from './fields.js';
 
 const LISTS = ['people', 'parentChild', 'partnerships', 'accounts'];
-/** Of a note written on the site. A sheet may hold a longer one, which is never cut. */
-export const MAX_TEXT = 4000;
-
-export const joinNotes = (a, b) => (!a || !b || equal(a, b) ? a || b : `${a}\n\n${b}`);
-
 const textOf = (value) => (typeof value === 'string' ? value : '');
 const isId = (value) => typeof value === 'string' && /^[\w-]{1,80}$/.test(value);
 /** Also checks that the text can be decoded, because one damaged photo must not stop the whole tree. */

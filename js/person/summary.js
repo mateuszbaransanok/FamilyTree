@@ -5,6 +5,7 @@ import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { inOneLine } from '../lib/text.js';
 import { personLine } from './entry.js';
+import { groupSteps, linkSummary } from './link-summary.js';
 import { changeList } from './save-notes.js';
 
 /** With more lines than this the details start collapsed. */
@@ -73,12 +74,59 @@ function personSummary(summary, { isOpen, hasOnePlace }) {
   </details>`;
 }
 
-export function changesSummary(steps) {
-  const people = [...groupBy(steps, (step) => step.info.person.id).values()].map(summaryOf);
-  const places = unique(steps.map((step) => step.info.files).filter(Boolean));
-  const hasOnePlace = places.length === 1;
+/** Everything that changes for linked people, file by file: relations and sharing join the data of the same file. */
+export function linkedParts({ parts, fileName }, steps) {
+  const others = [...groupBy(steps, (step) => step.info.files || fileName)].map(([title, list]) => ({
+    title,
+    lines: mergeLines(list.flatMap((step) => step.info.lines.filter((line) => !line.isData))),
+  }));
+  return [...groupBy([...others, ...parts], ({ title }) => title)]
+    .map(([title, list]) => ({ title, lines: list.flatMap(({ lines }) => lines) }))
+    .filter(({ lines }) => lines.length);
+}
+
+/** Linked people are one position, with the changes divided by files. */
+function linkedPeople(summary, steps, { isOpen }) {
+  const { person, names } = summary;
+  const parts = linkedParts(summary, steps);
+  return html`<details class="change" ${isOpen && html`open`}>
+    <summary>
+      ${personLine(person, tr`Linked: ${names.join(' + ')}`)}
+      <i class="state-mark">${icon('link')}</i>
+    </summary>
+    <div>
+      ${!parts.length && html`<p class="muted">The changes cancel each other out.</p>`}
+      ${parts.map(
+        ({ title, lines }) =>
+          html`<h4>${icon('table')}${title}</h4>
+            ${changeList(lines)}`,
+      )}
+      ${steps.map((step) => step.info.note).filter(hasContent)}
+    </div>
+  </details>`;
+}
+
+export function changesSummary(store) {
+  const people = groupSteps(store.steps).map((group) => ({
+    steps: group.steps,
+    linked: linkSummary(store, group),
+    ...summaryOf(group.steps),
+  }));
   const isOpen = people.reduce((sum, { count }) => sum + count, 0) <= MAX_OPEN_LINES;
+  const places = unique(
+    people
+      .filter(({ linked }) => !linked)
+      .flatMap(({ parts }) => parts.map(({ files }) => files))
+      .filter(Boolean),
+  );
+  const hasOnePlace = places.length === 1 && !people.some(({ linked }) => linked);
   return html`${people.length > 1 && html`<p class="muted">${tr`People: ${people.length}`} <help-tip>Click a person to see or hide the details.</help-tip></p>`}
-    <div class="changes">${people.map((summary) => personSummary(summary, { isOpen, hasOnePlace }))}</div>
+    <div class="changes">
+      ${people.map((summary) =>
+        summary.linked
+          ? linkedPeople(summary.linked, summary.steps, { isOpen })
+          : personSummary(summary, { isOpen, hasOnePlace }),
+      )}
+    </div>
     ${hasOnePlace && placeLine(places[0])}`;
 }

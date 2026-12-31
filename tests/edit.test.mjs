@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { buildIndex } from '../js/family/family-index.js';
 import { gravePinOf, gravePinPatch } from '../js/data/fields.js';
 import { pairKey } from '../js/family/links.js';
 import { newPersonLines } from '../js/person/changes.js';
-import { blankPerson } from '../js/person/draft.js';
+import { newlySame } from '../js/person/alike-note.js';
+import { blankPerson, createDraft } from '../js/person/draft.js';
 import { addedPhotos, readPersonForm } from '../js/person/validate.js';
 import { saveNote } from '../js/person/save-notes.js';
 import { mergeLines } from '../js/person/summary.js';
@@ -37,13 +39,20 @@ test('changing the data in one file separates the person, and the same data join
   assert.deepEqual(await adams(), [[0, 1]]);
 });
 
-test('the confirmation says whom the new data will join', async () => {
+test('the change knows whom the new data will join', async () => {
   const x = await chain();
   const { s, mine } = x;
   const data = await s.load();
   const ja = data.byId.get(`n1-${mine}`);
   const patch = { first_name: 'Ola', last_name: 'Kos', birth_date: '1980-01-01' };
-  assert.match(saveNote({ data }, ja, patch, [mine]).toString(), /joined with the person.*Cousin/s);
+  const app = { data, ix: buildIndex(data), access: data.access, store: s };
+  const draft = createDraft(app, ja);
+  assert.deepEqual(newlySame(app, draft), []);
+  Object.assign(draft.values, patch);
+  assert.deepEqual(
+    newlySame(app, draft).map((p) => p.first_name),
+    ['Ola'],
+  );
   assert.equal(saveNote({ data }, ja, { bio: 'x' }, [mine]).toString().trim(), '');
 });
 

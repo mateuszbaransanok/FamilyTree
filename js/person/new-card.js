@@ -1,22 +1,22 @@
 // The card of someone being added: the same form as while editing, and the relatives come once they are in the tree.
 import { fullName, knownName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { messageOf } from '../lib/errors.js';
 import { inOneLine } from '../lib/text.js';
 import { $, $$, html, onButtons, put, redraw } from '../ui/dom.js';
-import { busy, showError } from '../ui/feedback.js';
+import { showError } from '../ui/feedback.js';
 import { checkField, warnField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { addRelative } from './add-relative.js';
 import { diesTooEarly, ownTexts } from './age-check.js';
+import { alikeNote } from './alike-note.js';
 import { cardTop, openPrevious } from './card-trail.js';
 import { relativeChip } from './entry.js';
-import { dropNew, fileIndexes, joinNew, newTwins } from './new-draft.js';
+import { linkWith } from './link.js';
+import { dropNew, likeNew } from './new-draft.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { chosenParents, copiedNote, likelySurname, relativeFrom } from './relation-fields.js';
 import { RELATIONS, closeRelatives, relationWord } from './relations.js';
-import { chosenTwin, twinChoiceSection } from './twins.js';
 
 const addButtons = html`<ul class="rel">
   ${Object.entries(RELATIONS).map(
@@ -63,7 +63,7 @@ function content(app, draft) {
   return html`<form novalidate>
     ${cardTop(app)}
     ${personHeader(draft, html`<h2 data-name>${knownName(values) ? fullName(values) : tr`New person`}</h2>`)}
-    <div data-twin></div>
+    <div data-alike></div>
     ${personFields(app, draft, { relatives })}
     <div class="relations">${about && anchorSection(draft)} ${addButtons}</div>
     ${fileSection(app, draft)}
@@ -85,13 +85,7 @@ export function renderNew(el, app) {
     note.textContent = about ? copiedNote(app, about, relativeFrom(app, about, answers), [...files]) : '';
     note.hidden = !note.textContent;
   };
-  let shownTwins = '';
-  /** Drawn again only when other people fit, so that the choice among them stays. */
-  const drawTwins = () => {
-    const section = twinChoiceSection(app, newTwins(app, draft)) || '';
-    if (String(section) !== shownTwins) redraw($('[data-twin]', el), section);
-    shownTwins = String(section);
-  };
+  const drawAlike = () => redraw($('[data-alike]', el), alikeNote(app, likeNew(app, draft)));
   const drawDates = () => {
     for (const name of ['birth_date', 'death_date'])
       warnField(inputs[name], name === 'birth_date' || values.deceased ? ownTexts(values, name) : [], {
@@ -109,7 +103,7 @@ export function renderNew(el, app) {
   const update = () => {
     showError(el, '');
     fillSurname();
-    drawTwins();
+    drawAlike();
     drawDates();
     app.showChanges();
   };
@@ -137,6 +131,7 @@ export function renderNew(el, app) {
         const anchor = app.ix.byId.get(app.selected);
         if (anchor) addRelative(app, anchor, relation);
       }),
+    link: (other) => linkWith(app, other),
     go: (other) => app.leaving(() => app.goTo(other)),
     gravePin: fields.openGraveMap,
     removePhoto: fields.removePhoto,
@@ -144,23 +139,12 @@ export function renderNew(el, app) {
       dropNew(app);
       app.showChanges();
     },
-    joinTwin: () =>
-      busy(null, async () => {
-        try {
-          await joinNew(
-            app,
-            chosenTwin(app, $('[data-twin]', el), { base: { sources: fileIndexes(app, draft) } }),
-          );
-        } catch (error) {
-          showError(el, messageOf(error), inputs[error.field]);
-        }
-      }),
   });
   $('form', el).onsubmit = (event) => {
     event.preventDefault();
     app.commit();
   };
   drawCopied();
-  drawTwins();
+  drawAlike();
   drawDates();
 }

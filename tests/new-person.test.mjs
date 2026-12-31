@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { cleanPerson } from '../js/data/tree-format.js';
 import { chain } from './helpers/google.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { copyDraft, isChanged, sameDraft } from '../js/person/draft.js';
-import { acceptNew, newChange, newDraft, newTwins } from '../js/person/new-draft.js';
+import { acceptNew, newChange, likeNew, newDraft } from '../js/person/new-draft.js';
+import { groupSteps, linkSummary } from '../js/person/link-summary.js';
 import { firstAnswers, relationTo, relativeFrom, takeAnswer } from '../js/person/relation-fields.js';
 
 /** The app without the screen, with the card of someone new open. */
-async function adding(relation, change = {}) {
+async function adding(relation, change = {}, others = []) {
   const { s, mine } = await chain();
   const app = { store: s, draft: null };
   app.reload = async () => {
@@ -15,6 +17,9 @@ async function adding(relation, change = {}) {
     app.access = app.data.access;
     app.ix = buildIndex(app.data);
   };
+  await app.reload();
+  for (const person of others)
+    s.edit(null, { create: { ...cleanPerson({}), ...person }, files: [mine] }, { person: {} });
   await app.reload();
   const anchor = app.ix.byId.get(`n2-${mine}`);
   const about = relationTo(app, anchor, relation);
@@ -40,22 +45,43 @@ test('a new person joins the tree only once the card is left, as one change', as
   assert.ok(app.ix.parents(app.selected).includes(anchor.id));
 });
 
-test('someone who is already in the tree is not added again', async () => {
-  const { app } = await adding('child');
-  const { child } = { child: app.data.people.find((p) => p.birth_date && p.first_name && p.last_name) };
+test('someone who is already in the tree gets the relation, and no second entry stays', async () => {
+  const iza = { first_name: 'Iza', last_name: 'Kos', birth_date: '1952-01-01', sex: 'F', address: 'Sanok' };
+  const { app, anchor } = await adding('partner', {}, [iza]);
+  const other = app.data.people.find((p) => p.first_name === 'Iza');
+  const before = app.data.people.length;
+  Object.assign(app.draft.values, {
+    first_name: other.first_name,
+    last_name: other.last_name,
+    birth_name: other.birth_name,
+    birth_date: other.birth_date,
+    sex: other.sex,
+  });
+  assert.deepEqual(
+    likeNew(app, app.draft).same.map((p) => p.id),
+    [other.id],
+  );
+  await acceptNew(app);
+  assert.equal(app.data.people.length, before);
+  const { store } = app;
+  assert.ok(store.steps.at(-1).info.linked.includes(other.id));
+  const { person, names } = linkSummary(store, groupSteps(store.steps).at(-1));
+  assert.deepEqual([person.first_name, names.length], ['Iza', 2], 'without the relative');
+  assert.ok(app.ix.partners(app.selected).includes(app.data.canon(anchor.id)));
+  assert.equal(app.data.differences.length, 0, 'what was not typed comes from the other entry');
+});
+
+test('an ancestor cannot be added as a child', async () => {
+  const { app, anchor } = await adding('parent');
+  const [child] = app.ix.children(anchor.id).map((id) => app.ix.byId.get(id));
   Object.assign(app.draft.values, {
     first_name: child.first_name,
     last_name: child.last_name,
-    birth_name: child.birth_name || '',
+    birth_name: child.birth_name,
     birth_date: child.birth_date,
     sex: child.sex,
   });
-  assert.deepEqual(
-    newTwins(app, app.draft).twins.map((p) => p.id),
-    [child.id],
-  );
-  assert.equal(newChange(app), null);
-  await assert.rejects(acceptNew(app), /already in the tree/);
+  await assert.rejects(acceptNew(app), /cannot have this relation/);
   assert.equal(app.store.steps.length, 0);
 });
 

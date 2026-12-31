@@ -120,10 +120,12 @@ test('nobody blocks copying: who cannot be recognised is named before it and bec
   );
 });
 
-test('two people with the same data cannot get into one file by copying', async () => {
-  const twins = T(['x|Jan|Lis|1950-01-01', 'y|Jan|Lis|1950-01-01']);
-  const { s, a, b, id } = await open(T(['a|Jan|Lis|1950-01-01']), twins);
-  await assert.rejects(s.transfer({ ids: [id(1)], to: [b], order: [a] }), /tell them apart/);
+test('someone entered twice in the other file is there already', async () => {
+  const twice = T(['x|Jan|Lis|1950-01-01', 'y|Jan|Lis|1950-01-01']);
+  const { s, a, b, id, load } = await open(T(['a|Jan|Lis|1950-01-01']), twice);
+  assert.deepEqual(planCopy(await load(), [id(1)], [0], 1).added, []);
+  await s.transfer({ ids: [id(1)], to: [b], order: [a] });
+  assert.deepEqual(places(await load()), { Jan: '01' });
 });
 
 /** Jan in both files, with different and missing data. */

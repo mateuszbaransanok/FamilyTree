@@ -1,12 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  conflictCounts,
-  conflictsOf,
-  differOnlyInDetail,
-  deathQuestions,
-  inOrder,
-} from '../js/person/conflicts.js';
+import { conflictCounts, deathQuestions, inOrder } from '../js/person/conflicts.js';
 import { readPersonForm } from '../js/person/validate.js';
 import { chain, readOnly, cell, H } from './helpers/google.js';
 import { save } from './helpers/save.js';
@@ -74,40 +68,6 @@ test('an unclear date stays in the sheet and is reported, but joins nobody and b
   assert.deepEqual([cell(x, mine, 2, 'birth_date'), cell(x, mine, 2, 'note')], ['spring 1950', 'x']);
 });
 
-test('a year joins a full date, the full one is shown and the difference is reported until the files agree', async () => {
-  const x = await chain();
-  const { s, mine, cousin, tab } = x;
-  const adam = `n2-${mine}`;
-  tab(mine, 'people')[2][H('birth_date')] = '1950';
-  tab(cousin, 'people')[1][H('birth_date')] = '1950-03-04';
-  await s.open([mine, cousin]);
-  const d = await s.load();
-  assert.deepEqual([d.byId.get(adam).birth_date, d.byId.get(adam).sources], ['1950-03-04', [0, 1]]);
-  assert.deepEqual(diffs(d), [['Adam', 'birth_date', '1950-03-04', '1950']]);
-  assert.equal(conflictCounts(d).get(adam), 1);
-  assert.ok(differOnlyInDetail(conflictsOf(d, adam)));
-
-  await save(s, adam, { patch: { birth_date: '1950-03-04' }, files: [mine, cousin] });
-  assert.equal(cell(x, mine, 2, 'birth_date'), '1950-03-04');
-  assert.equal(conflictCounts(await s.load()).size, 0);
-});
-
-test('one first name joins two, both are shown and the difference is reported until the files agree', async () => {
-  const x = await chain();
-  const { s, mine, cousin, tab } = x;
-  const adam = `n2-${mine}`;
-  tab(cousin, 'people')[1][H('first_name')] = 'Adam Jan';
-  await s.open([mine, cousin]);
-  const d = await s.load();
-  assert.deepEqual([d.byId.get(adam).first_name, d.byId.get(adam).sources], ['Adam Jan', [0, 1]]);
-  assert.deepEqual(diffs(d), [['Adam Jan', 'first_name', 'Adam Jan', 'Adam']]);
-  assert.ok(differOnlyInDetail(conflictsOf(d, adam)));
-
-  await save(s, adam, { patch: { first_name: 'Adam Jan' }, files: [mine, cousin] });
-  assert.equal(cell(x, mine, 2, 'first_name'), 'Adam Jan');
-  assert.equal(conflictCounts(await s.load()).size, 0);
-});
-
 test('every conflict gives a mark in the tree, including a note and a photo', async () => {
   const x = await chain();
   const { s, mine, cousin } = x;
@@ -152,8 +112,8 @@ test('a field that differs waits until someone clicks or types a value', () => {
   assert.ok(!isUnsettled(draft({ newPhotos: { photo: 'data:' } }), 'photo'), 'a new photo');
 });
 
-test('the values to choose from go by the number of the entry, and the one just typed goes last', () => {
-  const group = (value, numbers, files, more) => ({ value, numbers, files, ...more });
+test('the values to choose from go by the number of the entry', () => {
+  const group = (value, numbers, files) => ({ value, numbers, files });
   const order = (...groups) =>
     inOrder(new Map([['address', groups]]))
       .get('address')
@@ -161,8 +121,8 @@ test('the values to choose from go by the number of the entry, and the one just 
       .join();
   assert.equal(order(group('c', [12], [0]), group('a', [7, 2], [1]), group('b', [3], [0])), 'a,b,c');
   assert.equal(order(group('b', [2], [1]), group('a', [2], [0])), 'a,b', 'the same number in two files');
-  assert.equal(order(group('b', [9], [0]), group('typed', undefined, [], { isTyped: true })), 'b,typed');
-  assert.equal(order(group('typed', undefined, []), group('b', [undefined, 4], [0])), 'b,typed');
+  assert.equal(order(group('b', [9], [0]), group('none', undefined, [])), 'b,none');
+  assert.equal(order(group('none', undefined, []), group('b', [undefined, 4], [0])), 'b,none');
 });
 
 test('whether someone is alive and when they died are two separate questions', () => {

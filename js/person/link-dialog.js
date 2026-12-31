@@ -1,3 +1,4 @@
+// Choosing the other entry of a person when nothing in the data points to it.
 import { byName, fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
@@ -16,10 +17,10 @@ function linkCandidates({ data, ix }, p) {
 
 export function linkDialog(app, p, onPick) {
   const el = dialog(
-    html`<h2>Join with another entry</h2>
+    html`<h2>Link with another person</h2>
       <p class="muted">
-        Choose the entry that also describes this person: <b>${fullName(p)}</b> (${spotsOf(app.data, p)}). You
-        will settle the differences next, while editing.
+        Who is the same person as <b>${fullName(p)}</b> (${spotsOf(app.data, p)})? You will then choose the
+        data that both will have.
       </p>
       ${personPicker(tr`Find a person`)}`,
     { className: 'wide' },

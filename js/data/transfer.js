@@ -10,10 +10,7 @@ import { removeEntries } from './work-save.js';
 const treeOf = (work) => ({
   ...work.merged,
   copy: (id, i) => work.copy(i, id),
-  emailIn: (id, i) => {
-    const local = work.merged.local[i].get(id);
-    return work.files[i].tree.accounts.find((a) => a.person === local)?.email || '';
-  },
+  emailIn: (id, i) => work.emailIn(id, i),
 });
 
 const withoutId = (card) =>

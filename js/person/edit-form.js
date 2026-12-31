@@ -1,22 +1,19 @@
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
-import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { placeUrl } from '../map/links.js';
 import { parsePin } from '../data/fields.js';
 import { conflictChoice } from './conflict-choice.js';
-import { deathQuestions, namesAt } from './conflicts.js';
+import { deathQuestions, hasExtraRows, namesAt } from './conflicts.js';
 import { cardTop } from './card-trail.js';
-import { entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
 import { personFields, personHeader } from './person-fields.js';
 import { closeRelatives } from './relations.js';
 
 // ---- Different values from files ----
-function groupNote({ data }, { link }, group) {
-  if (group.isTyped) return tr`Entered now`;
-  const names = link?.sharedFiles.length ? group.spots : namesAt(data, group.files);
+function groupNote({ data }, { base }, group) {
+  const names = hasExtraRows(data, base) ? group.spots : namesAt(data, group.files);
   return names.length ? names.join(', ') : tr`several files`;
 }
 
@@ -40,14 +37,12 @@ function lifeChoice(app, draft, conflicts) {
     note: groupNote(app, draft, {
       files: groups.flatMap((group) => group.files),
       spots: groups.flatMap((group) => group.spots),
-      isTyped: groups.every((group) => group.isTyped),
     }),
   });
-  return conflictChoice(
-    LABELS.deceased,
-    [option(alive, 'alive', tr`alive`), option(dead, 'dead', tr`deceased|state`)],
-    { field: 'death' },
-  );
+  const options = [option(alive, 'alive', tr`alive`), option(dead, 'dead', tr`deceased|state`)];
+  return conflictChoice(LABELS.deceased, conflicts.get('death')[0].value ? options.reverse() : options, {
+    field: 'death',
+  });
 }
 
 const mapLink = (pin) =>
@@ -75,26 +70,6 @@ const fieldChoice = (app, draft, conflicts) => (field) => {
 };
 
 // ---- Parts of the form ----
-function linkSection(app, { link }) {
-  if (!link) return '';
-  const hint = link.conflicts.size
-    ? tr`Under the fields where the entries differ, click the correct value or type another one.`
-    : tr`The entries do not differ.`;
-  return html`<section>
-    <h3>
-      Joining with entry
-      <help-tip>${hint} They will be joined when you close the card or click someone else.</help-tip>
-    </h3>
-    <ul class="rel">
-      <li>
-        <span class="chip">${entryLine(app, app.ix.byId.get(link.id))}</span>
-        ${iconButton('edit', tr`Change`, html`data-link`)}
-        ${iconButton('close', tr`Undo joining`, html`data-unlink`)}
-      </li>
-    </ul>
-  </section>`;
-}
-
 export function editForm(app, draft, conflicts, isLocked) {
   const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
@@ -107,10 +82,18 @@ export function editForm(app, draft, conflicts, isLocked) {
         >
       </div>`
     }
+    ${
+      draft.link &&
+      html`<div class="linked">
+        <span
+          >${icon('link')}<span>Linking with: <b>${draft.link.name}</b></span></span
+        >
+        <button type="button" class="btn" data-cancel-link>Undo linking</button>
+      </div>`
+    }
     <div class="warn" data-differences hidden></div>
-    <div data-twin></div>
-    ${choice('photo')} ${linkSection(app, draft)}
-    ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
+    <div data-alike></div>
+    ${choice('photo')} ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
     <div class="relations" data-relations></div>
     <section class="entries" data-files></section>
     <section class="removal" data-removal></section>

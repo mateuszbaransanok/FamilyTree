@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ourTree } from './helpers/families.js';
 import { cleanPerson } from '../js/data/tree-format.js';
 import { buildIndex } from '../js/family/family-index.js';
-import { findTwins } from '../js/data/twins.js';
+import { findAlike } from '../js/data/alike.js';
 import { aboutPerson, findPeople, likelyFirst, reasonsFor, sameRelatives } from '../js/person/find-people.js';
 
 const ix = buildIndex(ourTree());
@@ -48,7 +48,7 @@ test('people of the same name are told apart by their closest relatives', () => 
   assert.match(aboutPerson(ix, ix.byId.get('helena')), /^born Lipowska/);
 });
 
-test('someone being added may be a person with the same data and a year, or with the same name as the same relative', () => {
+test('someone being added is a person with the same data and a date, or with the same name and the same relative', () => {
   const add = (id, first_name, last_name, birth_date = '', sex = '') =>
     cleanPerson({ id, first_name, last_name, birth_date, sex });
   const link = (parent_id, child_id) => ({ parent_id, child_id, kind: 'biological' });
@@ -67,20 +67,29 @@ test('someone being added may be a person with the same data and a year, or with
     partnerships: [{ a_id: 'mum', b_id: 'dad', kind: 'marriage' }],
   };
   const tree = buildIndex(data);
-  const same = (relative, ...about) =>
-    findTwins(data, add('new', ...about), [0], {
+  const like = (relative, ...about) =>
+    findAlike(data, add('new', ...about), {
+      sources: [0],
       related: sameRelatives(tree, relative && tree.byId.get('mum'), relative || {}),
-    }).twins.map(({ id }) => id);
+    });
+  const idsOf = (people) => people.map(({ id }) => id);
+  const same = (...about) => idsOf(like(...about).same);
+  const alike = (...about) => idsOf(like(...about).alike);
   const child = { relation: 'child' };
   assert.deepEqual(same(child, 'Anna', 'Lis'), [], 'a granddaughter called like her grandmother');
   assert.deepEqual(same({ relation: 'parent' }, 'Anna', 'Lis'), ['gran'], 'the mother is there already');
   assert.deepEqual(same({ relation: 'parent' }, 'Anna', 'Lis', '', 'M'), [], 'the sex differs');
   assert.deepEqual(same(child, 'Ola', 'Lis'), ['kid']);
-  assert.deepEqual(same({ relation: 'partner' }, 'Jan', 'Lis'), ['dad']);
-  assert.deepEqual(same({ relation: 'parent', children: ['kid'] }, 'Ewa', 'Lis'), ['mum']);
+  assert.deepEqual(alike({ relation: 'partner' }, 'Jan', 'Lis'), ['dad'], 'the year is missing');
+  assert.deepEqual(same({ relation: 'parent', children: ['kid'] }, 'Ewa', 'Lis', '1950'), ['mum']);
   assert.deepEqual(same(child, 'Piotr', 'Mazur'), [], 'only the name is the same');
-  assert.deepEqual(same(child, 'piotr', 'mazur', '1983'), ['piotr'], 'the year is the same too');
-  assert.deepEqual(same(child, 'Piotr', 'Mazur', '2015'), []);
+  assert.deepEqual(same(child, 'piotr', 'mazur', '1983-04-02'), ['piotr']);
+  assert.deepEqual(
+    [same(child, 'Piotr', 'Mazur', '1983'), alike(child, 'Piotr', 'Mazur', '1983')],
+    [[], ['piotr']],
+  );
+  assert.deepEqual(alike(child, 'Piotr Jan', 'Mazur', '1983'), ['piotr'], 'less exact');
+  assert.deepEqual(alike(child, 'Piotr', 'Mazur', '2015'), []);
   assert.deepEqual(same(null, 'Piotr', 'Mazur'), [], 'without relatives only the data tells');
   assert.deepEqual(same(child, '', 'Lis'), [], 'people without a first name are not alike');
 });

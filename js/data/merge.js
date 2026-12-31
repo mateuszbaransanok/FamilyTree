@@ -20,19 +20,20 @@ function canonicalIds(files, same) {
 
 function mergePeople(files, canon) {
   const byId = new Map();
-  const local = files.map(() => new Map());
+  const rows = files.map(() => new Map());
   files.forEach(({ tree }, file) => {
     for (const copy of tree.people) {
       const id = canon(copy.id);
       const person = byId.get(id);
-      local[file].set(id, copy.id);
+      rows[file].set(id, [...(rows[file].get(id) || []), copy.id]);
       if (person) {
-        person.sources.push(file);
+        if (!person.sources.includes(file)) person.sources.push(file);
         fillFrom(person, person, copy);
       } else byId.set(id, { ...copy, id, home: file, sources: [file] });
     }
   });
-  return { byId, local };
+  const local = rows.map((own) => new Map([...own].map(([id, [first]]) => [id, first])));
+  return { byId, local, rows };
 }
 
 function mergeRelations(files, canon) {
@@ -62,10 +63,8 @@ function mergeRelations(files, canon) {
       kinds.set(key, link.kind);
       return true;
     }
-    if (!owners.includes(file)) {
-      owners.push(file);
-      if (kinds.get(key) !== link.kind) kindDiffs.push({ ...link, file });
-    }
+    if (!owners.includes(file)) owners.push(file);
+    if (kinds.get(key) !== link.kind) kindDiffs.push({ ...link, file });
     return false;
   };
 
@@ -121,14 +120,18 @@ export function relationGaps({ parentChild, partnerships, holders, local, skippe
   ];
 }
 
-/** Merges files into one tree. When they differ, the file higher on the list wins. `same`: groups of IDs of the same people. */
+/**
+ * Merges files into one tree. When they differ, the file higher on the list wins. A person may have several entries in one file:
+ * `rows` holds all of them, and `local` the first one, to which new relationships go. `same`: groups of IDs of the same people.
+ */
 export function mergeTrees(files, same = matchPeople(files)) {
   const canon = canonicalIds(files, same);
-  const { byId, local } = mergePeople(files, canon);
+  const { byId, local, rows } = mergePeople(files, canon);
   return {
     people: [...byId.values()],
     byId,
     local,
+    rows,
     canon,
     accounts: mergeAccounts(files, canon),
     ...mergeRelations(files, canon),
@@ -139,13 +142,26 @@ export function mergeTrees(files, same = matchPeople(files)) {
 export const copyOf = (files, merged, file, id) =>
   files[file].tree.people.find((p) => p.id === merged.local[file].get(id));
 
-/** The addresses of one person that differ between files. A missing one is no difference, because an address is often only in one of them. */
-function accountDifferences(files, { people, local }) {
-  const emails = files.map(({ tree }) => new Map(tree.accounts.map((a) => [a.person, a.email])));
+/** Every entry of a person: [{ file, copy }]. Several of one file are to become one row, where a value fills the empty place. */
+export const copiesIn = (files, { rows }, { id, sources }) =>
+  sources.flatMap((file) => {
+    const own = rows[file].get(id);
+    return files[file].tree.people.filter((p) => own.includes(p.id)).map((copy) => ({ file, copy }));
+  });
+
+/** An empty place in one entry says nothing when another entry of the same file fills it. */
+export const isFilledIn = (copies, { file, copy }, field) =>
+  !valueOf(copy, field) &&
+  copies.some((other) => other.file === file && other.copy !== copy && valueOf(other.copy, field));
+
+/** The addresses of one person that differ. A missing one is no difference, because an address is often only in one of the files. */
+function accountDifferences(files, { people, rows }) {
   return people.flatMap(({ id, sources }) => {
-    const known = sources
-      .map((file) => ({ file, email: emails[file].get(local[file].get(id)) }))
-      .filter(({ email }) => email);
+    const known = sources.flatMap((file) =>
+      files[file].tree.accounts
+        .filter(({ person }) => rows[file].get(id).includes(person))
+        .map(({ email }) => ({ file, email })),
+    );
     const mine = known[0]?.email;
     return known
       .filter(({ email }) => email !== mine)
@@ -153,20 +169,17 @@ function accountDifferences(files, { people, local }) {
   });
 }
 
-/** What the files hold differently from the screen (`theirs`), also when they lack it (`theirs` empty). Each is a conflict. */
+/** What the entries hold differently from the screen (`theirs`), also when they lack it (`theirs` empty). Each is a conflict. */
 export function differences(files, merged) {
-  const compare = (p, file, copy, field) => {
-    const mine = valueOf(p, field);
-    const theirs = valueOf(copy, field);
-    if (!mine || equal(mine, theirs)) return [];
-    return [{ id: p.id, file, nr: numberOf(copy.id), field, mine, theirs }];
-  };
-  const copies = files.map(({ tree }) => new Map(tree.people.map((p) => [p.id, p])));
-  const inFields = merged.people.flatMap((p) =>
-    p.sources.flatMap((file) => {
-      const copy = copies[file].get(merged.local[file].get(p.id));
-      return FIELD_NAMES.flatMap((field) => compare(p, file, copy, field));
-    }),
-  );
+  const inFields = merged.people.flatMap((p) => {
+    const copies = copiesIn(files, merged, p);
+    return copies.flatMap((entry) =>
+      FIELD_NAMES.flatMap((field) => {
+        const [mine, theirs] = [p, entry.copy].map((x) => valueOf(x, field));
+        if (!mine || equal(mine, theirs) || isFilledIn(copies, entry, field)) return [];
+        return [{ id: p.id, file: entry.file, nr: numberOf(entry.copy.id), field, mine, theirs }];
+      }),
+    );
+  });
   return [...inFields, ...accountDifferences(files, merged)];
 }

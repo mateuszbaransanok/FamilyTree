@@ -7,7 +7,7 @@ function checkOwner(work, files, id, owner, email) {
   const shared = p.sources.find((i) => files.includes(i) || work.person(id).sources.includes(i));
   if (shared !== undefined)
     throw new Error(
-      tr`The address ${email} already belongs to ${fullName(p)} in the file “${work.files[shared].name}”. If it is the same person, choose “Join with another entry of this person” while editing.`,
+      tr`The address ${email} already belongs to ${fullName(p)} in the file “${work.files[shared].name}”. If it is the same person, link them while editing.`,
     );
   const ix = buildIndex(work.merged);
   if (ix.descendants(id).has(owner) || ix.descendants(owner).has(id) || ix.mates(id).includes(owner))
@@ -18,6 +18,7 @@ function checkOwner(work, files, id, owner, email) {
 
 /** `files`: where the address should be, `skip`: files the change must not touch. A view-only file keeps its address. The address of someone in another file joins the two. */
 export function setAccount(work, files, personId, email, skip = []) {
+  if (email) work.rematch(); // someone just added may be the owner
   const id = work.canon(personId);
   const owner = email ? work.merged.accounts.get(email) : undefined;
   const joinsOther = owner !== undefined && owner !== id;

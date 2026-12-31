@@ -1,8 +1,6 @@
-import { fullName, nameWithYears } from '../family/names.js';
+import { fullName } from '../family/names.js';
 import { avatar } from '../ui/avatar.js';
 import { html } from '../ui/dom.js';
-import { spotsOf } from './conflicts.js';
-import { aboutPerson } from './find-people.js';
 
 /** Someone on a list: the photo, the `name` and below it the `notes`, each on its own line. */
 export const personRow = (p, name, ...notes) =>
@@ -15,7 +13,3 @@ export const relativeChip = (p, note) =>
   html`<button type="button" class="chip" data-go="${p.id}" title="Go to this person">
     ${personLine(p, note)}
   </button>`;
-
-/** An entry on a list: who, closest relatives, the file and the number. */
-export const entryLine = ({ data, ix }, p) =>
-  personRow(p, nameWithYears(p), aboutPerson(ix, p), spotsOf(data, p));

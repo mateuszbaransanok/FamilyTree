@@ -3,13 +3,14 @@ import { fullName } from '../family/names.js';
 import { shareChange } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
-import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
-import { filesOf, isDirty, isLeaving, isUnsettled, ownFiles } from './draft.js';
+import { checkPossible, newlySame, othersLike, typedPerson } from './alike-note.js';
+import { aboutData, collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
+import { filesOf, isDirty, isLeaving, ownFiles } from './draft.js';
 import { filesWithOtherKind } from './kept-values.js';
 import { LABELS } from './labels.js';
+import { fieldToSettle } from './link.js';
 import { splitRelationId } from './relations.js';
-import { linkNote, saveNote, savedIn, splitFrom } from './save-notes.js';
-import { checkTwins } from './twins.js';
+import { saveNote, savedIn, splitFrom } from './save-notes.js';
 
 function removal(app, draft) {
   const { base, removeFrom } = draft;
@@ -27,18 +28,20 @@ const otherKinds = (app, draft) =>
     .flatMap((key) => filesWithOtherKind(app, draft, ...splitRelationId(key)));
 
 function cardChange(app, draft) {
-  const { base, link } = draft;
-  checkTwins(app, draft);
+  const { base } = draft;
+  if (!othersLike(app, base).impossible.length) checkPossible(othersLike(app, typedPerson(draft)));
   const { card, lines } = collectChanges(app, draft);
   const sharing = shareChange(app, draft.values, filesOf(app.data, base));
   if (sharing) lines.push(...sharing.lines);
-  if (!lines.length) return null;
-  const note = link
-    ? linkNote(app, draft)
-    : saveNote(app, base, card.patch, card.files, card.account, otherKinds(app, draft));
+  if (!lines.length && !draft.link) return null;
+  const same = newlySame(app, draft).map(({ id }) => id);
+  const linked = draft.link?.ids ?? (same.length ? [base.id, ...same] : []);
+  const note = saveNote(app, base, card.patch, card.files, card.account, otherKinds(app, draft), {
+    isListed: linked.length > 0,
+  });
   return {
     card,
-    info: { person: base, lines, note, files: savedIn(app.data, card.files), share: sharing?.share },
+    info: { person: base, lines, linked, note, files: savedIn(app.data, card.files), share: sharing?.share },
   };
 }
 
@@ -53,28 +56,31 @@ export function draftChange(app) {
 /** Names of the files where the person would stay under the old data, as someone else. */
 export function filesSplitOff(app) {
   const { draft } = app;
-  const change = draft && !draft.link && draftChange(app);
-  return change && !change.card.onlyRemove ? splitFrom(app, draft.base, change.card) : '';
+  const change = draft && draftChange(app);
+  return change && !change.card.onlyRemove && !draft.link ? splitFrom(app, draft.base, change.card) : '';
 }
-
-/** Fields where what was typed is not taken, because nobody chose it. */
-export const typedLeft = ({ draft }) =>
-  [...(draft?.typed?.keys() ?? [])].filter((field) => isUnsettled(draft, field));
 
 /** Returns true when there was something to add. */
 export function commitDraft(app) {
   const { draft, store } = app;
   const change = draftChange(app);
   if (!change) return false;
-  app.selected = store.edit(draft.id, change.card, change.info) ?? null;
+  try {
+    app.selected = store.edit(draft.id, change.card, change.info) ?? null;
+  } catch (error) {
+    if (error.isApart) error.field = fieldToSettle(app);
+    throw error;
+  }
   app.draft = null;
   return true;
 }
 
-/** The next changes to a new person join this one in the summary, so it needs their new ID. */
-function nameCreated(store, info) {
+/** The next changes to a new person join this one in the summary, so it needs their new ID. `same`: who in the tree they turned out to be. */
+function nameCreated(store, info, same) {
   const { created } = store.steps.at(-1);
-  info.person.id = created.find((entry) => !entry.source).id;
+  const { id } = created.find((entry) => !entry.source);
+  info.person.id = id;
+  if (same.length) info.linked = [id, ...same.map((p) => p.id)];
 }
 
 /** Sharing with a new person, chosen while adding them. */
@@ -98,8 +104,8 @@ function placedLines({ store, data, ix }) {
   });
 }
 
-/** `files`: IDs of the files to write the relation to, together with everyone it is about. */
-export function commitRelative(app, id, { sharing, ...relative }, files) {
+/** `files`: IDs of the files to write the relation to, together with everyone it is about, `same`: who in the tree the new person turned out to be. */
+export function commitRelative(app, id, { sharing, ...relative }, files, same = []) {
   const { store, data } = app;
   const anchor = app.ix.byId.get(id);
   const { existing, person } = relative;
@@ -107,13 +113,13 @@ export function commitRelative(app, id, { sharing, ...relative }, files) {
   const info = {
     person: existing ? anchor : { ...person },
     isNew: !existing,
-    lines: existing ? lines : [...newPersonLines(person), ...lines],
+    lines: existing ? lines : [...newPersonLines(person).map(aboutData), ...lines],
     files: savedIn(data, files),
     touched: existing ? [id, existing] : [],
   };
   if (!existing) addSharing(app, info, { ...person, ...sharing }, files);
   app.selected = store.edit(id, { ops: [{ op: 'add', ...relative }], files }, info);
-  if (!existing) nameCreated(store, info);
+  if (!existing) nameCreated(store, info, same);
   info.lines.push(...placedLines(app));
 }
 
@@ -130,17 +136,17 @@ export function commitAccount(app, p, account) {
   return store.edit(p.id, { base: p, account, files }, info);
 }
 
-export function commitNewPerson(app, person, files, sharing) {
+export function commitNewPerson(app, person, files, sharing, same = []) {
   const { store, data } = app;
   const info = {
     person: { ...person },
     isNew: true,
-    lines: newPersonLines(person),
+    lines: newPersonLines(person).map(aboutData),
     files: savedIn(data, files),
   };
   addSharing(app, info, { ...person, ...sharing }, files);
   const id = store.edit(null, { create: person, files }, info);
-  nameCreated(store, info);
+  nameCreated(store, info, same);
   return id;
 }
 

@@ -28,22 +28,10 @@ export const PL = {
   'Discard changes': 'Porzuć zmiany',
   'Discard this change': 'Porzuć tę zmianę',
   'Nothing was saved.': 'Nic nie zapisano.',
-  'This person is in the tree twice.': 'Ta osoba jest w drzewie dwa razy.',
   'This person is already in the tree': 'Ta osoba jest już w drzewie',
-  'This person may already be in the tree': 'Ta osoba może już być w drzewie',
-  'Which of these people is it?': 'Która to osoba?',
-  '{0} is in the tree twice. First join these two entries on the card of that person.':
-    '{0} – ta osoba jest w drzewie dwa razy. Najpierw połącz te dwa wpisy na jej karcie.',
-  'Join with this person': 'Połącz z tą osobą',
   'Back to editing': 'Wróć do edycji',
-  'If this is someone else, change the data so that they differ.':
-    'Jeśli to ktoś inny, zmień dane, żeby się różnili.',
-  'Entered now': 'Wpisane teraz',
-  '{0} is already in the tree. Join with this person or change the data.':
-    '{0} – ta osoba jest już w drzewie. Połącz z tą osobą albo zmień dane.',
   '{0} is already in the tree and cannot have this relation. Change the data.':
     '{0} – ta osoba jest już w drzewie i nie może mieć tej relacji. Zmień dane.',
-  'The data differ: {0}. Choose the correct value.': 'Dane się różnią: {0}. Wybierz prawidłową wartość.',
   'What you entered here will be lost.': 'To, co tu wpisano, przepadnie.',
   'Keep editing': 'Wróć do edycji',
   'Turn on tree editing': 'Włącz edycję drzewa',
@@ -86,7 +74,6 @@ export const PL = {
   'The text could not be loaded.': 'Nie udało się wczytać tekstu.',
   'Open it on a separate page': 'Otwórz go na osobnej stronie',
   Files: 'Pliki',
-  'The same person in two files': 'Ta sama osoba w dwóch plikach',
   'Triangle with an exclamation mark': 'Trójkąt z wykrzyknikiem',
 
   // Help
@@ -175,11 +162,6 @@ export const PL = {
     'W drzewie oznacza, że coś w danych osoby jest do poprawienia: pliki podają co innego, na przykład inną datę, albo tylko część z nich ma jakąś relację, albo data nie może być prawdziwa, na przykład śmierć przed urodzeniem. Otwórz kartę w edycji, wybierz prawidłową wartość z listy pod polem albo popraw datę i zapisz. Różnicę możesz też zostawić. Statystyki pokazują wszystkie takie osoby w „Do sprawdzenia”.',
   'In “Files” it opens the list of entries to fix in the sheet.':
     'W oknie „Pliki” otwiera listę wpisów do poprawy w arkuszu.',
-  'Someone is in the tree twice': 'Ktoś jest w drzewie dwa razy',
-  'By the same rules the site finds people entered twice in one file, and marks them with a triangle. While editing, choose “Join with this person” on the card, settle what differs and save. The relatives of both stay, and the older entry disappears from the sheet. The same choice shows on the card when you change the data into those of someone already in the tree. When you add someone who is already there, you can join with them too: what you typed fills in their data, and the differences show on their card. If this is someone else, change the data.':
-    'Według tych samych zasad osoby wpisane dwa razy w jednym pliku dostają trójkąt. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się na karcie, gdy zmienisz dane na dane kogoś, kto już jest w drzewie. Gdy dodajesz kogoś, kto już w nim jest, też wybierz „Połącz z tą osobą”: wpisane dane uzupełnią jej kartę, która się otworzy z różnicami. Jeśli to ktoś inny, zmień dane.',
-  'When the site does not find them, choose “Join with another entry of this person” and find the other entry.':
-    'Gdy trójkąta nie ma, a to ta sama osoba, wybierz „Połącz z innym wpisem tej osoby” i znajdź ten wpis.',
   'Two people were joined into one': 'Dwie osoby połączyły się w jedną',
 
   // Menu and bottom bar
@@ -303,19 +285,8 @@ export const PL = {
   '“{0}”': '„{0}”',
   'Chosen file': 'Wybrany plik',
   'Saved only to: {0}. Failed for: {1}. {2}': 'Zapisało się tylko w: {0}. Nie udało się w: {1}. {2}',
-  'The address {0} already belongs to {1} in the file “{2}”. If it is the same person, choose “Join with another entry of this person” while editing.':
-    'Adres {0} ma już {1} w pliku „{2}”. Jeśli to ta sama osoba, wybierz w edycji „Połącz z innym wpisem tej osoby”.',
   'The address {0} already belongs to {1}, who is an ancestor, descendant or partner of this person.':
     'Adres {0} ma już {1}, czyli przodek, potomek albo partner tej osoby.',
-  'The joined notes are too long. Shorten one of them first.':
-    'Połączone notatki są za długie. Najpierw skróć jedną z nich.',
-  'After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, join them first.':
-    'Po połączeniu ta osoba miałaby dwie biologiczne matki albo dwóch biologicznych ojców. Jeśli rodzice też są wpisani podwójnie, najpierw połącz ich wpisy.',
-  'This is already one person.': 'To już jest jedna osoba.',
-  'These people are an ancestor and a descendant or a couple in the tree, so they cannot be one person. If that relation is wrong, remove it first while editing.':
-    'Te osoby są w drzewie przodkiem i potomkiem albo parą, więc nie mogą być jedną osobą. Jeśli ta relacja jest błędna, najpierw ją usuń w edycji.',
-  'Both entries are in the file “{0}”, which you can only view. Ask its owner to join them.':
-    'Oba wpisy są w pliku „{0}”, który możesz tylko oglądać. Poproś jego właściciela o ich połączenie.',
   'Unknown type of parent.': 'Nieznany rodzaj rodzica.',
   '{0} already has two biological parents.': '{0} ma już dwoje biologicznych rodziców.',
   '{0} already has a biological mother. Choose another type of parent.':
@@ -622,8 +593,6 @@ export const PL = {
   'Search the whole map for “{0}”': 'Szukaj „{0}” na całej mapie',
   'When is it the same person?': 'Kiedy to ta sama osoba?',
   'One of these is enough:': 'Wystarczy jedno z tych:',
-  'the e-mail address,': 'adres e-mail,',
-  'When the same person is in the tree twice': 'Gdy ta sama osoba jest w drzewie dwa razy',
   Relation: 'Relacja',
   '{0} (for: {1})': '{0} (dla: {1})',
   Removed: 'Usunięcie osoby',
@@ -672,6 +641,64 @@ export const PL = {
   '{0}: settled as “{1}”': '{0}: ustalono „{1}”',
   'New relation': 'Nowa relacja',
   'New person': 'Nowa osoba',
+  'Similar people:': 'Podobne osoby:',
+  'Similar person:': 'Podobna osoba:',
+  'These people will not be linked': 'Te osoby nie zostaną połączone',
+  'Without it they stay two people, and what you entered while linking them will be lost.':
+    'Bez tego zostaną dwiema osobami, a zmiany wpisane przy łączeniu przepadną.',
+  'Do not link': 'Nie łącz',
+  'New entry': 'Nowy wpis',
+  'Extra entry removed: {0}, id {1}': 'Zniknie zbędny wpis: {0}, id {1}',
+  '{0} – new': '{0} – nowa',
+  'Linked: {0}': 'Połączenie: {0}',
+  'These people are a parent and a child or a couple, so they cannot be one person.':
+    'To rodzic i dziecko albo para, więc to nie może być jedna osoba.',
+  'You can only view the file “{0}”, so choose the first name, surname and dates that it has.':
+    'Plik „{0}” możesz tylko oglądać, więc wybierz imię, nazwisko i daty, które w nim są.',
+  '{0}: too little is known to link these people. Enter the first name, surname and date of birth.':
+    '{0}: za mało danych, żeby połączyć te osoby. Wpisz imię, nazwisko i datę urodzenia.',
+  'Choose the first name, surname and dates that both will have.': 'Wybierz wspólne imię, nazwisko i daty.',
+  'If this is the same person, link them. You will then choose the data that both will have.':
+    'Jeśli to ta sama osoba, połącz je. Potem wybierzesz wspólne dane.',
+  Link: 'Połącz',
+  'Linking with:': 'Połączenie z:',
+  'Undo linking': 'Cofnij połączenie',
+  'Link with another person': 'Połącz z inną osobą',
+  'Who is the same person as': 'Kto jest tą samą osobą co',
+  '({1})? You will then choose the data that both will have.': '({1})? Potem wybierzesz wspólne dane.',
+  'The address {0} already belongs to {1} in the file “{2}”. If it is the same person, link them while editing.':
+    'Adres {0} należy już do: {1}, w pliku „{2}”. Jeśli to ta sama osoba, połącz je w trybie edycji.',
+  'The data have to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950. When someone is similar, the card shows a warning. Choose “Link” next to that person, and the card asks which of the data both will have. For anyone else choose “Link with another person” at the end of the card. Before saving, the site says who will be joined.':
+    'Dane muszą być dokładnie takie same: Jan to nie Jan Adam, a 1950 to nie 12.03.1950. Gdy ktoś jest podobny, na karcie jest ostrzeżenie. Wybierz przy tej osobie „Połącz”, a potem wskaż na karcie wspólne dane. Gdy ostrzeżenia nie ma, wybierz „Połącz z inną osobą” na końcu karty. Przed zapisem widać, kto zostanie połączony.',
+  'Nothing was changed, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or correct their data first.':
+    'Nic nie zmieniono, bo ktoś inny ma takie same dane i nie da się ich odróżnić: {0}. Odznacz te osoby albo najpierw popraw ich dane.',
+  'It cannot be the same person, because of how they are related. Change the data.':
+    'To nie może być ta sama osoba, bo są blisko spokrewnieni lub są parą. Zmień dane.',
+  'These will be one person. If this is someone else, change the data.':
+    'To będzie jedna osoba. Jeśli to ktoś inny, zmień dane.',
+  'Similar people are in the tree': 'W drzewie są podobne osoby',
+  'A similar person is in the tree': 'W drzewie jest podobna osoba',
+  'There are different data about this person. Choose the correct values in the highlighted places.':
+    'Są różne dane o tej osobie. Wybierz poprawne wartości w wyróżnionych miejscach.',
+  'One person, because the e-mail address is the same.': 'To jedna osoba, bo adres e-mail jest taki sam.',
+  'One person, because the first name, surname and date are the same.':
+    'To jedna osoba, bo imię, nazwisko i data są takie same.',
+  'One person, because they have a relative in common, and the first name, surname and date do not differ.':
+    'To jedna osoba, bo jest wspólny krewny, a imię, nazwisko i data się nie różnią.',
+  'the same e-mail address,': 'ten sam adres e-mail,',
+  'the same first name, surname and date of birth (or of death, when there is no date of birth),':
+    'to samo imię, nazwisko i data urodzenia (albo śmierci, gdy nie ma daty urodzenia),',
+  'one relative in common, when these data are the same, even if a date is missing in both entries.':
+    'jeden wspólny krewny, gdy te dane są takie same, nawet jeśli w obu wpisach brakuje daty.',
+  'The birth surname counts, or the current one when it is missing. Everything has to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950.':
+    'Liczy się nazwisko rodowe, a gdy go nie ma, obecne. Wszystko musi być dokładnie takie samo: Jan to nie Jan Adam, a 1950 to nie 12.03.1950.',
+  'This person is entered more than once in: {0}. The extra entries will go once nothing differs in them and you save a change of this card.':
+    'Ta osoba jest wpisana więcej niż raz w: {0}. Zbędne wpisy znikną, gdy nic się w nich nie będzie różnić i zapiszesz zmianę na tej karcie.',
+  'The same person entered twice': 'Ta sama osoba wpisana dwa razy',
+  'The tree shows such a person once, whether the entries are in one file or in several. One of these is enough: the same e-mail address; the same first name, surname and date of birth, or of death when there is no date of birth; one relative in common, when these data are the same, even if a date is missing in both entries. The birth surname counts, or the current one when it is missing.':
+    'Drzewo pokazuje taką osobę raz, czy wpisy są w jednym pliku, czy w kilku. Wystarczy jedno: ten sam adres e-mail; to samo imię, nazwisko i data urodzenia, a gdy jej nie ma, śmierci; jeden wspólny krewny, gdy te dane są takie same, nawet jeśli w obu wpisach brakuje daty. Liczy się nazwisko rodowe, a gdy go nie ma, obecne.',
+  'What differs shows on the card like any other difference, and it may stay. When both entries are in one file, the older one disappears from the sheet once nothing differs and you save a change of that card.':
+    'Różnice widać na karcie jak każde inne i mogą zostać. Gdy oba wpisy są w jednym pliku, starszy zniknie z arkusza, gdy nic już się nie różni i zapiszesz zmianę na tej karcie.',
   'For: {1}': 'Dla: {1}',
   'Choose someone from the tree': 'Wybierz kogoś z drzewa',
   'Add this person': 'Dodaj tę osobę',
@@ -682,9 +709,7 @@ export const PL = {
   'Who is it?': 'Kto to?',
   Father: 'Ojciec',
   Mother: 'Matka',
-  'This person cannot have this relation.': 'Ta osoba nie może mieć tej relacji.',
   'Person removed': 'Osoba usunięta',
-  'Joining with entry: {0} ({1})': 'Połączenie z wpisem: {0} ({1})',
   'This is the last person in the tree, so they cannot be removed.':
     'To ostatnia osoba w drzewie, więc nie da się jej usunąć.',
   'Tick at least one file to save to.': 'Zaznacz co najmniej jeden plik do zapisu.',
@@ -695,12 +720,7 @@ export const PL = {
   'Click the circle to add a photo': 'Kliknij kółko, aby dodać zdjęcie',
   'Remove the photo of the person': 'Usuń zdjęcie osoby',
   'Remove the photo of the grave': 'Usuń zdjęcie grobu',
-  'Under the fields where the entries differ, click the correct value or type another one.':
-    'Pod polami, w których wpisy się różnią, kliknij prawidłową wartość albo wpisz inną.',
-  'The entries do not differ.': 'Wpisy niczym się nie różnią.',
-  'Joining with entry': 'Połączenie z wpisem',
   Change: 'Zmień',
-  'Undo joining': 'Wycofaj połączenie',
   'Same grave as': 'Ten sam grób co',
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
@@ -736,7 +756,6 @@ export const PL = {
   Restore: 'Przywróć',
   'Remove relation: {0}': 'Usuń relację: {0}',
   'Remove relation': 'Usuń relację',
-  'will come from the other entry': 'dojdzie z drugiego wpisu',
   'There can be one biological mother and one biological father.':
     'Można mieć jedną biologiczną matkę i jednego biologicznego ojca.',
   'There can be one biological mother and one biological father. Change the type or remove one of them.':
@@ -747,7 +766,6 @@ export const PL = {
   'Previous card': 'Poprzednia karta',
   'Close card': 'Zamknij kartę',
   ' and ': ' i ',
-  'Join with another entry of this person': 'Połącz z innym wpisem tej osoby',
   'First name': 'Imię',
   Surname: 'Nazwisko',
   'Birth surname': 'Nazwisko rodowe',
@@ -764,27 +782,16 @@ export const PL = {
   differs: 'różni się',
   'Change the choice': 'Zmień wybór',
   'several files': 'kilka plików',
-  'not given': 'nie podano',
   'no photo': 'bez zdjęcia',
   'no location': 'bez lokalizacji',
   'Map|place': 'Mapa',
   'choose below or type': 'wybierz niżej albo wpisz',
-  'This person is already in the tree with other data.': 'Ta osoba jest już w drzewie z innymi danymi.',
-  'The files have different data about this person.': 'Pliki podają różne dane tej osoby.',
-  'The two entries of this person have different data.': 'Dwa wpisy tej osoby mają różne dane.',
-  '{1} Choose the correct values in the highlighted places.':
-    '{1} Wybierz prawidłowe wartości w zaznaczonych miejscach.',
-  'Stays as it was in the tree: {0}.': 'Zostaje tak, jak było w drzewie: {0}.',
   'These will be two separate people': 'To będą dwie osobne osoby',
   'After this change the tree will have two people: one with the new data and one with the old. The old data stay in: {0}, because you can only view it.':
     'Po tej zmianie w drzewie będą dwie osoby: jedna z nowymi danymi, druga ze starymi. Stare dane zostaną w: {0}, bo możesz tam tylko oglądać.',
   'Change and separate': 'Zmień i rozłącz',
   alive: 'żyje',
   'deceased|state': 'nie żyje',
-  'Join with another entry': 'Połącz z innym wpisem',
-  'Choose the entry that also describes this person:': 'Wskaż wpis, który też opisuje tę osobę:',
-  '({1}). You will settle the differences next, while editing.':
-    '({1}). Różnice rozstrzygniesz potem w edycji.',
   'name, year, place or a relative': 'imię, rok, miejsce albo krewny',
   'And others: {0}. Type more to find them.': 'I inni: {0}. Wpisz więcej, żeby ich znaleźć.',
   'Now: {0}': 'Teraz: {0}',
@@ -802,16 +809,8 @@ export const PL = {
   'Add {0}': 'Dodaj {0}',
   'Start with yourself': 'Zacznij od siebie',
   Add: 'Dodaj',
-  'Choose a person from the list.': 'Wybierz osobę z listy.',
   '{0} “{1}”': '{0} „{1}”',
   'It will also replace other data:': 'Zastąpi też dotychczasowe dane:',
-  'the same e-mail address': 'tym samym adresie e-mail',
-  'the same data': 'tych samych danych',
-  'Will be joined with the person who has {0}:': 'Połączy się z osobą o {0}:',
-  'One entry (id {0}) will stay in file {1}, with the parents, partners and children of both. The other one (id {2}) will be removed.':
-    'W pliku {1} zostanie jeden wpis (id {0}), z rodzicami, partnerami i dziećmi z obu. Drugi (id {2}) zniknie.',
-  'The files will still differ: {0}. You can settle this now or later.':
-    'Pliki nadal będą się różnić: {0}. Możesz to rozstrzygnąć teraz albo później.',
   'Will be saved to:': 'Zmiany zapiszą się w:',
   'Confirm changes': 'Potwierdź zmiany',
   'You can restore the previous version in the sheet: File > Version history.':
@@ -1014,8 +1013,6 @@ export const PL = {
   'If you can edit, please change the data only on the site, not in the sheet itself: click “Edit”, and then “Save”. If you can only view and you notice a mistake, write to me and I will add it.':
     'Jeśli możesz edytować, zmieniaj dane tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Jeśli możesz tylko oglądać i widzisz błąd, napisz do mnie, a ja to poprawię.',
   'Shared with me': 'Udostępnione mi',
-  'Nothing was changed, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or join their entries first.':
-    'Nic się nie zmieniło, bo ktoś inny ma takie same dane i nie dałoby się odróżnić tych osób: {0}. Odznacz je albo najpierw połącz ich wpisy.',
   'Copy people?': 'Skopiować osoby?',
   'removed: {0}': 'usunięte: {0}',
   'Remove people?': 'Usunąć osoby?',
@@ -1039,10 +1036,6 @@ export const PL = {
   'Choose a person first, and then also their relatives, if you want.':
     'Najpierw wybierz osobę, a potem, jeśli chcesz, także jej krewnych.',
   'In file': 'W pliku',
-  'One person, because the files have the same e-mail address.':
-    'Połączono, bo w plikach jest ten sam adres e-mail.',
-  'One person, because the files have a relative in common, and the names and dates do not differ.':
-    'Połączono, bo w plikach jest wspólny krewny, a imię, nazwisko i daty się nie różnią.',
   'We will also copy to {0}: {1}.': 'Skopiujemy też do {0}: {1}.',
   'A relation needs everyone in one file.': 'Relacja wymaga, żeby wszyscy byli w jednym pliku.',
   '{0} The tree will still show what is there.': '{0} W drzewie nadal będzie widać to, co tam jest.',
@@ -1054,35 +1047,18 @@ export const PL = {
     'Wybierz „Udostępnij”, czyli osobę z plusem na górze okna „Pliki”, wpisz adres i naciśnij Enter. Osoba pojawi się na liście ze wszystkimi plikami: wybierz jej dostęp do każdego z nich, a plik zostanie udostępniony od razu. Google wyśle wiadomość z dołu okna. Kliknij osobę na liście, aby zmienić albo odebrać jej dostęp.',
   'What you correct on a card goes to all the files with that person. To copy someone to another file, or to remove them from one, choose “Move people”, the arrows at the top of “Files”. When you add someone, “Saved in” says where they will be, and you can change it.':
     'Poprawki z karty trafiają do wszystkich plików, w których jest ta osoba. Aby kogoś skopiować do innego pliku albo usunąć z jednego, wybierz „Przenieś osoby”, czyli strzałki na górze okna „Pliki”. Przy dodawaniu osoby „Zapis w” mówi, gdzie się znajdzie, i można to zmienić.',
-  'Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh. People whose data does not agree are never joined, unless they have the same e-mail address.':
-    'Popraw dane jednej z nich w arkuszu tego pliku, na przykład rok urodzenia, i odśwież stronę. Osoby o sprzecznych danych nigdy się nie łączą, chyba że mają ten sam adres e-mail.',
-  'The file “{0}” keeps different data, so the entries will not be joined. Enter the same data it has.':
-    'W pliku „{0}” zostają inne dane, więc wpisy się nie połączą. Wpisz takie same dane, jakie są w tym pliku.',
-  'One of the files has someone else with the same data, so the site cannot tell who is meant. Join those two entries first.':
-    'W jednym z plików jest ktoś inny z takimi samymi danymi, więc nie wiadomo, o kogo chodzi. Najpierw połącz tamte dwa wpisy.',
+  'Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh. People whose data differ are joined only when they have the same e-mail address.':
+    'Popraw dane jednej z nich w arkuszu tego pliku, na przykład rok urodzenia, i odśwież stronę. Osoby o różnych danych łączy tylko ten sam adres e-mail.',
   '{0} If these are two people, correct the data of one of them in the sheet.':
     '{0} Jeśli to dwie różne osoby, popraw dane jednej z nich w arkuszu.',
   'They will be two separate people, because the current data stays in a file you can only view: {0}.':
     'Będą to dwie osobne osoby, bo obecne dane zostają w pliku, który możesz tylko przeglądać: {0}.',
-  'One relative in common is enough too, a parent, partner or child, when the first name, surname, dates of birth and death and sex are the same or missing in one of the files. In all other cases these are separate people.':
-    'Wystarczy też jeden wspólny krewny: rodzic, partner lub dziecko, jeśli imię, nazwisko, daty urodzenia i śmierci oraz płeć są takie same albo w którymś pliku puste. W innych przypadkach to osobne osoby.',
   '{0} will stay too, because the site recognises this person by them':
     'zostanie też {0}, bo po tej osobie wiadomo, kto to jest',
   'Will be in the tree twice, because there is no year and no relative to recognise them by: {0}.':
     'Będą w drzewie dwa razy, bo nie mają roku ani krewnego, po którym można je rozpoznać: {0}.',
-  'The tree shows such a person once. The site recognises them by the e-mail address, or by the first name, birth surname and at least the year of birth or death. The second name may be missing, but Kowalska and Kowalski are different surnames. When one of the files has no birth surname, the same current surname is enough. The sex and the date of death may be missing, but when they differ, these are two people. A rough year, e.g. ca. 1890, is the same as no date. Nothing else counts, not even the place of birth.':
-    'Taka osoba jest w drzewie raz. Poznajemy ją po adresie e-mail albo po imieniu, nazwisku rodowym i co najmniej roku urodzenia lub śmierci. Drugiego imienia może brakować, ale Kowalska i Kowalski to różne nazwiska. Gdy w którymś pliku brakuje nazwiska rodowego, wystarczy to samo zwykłe nazwisko. Płci i daty śmierci może brakować, ale gdy są różne, to różne osoby. Rok w przybliżeniu, np. ok. 1890, liczy się jak brak daty. Nic innego się nie liczy, nawet miejsce urodzenia.',
-  'Enter the first name, surname, and at least the year of birth or death. Without them the site cannot recognise this person.':
-    'Podaj imię, nazwisko i co najmniej rok urodzenia lub śmierci. Bez nich nie da się rozpoznać tej osoby.',
   '{0}: too little is known to recognise this person in two files. Fill in the first name, surname, and at least the year of birth or death, or the e-mail address, or choose only one file.':
     '{0}: za mało danych, żeby rozpoznać tę osobę w dwóch plikach. Uzupełnij imię, nazwisko i co najmniej rok urodzenia lub śmierci albo adres e-mail, albo wybierz tylko jeden plik.',
-  'One person, because the files have the same name and the same year of birth or death.':
-    'Połączono, bo w plikach jest to samo imię i nazwisko oraz rok urodzenia lub śmierci.',
-  'the first name, surname and the year of birth or death,': 'imię, nazwisko i rok urodzenia lub śmierci,',
-  'one relative (a parent, partner or child), when the first name, surname, dates of birth and death and sex are the same or missing.':
-    'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko, daty urodzenia i śmierci oraz płeć są takie same albo puste.',
-  'The birth surname counts, or the current one when it is missing in one of the files. A different sex or another date means two people, unless the e-mail address is the same.':
-    'Liczy się nazwisko rodowe, a gdy w którymś pliku go brakuje, to zwykłe. Inna płeć albo inna data to różne osoby, chyba że mają ten sam adres e-mail.',
   'Move people': 'Przenieś osoby',
   'Created. Add people with “Move people” or while editing a card.':
     'Plik utworzony. Osoby dodasz przyciskiem „Przenieś osoby” albo podczas edycji karty.',
@@ -1113,8 +1089,6 @@ export const PL = {
   Explanation: 'Wyjaśnienie',
   'Click a person to see or hide the details.': 'Kliknij osobę, aby zobaczyć lub ukryć szczegóły.',
   'From where {0}': 'Skąd {0}',
-  '{0} They will be joined when you close the card or click someone else.':
-    '{0} Połączą się, gdy zamkniesz kartę albo klikniesz inną osobę.',
   'You may not edit any file with this person, so their card cannot be changed.':
     'Nie możesz edytować żadnego pliku z tą osobą, więc jej karty nie da się zmienić.',
   'This will not be saved in: {0}. You have no rights to change it.':
@@ -1130,15 +1104,13 @@ export const PL = {
   'Share with {0}': 'Udostępnienie: {0}',
   'Sharing…': 'Udostępniam…',
   'Changes are saved, but sharing failed: {0}': 'Zmiany są zapisane, ale nie udało się udostępnić: {0}',
-  'Files and joining entries': 'Pliki i łączenie wpisów',
-  'Joining entries': 'Łączenie wpisów',
   'You can also tick “Share the files” under the address when you edit or add someone. They get the files they are in once you save.':
     'Możesz też zaznaczyć „Udostępnij pliki” pod adresem, gdy edytujesz lub dodajesz osobę. Dostanie ona pliki, w których jest, dopiero po zapisie.',
   'child’s father': 'ojciec dziecka',
   'child’s mother': 'matka dziecka',
   'child’s parent': 'rodzic dziecka',
   'Marriages and partnerships, also those that ended.': 'Małżeństwa i związki partnerskie, także zakończone.',
-  'Add {6}': 'Dodaj {6}',
+  'Add {5}': 'Dodaj {5}',
   'A person on the list also shows the files they can open although they have no card there. Below are the people with an address on their card who have no access yet.':
     'Przy osobie na liście widać też pliki, które może otworzyć, choć nie ma w nich karty. Niżej są osoby z adresem na karcie, które nie mają jeszcze dostępu.',
   'Remove all access': 'Odbierz cały dostęp',

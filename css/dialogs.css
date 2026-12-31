@@ -398,6 +398,20 @@ dialog.progress {
   font-size: var(--text-l);
 }
 
+.change h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--b);
+  font-size: var(--text-m);
+  overflow-wrap: anywhere;
+}
+
+.change h4 .i {
+  flex: none;
+}
+
 .change summary:hover {
   background: var(--soft);
 }

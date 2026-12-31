@@ -105,7 +105,7 @@ export function saveCard(work, personId, card) {
 
 /** Removes people from one file together with their relationships there. */
 export function removeEntries(work, i, ids) {
-  const gone = new Set(ids.map((id) => work.copy(i, id)?.id).filter(Boolean));
+  const gone = new Set(ids.flatMap((id) => work.merged.rows[i].get(work.canon(id)) || []));
   if (!gone.size) return;
   const tree = work.edit(i);
   tree.last = Math.max(tree.last, ...[...gone].map((id) => numberOf(id) || 0)); // the next new person must not get their ID

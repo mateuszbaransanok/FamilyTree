@@ -480,52 +480,86 @@
   color: var(--ink);
 }
 
+/* People who are or may be the same person, in the frame of the values that differ. */
 .twice {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--card));
   border-radius: var(--radius);
-  background: var(--tint);
+  background: color-mix(in srgb, var(--warn-bg) 45%, var(--card));
   font-size: var(--text-m);
 }
 
-.twice .chip {
-  padding: var(--space-3);
-  background: var(--card);
+.twice > b {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--warn);
 }
 
-/* Which of several people it is: the whole row can be clicked, and the chosen one stands out. */
-.twins {
-  flex-direction: column;
+.twice p {
+  margin: 0;
+  color: var(--mute);
+  font-size: var(--text-s);
+}
+
+.twice ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.twice li {
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
 }
 
-.twins .chip {
-  position: relative;
-  flex: none; /* as tall as its text: by default Safari makes all the rows equal and the text sticks out */
-  padding: var(--space-3);
-  box-shadow: inset 0 0 0 1px var(--line);
-  cursor: pointer;
+.twice .chip {
+  padding-inline: 0;
 }
 
-/* Not seen, but it still takes the focus and the arrow keys. */
-.twins input {
-  position: absolute;
-  opacity: 0;
+.twice .btn {
+  flex: none;
 }
 
-.twins .chip:has(:focus-visible) {
-  outline: 2px solid var(--b);
-  outline-offset: 2px;
+/* While viewing. */
+.alike {
+  margin: 0;
+  color: var(--mute);
+  font-size: var(--text-s);
 }
 
-.twins .chip:hover {
-  box-shadow: inset 0 0 0 1px var(--field);
+.alike button {
+  padding: var(--space-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.twins .chip:has(:checked) {
-  background: var(--soft);
-  box-shadow: inset 0 0 0 2px var(--b);
+.linked,
+.linked > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.linked {
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+
+.linked .btn {
+  flex: none;
 }
 
 .removal .btn {

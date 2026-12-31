@@ -32,7 +32,6 @@ function draftPlaces(draft, earlier) {
       'kind',
     ),
     ...byKey(part('keptRelations'), 'keep-relation'),
-    ...(!isSameCard && draft.link ? ['[data-link]'] : []),
   ];
 }
 
