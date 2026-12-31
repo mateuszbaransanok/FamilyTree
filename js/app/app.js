@@ -9,7 +9,8 @@ import { DriveFiles } from '../google/drive-files.js';
 import { tr } from '../i18n/i18n.js';
 import { appError, messageOf } from '../lib/errors.js';
 import { foundPlaces, learnPlaces } from '../map/places.js';
-import { changeCount, commitDraft } from '../person/commit.js';
+import { acceptCard } from '../person/accept-card.js';
+import { changeCount } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { isDirty } from '../person/draft.js';
 import { focusCard, focusGoesAlong, focusPerson, renderPanel } from '../person/panel.js';
@@ -292,7 +293,7 @@ export class App {
   /** Adds the open card to the changes waiting to be saved. Returns false when something in it needs correcting. */
   async commit() {
     try {
-      if (commitDraft(this)) await this.reload();
+      if (!(await acceptCard(this))) return false;
       return true;
     } catch (error) {
       if (this.panel.hidden) {

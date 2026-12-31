@@ -1,24 +1,32 @@
-// Under a field whose value differs between files: a warning together with the values to choose from.
+// What the files say about one field when they differ: a list to choose from. It goes with the field above it, and folds once the difference is settled.
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
-import { sourced } from './labels.js';
 
-/** `options`: [{ attributes, content, note, isChosen }]. It stays a warning after choosing, until the change is saved. The chosen value shows by a thicker edge. */
-export const conflictChoice = (
-  label,
-  options,
-  {
-    open = tr`The data differs. Choose the correct value.`,
-    done = tr`The data differs. The chosen value will be saved.`,
-  } = {},
-) =>
-  html`<div class="choose" role="group" aria-label="${label}: values from files">
-    <p>${icon('warn')}<span class="open">${open}</span><span class="done">${done}</span></p>
-    ${options.map(
-      ({ attributes, content, note, isChosen = false }) =>
-        html`<button type="button" class="pill value" ${attributes} aria-pressed="${String(isChosen)}">
-          <span>${sourced(note, content)}</span>
-        </button>`,
-    )}
+const optionRow = ({ attributes, content, note, link = '', isChosen = false }) =>
+  html`<div class="option-row">
+    <button type="button" class="answer" ${attributes} aria-pressed="${String(isChosen)}">
+      <b>${content}</b><small>${note}</small></button
+    >${link}
   </div>`;
+
+/**
+ * `options`: [{ attributes, content, note, link, isChosen }]. `field`: whose list it is, `title`: for a list that stands on its own,
+ * without a field above, `text`: what differs, when the values alone do not tell.
+ */
+export const conflictChoice = (label, options, { field = '', title = '', text = '' } = {}) =>
+  html`<div
+    class="answers ${title && 'alone'} ${options.some((option) => option.isChosen) && 'is-settled'}"
+    role="group"
+    aria-label="${tr`${label}: values from files`}"
+    data-choice="${field}"
+  >
+    ${title && html`<b class="answers-title">${title}</b>`}
+    <span class="answers-state">differs</span>
+    <button type="button" class="again" data-again>Change the choice</button>
+    ${text && html`<p>${text}</p>`}
+    <div class="values">${options.map(optionRow)}</div>
+  </div>`;
+
+/** A field together with the list for it, if there is one. */
+export const withChoice = (field, choice) =>
+  choice ? html`<div class="differs">${field}${choice}</div>` : field;

@@ -79,6 +79,16 @@ export const inOrder = (conflicts) =>
     ]),
   );
 
+/**
+ * A difference in the death is up to two questions: whether someone is alive (`isLifeUnclear`), and when they died, when there is
+ * more than one answer (`isDateUnclear`). `dead`: the values that say something about the death.
+ */
+export function deathQuestions(conflicts) {
+  const groups = conflicts.get('death') ?? [];
+  const dead = groups.filter((group) => group.value);
+  return { dead, isLifeUnclear: dead.length < groups.length, isDateUnclear: dead.length > 1 };
+}
+
 /** Whether the values agree and only differ in detail, e.g. a year against a full day. */
 export const differOnlyInDetail = (conflicts) =>
   [...conflicts].every(([field, [shown, ...others]]) =>

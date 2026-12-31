@@ -3,8 +3,10 @@ import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
 import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
+import { placeUrl } from '../map/links.js';
+import { parsePin } from '../data/fields.js';
 import { conflictChoice } from './conflict-choice.js';
-import { fromFiles, namesAt } from './conflicts.js';
+import { deathQuestions, namesAt } from './conflicts.js';
 import { closeButton, entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
 import { personFields, personHeader } from './person-fields.js';
@@ -13,29 +15,61 @@ import { closeRelatives } from './relations.js';
 // ---- Different values from files ----
 function groupNote({ data }, { link }, group) {
   if (group.isTyped) return tr`Entered now`;
-  if (link?.sharedFiles.length) return fromFiles(group.spots);
-  return group.files.length ? fromFiles(namesAt(data, group.files)) : tr`From several files`;
+  const names = link?.sharedFiles.length ? group.spots : namesAt(data, group.files);
+  return names.length ? names.join(', ') : tr`several files`;
 }
 
-/** Fields without a name of their own to put a triangle next to say what differs, see js/person/edit.js. */
-const DIFFER = {
-  photo: () => tr`The photos differ.`,
-  grave_photo: () => tr`The photos of the grave differ.`,
-  grave_pin: () => tr`The location of the grave differs.`,
+/** These lists have no field above them, only a button or the circle with the photo. */
+const ALONE = ['photo', 'grave_photo', 'grave_pin'];
+const NOTHING = {
+  sex: tr`not given`,
+  photo: tr`no photo`,
+  grave_photo: tr`no photo`,
+  grave_pin: tr`no location`,
 };
+
+/** Under the switch: whether someone is alive. The dates of death to choose from are under the date. */
+function lifeChoice(app, draft, conflicts) {
+  const { dead, isLifeUnclear } = deathQuestions(conflicts);
+  if (!isLifeUnclear) return false;
+  const alive = conflicts.get('death').filter((group) => !group.value);
+  const option = (groups, life, content) => ({
+    attributes: html`data-life="${life}"`,
+    content,
+    note: groupNote(app, draft, {
+      files: groups.flatMap((group) => group.files),
+      spots: groups.flatMap((group) => group.spots),
+      isTyped: groups.every((group) => group.isTyped),
+    }),
+  });
+  return conflictChoice(
+    LABELS.deceased,
+    [option(alive, 'alive', tr`alive`), option(dead, 'dead', tr`deceased|state`)],
+    { field: 'death' },
+  );
+}
+
+const mapLink = (pin) =>
+  html`<a href="${placeUrl(parsePin(pin))}" target="_blank" rel="noopener">Map|place</a>`;
 
 /** Each value with the file it comes from. */
 const fieldChoice = (app, draft, conflicts) => (field) => {
-  if (!conflicts.has(field)) return false;
-  const text = DIFFER[field]?.();
+  if (field === 'deceased') return lifeChoice(app, draft, conflicts);
+  if (!conflicts.has(field) || (field === 'death' && !deathQuestions(conflicts).isDateUnclear)) return false;
   return conflictChoice(
     LABELS[field],
-    conflicts.get(field).map((group, i) => ({
-      attributes: html`data-take="${field}" data-index="${i}"`,
-      content: showSample(field, group.value),
-      note: groupNote(app, draft, group),
-    })),
-    text ? { open: text, done: text } : {},
+    conflicts
+      .get(field)
+      .map((group, i) => ({
+        value: group.value,
+        attributes: html`data-take="${field}" data-index="${i}"`,
+        content: (!group.value && NOTHING[field]) || showSample(field, group.value),
+        note: groupNote(app, draft, group),
+        link: field === 'grave_pin' && group.value && mapLink(group.value),
+      }))
+      // Being alive is chosen under the switch.
+      .filter(({ value }) => field !== 'death' || value),
+    { field, title: ALONE.includes(field) && LABELS[field] },
   );
 };
 
@@ -60,9 +94,6 @@ function linkSection(app, { link }) {
   </section>`;
 }
 
-const namesOfFields = (conflicts) =>
-  [...conflicts.keys()].map((field) => LABELS[field].toLowerCase()).join(', ');
-
 export function editForm(app, draft, conflicts, isLocked) {
   const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
@@ -75,14 +106,7 @@ export function editForm(app, draft, conflicts, isLocked) {
         >
       </div>`
     }
-    ${
-      draft.typed?.size > 0 &&
-      html`<div class="warn">
-        ${icon('warn')}<span
-          >${tr`This person is already in the tree with other data: ${namesOfFields(draft.typed)}. Choose the correct values.`}</span
-        >
-      </div>`
-    }
+    <div class="warn" data-differences hidden></div>
     <div data-twin></div>
     ${choice('photo')} ${linkSection(app, draft)}
     ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}

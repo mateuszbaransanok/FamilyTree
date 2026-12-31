@@ -89,10 +89,9 @@ export function twinSection(app, draft) {
   );
 }
 
-/** Nobody becomes a second entry of someone else, and joining waits until every difference is settled, so that no data is lost unseen. */
+/** Nobody becomes a second entry of someone else, and two entries in one file are joined only once every difference is settled, because one row keeps one value. */
 export function checkTwins(app, draft) {
-  const toSettle = draft.link?.toSettle ?? [...(draft.typed?.keys() ?? [])];
-  const field = toSettle.find((name) => isUnsettled(draft, name));
+  const field = draft.link?.toSettle.find((name) => isUnsettled(draft, name));
   if (field)
     throw appError(tr`The data differ: ${LABELS[field].toLowerCase()}. Choose the correct value.`, {
       field: inputOf(field),
@@ -116,8 +115,8 @@ const askWhom = (app, twins) =>
       html`<h2>${titleOf(twins)}</h2>
         ${twinChoice(app, twins)}
         <p>
-          What you typed will fill in their data. If something differs, you will choose the correct value on
-          their card. If this is someone else, go back and change the data.
+          What you typed will fill in their data. If something differs, you will see it on their card. If this
+          is someone else, go back and change the data.
         </p>
         <div class="actions">
           <button class="btn" data-close>Back to editing</button>

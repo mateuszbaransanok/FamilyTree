@@ -7,7 +7,7 @@ import { showError, toast } from '../ui/feedback.js';
 import { warnField } from '../ui/form.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
 import { commitRelative } from './commit.js';
-import { conflictsOf, inOrder } from './conflicts.js';
+import { conflictsOf, deathQuestions, inOrder } from './conflicts.js';
 import {
   extraParents,
   filesOf,
@@ -18,6 +18,7 @@ import {
   unlinkedDraft,
 } from './draft.js';
 import { editForm } from './edit-form.js';
+import { drawDifferences, openAgain } from './differences.js';
 import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
 import { inputOf, toInput } from './labels.js';
@@ -39,12 +40,14 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const conflicts = inOrder(
     draft.link?.conflicts || new Map([...conflictsOf(app.data, id), ...(draft.typed ?? [])]),
   );
+  const { isLifeUnclear, isDateUnclear } = deathQuestions(conflicts);
 
   put(el, editForm(app, draft, conflicts, isLocked));
   const form = $('form', el);
   const inputs = form.elements;
 
   // ---- Refreshing parts ----
+  const drawWarning = () => !isLocked && drawDifferences(el, draft);
   const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
   let shownTwins = '';
   /** Drawn again only when other people fit, so that the choice among them stays. */
@@ -54,26 +57,11 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     shownTwins = String(section);
   };
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
-  /** A triangle next to the name of each field with something to correct: values that differ between files, a date that cannot be right. */
+  /** A triangle next to the name of each field with a date that cannot be right. */
   const drawAges = () => {
-    const texts = new Map();
-    const add = (name, more) => texts.set(name, [...(texts.get(name) ?? []), ...more]);
-    for (const field of conflicts.keys())
-      add(inputOf(field), [tr`The data differs. Choose the correct value.`]);
     const dates = dateTexts(ix, id, draft);
-    add('birth_date', dates.birth_date);
-    add('death_date', dates.death_date);
-    const isTooEarly = diesTooEarly(values); // both dates get a red edge, as long as it lasts
-    for (const [name, list] of texts) {
-      const isTold = warnField(inputs[name], list, { isWrong: isTooEarly && name.endsWith('_date') });
-      // The values to choose from stay below the field, their warning is in the triangle.
-      const note =
-        isTold &&
-        $(`[data-take="${fieldOf(name)}"]`, el)
-          ?.closest('.choose')
-          ?.querySelector(':scope > p');
-      if (note) note.hidden = true;
-    }
+    const isWrong = diesTooEarly(values); // both dates get a red edge, as long as it lasts
+    for (const name of ['birth_date', 'death_date']) warnField(inputs[name], dates[name], { isWrong });
   };
   const drawRelations = () => {
     redraw(
@@ -81,11 +69,15 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       Object.keys(RELATIONS).map((relation) => relationEditor(app, draft, relation)),
     );
     drawAges();
+    drawWarning();
   };
   const isTaken = (field, value) => !isUnsettled(draft, field) && isSameInCard(draft, field, value);
-  /** Text fields, the address and the sex: they stay empty until someone settles the difference, and a text shows faintly what the tree shows now. */
+  /** Text fields, the address and the sex: they stay empty until someone settles the difference. */
   const isEmptied = (field) =>
-    !isLocked && conflicts.has(field) && ['sex', 'account', ...TEXT_FIELDS].includes(inputOf(field));
+    !isLocked &&
+    conflicts.has(field) &&
+    (field !== 'death' || isDateUnclear) &&
+    ['sex', 'account', ...TEXT_FIELDS].includes(inputOf(field));
   const hints = new Map(
     [...conflicts.keys()].map((field) => [field, inputs[inputOf(field)]?.placeholder || '']),
   );
@@ -98,7 +90,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
         continue;
       }
       if (isWaiting) inputs[name].value = '';
-      inputs[name].placeholder = isWaiting ? values[name] : hints.get(field);
+      inputs[name].placeholder = isWaiting ? tr`choose below or type` : hints.get(field);
     }
   };
   const drawChoices = () => {
@@ -106,8 +98,18 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       const { take, index } = button.dataset;
       button.setAttribute('aria-pressed', isTaken(take, conflicts.get(take)[index].value));
     });
+    $$('[data-life]', el).forEach((button) => {
+      const isChosen = !isUnsettled(draft, 'death') && values.deceased === (button.dataset.life === 'dead');
+      button.setAttribute('aria-pressed', isChosen);
+    });
+    for (const list of $$('[data-choice]:not([data-choice=""])', el)) {
+      list.classList.remove('is-open');
+      list.classList.toggle('is-settled', !isUnsettled(draft, list.dataset.choice));
+    }
+    inputs.deceased.indeterminate = !isLocked && isLifeUnclear && isUnsettled(draft, 'death');
     drawUnsettled();
     drawKeptValues(el, app.data, draft);
+    drawWarning();
   };
   const hideError = () => showError(el, '');
   /** Whatever someone types settles the difference, also the value that the tree shows now. An emptied field waits again. */
@@ -135,8 +137,13 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       drawTwin();
       app.showChanges();
     },
+    isWaiting: (field) => !isLocked && conflicts.has(field) && isUnsettled(draft, field),
     whenEmpty: (name) => (isEmptied(fieldOf(name)) ? initial[name] : ''),
-    onSelect: ({ value, dataset: { kind } }) => kind && setKind(kind, value),
+    onSelect: ({ name, value, checked, dataset: { kind } }) => {
+      if (kind) setKind(kind, value);
+      // Moving the switch is an answer too, also back to what the tree shows.
+      if (name === 'deceased' && isLifeUnclear) takeLife(checked ? 'dead' : 'alive');
+    },
   });
   const { drawFace, drawGravePhoto, drawDeath, setGravePin, openGraveMap } = fields;
   const takeValue = (field, button) => {
@@ -149,14 +156,28 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       if (!PHOTO_FIELDS.includes(field)) inputs[input].value = values[input];
     }
     if (PHOTO_FIELDS.includes(field)) delete newPhotos[field];
-    if (field === 'photo') drawFace();
-    if (field === 'grave_photo') drawGravePhoto();
     if (field === 'death') {
       values.deceased = inputs.deceased.checked = true;
       drawDeath();
     }
     fields.drawShare();
     resolved.add(field);
+    drawFace();
+    drawGravePhoto();
+    fields.drawGravePin();
+    drawChoices();
+    drawAges();
+    button.closest('.answers').querySelector('.again').focus({ preventScroll: true, focusVisible: false }); // its row is folded now
+  };
+
+  /** Whoever is dead keeps the date shown in the tree. Another one can be chosen under the date. */
+  const takeLife = (life) => {
+    hideError();
+    values.deceased = inputs.deceased.checked = life === 'dead';
+    inputs.death_date.value = values.death_date;
+    resolved.add('death');
+    drawDeath();
+    fields.drawShare();
     drawChoices();
     drawAges();
   };
@@ -232,6 +253,8 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   onButtons(el, {
     close: () => app.leaving(() => app.closeCard()),
     take: takeValue,
+    life: takeLife,
+    again: (_, button) => openAgain(button),
     takeKind: (value) => {
       const [relation, other, kind] = value.split(' ');
       setKind(relationId(relation, other), kind, { isSettled: true });

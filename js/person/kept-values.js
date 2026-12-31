@@ -44,7 +44,9 @@ export function filesWithOtherKind({ ix, data }, draft, relation, other) {
 
 /** Below the values to choose from, or below the field itself. */
 function placeOf(el, field) {
-  const choice = $(`[data-take="${field}"]`, el)?.closest('.choose');
+  const choice = $(`[data-take="${field}"]${field === 'death' ? ', [data-life]' : ''}`, el)?.closest(
+    '.choose',
+  );
   return choice ?? $(`[name="${inputOf(field)}"]`, el)?.closest('.hinted, fieldset, label:not(.file)');
 }
 

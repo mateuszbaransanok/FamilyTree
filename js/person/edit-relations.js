@@ -60,15 +60,15 @@ function kindConflict({ ix, data }, draft, relation, other) {
   const diffs = kindDiffsOf(data, draft.id, relation, other);
   if (!diffs.length) return '';
   const key = relationId(relation, other);
+  const others = diffs.map((diff) => diff.file);
+  const agreeing = holdersOf(data, draft.id, relation, other).filter((file) => !others.includes(file));
   const options = [
-    [kindOf(ix, draft.id, relation, other), tr`Shown now`],
+    [kindOf(ix, draft.id, relation, other), fileNames(data, agreeing) || tr`Shown now`],
     ...[...groupBy(diffs, (diff) => diff.kind)].map(([kind, list]) => [
       kind,
-      fromFiles(
-        namesAt(
-          data,
-          list.map((diff) => diff.file),
-        ),
+      fileNames(
+        data,
+        list.map((diff) => diff.file),
       ),
     ]),
   ];
@@ -106,10 +106,7 @@ function gapChoice(app, draft, relation, other) {
       note: fromFiles(namesAt(data, holders)),
     },
   ].filter(Boolean);
-  return conflictChoice(fullName(ix.byId.get(other)), options, {
-    open: tr`${missingIn(data, without)}. Keep this relation or remove it?`,
-    done: tr`${missingIn(data, without)}. It will be added.`,
-  });
+  return conflictChoice(fullName(ix.byId.get(other)), options, { text: missingIn(data, without) });
 }
 
 // ---- Rows ----

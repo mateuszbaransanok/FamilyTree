@@ -537,6 +537,15 @@ input:is([type='radio'], [type='checkbox']) {
   transform: translateX(14px);
 }
 
+/* In the middle: files differ and nobody has chosen yet. */
+.switch input:indeterminate {
+  background: var(--warn);
+}
+
+.switch input:indeterminate::after {
+  transform: translateX(7px);
+}
+
 /* ---- Choosing a file ---- */
 .file {
   position: relative;

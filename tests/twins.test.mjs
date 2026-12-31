@@ -5,7 +5,7 @@ import { findTwins, peopleTwice, twinsOf } from '../js/data/twins.js';
 import { conflictCounts } from '../js/person/conflicts.js';
 import { checkTwins } from '../js/person/twins.js';
 import { createDraft, linkedDraft } from '../js/person/draft.js';
-import { commitAccount, commitDraft } from '../js/person/commit.js';
+import { commitAccount, commitDraft, filesSplitOff, typedLeft } from '../js/person/commit.js';
 import { typedDraft } from '../js/person/typed-data.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { drive, T, readOnly } from './helpers/google.js';
@@ -202,7 +202,7 @@ test('what was typed about someone already in the tree fills in their card, and 
       ['Krosno', true],
     ],
   );
-  assert.throws(() => commitDraft(app), { field: 'address' });
+  assert.deepEqual(typedLeft(app), ['address'], 'it may stay as it was');
   app.draft.values.address = 'Krosno';
   app.draft.resolved.add('address');
   assert.ok(commitDraft(app));
@@ -211,4 +211,21 @@ test('what was typed about someone already in the tree fills in their card, and 
     saved.map((p) => [p.address, p.birth_place]),
     [['Krosno', 'Lesko']],
   );
+});
+
+test('a new name while a view-only file keeps the old one makes two people, and that is asked about', async () => {
+  const x = await open(['a|Jan|Lis|1950'], ['a|Jan|Lis|1950']);
+  readOnly(x, x.ids[1]);
+  const app = appWith({ s: x.s, data: await x.load() });
+  const [jan] = app.data.people;
+  const splitAfter = (values) => {
+    app.draft = createDraft(app, jan);
+    Object.assign(app.draft.values, values);
+    return filesSplitOff(app);
+  };
+  assert.equal(splitAfter({ first_name: 'Piotr' }), 'F1');
+  assert.equal(splitAfter({ birth_date: '1951' }), 'F1');
+  assert.equal(splitAfter({ birth_date: '1950-05-05' }), '', 'only more exact');
+  assert.equal(splitAfter({ address: 'Sanok' }), '', 'tells nothing about who it is');
+  assert.equal(splitAfter({}), '');
 });

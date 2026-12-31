@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conflictCounts, conflictsOf, differOnlyInDetail, inOrder } from '../js/person/conflicts.js';
+import {
+  conflictCounts,
+  conflictsOf,
+  differOnlyInDetail,
+  deathQuestions,
+  inOrder,
+} from '../js/person/conflicts.js';
 import { readPersonForm } from '../js/person/validate.js';
 import { chain, readOnly, cell, H } from './helpers/google.js';
 import { save } from './helpers/save.js';
@@ -157,4 +163,18 @@ test('the values to choose from go by the number of the entry, and the one just 
   assert.equal(order(group('b', [2], [1]), group('a', [2], [0])), 'a,b', 'the same number in two files');
   assert.equal(order(group('b', [9], [0]), group('typed', undefined, [], { isTyped: true })), 'b,typed');
   assert.equal(order(group('typed', undefined, []), group('b', [undefined, 4], [0])), 'b,typed');
+});
+
+test('whether someone is alive and when they died are two separate questions', () => {
+  const ask = (...values) => {
+    const { isLifeUnclear, isDateUnclear } = deathQuestions(
+      new Map(values.length ? [['death', values.map((value) => ({ value }))]] : []),
+    );
+    return [isLifeUnclear, isDateUnclear];
+  };
+  assert.deepEqual(ask(), [false, false]);
+  assert.deepEqual(ask('', '?'), [true, false]);
+  assert.deepEqual(ask('2010', ''), [true, false], 'one date needs no choosing');
+  assert.deepEqual(ask('?', '2010'), [false, true]);
+  assert.deepEqual(ask('', '2010', '2011'), [true, true]);
 });

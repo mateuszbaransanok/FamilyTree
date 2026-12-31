@@ -129,7 +129,7 @@
 }
 
 /* Below the name, to the right of the avatar. */
-.rel :is(.state, .choose, .alt) {
+.rel :is(.state, .answers, .alt) {
   flex: 0 0 calc(100% - 64px);
   width: auto;
   margin: 0 var(--space-2) var(--space-2) 56px;
@@ -200,6 +200,7 @@
   font-weight: 400;
 }
 
+/* ---- Whose version to keep, js/person/clash-dialog.js ---- */
 .choose {
   display: flex;
   flex-wrap: wrap;
@@ -243,8 +244,196 @@
   box-shadow: inset 0 0 0 2px var(--warn);
 }
 
+/* ---- Different values from files, js/person/conflict-choice.js ---- */
+/* A field together with the list of what the files say about it. */
+.differs,
+.answers {
+  --differs: color-mix(in srgb, var(--warn) 65%, var(--card));
+}
+
+.differs {
+  position: relative;
+  min-width: 0;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.values {
+  flex: 1 0 100%;
+  overflow: hidden;
+  border: 1px solid var(--differs);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn-bg) 45%, var(--card));
+}
+
+.answers p {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--mute);
+  font-size: var(--text-m);
+}
+
+.answers-title {
+  font-weight: 500;
+  font-size: var(--text-m);
+}
+
+.answers-state,
+.again {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  font-size: var(--text-s);
+}
+
+.answers-state {
+  color: var(--warn);
+}
+
+.again {
+  position: relative;
+  color: var(--b);
+}
+
+/* Larger for a finger than it looks. */
+.again::after {
+  position: absolute;
+  inset: -10px;
+  content: '';
+}
+
+/* In line with the name of the field. */
+.differs:not(:has(> .switch)) > .answers:not(.alone) > :is(.answers-state, .again) {
+  position: absolute;
+  top: 1px;
+  right: 0;
+}
+
+.differs:has(> .switch) .answers-state,
+.rel .answers-state,
+.answers:not(.is-settled) > .again,
+.answers.is-open > .again,
+.answers.is-settled > .answers-state,
+.answers.is-settled:not(.is-open) > :is(.values, p) {
+  display: none;
+}
+
+/* The list hangs from the field, in one frame with it. */
+.differs:has(> .answers:not(.is-settled), > .answers.is-open) {
+  & > .answers > .values {
+    margin-top: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  & > .hinted input,
+  & > label > textarea,
+  & > .switch,
+  & .seg {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  & > .hinted input:not(.wrong, [aria-invalid='true']),
+  & > label > textarea {
+    border-color: var(--differs);
+  }
+
+  & > .switch,
+  & .seg {
+    box-shadow: inset 0 0 0 1px var(--differs);
+  }
+}
+
+.differs > label:has(> textarea) {
+  display: block;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+}
+
+.option-row + .option-row {
+  border-top: 1px solid color-mix(in srgb, var(--warn) 25%, transparent);
+}
+
+.option-row > a {
+  order: 1;
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  color: var(--b);
+  font-weight: 600;
+  font-size: var(--text-s);
+}
+
+/* The files stand on the right, and names too long for that go below the value. */
+.answer {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: space-between;
+  gap: 2px var(--space-3);
+  min-width: 0;
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-l);
+  text-align: left;
+}
+
+.answer > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.answer > b {
+  font-weight: 600;
+}
+
+.answer > small {
+  color: var(--mute);
+  font-size: var(--text-s);
+}
+
+/* Not the usual green: a finger leaves the hover on for a moment before the value is chosen. */
+.answer:hover {
+  background: var(--warn-bg);
+}
+
+.answer[aria-pressed='true'] > b::before {
+  color: var(--b);
+  content: '✓ ';
+}
+
+.answers .answer img {
+  width: 56px;
+  height: 56px;
+}
+
+.warn[hidden] {
+  display: none;
+}
+
+/* Nothing to do about it, so it is quieter than a warning. */
+[data-kept] .alt {
+  color: var(--mute);
+  font-size: var(--text-s);
+}
+
 /* Every photo to choose from has the same size, also before it loads or when it cannot: its alt text stays hidden. */
-:is(.choose, .alt) img {
+:is(.choose, .answers, .alt) img {
   display: block;
   flex: none;
   width: 72px;
@@ -276,8 +465,15 @@
   display: none;
 }
 
-.entries > * {
+:is(.entries, .removal) > * {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere; /* a name of a file may be one long word */
+}
+
+.removal .btn {
+  height: auto;
+  white-space: normal;
 }
 
 .entries .hint b {

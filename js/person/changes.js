@@ -81,7 +81,7 @@ function resolvedChanges(draft, person, patch, lines) {
         .map((key) => [key, key in patch ? patch[key] : now[key]]),
     ),
     lines: fields
-      .filter((field) => !listed.has(LABELS[field]))
+      .filter((field) => !listed.has(LABELS[field]) && !(field === 'death' && listed.has(LABELS.deceased)))
       .map((field) => ({ text: tr`${LABELS[field]}: settled as ${chosen(field)}` })),
   };
 }

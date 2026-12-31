@@ -4,11 +4,11 @@ import { shareChange } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { collectChanges, newPersonLines, relativeLines, removalLines } from './changes.js';
-import { filesOf, isDirty, isLeaving, ownFiles } from './draft.js';
+import { filesOf, isDirty, isLeaving, isUnsettled, ownFiles } from './draft.js';
 import { filesWithOtherKind } from './kept-values.js';
 import { LABELS } from './labels.js';
 import { splitRelationId } from './relations.js';
-import { linkNote, saveNote, savedIn } from './save-notes.js';
+import { linkNote, saveNote, savedIn, splitFrom } from './save-notes.js';
 import { checkTwins } from './twins.js';
 
 function removal(app, draft) {
@@ -49,6 +49,17 @@ export function draftChange(app) {
   // After the removal the rest of the card no longer matters.
   return isLeaving(draft) ? removal(app, draft) : cardChange(app, draft);
 }
+
+/** Names of the files where the person would stay under the old data, as someone else. */
+export function filesSplitOff(app) {
+  const { draft } = app;
+  const change = draft && !draft.link && draftChange(app);
+  return change && !change.card.onlyRemove ? splitFrom(app, draft.base, change.card) : '';
+}
+
+/** Fields where what was typed is not taken, because nobody chose it. */
+export const typedLeft = ({ draft }) =>
+  [...(draft?.typed?.keys() ?? [])].filter((field) => isUnsettled(draft, field));
 
 /** Returns true when there was something to add. */
 export function commitDraft(app) {

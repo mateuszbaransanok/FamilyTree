@@ -22,7 +22,7 @@ import { faceTexts, gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const NAME_FIELDS = ['first_name', 'last_name'];
 
-/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `whenEmpty` gives what an emptied text field stands for. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
+/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `isWaiting`: files differ in this photo or pin and nobody has chosen yet, so none is shown. `whenEmpty` gives what an emptied text field stands for. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
 export function personForm(
   el,
   app,
@@ -31,6 +31,7 @@ export function personForm(
     isNew = false,
     files,
     parents = () => [],
+    isWaiting = () => false,
     whenEmpty = () => '',
     onChange = () => {},
     onSelect = () => {},
@@ -42,7 +43,7 @@ export function personForm(
   let canGuessSex = !values.sex;
 
   // ---- Refreshing parts ----
-  const photoOf = (field) => newPhotos[field] || values[field];
+  const photoOf = (field) => (isWaiting(field) ? '' : newPhotos[field] || values[field]);
   const drawRemoving = (field) => {
     const button = $(`[data-remove-photo="${field}"]`, el);
     button.hidden = !photoOf(field);
@@ -66,7 +67,7 @@ export function personForm(
     if (account) account.hidden = values.deceased && !values.account;
   };
   const drawGravePin = () => {
-    const isSet = !!gravePinOf(values);
+    const isSet = !isWaiting('grave_pin') && !!gravePinOf(values);
     put($('[data-grave-mark]', el), gravePinMark(isSet));
     $('[data-grave-pin]', el).title = isSet
       ? tr`The grave is marked on the map. Click to see or change it.`
@@ -228,6 +229,7 @@ export function personForm(
   return {
     drawFace,
     drawGravePhoto,
+    drawGravePin,
     drawDeath,
     drawShare,
     setGravePin,

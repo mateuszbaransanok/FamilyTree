@@ -91,6 +91,14 @@ const filesDiffering = (data, p, next, copies, isChosen, fields, account) =>
     )
     .map(({ file }) => file);
 
+/** The files that a change of the card turns into a home of someone else: their names, or '' when the person stays one. */
+export function splitFrom({ data }, p, { patch, files, account }) {
+  const isIdentity = account != null || IDENTITY.some((key) => key in patch);
+  if (!isIdentity || data.files.length < 2) return '';
+  const isChosen = (file) => files.includes(data.files[file].id);
+  return fileNames(data, filesLeft(data, p, { ...p, ...patch }, copiesOf(data, p), isChosen, account));
+}
+
 /** `files`: IDs of the files to save in, `otherKinds`: view-only files that keep another kind of a relationship. */
 export function saveNote({ data }, p, patch, files, account, otherKinds = []) {
   if (data.files.length < 2) return '';

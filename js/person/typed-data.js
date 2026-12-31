@@ -31,7 +31,7 @@ function typedConflicts({ data, access }, p, typed, bio) {
   return conflicts;
 }
 
-/** The card of `p` where the typed data fill the empty fields. `typed`: conflicts, which someone has to settle. */
+/** The card of `p` where the typed data fill the empty fields. `typed`: conflicts to settle or to leave as they are in the tree. */
 export function typedDraft(app, p, { person, sharing }) {
   const bio = joinNotes(p.bio, person.bio) || '';
   const conflicts = typedConflicts(app, p, person, bio);

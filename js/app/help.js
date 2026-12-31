@@ -234,8 +234,9 @@ export const helpText = () =>
       <dd>
         In the tree it means that something about a person is to correct: the files say different things, for
         example give another date, or only some of them have a relation, or a date cannot be right, for
-        example a death before the birth. Open the card while editing, choose the correct value or correct the
-        date, and save. The statistics list everyone with such data under “To check”.
+        example a death before the birth. Open the card while editing, choose the correct value from the list
+        under the field or correct the date, and save. A difference may also stay as it is. The statistics
+        list everyone with such data under “To check”.
       </dd>
       <dd>In “Files” it opens the list of entries to fix in the sheet.</dd>
       <dt>The same person in two files</dt>
@@ -258,8 +259,8 @@ export const helpText = () =>
         While editing, choose “Join with this person” on the card, settle what differs and save. The relatives
         of both stay, and the older entry disappears from the sheet. The same choice shows on the card when
         you change the data into those of someone already in the tree. When you add someone who is already
-        there, you can join with them too: what you typed fills in their data, and you settle the differences
-        on their card. If this is someone else, change the data.
+        there, you can join with them too: what you typed fills in their data, and the differences show on
+        their card. If this is someone else, change the data.
       </dd>
       <dd>
         When the site does not find them, choose “Join with another entry of this person” and find the other
