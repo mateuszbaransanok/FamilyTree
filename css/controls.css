@@ -510,16 +510,17 @@ button.chip:hover {
   pointer-events: none;
 }
 
-/* Over the tree, not over the open card, which people read and edit. In a narrower window also above the bar at the bottom. */
+/* Over the tree, not over the open card, which people read and edit. Also while the page is covered for a save (.cover),
+   but over a window they stay in the corner of the page. In a narrower window also above the bar at the bottom. */
 @media (min-width: 680px) {
-  body:has(.panel:not([hidden])) > #toasts {
+  html:has(.panel:not([hidden])):not(:has(dialog[open]:not(.cover))) #toasts {
     right: calc(var(--space-4) + var(--gutter, 0px) + var(--panel));
     max-width: calc(100vw - var(--panel) - 2 * var(--space-4));
   }
 }
 
 @media (min-width: 680px) and (max-width: 1199px) {
-  body:has(.panel:not([hidden])) > #toasts {
+  html:has(.panel:not([hidden])):not(:has(dialog[open]:not(.cover))) #toasts {
     bottom: calc(var(--bar) + 2 * var(--space-4) + max(var(--safe-bottom), var(--keyboard, 0px)));
   }
 }
