@@ -159,7 +159,7 @@ main:has(.panel[hidden]) {
   display: none;
 }
 
-/* ---- Avatar: filled = selected ---- */
+/* ---- Avatar: with a pale orange glow = pointed at, with a full orange ring = its card is open ---- */
 .who {
   --ring: var(--b);
   --halo: transparent;
@@ -170,7 +170,7 @@ main:has(.panel[hidden]) {
   border: 0;
   border-radius: 50%;
   background: none;
-  box-shadow: 0 0 0 11px var(--halo);
+  box-shadow: 0 0 0 9px var(--halo); /* more would touch the name when enlarged */
   transition:
     box-shadow 0.15s,
     transform 0.15s;
@@ -203,19 +203,6 @@ main:has(.panel[hidden]) {
   transition: background 0.15s;
 }
 
-/* The person whose card is open: a dark ring like the edge of a card pointed at, apart from the avatar. */
-.who.sel {
-  box-shadow:
-    0 0 0 8px var(--card),
-    0 0 0 10.5px var(--b);
-}
-
-.who.sel .av {
-  background: var(--b);
-  color: var(--on-b);
-  filter: none;
-}
-
 /* A finger resting on a photo must not make the browser offer to save or drag it. */
 @media (pointer: coarse) {
   .who .av {
@@ -225,19 +212,24 @@ main:has(.panel[hidden]) {
 
 @media (hover: hover) {
   .tile:hover .who {
-    --ring: var(--b);
-    --halo: color-mix(in srgb, var(--b) 28%, transparent);
-    transform: scale(1.05);
+    --ring: var(--grave);
+    --halo: color-mix(in srgb, var(--grave) 40%, transparent);
+    transform: scale(1.06);
   }
 
   .tile:hover .av {
     filter: none;
   }
+}
 
-  .tile:hover .who:not(.sel) .av {
-    background: var(--hover);
-    color: var(--ink);
-  }
+/* After the rule for pointing, so that the glow turns into a ring right after a click. The same colour as the edge of a marked card. */
+.tile .who.sel {
+  --ring: var(--grave);
+  --halo: var(--grave);
+}
+
+.who.sel .av {
+  filter: none;
 }
 
 /* Removed, but not saved yet: still there to be opened and restored. */
