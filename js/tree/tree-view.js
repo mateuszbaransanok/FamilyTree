@@ -97,7 +97,7 @@ export class TreeView {
     this.render();
     const after = before && place();
     if (fitted) this.fit();
-    else if (after) this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale);
+    else if (after) this.view.shift((before.x - after.x) * scale, (before.y - after.y) * scale);
   }
 
   /** The person whose card is open. The scope stays as it is. */
@@ -296,7 +296,7 @@ export class TreeView {
     const after = before && placeOf();
     if (after) {
       const { scale } = this.view;
-      this.view.move((before.x - after.x) * scale, (before.y - after.y) * scale, true);
+      this.view.shift((before.x - after.x) * scale, (before.y - after.y) * scale, true);
     } else this.view.apply(false);
   }
 
@@ -371,7 +371,7 @@ export class TreeView {
   keepClearOf(id, right) {
     const avatar = $(`[data-person="${CSS.escape(id)}"]`, this.box);
     const beyond = avatar && avatar.getBoundingClientRect().right + CLEAR - right;
-    if (beyond > 0) this.view.move(-beyond, 0, true);
+    if (beyond > 0) this.view.shift(-beyond, 0, true);
   }
 
   /** Moves to a person. Returns false when there is no such person. */

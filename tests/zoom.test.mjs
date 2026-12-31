@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Viewport } from '../js/tree/viewport.js';
+import { Viewport, placesFor } from '../js/tree/viewport.js';
 
 globalThis.addEventListener ??= () => {};
 globalThis.getComputedStyle ??= () => ({ paddingRight: '0px' }); // nothing covers the tree
@@ -16,11 +16,10 @@ const zoomOut = (view, times = 40) => {
   for (let i = 0; i < times; i++) view.zoom(0.8, { x: 10, y: 10 });
 };
 
-test('zooming out ends a little below the whole chart on the screen, in the middle', () => {
+test('zooming out ends a little below the whole chart on the screen', () => {
   const view = viewOf({ x0: 0, x1: 9040, y0: 0, y1: 1000 });
   zoomOut(view);
   assert.ok(Math.abs(view.scale - 0.07) < 1e-9, 'the whole fits at 0.1');
-  assert.ok(Math.abs(view.x + 4520 * view.scale - 500) < 1e-9);
   view.zoom(2);
   assert.ok(Math.abs(view.scale - 0.14) < 1e-9, 'and back in from there');
 });
@@ -68,4 +67,51 @@ test('on a phone the whole chart reaches almost to the edges of the screen', () 
   view.fit(bounds);
   assert.equal(view.scale, 0.1);
   assert.equal(view.x, 12);
+});
+
+test('a small chart can go a quarter beyond the edge, and a large one until its edge is at the middle of the screen', () => {
+  assert.deepEqual(placesFor(400, 1000), { least: -100, most: 700 });
+  assert.deepEqual(placesFor(3000, 1000), { least: -2500, most: 500 });
+  const [fitting, longer] = [placesFor(1000, 1000), placesFor(1001, 1000)];
+  assert.ok(
+    Math.abs(fitting.least - longer.least) < 2 && Math.abs(fitting.most - longer.most) < 2,
+    'no jump',
+  );
+  const view = viewOf({ x0: -500, x1: 2500, y0: 0, y1: 300 });
+  view.place(1000, 150, 1);
+  view.move(9000, 9000);
+  assert.deepEqual([view.x - 500, view.y], [500, 800 - 300 + 75]);
+  view.move(-9000, -9000);
+  assert.deepEqual([view.x + 2500, view.y], [500, -75]);
+});
+
+test('a chart that is too far already does not jump, and can only come back', () => {
+  const view = viewOf({ x0: 0, x1: 3000, y0: 0, y1: 2000 });
+  view.place(-100, 1000, 1);
+  assert.equal(view.x, 600);
+  view.move(10, 0);
+  assert.equal(view.x, 600);
+  view.move(-50, 0);
+  assert.equal(view.x, 550);
+  view.move(20, 0);
+  assert.equal(view.x, 550);
+});
+
+test('zooming out keeps the point under the fingers in place, also once the whole chart is on the screen', () => {
+  const view = viewOf({ x0: 0, x1: 9040, y0: 0, y1: 1000 });
+  view.place(1000, 500, 0.2);
+  const fingers = { x: 300, y: 390 };
+  const under = () => [(fingers.x - view.x) / view.scale, (fingers.y - view.y) / view.scale];
+  const before = under();
+  for (let i = 0; i < 200; i++) view.zoom(0.99, fingers, false);
+  assert.ok(Math.abs(view.scale - 0.07) < 1e-9);
+  under().forEach((place, i) => assert.ok(Math.abs(place - before[i]) < 1e-6));
+});
+
+test('zooming with the mouse beside the chart does not push it away', () => {
+  const view = viewOf({ x0: 0, x1: 1000, y0: 0, y1: 1000 });
+  view.place(-1000, 500, 0.2);
+  assert.equal(view.x, 700);
+  view.zoom(4, { x: 100, y: 400 }, false);
+  assert.ok(Math.abs(view.x - 700) < 1e-9, 'its edge stays where it was');
 });

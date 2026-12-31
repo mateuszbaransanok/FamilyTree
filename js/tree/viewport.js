@@ -1,3 +1,4 @@
+import { clamp } from './bough.js';
 import { followGestures } from './gestures.js';
 
 const MAX_SCALE = 2;
@@ -11,6 +12,17 @@ const SIDE_MARGIN = { phone: 12, computer: MARGIN };
 const PHONE = 680; // narrower than that, like in css/base.css
 const TOOLBAR = 40;
 const EDIT_BAR = 24;
+
+/**
+ * Between which places on a screen of this `size` a chart of this `length` may start, across or down:
+ * 1. One that fits on the screen can stand anywhere on it, and a quarter of it can go beyond the edge.
+ * 2. A longer one can be moved until its edge is at the middle of the screen. When it is not even twice as long, a little less, so that
+ *    both rules meet.
+ */
+export function placesFor(length, size) {
+  const spare = Math.min(length / 4, size / 2);
+  return { least: Math.min(0, size - length) - spare, most: Math.max(0, size - length) + spare };
+}
 
 /** Panning and scale. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
@@ -58,10 +70,28 @@ export class Viewport {
     const { scrollLeft: dx, scrollTop: dy } = this.el;
     if (!dx && !dy) return;
     this.el.scrollLeft = this.el.scrollTop = 0;
-    this.move(-dx, -dy);
+    this.shift(-dx, -dy);
   }
 
+  /** Someone moves the chart, which never leaves the screen, see placesFor(). When it is already too far, e.g. after zooming or after the card at the side was closed, it does not jump back under the finger, it only cannot go farther. */
   move(dx, dy, isSmooth = false) {
+    const bounds = this.boundsOf();
+    if (!bounds) {
+      this.shift(dx, dy, isSmooth);
+      return;
+    }
+    const { w, h } = this.size();
+    const allowed = (by, offset, from, to, size) => {
+      const start = offset + from * this.scale;
+      const { least, most } = placesFor((to - from) * this.scale, size);
+      return clamp(start + by, Math.min(least, start), Math.max(most, start)) - start;
+    };
+    const { x0, x1, y0, y1 } = bounds;
+    this.shift(allowed(dx, this.x, x0, x1, w), allowed(dy, this.y, y0, y1, h), isSmooth);
+  }
+
+  /** Moves the chart by exactly that much, e.g. so that a person stays in place in another layout. */
+  shift(dx, dy, isSmooth = false) {
     this.fitted = false;
     this.x += dx;
     this.y += dy;
@@ -87,23 +117,17 @@ export class Viewport {
     return Math.min(w / (x1 - x0), h / (y1 - y0), 1);
   }
 
-  /** The screen point (cx, cy) stays in place. Once the whole chart is on the screen, it stands in the middle and can get only a little smaller. */
+  /** The screen point (cx, cy) stays in place, or the closest one of the chart, so that it never runs away. Once the whole chart is on the screen, it can get only a little smaller. */
   zoom(factor, { x: cx, y: cy } = { x: this.size().w / 2, y: this.size().h / 2 }, isSmooth = true) {
     const bounds = this.boundsOf();
-    const whole = bounds ? this.scaleOfWhole(bounds) : 0;
-    if (factor < 1 && this.scale * factor <= whole) {
-      const smallest = Math.min(whole * SPARE_ZOOM, this.scale);
-      this.fit(bounds, { maxScale: Math.max(smallest, this.scale * factor) });
-      this.fitted = false;
-      return;
-    }
-    const scale = Math.min(MAX_SCALE, this.scale * factor);
+    const smallest = bounds ? Math.min(this.scaleOfWhole(bounds) * SPARE_ZOOM, this.scale) : 0;
+    const scale = clamp(this.scale * factor, smallest, MAX_SCALE);
     const ratio = scale / this.scale;
-    this.fitted = false;
+    const { x0, x1, y0, y1 } = bounds ?? { x0: -Infinity, x1: Infinity, y0: -Infinity, y1: Infinity };
+    const x = clamp(cx, this.x + x0 * this.scale, this.x + x1 * this.scale);
+    const y = clamp(cy, this.y + y0 * this.scale, this.y + y1 * this.scale);
     this.scale = scale;
-    this.x = cx - (cx - this.x) * ratio;
-    this.y = cy - (cy - this.y) * ratio;
-    this.apply(isSmooth);
+    this.shift((x - this.x) * (1 - ratio), (y - this.y) * (1 - ratio), isSmooth);
   }
 
   /** A point of the tree in the middle of the screen. */
@@ -128,11 +152,11 @@ export class Viewport {
   }
 
   /** The whole chart in the middle of the screen, between the buttons. */
-  fit(bounds, { maxScale = 1, isSmooth = true } = {}) {
+  fit(bounds, { isSmooth = true } = {}) {
     const { w, h } = this.size();
     const { x0, x1, y0, y1 } = bounds;
     this.fitted = true;
-    this.scale = Math.min(this.scaleOfWhole(bounds), maxScale);
+    this.scale = this.scaleOfWhole(bounds);
     this.x = w / 2 - ((x0 + x1) / 2) * this.scale;
     this.y = (h - TOOLBAR + EDIT_BAR) / 2 - ((y0 + y1) / 2) * this.scale;
     this.apply(isSmooth);
