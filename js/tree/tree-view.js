@@ -12,6 +12,7 @@ import { findLines } from './later-lines.js';
 import { layoutInShape } from './shape.js';
 import { Viewport } from './viewport.js';
 import { VIEWS } from './views.js';
+import { sharpWood } from './sharp-wood.js';
 import { woodLayer } from './wood.js';
 import { drawYears } from './year-lines.js';
 
@@ -41,6 +42,7 @@ export class TreeView {
       html`<div class="year-lines" aria-hidden="true"></div>
         <div class="world">
           <canvas class="wood" aria-hidden="true" hidden></canvas>
+          <div class="sharp-wood" aria-hidden="true"></div>
           <svg class="links"></svg>
           <div class="nodes"></div>
         </div>
@@ -49,10 +51,12 @@ export class TreeView {
     this.links = $('.links', el);
     this.box = $('.nodes', el);
     this.drawWood = woodLayer($('.wood', el));
+    const sharpen = sharpWood($('.wood', el), $('.sharp-wood', el));
     this.view = new Viewport(el, $('.world', el), {
       onChange: (view) => {
         onZoom(view.scale);
         drawYears(el, this.layout?.years, view);
+        sharpen(view, this.layout);
       },
       boundsOf: () => this.layout?.bounds,
     });

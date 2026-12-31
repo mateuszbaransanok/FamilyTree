@@ -326,6 +326,25 @@ body:has(.tree.illustration) .backdrop {
   color: var(--b);
 }
 
+/* The same tree in sharp tiles over it, see js/tree/sharp-wood.js, which takes these colours. */
+.sharp-wood {
+  position: absolute;
+  isolation: isolate; /* the order of the tiles is only among them */
+  pointer-events: none; /* a finger on a tile that goes away would never be lifted */
+  background: var(--bg);
+  color: var(--b);
+}
+
+.sharp-wood canvas {
+  position: absolute;
+  max-width: none;
+}
+
+/* The leaves in the wind, see js/tree/wood-wind.js. */
+.sharp-wood .gust {
+  z-index: 2;
+}
+
 /* The wood itself shows who comes from whom. These are the outlines of its limbs, there only to light up. */
 .links .bough {
   stroke: none;

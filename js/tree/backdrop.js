@@ -1,4 +1,4 @@
-// Background: a tree with roots. It trembles slightly where the cursor passes and soon settles.
+// Background: a tree with roots. Its leaves tremble slightly where the cursor passes and soon settle.
 import { drawClumps, drawTree } from './backdrop-draw.js';
 import { shape } from './backdrop-shape.js';
 import { trembling } from './tremble.js';

@@ -1,5 +1,4 @@
 // Drawing the background tree. All in one colour, light and shade come from different opacity.
-
 const MIN_HALF_WIDTH = 0.35;
 /** A side branch starts wider than it is, but never as wide as the one it grows from. */
 const COLLAR = 1.8;
@@ -13,13 +12,12 @@ const SHADE_FROM = 5;
 const GROOVE_SPACE = 9;
 const BARK_FROM = 20;
 const SHADE_STARTS = 6; // points in which the shade of a branch appears, so that its start is not seen on the one it grows from
+const LEAST_TURN = 0.6; // of a leaf that already points the way the mouse goes
 const TWIG_END = 0.3; // thin branches end almost in a point
-
-const shifted = (dot) => ({ x: dot.x + dot.dx, y: dot.y + dot.dy });
 
 /** Every point of a branch with its half width and the direction across it. */
 function spine({ points }, dots, scale, chain) {
-  const line = chain.map((i) => shifted(dots[i]));
+  const line = chain.map((i) => dots[i]);
   return line.map((at, k) => {
     const [from, to] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]];
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
@@ -27,7 +25,8 @@ function spine({ points }, dots, scale, chain) {
     const isEnd = k === line.length - 1 && w < BARK_FROM;
     const width = k ? w * (isEnd ? TWIG_END : 1) : Math.min(w, points[chain[1]].w * COLLAR);
     return {
-      ...at,
+      x: at.x,
+      y: at.y,
       half: Math.max(MIN_HALF_WIDTH, (width * scale) / 2),
       nx: (from.y - to.y) / length,
       ny: (to.x - from.x) / length,
@@ -124,15 +123,21 @@ function drawWood(context, tree, dots, scale) {
   drawBark(context, tree, lines, scale);
 }
 
+/** The angle of a leaf that the mouse brushed: it stays on its twig and turns the way the mouse went. */
+function turned(angle, { bent, way }) {
+  const aside = Math.cos(angle) * way.y - Math.sin(angle) * way.x;
+  return angle + bent * Math.sign(aside || 1) * Math.max(LEAST_TURN, Math.abs(aside));
+}
+
 /** Leaves of one tone are one shape, which is much quicker than filling each of them. */
 function drawLeaves(context, leaves, dots, scale, opacity) {
   context.globalAlpha = opacity;
   context.beginPath();
   for (const { at, angle, size, dx, dy } of leaves) {
     const dot = dots[at];
-    const x = dot.x + dot.dx + dx * scale;
-    const y = dot.y + dot.dy + dy * scale;
-    const turn = angle + dot.dx * 0.06;
+    const x = dot.x + dx * scale;
+    const y = dot.y + dy * scale;
+    const turn = dot.bent ? turned(angle, dot) : angle;
     const along = Math.cos(turn) * size * scale;
     const down = Math.sin(turn) * size * scale;
     context.moveTo(x, y);
