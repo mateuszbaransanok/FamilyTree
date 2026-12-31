@@ -18,7 +18,7 @@ const firstNames = (ix, ids) =>
   ids.map((id) => ix.byId.get(id).first_name || fullName(ix.byId.get(id))).join(', ');
 
 /** What tells apart people of the same name: the birth surname and the closest relatives. */
-export function aboutPerson(ix, p) {
+export function factsAbout(ix, p) {
   const relatives = [
     [tr`parents`, ix.parents(p.id)],
     [tr`partners`, ix.partners(p.id)],
@@ -28,8 +28,10 @@ export function aboutPerson(ix, p) {
     .slice(0, 2)
     .map(([title, ids]) => `${title}: ${firstNames(ix, ids)}`);
   const birthName = knownName(p) && earlierSurname(p) && tr`born ${p.birth_name}`;
-  return inOneLine(birthName, ...relatives);
+  return [birthName, ...relatives].filter(Boolean);
 }
+
+export const aboutPerson = (ix, p) => inOneLine(...factsAbout(ix, p));
 
 /** 0: the age fits the relation, 1: not known, 2: does not fit. */
 function ageRank(anchor, relation, p) {

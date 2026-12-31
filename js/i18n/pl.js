@@ -38,8 +38,6 @@ export const PL = {
   'Back to editing': 'Wróć do edycji',
   'If this is someone else, change the data so that they differ.':
     'Jeśli to ktoś inny, zmień dane, żeby się różnili.',
-  'What you typed will fill in their data. If something differs, you will see it on their card. If this is someone else, go back and change the data.':
-    'To, co wpisano, uzupełni jej dane. Jeśli coś się różni, zobaczysz to na jej karcie. Jeśli to ktoś inny, wróć i zmień dane.',
   'Entered now': 'Wpisane teraz',
   '{0} is already in the tree. Join with this person or change the data.':
     '{0} – ta osoba jest już w drzewie. Połącz z tą osobą albo zmień dane.',
@@ -102,8 +100,8 @@ export const PL = {
     'Kliknij tę samą osobę jeszcze raz, żeby zamknąć kartę. Zaznaczenie cofa się tak samo, jak się je robi.',
   'Click the circle with a photo or initials. The card shows what we know about the person, and their parents, partners and children.':
     'Kliknij kółko ze zdjęciem lub inicjałami. Karta pokazuje, co wiemy o osobie, oraz jej rodziców, partnerów i dzieci.',
-  'To move on to one of them, click them on the card, and the back button of the browser returns. On a phone, close the card with the cross or by pulling it down.':
-    'Żeby przejść do kogoś z nich, kliknij go na karcie, a przycisk Wstecz przeglądarki wróci. Na telefonie zamkniesz kartę krzyżykiem albo przeciągnięciem w dół.',
+  'To move on to one of them, click them on the card, and the arrow beside the cross returns. On a phone, close the card with the cross or by pulling it down.':
+    'Żeby przejść do kogoś z nich, kliknij go na karcie, a strzałka obok krzyżyka wróci. Na telefonie zamkniesz kartę krzyżykiem albo przeciągnięciem w dół.',
   'Finding someone': 'Szukanie osoby',
   'In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the name of a relative. A crossed-out eye means that the tree does not show this person now. Choose them, and it shows everyone again.':
     'W wyszukiwarce na górze wpisz imię, nazwisko (także rodowe), rok, miejscowość albo imię kogoś z rodziny. Przekreślone oko oznacza, że drzewo teraz nie pokazuje tej osoby. Gdy ją wybierzesz, znów pokaże wszystkich.',
@@ -122,8 +120,8 @@ export const PL = {
   'Until you save, a green pencil in the tree marks changed people, a green plus new ones and a red bin those to be removed.':
     'Do zapisania zmienione osoby mają w drzewie zielony ołówek, nowe zielony plus, a usuwane czerwony kosz.',
   'Adding people': 'Dodawanie osób',
-  'While editing, open the card of someone from the family and choose to add a parent, a partner or a child. It can be a new person or someone who is already in the tree.':
-    'W edycji otwórz kartę kogoś z rodziny i wybierz dodanie rodzica, partnera albo dziecka. Może to być nowa osoba albo ktoś, kto już jest w drzewie.',
+  'While editing, open the card of someone from the family and choose to add a parent, a partner or a child. In the window say what the relation is, and choose someone from the tree or “Add a new person”. Their card opens, the same as while editing. They join the tree once you close the card or move on.':
+    'W edycji otwórz kartę kogoś z rodziny i wybierz dodanie rodzica, partnera albo dziecka. W oknie ustaw, jaka to relacja, i wybierz kogoś z drzewa albo „Dodaj nową osobę”. Otworzy się jej karta, taka sama jak przy edycji. Osoba dojdzie do drzewa, gdy zamkniesz kartę albo przejdziesz dalej.',
   'If you do not know yet how someone is related, use the button with a person and a plus next to “Save”.':
     'Jeśli nie wiesz jeszcze, z kim ktoś jest spokrewniony, użyj przycisku z osobą i plusem obok „Zapisz”.',
   'When you do not know everything': 'Gdy nie wszystko wiadomo',
@@ -179,7 +177,7 @@ export const PL = {
     'W oknie „Pliki” otwiera listę wpisów do poprawy w arkuszu.',
   'Someone is in the tree twice': 'Ktoś jest w drzewie dwa razy',
   'By the same rules the site finds people entered twice in one file, and marks them with a triangle. While editing, choose “Join with this person” on the card, settle what differs and save. The relatives of both stay, and the older entry disappears from the sheet. The same choice shows on the card when you change the data into those of someone already in the tree. When you add someone who is already there, you can join with them too: what you typed fills in their data, and the differences show on their card. If this is someone else, change the data.':
-    'Według tych samych zasad osoby wpisane dwa razy w jednym pliku dostają trójkąt. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się na karcie, gdy zmienisz dane na dane kogoś, kto już jest w drzewie. Gdy dodajesz kogoś, kto już w nim jest, też wybierz „Połącz z tą osobą”: wpisane dane uzupełnią jej kartę, a różnice na niej zobaczysz. Jeśli to ktoś inny, zmień dane.',
+    'Według tych samych zasad osoby wpisane dwa razy w jednym pliku dostają trójkąt. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się na karcie, gdy zmienisz dane na dane kogoś, kto już jest w drzewie. Gdy dodajesz kogoś, kto już w nim jest, też wybierz „Połącz z tą osobą”: wpisane dane uzupełnią jej kartę, która się otworzy z różnicami. Jeśli to ktoś inny, zmień dane.',
   'When the site does not find them, choose “Join with another entry of this person” and find the other entry.':
     'Gdy trójkąta nie ma, a to ta sama osoba, wybierz „Połącz z innym wpisem tej osoby” i znajdź ten wpis.',
   'Two people were joined into one': 'Dwie osoby połączyły się w jedną',
@@ -674,6 +672,17 @@ export const PL = {
   '{0}: settled as “{1}”': '{0}: ustalono „{1}”',
   'New relation': 'Nowa relacja',
   'New person': 'Nowa osoba',
+  'For: {1}': 'Dla: {1}',
+  'Choose someone from the tree': 'Wybierz kogoś z drzewa',
+  'Add this person': 'Dodaj tę osobę',
+  'Add a new person': 'Dodaj nową osobę',
+  'Add {2}': 'Dodaj {2}',
+  'Saved in files': 'Zapis w plikach',
+  'Nobody was added, because nothing was entered.': 'Nikt nie został dodany, bo nic nie wpisano.',
+  'Who is it?': 'Kto to?',
+  Father: 'Ojciec',
+  Mother: 'Matka',
+  'This person cannot have this relation.': 'Ta osoba nie może mieć tej relacji.',
   'Person removed': 'Osoba usunięta',
   'Joining with entry: {0} ({1})': 'Połączenie z wpisem: {0} ({1})',
   'This is the last person in the tree, so they cannot be removed.':
@@ -735,6 +744,7 @@ export const PL = {
   parents: 'rodzice',
   partners: 'partnerzy',
   children: 'dzieci',
+  'Previous card': 'Poprzednia karta',
   'Close card': 'Zamknij kartę',
   ' and ': ' i ',
   'Join with another entry of this person': 'Połącz z innym wpisem tej osoby',
@@ -783,7 +793,6 @@ export const PL = {
   Partners: 'Partnerzy',
   'partner|to add': 'partnera',
   Children: 'Dzieci',
-  'Already in the tree': 'Jest już w drzewie',
   'date or year': 'data lub rok',
   'Other parent': 'Drugi rodzic',
   'I don’t know / someone else': 'Nie wiem / ktoś inny',
@@ -792,7 +801,6 @@ export const PL = {
   'Also a parent of': 'To także rodzic',
   'Add {0}': 'Dodaj {0}',
   'Start with yourself': 'Zacznij od siebie',
-  'For: {0}': 'Dla: {0}',
   Add: 'Dodaj',
   'Choose a person from the list.': 'Wybierz osobę z listy.',
   '{0} “{1}”': '{0} „{1}”',
@@ -1030,13 +1038,11 @@ export const PL = {
   'What to do': 'Co zrobić',
   'Choose a person first, and then also their relatives, if you want.':
     'Najpierw wybierz osobę, a potem, jeśli chcesz, także jej krewnych.',
-  'choose a file': 'wybierz plik',
   'In file': 'W pliku',
   'One person, because the files have the same e-mail address.':
     'Połączono, bo w plikach jest ten sam adres e-mail.',
   'One person, because the files have a relative in common, and the names and dates do not differ.':
     'Połączono, bo w plikach jest wspólny krewny, a imię, nazwisko i daty się nie różnią.',
-  'Saved in:': 'Zapis w:',
   'We will also copy to {0}: {1}.': 'Skopiujemy też do {0}: {1}.',
   'A relation needs everyone in one file.': 'Relacja wymaga, żeby wszyscy byli w jednym pliku.',
   '{0} The tree will still show what is there.': '{0} W drzewie nadal będzie widać to, co tam jest.',

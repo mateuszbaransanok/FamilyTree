@@ -24,7 +24,7 @@ export function placeOf({ tree, store, panel }) {
 /** The card first, because it takes some room from the tree. */
 function showView(app, place) {
   const selected = app.current(place.selected);
-  if (selected && place.hasCard) app.select(selected);
+  if (selected && place.hasCard) app.select(selected, { isBack: true });
   else {
     app.closePanel({ force: true });
     app.tree.select(selected);

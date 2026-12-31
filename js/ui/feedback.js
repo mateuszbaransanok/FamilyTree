@@ -114,10 +114,11 @@ export async function busy(button, fn) {
  * What is wrong in a form, as a message in the corner. `input`: the field to correct, which gets a red edge and the focus
  * until something is typed in it. An empty `message` only takes the red edges away from `root`.
  */
-export function showError(root, message, input) {
+export function showError(root, message, target) {
   $$('[aria-invalid="true"]', root).forEach((field) => field.removeAttribute('aria-invalid'));
   if (!message) return;
   toast(message, 'bad');
+  const input = target?.setAttribute ? target : target?.[0]; // a few boxes or options under one name
   if (!input) return;
   input.setAttribute('aria-invalid', 'true');
   const fix = () => {

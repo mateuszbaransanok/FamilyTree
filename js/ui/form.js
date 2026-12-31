@@ -47,7 +47,7 @@ const switchOptions = (name, entries, selected) =>
   );
 
 /** One of two or three options, all in sight. */
-const switchField = (name, label, entries, selected) =>
+export const switchField = (name, label, entries, selected) =>
   html`<fieldset>
     <legend>${label}</legend>
     <div class="seg pickone">${switchOptions(name, entries, selected)}</div>

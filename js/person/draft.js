@@ -39,9 +39,12 @@ const CHOICES = {
   resolved: Set,
   ...RELATION_CHOICES,
 };
-const CHANGING_PARTS = ['values', 'newPhotos', ...Object.keys(CHOICES)];
+/** `files` and `filled` are only of someone new, see new-draft.js. */
+const CHANGING_PARTS = ['values', 'newPhotos', 'files', 'filled', ...Object.keys(CHOICES)];
+const partsOf = (draft) => CHANGING_PARTS.filter((key) => draft[key]);
 
-const noChoices = () => Object.fromEntries(Object.entries(CHOICES).map(([key, Kind]) => [key, new Kind()]));
+export const noChoices = () =>
+  Object.fromEntries(Object.entries(CHOICES).map(([key, Kind]) => [key, new Kind()]));
 const relationChoices = (draft) =>
   Object.fromEntries(Object.keys(RELATION_CHOICES).map((key) => [key, draft[key]]));
 
@@ -101,7 +104,7 @@ const copyPart = (value) => {
 
 export const copyDraft = (draft) => ({
   ...draft,
-  ...Object.fromEntries(CHANGING_PARTS.map((key) => [key, copyPart(draft[key])])),
+  ...Object.fromEntries(partsOf(draft).map((key) => [key, copyPart(draft[key])])),
 });
 
 export const sameDraft = (a, b) =>
@@ -110,13 +113,18 @@ export const sameDraft = (a, b) =>
     !!b &&
     a.id === b.id &&
     a.link === b.link &&
-    CHANGING_PARTS.every((key) => sameEntries(a[key], b[key])));
+    partsOf(a).every((key) => sameEntries(a[key], b[key])));
 
 // ---- Whether anything has changed ----
+/** A surname filled in by the site does not count. */
+const hasTyped = ({ values, initial, filled = {} }) =>
+  !sameEntries({ ...values, ...filled }, { ...initial, ...filled }) ||
+  Object.entries(filled).some(([key, value]) => values[key] !== value);
+
 export const isChanged = (draft) =>
   !!draft &&
   (!!draft.link ||
-    !sameEntries(draft.values, draft.initial) ||
+    hasTyped(draft) ||
     Object.keys(draft.newPhotos).length > 0 ||
     Object.keys(CHOICES).some((key) => draft[key].size > 0));
 

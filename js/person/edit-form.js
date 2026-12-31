@@ -7,7 +7,8 @@ import { placeUrl } from '../map/links.js';
 import { parsePin } from '../data/fields.js';
 import { conflictChoice } from './conflict-choice.js';
 import { deathQuestions, namesAt } from './conflicts.js';
-import { closeButton, entryLine } from './entry.js';
+import { cardTop } from './card-trail.js';
+import { entryLine } from './entry.js';
 import { LABELS, showSample } from './labels.js';
 import { personFields, personHeader } from './person-fields.js';
 import { closeRelatives } from './relations.js';
@@ -97,7 +98,7 @@ function linkSection(app, { link }) {
 export function editForm(app, draft, conflicts, isLocked) {
   const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
-    ${closeButton} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)}
+    ${cardTop(app)} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)}
     ${
       isLocked &&
       html`<div class="warn">

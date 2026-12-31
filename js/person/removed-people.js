@@ -14,7 +14,7 @@ export function removedPeople(store, data) {
 /** Also the one whose removal is still in the open card. `data`: the people without them. */
 export function withDraftRemoval(app, data) {
   const { draft, removed = new Map() } = app;
-  if (!draft || data.byId.has(data.canon(draft.id))) return [...removed.values()];
+  if (!draft || draft.isNew || data.byId.has(data.canon(draft.id))) return [...removed.values()];
   return [...removed.values(), { id: draft.id, before: app.data }];
 }
 

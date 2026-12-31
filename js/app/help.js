@@ -17,8 +17,8 @@ export const helpText = () =>
         parents, partners and children.
       </dd>
       <dd>
-        To move on to one of them, click them on the card, and the back button of the browser returns. On a
-        phone, close the card with the cross or by pulling it down.
+        To move on to one of them, click them on the card, and the arrow beside the cross returns. On a phone,
+        close the card with the cross or by pulling it down.
       </dd>
       <dd>Click the same person again to close the card. Selecting is undone the same way as it is done.</dd>
       <dt>Finding someone</dt>
@@ -57,7 +57,8 @@ export const helpText = () =>
       <dt>Adding people</dt>
       <dd>
         While editing, open the card of someone from the family and choose to add a parent, a partner or a
-        child. It can be a new person or someone who is already in the tree.
+        child. In the window say what the relation is, and choose someone from the tree or “Add a new person”.
+        Their card opens, the same as while editing. They join the tree once you close the card or move on.
       </dd>
       <dd>
         If you do not know yet how someone is related, use the button with a person and a plus next to “Save”.

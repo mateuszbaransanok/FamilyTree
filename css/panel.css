@@ -483,13 +483,14 @@
 .twice {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-4);
   border-radius: var(--radius);
   background: var(--tint);
   font-size: var(--text-m);
 }
 
 .twice .chip {
+  padding: var(--space-3);
   background: var(--card);
 }
 
@@ -500,8 +501,9 @@
 }
 
 .twins .chip {
-  padding: var(--space-2) var(--space-3);
   position: relative;
+  flex: none; /* as tall as its text: by default Safari makes all the rows equal and the text sticks out */
+  padding: var(--space-3);
   box-shadow: inset 0 0 0 1px var(--line);
   cursor: pointer;
 }

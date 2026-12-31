@@ -32,6 +32,7 @@ async function show(app, { steps, files, draft, about, between }) {
   app.selected = draft?.id ?? about.find(hasPerson) ?? null;
   if (app.isWide) app.panel.hidden = app.isCardClosed = false;
   await app.reload();
+  if (!app.selected) app.closePanel({ force: true });
   if (!draft && !app.panel.hidden && app.removed.has(about[0])) {
     const id = await reach(app, about[0]);
     if (id) app.select(id);

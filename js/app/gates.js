@@ -4,7 +4,7 @@ import { createFile, newFileDialog } from '../files/new-file-dialog.js';
 import { pickFiles } from '../files/pick-files.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
-import { relativeDialog } from '../person/relative-dialog.js';
+import { firstPersonDialog } from '../person/first-person.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { pageLinks } from './info-dialog.js';
@@ -93,13 +93,9 @@ export function filesGate(app) {
 export function emptyTreeGate(app) {
   const { canEdit } = app.access;
   const addMyself = () =>
-    relativeDialog(app, {
-      title: tr`Start with yourself`,
-      isMe: true,
-      onDone: async ({ person }) => {
-        await app.store.addFirst(person);
-        await app.reload();
-      },
+    firstPersonDialog(app, async (person) => {
+      await app.store.addFirst(person);
+      await app.reload();
     });
   showGate(
     app,

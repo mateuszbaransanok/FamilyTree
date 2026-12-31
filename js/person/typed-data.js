@@ -54,24 +54,16 @@ export function typedDraft(app, p, { person, sharing }) {
   };
 }
 
-/**
- * Adds the typed data to the person `known` (ID). Their card opens only when something has to be settled, or when no relative
- * was being added (`isAlone`), because then there is no other card to go back to.
- */
-export async function addTyped(app, known, relative, { isAlone }) {
+/** Adds the typed data to the person `known` (ID) and opens their card, where whatever differs can be settled. */
+export async function addTyped(app, known, relative) {
   const id = app.data.canon(known);
-  const back = isAlone ? id : app.selected;
   if (app.access.editable.has(id)) {
     app.draft = typedDraft(app, app.ix.byId.get(id), relative);
-    if (app.draft.typed.size) {
-      app.selected = id;
-      app.goTo(id);
-      return;
+    if (!app.draft.typed.size) {
+      const isChanged = commitDraft(app);
+      app.draft = null;
+      if (isChanged) await app.reload();
     }
-    const isChanged = commitDraft(app);
-    app.draft = null;
-    app.selected = back;
-    if (isChanged) await app.reload();
-  }
-  if (isAlone) app.goTo(id);
+  } else app.draft = null;
+  app.goTo(id);
 }

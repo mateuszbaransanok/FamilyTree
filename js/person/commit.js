@@ -157,7 +157,7 @@ export function changeMarks(app, data = app.data) {
       .filter((id) => data.byId.has(id))
       .forEach((id) => marks.set(id, kind));
   for (const { info, saved } of store.steps) mark(info.touched ?? [saved], 'edited');
-  if (isDirty(app)) mark([draft.id], 'edited');
+  if (isDirty(app) && !draft.isNew) mark([draft.id], 'edited');
   for (const { created } of store.steps)
     mark(
       created.filter((entry) => !entry.source).map((entry) => entry.id),

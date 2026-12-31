@@ -1,12 +1,14 @@
 import { renderCard } from './card.js';
 import { draftOf } from './draft.js';
 import { renderEdit } from './edit.js';
+import { renderNew } from './new-card.js';
 import { $ } from '../ui/dom.js';
 
 /** While editing, also people who may not be edited get the form, with nothing in it to change. */
 export function renderPanel(el, app, id) {
   el.classList.toggle('editing', app.isEditing);
-  if (app.isEditing) {
+  if (app.draft?.isNew) renderNew(el, app);
+  else if (app.isEditing) {
     draftOf(app, id);
     renderEdit(el, app, { isLocked: !app.access.editable.has(id) });
   } else renderCard(el, app, id);

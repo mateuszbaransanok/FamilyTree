@@ -67,7 +67,7 @@ export const diesTooEarly = (values) => !!values.deceased && isEarlier(values.de
 const namesOf = (ix, ids) => ids.map((other) => nameWithYears(ix.byId.get(other))).join(', ');
 
 /** What is wrong with one date in itself, shown next to that field. */
-function ownTexts(values, field) {
+export function ownTexts(values, field) {
   return [
     ...unclearDates(values, [field]).map(() => tr`The date is not clear: ${values[field]}.`),
     ...oddYears(values, [field]).map(() => tr`Check the year ${yearOf(values[field])}.`),

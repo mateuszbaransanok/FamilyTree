@@ -8,7 +8,7 @@ const isSame = (a, b) =>
 export const stateOf = ({ store, draft, selected }) => ({
   steps: [...store.steps],
   files: store.shown,
-  draft: isChanged(draft) ? copyDraft(draft) : null,
+  draft: draft?.isNew || isChanged(draft) ? copyDraft(draft) : null,
   about: [draft?.id ?? selected].filter(Boolean),
 });
 

@@ -5,18 +5,11 @@ import { messageOf } from '../lib/errors.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
 import { warnField } from '../ui/form.js';
+import { addRelative } from './add-relative.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
-import { commitRelative } from './commit.js';
+import { openPrevious } from './card-trail.js';
 import { conflictsOf, deathQuestions, inOrder } from './conflicts.js';
-import {
-  extraParents,
-  filesOf,
-  isUnsettled,
-  linkedDraft,
-  ownFiles,
-  removeEverywhere,
-  unlinkedDraft,
-} from './draft.js';
+import { extraParents, filesOf, isUnsettled, linkedDraft, removeEverywhere, unlinkedDraft } from './draft.js';
 import { editForm } from './edit-form.js';
 import { drawDifferences, openAgain } from './differences.js';
 import { relationEditor } from './edit-relations.js';
@@ -25,7 +18,6 @@ import { inputOf, toInput } from './labels.js';
 import { drawKeptValues, isSameInCard } from './kept-values.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
-import { relativeDialog } from './relative-dialog.js';
 import { RELATIONS, kindOf, relationId, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
 import { chosenTwin, twinSection } from './twins.js';
@@ -232,26 +224,17 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   };
 
   /** Earlier changes in the card must already be in the tree, because the new relative may refer to them. */
-  const addRelative = (relation) =>
+  const add = (relation) =>
     app.leaving(() => {
-      const person = app.selected;
-      const anchor = app.ix.byId.get(person);
-      if (!anchor) return; // the card was accepted with a removal
-      relativeDialog(app, {
-        anchor,
-        relation,
-        files: ownFiles(app.data, anchor),
-        onDone: (relative, files) => {
-          commitRelative(app, person, relative, files);
-          return app.reload();
-        },
-      });
+      const anchor = app.ix.byId.get(app.selected);
+      if (anchor) addRelative(app, anchor, relation); // there is none after the card was accepted with a removal
     });
   const linkWith = (twin) => replaceDraft(linkedDraft(app, draft, twin));
 
   // ---- Events ----
   onButtons(el, {
     close: () => app.leaving(() => app.closeCard()),
+    previous: () => openPrevious(app),
     take: takeValue,
     life: takeLife,
     again: (_, button) => openAgain(button),
@@ -271,7 +254,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       draft.removeFrom.clear();
       drawRemoval();
     },
-    add: addRelative,
+    add,
     go: (other) => app.leaving(() => app.goTo(other)),
     toggleRelation,
     lockedRelation: (files) =>
@@ -304,6 +287,6 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   drawChoices();
   if (isLocked)
     $$('input, textarea, button, drop-list', form)
-      .filter((control) => !control.closest('[data-go], [data-close], help-tip'))
+      .filter((control) => !control.closest('[data-go], [data-close], [data-previous], help-tip'))
       .forEach((control) => control.setAttribute('disabled', ''));
 }

@@ -16,7 +16,8 @@ import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
 import { hasWrongDates } from './age-check.js';
 import { conflictsOf, differOnlyInDetail, doubleParents, parentErrors } from './conflicts.js';
-import { closeButton, relativeChip } from './entry.js';
+import { cardTop, openPrevious } from './card-trail.js';
+import { relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
 import { RELATIONS, kindOf, relationWord, relatives } from './relations.js';
 
@@ -194,7 +195,7 @@ export function renderCard(el, app, id) {
   const isWrong = hasWrongDates(ix, id);
   put(
     el,
-    html`${closeButton} ${header(p)}
+    html`${cardTop(app)} ${header(p)}
     ${
       (count > 0 || isWrong || doubled > 0 || isTwice) &&
       html`<div class="warn">
@@ -207,6 +208,7 @@ export function renderCard(el, app, id) {
   el.onchange = el.oninput = null;
   onButtons(el, {
     close: () => app.closeCard(),
+    previous: () => openPrevious(app),
     go: (other) => app.goTo(other),
     find: () => {
       if (!app.isWide) app.closePanel();

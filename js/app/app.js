@@ -10,6 +10,7 @@ import { tr } from '../i18n/i18n.js';
 import { appError, messageOf } from '../lib/errors.js';
 import { foundPlaces, learnPlaces } from '../map/places.js';
 import { acceptCard } from '../person/accept-card.js';
+import { followCard, renameCards } from '../person/card-trail.js';
 import { changeCount } from '../person/commit.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { isDirty } from '../person/draft.js';
@@ -81,6 +82,7 @@ export class App {
   // ---- Start and files ----
   reset() {
     this.tree = this.draft = this.selected = null;
+    this.trail = []; // the cards opened before this one, card-trail.js
     this.isCardClosed = this.isEditing = false;
     this.store.forgetEdits();
   }
@@ -200,6 +202,7 @@ export class App {
 
   /** A person may have got a new ID when their data moved to another file, or may be gone. */
   current(id) {
+    if (id && this.draft?.isNew && id === this.draft.id) return id;
     const now = id && this.data.canon(id);
     return this.ix.byId.has(now) ? now : null;
   }
@@ -207,7 +210,8 @@ export class App {
   refreshTree() {
     const { tree, ix } = this;
     this.selected = this.current(this.selected);
-    if (!ix.byId.has(this.draft?.id) || !isDirty(this)) this.draft = null; // an untouched one would keep the old data
+    const isKept = this.draft?.isNew || (ix.byId.has(this.draft?.id) && isDirty(this));
+    if (!isKept) this.draft = null; // an untouched one would keep the old data
     const isFirst = !tree.layout;
     drawLiveTree(this, { isReloaded: true });
     if (isFirst && !restoreView(this)) this.showStart();
@@ -229,7 +233,8 @@ export class App {
     if (this.selected && !this.panel.hidden) renderPanel(this.panel, this, this.selected);
   }
 
-  select(id, { isFocusMoving = focusGoesAlong(this.panel) } = {}) {
+  select(id, { isFocusMoving = focusGoesAlong(this.panel), isBack } = {}) {
+    followCard(this, id, { isBack });
     if (this.draft?.id !== id) this.draft = null;
     this.selected = id;
     this.panel.hidden = this.isCardClosed = false;
@@ -259,6 +264,7 @@ export class App {
     const { selected } = this;
     const hadFocus = this.panel.contains(document.activeElement);
     this.isCardClosed = force;
+    this.trail = [];
     this.panel.hidden = true;
     this.draft = this.selected = null;
     this.tree.select(null);
@@ -293,8 +299,7 @@ export class App {
   /** Adds the open card to the changes waiting to be saved. Returns false when something in it needs correcting. */
   async commit() {
     try {
-      if (!(await acceptCard(this))) return false;
-      return true;
+      return await acceptCard(this);
     } catch (error) {
       if (this.panel.hidden) {
         this.panel.hidden = false;
@@ -342,7 +347,7 @@ export class App {
       if (!(await confirmSave(this.store))) return;
       const result = await writeChanges(this.store);
       if (!result) return;
-      this.selected = result.renamed.get(this.selected) ?? this.selected;
+      renameCards(this, result.renamed);
       shares = savedShares(steps, result);
     }
     await this.endEdit();
@@ -372,14 +377,14 @@ export class App {
 
   // ---- Moving around the tree ----
   /** `isPlace`: it is about the place in the tree. On a phone the card would cover it, so it stays closed. `isFocusMoving`: the focus goes to the card. */
-  goTo(person, { isPlace = false, isFocusMoving } = {}) {
+  goTo(person, { isPlace = false, isFocusMoving, isBack } = {}) {
     return visit(this, async () => {
       const id = await reach(this, person);
       if (!id) return;
       if (isPlace && !this.isWide) {
         this.closePanel();
         this.tree.select(id);
-      } else this.select(id, { isFocusMoving });
+      } else this.select(id, { isFocusMoving, isBack });
       this.tree.reveal(id);
     });
   }
@@ -407,8 +412,7 @@ export class App {
   }
 
   showMe() {
-    const { me } = this.access;
-    if (me) this.goTo(me, { isPlace: true });
+    if (this.access.me) this.goTo(this.access.me, { isPlace: true });
     else whoAmIDialog(this);
   }
 }

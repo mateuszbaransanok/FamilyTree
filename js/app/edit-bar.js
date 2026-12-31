@@ -1,7 +1,7 @@
 // Top right corner of the tree: turns editing on and saves the changes to all people at once.
 import { tr } from '../i18n/i18n.js';
 import { changeCount } from '../person/commit.js';
-import { newPersonDialog } from '../person/new-person.js';
+import { openNew } from '../person/new-draft.js';
 import { html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { icon } from '../ui/icons.js';
@@ -42,7 +42,7 @@ const editingBar = (count, canUndo, canRedo) =>
 export function connectEditBar(el, app) {
   onButtons(el, {
     start: () => app.startEdit(),
-    addPerson: () => app.leaving(() => newPersonDialog(app)),
+    addPerson: () => app.leaving(() => openNew(app)),
     undo: () => busy(null, () => undo(app)),
     redo: () => busy(null, () => redo(app)),
     cancel: () => app.leaveEdit(),

@@ -4,6 +4,7 @@ import { confirmDialog } from '../ui/dialog.js';
 import { toast } from '../ui/feedback.js';
 import { commitDraft, filesSplitOff, typedLeft } from './commit.js';
 import { LABELS } from './labels.js';
+import { acceptNew } from './new-draft.js';
 
 const confirmSplit = (files) =>
   confirmDialog(
@@ -15,6 +16,10 @@ const confirmSplit = (files) =>
 
 /** Returns false when the user goes back to the card. Throws an error with the name of the field to correct. */
 export async function acceptCard(app) {
+  if (app.draft?.isNew) {
+    await acceptNew(app);
+    return true;
+  }
   const split = filesSplitOff(app);
   if (split && !(await confirmSplit(split))) return false;
   const left = typedLeft(app).map((field) => LABELS[field].toLowerCase());
