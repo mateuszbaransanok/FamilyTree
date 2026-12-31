@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { groupBy } from '../js/lib/collections.js';
 import { scopeOf } from '../js/person/scope.js';
 import { grow } from '../js/tree/backdrop-shape.js';
 import { illustration } from '../js/tree/illustration.js';
 import { sideBySide } from '../js/tree/illustration-trunk.js';
 import { FACE, H, personX } from '../js/tree/layout.js';
-import { birthYears } from '../js/tree/timeline-years.js';
 import { bigFamily, ourTree } from './helpers/families.js';
 
 const placesOf = ({ nodes }) =>
@@ -216,22 +214,22 @@ test('the crown has no hole where nobody is, also when the youngest are only at 
   assert.ok(Math.min(...inMiddle) < highest * 0.85);
 });
 
-test('in a generation in the crown the later people were born, the higher they stand, but never by much', () => {
-  const ix = buildIndex(ourTree());
-  const years = birthYears(ix);
-  const { nodes } = illustration(ix, [...ix.byId.keys()][0]);
-  const rows = [...groupBy(nodes, ({ row }) => row)].filter(([row]) => row > 0);
-  assert.ok(rows.length > 1);
-  for (const [, generation] of rows) {
-    const yearOf = (node) => node.rows.reduce((all, { id }) => all + years.get(id), 0) / node.rows.length;
-    const byAge = [...generation].sort((a, b) => yearOf(a) - yearOf(b));
-    const heights = byAge.map(({ y }) => y);
-    assert.deepEqual(
-      heights,
-      [...heights].sort((a, b) => b - a),
-    );
-    assert.ok(heights[0] - heights.at(-1) < H * 1.5);
-  }
+test('in a generation in the crown everyone stands a little higher or lower, always in the same place', () => {
+  const heights = (last_name) => {
+    const ids = ['Jan', 'Anna', 'Piotr', 'Ewa', 'Adam'];
+    const children = ids.map((id, i) => ({ id, first_name: id, last_name, birth_date: `${1950 + 2 * i}` }));
+    const ix = buildIndex({
+      people: [{ id: 'mother', first_name: 'Maria', birth_date: '1925' }, ...children],
+      parentChild: ids.map((id) => ({ parent_id: 'mother', child_id: id, kind: 'biological' })),
+      partnerships: [],
+    });
+    const { nodes } = illustration(ix, 'mother');
+    return ids.map((id) => nodes.find(({ rows }) => rows[0].id === id).y);
+  };
+  const lis = heights('Lis');
+  assert.equal(new Set(lis).size, lis.length);
+  assert.ok(Math.max(...lis) - Math.min(...lis) < H * 1.5);
+  assert.deepEqual(heights('Kos'), lis, 'also with another name');
 });
 
 test('the tree stays the same object until its limbs change, so that it is not grown and drawn again', () => {

@@ -1,13 +1,12 @@
 // Where the people of the illustrated tree are: the narrowest generation at the trunk, the younger ones above it among the
 // branches, and the older ones below it among the roots. Within a generation the order is the one from lineage(). The rules:
-// 1. Every generation has its own row. In the crown it is one line, and those born later stand a little higher on it.
+// 1. Every generation has its own row. In the crown it is one line, but everyone stands a little higher or lower on it.
 // 2. Two generations never meet, so a child is always above the parents.
 // 3. In a wide tree the rows are further apart, so that people fill the whole crown.
 // 4. Wide empty places in all the generations at once are closed.
 import { groupBy, sum } from '../lib/collections.js';
 import { clamp, mix } from './bough.js';
 import { FACE, H, personX } from './layout.js';
-import { birthYears } from './timeline-years.js';
 
 /** Between generations. In a wide tree there is more, so that people fill the whole crown, and not only its bottom. */
 const ROW = H + 232;
@@ -84,15 +83,27 @@ function gapNear(cards, x) {
   return all.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
 }
 
-/** A generation in the crown is not level: the later people were born, the higher they stand, up to `most` higher or lower. */
-function liftByAge(ix, placed, most) {
-  const years = birthYears(ix);
-  const yearOf = ({ rows }) => sum(rows.map(({ id }) => years.get(id))) / rows.length;
+/**
+ * From 0 to 1, as if by chance, but always the same for this person. Not from the name, because then the card would move, and the
+ * whole tree grow again, after every correction of it.
+ */
+const chanceOf = (id) =>
+  ([...id].reduce((all, letter) => (all * 31 + letter.codePointAt(0)) % 1e6, 0) * 0.618034) % 1;
+
+/**
+ * A generation in the crown is not level: everyone stands up to `most` higher or lower. Not by age, because brothers and sisters
+ * stand from the oldest one, so they would make stairs. Of a couple, the one whose parents are in the tree counts. A card alone
+ * in its generation stays in the middle.
+ */
+function scatterHeights(ix, placed, most) {
   const crown = placed.filter(({ row }) => row > 0);
   for (const generation of groupBy(crown, ({ row }) => row).values()) {
-    const last = generation.length - 1;
-    const byAge = [...generation].sort((a, b) => yearOf(a) - yearOf(b));
-    byAge.forEach((node, i) => (node.y -= last ? most * ((2 * i) / last - 1) : 0));
+    if (generation.length === 1) continue;
+    for (const node of generation) {
+      const ids = node.rows.map(({ id }) => id);
+      const heir = ids.find((id) => ix.parents(id).length) ?? ids[0];
+      node.y -= most * (2 * chanceOf(heir) - 1);
+    }
   }
 }
 
@@ -177,7 +188,7 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
   };
   const down = lower();
 
-  /** Generations in the crown are level, see also liftByAge(). Among the roots they sway a little, and the outer ones are shallower. */
+  /** Generations in the crown are level, see also scatterHeights(). Among the roots they sway a little, and the outer ones are shallower. */
   const heightAt = (x, row) => {
     if (!row) return 0;
     if (row > 0) return -row * gaps.crown - (isOne ? OVER_TRUNK : 0) + down;
@@ -200,7 +211,7 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
       placed.set(node, { ...node, x, y: heightAt(x, row), row });
     }
   const mostLift = Math.min(roomIn('crown') / 2, gaps.crown * LIFT.part, LIFT.most);
-  liftByAge(ix, [...placed.values()], mostLift);
+  scatterHeights(ix, [...placed.values()], mostLift);
   const nodeOf = new Map(nodes.flatMap((node) => node.rows.map(({ id }) => [id, node])));
 
   /** Where a line from parents to a child goes between their rows, from below: { x, y, row }. */
