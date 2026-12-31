@@ -1,12 +1,22 @@
 // What the tree looks like, so that it can be drawn the same way after the page is refreshed.
 
-/** The card nearest to the middle of the screen holds the position, because the others may move when the data change. */
-function anchorOf({ layout, view }) {
+/** The place of the chart in the middle of the screen. */
+function middleOf(view) {
   const { w, h } = view.size();
-  const x = (w / 2 - view.x) / view.scale;
-  const y = (h / 2 - view.y) / view.scale;
+  return { x: (w / 2 - view.x) / view.scale, y: (h / 2 - view.y) / view.scale };
+}
+
+/** The cards from the one nearest to the middle of the screen. */
+export function nearestCards({ layout, view }) {
+  const { x, y } = middleOf(view);
   const distance = (node) => Math.hypot(node.x - x, node.y - y);
-  const nearest = layout.nodes.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+  return [...layout.nodes].sort((a, b) => distance(a) - distance(b));
+}
+
+/** The card nearest to the middle of the screen holds the position, because the others may move when the data change. */
+function anchorOf(tree) {
+  const { x, y } = middleOf(tree.view);
+  const [nearest] = nearestCards(tree);
   return { key: nearest.key, dx: x - nearest.x, dy: y - nearest.y };
 }
 

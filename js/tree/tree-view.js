@@ -13,6 +13,7 @@ import { findLines } from './later-lines.js';
 import { layoutInShape } from './shape.js';
 import { Viewport } from './viewport.js';
 import { VIEWS } from './views.js';
+import { holdPlace } from './staying.js';
 import { sharpWood } from './sharp-wood.js';
 import { woodLayer } from './wood.js';
 
@@ -87,17 +88,13 @@ export class TreeView {
 
   /** The selected person stays in the same place on screen, unless the whole tree fits itself to the window. */
   update(ix, { selected }) {
-    const place = () => this.layout?.nodes.find(hasPerson(selected));
-    const before = place();
     this.selected = selected;
     this.setGroup(this.group.filter((id) => ix.byId.has(id)));
     this.setData(ix);
     if (!this.layout) return;
-    const { fitted, scale } = this.view;
-    this.render();
-    const after = before && place();
+    const { fitted } = this.view;
+    this.render({ anchor: selected, isSmooth: false });
     if (fitted) this.fit();
-    else if (after) this.view.shift((before.x - after.x) * scale, (before.y - after.y) * scale);
   }
 
   /** The person whose card is open. The scope stays as it is. */
@@ -267,14 +264,10 @@ export class TreeView {
     return layoutInShape(draw, ({ bounds }) => bounds, this.screen, MOST_ROOM.chart);
   }
 
-  /** `anchor`: a person who stays in the same place on screen. */
-  render({ anchor } = {}) {
+  /** `anchor`: a person who stays in the same place on screen, see js/tree/staying.js. */
+  render({ anchor, isSmooth = !!anchor } = {}) {
     if (!this.ix) return;
-    const placeOf = () => {
-      const node = anchor && this.layout?.nodes.find(hasPerson(anchor));
-      return node && { x: personX(node, anchor), y: node.y };
-    };
-    const before = placeOf();
+    const shiftAfter = holdPlace(this, anchor);
     this.range = rangeWith(this.ix, this.group, this.range);
     this.layout = this.presentLayout();
     while (this.markWholeCards()); // each of them may bring their own partners. The list only grows, so it ends
@@ -293,11 +286,9 @@ export class TreeView {
     this.drawCards();
     this.isRendering = false;
     this.onRange();
-    const after = before && placeOf();
-    if (after) {
-      const { scale } = this.view;
-      this.view.shift((before.x - after.x) * scale, (before.y - after.y) * scale, true);
-    } else this.view.apply(false);
+    const shift = shiftAfter();
+    if (shift) this.view.shift(shift.dx, shift.dy, isSmooth);
+    else this.view.apply(false);
   }
 
   drawLinks() {
