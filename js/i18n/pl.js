@@ -643,8 +643,8 @@ export const PL = {
   'Add {4}': 'Dodaj {4}',
   'New person': 'Nowa osoba',
   'If this is the same person, link them while editing.': 'Jeśli to ta sama osoba, połącz je w edycji.',
-  'If one of them is the same person, link them. You will then choose the data that both will have.':
-    'Jeśli któraś z nich to ta sama osoba, połącz je. Potem wybierzesz wspólne dane.',
+  'If one of them is the same person, click them to link. You will then choose the data that both will have.':
+    'Jeśli któraś z nich to ta sama osoba, kliknij ją, aby połączyć. Potem wybierzesz wspólne dane.',
   'This person will not be added': 'Ta osoba nie zostanie dodana',
   'Nothing was entered, so nobody new will be in the tree.':
     'Nic nie wpisano, więc w drzewie nie przybędzie nikt nowy.',
@@ -664,8 +664,8 @@ export const PL = {
   '{0}: too little is known to link these people. Enter the first name, surname and date of birth.':
     '{0}: za mało danych, żeby połączyć te osoby. Wpisz imię, nazwisko i datę urodzenia.',
   'Choose the first name, surname and dates that both will have.': 'Wybierz wspólne imię, nazwisko i daty.',
-  'If this is the same person, link them. You will then choose the data that both will have.':
-    'Jeśli to ta sama osoba, połącz je. Potem wybierzesz wspólne dane.',
+  'If this is the same person, click them to link. You will then choose the data that both will have.':
+    'Jeśli to ta sama osoba, kliknij ją, aby połączyć. Potem wybierzesz wspólne dane.',
   Link: 'Połącz',
   'Linking with:': 'Połączenie z:',
   'Undo linking': 'Cofnij połączenie',

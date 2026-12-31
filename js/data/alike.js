@@ -1,5 +1,5 @@
 // People who may be one person although their data are not exactly the same, such as Jan and Jan Adam born in the same year.
-// The site never joins them. The card only names them, and once someone enters the same data on both, they are one person (match.js).
+// The site never joins them. The card only says so, and while editing someone can link them, after which their data are the same (match.js).
 import { parseDate } from '../family/dates.js';
 import { linkEnds } from '../family/links.js';
 import { groupBy } from '../lib/collections.js';

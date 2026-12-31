@@ -13,8 +13,8 @@ export const askIfSame = (app, people) =>
         <p>
           ${
             people.length > 1
-              ? tr`If one of them is the same person, link them. You will then choose the data that both will have.`
-              : tr`If this is the same person, link them. You will then choose the data that both will have.`
+              ? tr`If one of them is the same person, click them to link. You will then choose the data that both will have.`
+              : tr`If this is the same person, click them to link. You will then choose the data that both will have.`
           }
         </p>
         ${choiceOfAlike(app, people)}

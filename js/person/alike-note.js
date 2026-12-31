@@ -37,7 +37,7 @@ export function othersLike({ data, ix }, person, email = '') {
   };
 }
 
-/** IDs of those whose card names someone similar, for the mark in the tree. */
+/** IDs of those whose card says that someone similar is in the tree, for the mark in the tree. */
 export const peopleAlike = (data, ix) =>
   new Set(
     alikePairs(data)
@@ -97,7 +97,7 @@ export const alikeNote = (app, { same = [], alike = [], impossible = [] }) =>
     app,
     alikeTitle(alike),
     alike,
-    tr`If this is the same person, link them. You will then choose the data that both will have.`,
+    tr`If this is the same person, click them to link. You will then choose the data that both will have.`,
     true,
   )}`;
 
