@@ -138,7 +138,7 @@ export class Work {
       );
     if (known.length)
       throw new Error(
-        tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${known.map(fullName).join(', ')}. Untick these people or link their entries first.`,
+        tr`Nothing was changed, because someone else has the same data and the site could not tell them apart: ${known.map(fullName).join(', ')}. Untick these people or join their entries first.`,
       );
   }
 

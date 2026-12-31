@@ -179,8 +179,8 @@ export const PL = {
   'Someone is in the tree twice': 'Ktoś jest w drzewie dwa razy',
   'By the same rules the site finds people entered twice in one file, and marks them with a triangle. While editing, choose “Join with this person” on the card, settle what differs and save. The relatives of both stay, and the older entry disappears from the sheet. The same choice shows when the data you enter are those of someone already in the tree. If this is someone else, change the data.':
     'Według tych samych zasad strona znajduje osoby wpisane dwa razy w jednym pliku i oznacza je trójkątem. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się, gdy wpisujesz dane kogoś, kto już jest w drzewie. Jeśli to ktoś inny, zmień dane.',
-  'When the site does not find them, choose “Link to another entry of this person” and find the other entry.':
-    'Gdy strona ich nie znajdzie, wybierz „Powiąż z drugim wpisem tej osoby” i znajdź drugi wpis.',
+  'When the site does not find them, choose “Join with another entry of this person” and find the other entry.':
+    'Gdy strona ich nie znajdzie, wybierz „Połącz z innym wpisem tej osoby” i znajdź ten wpis.',
   'Two people were joined into one': 'Dwie osoby połączyły się w jedną',
 
   // Menu and bottom bar
@@ -304,14 +304,14 @@ export const PL = {
   '“{0}”': '„{0}”',
   'Chosen file': 'Wybrany plik',
   'Saved only to: {0}. Failed for: {1}. {2}': 'Zapisało się tylko w: {0}. Nie udało się w: {1}. {2}',
-  'The address {0} already belongs to {1} in the file “{2}”. If it is the same person, choose “Link to another entry of this person” while editing.':
-    'Adres {0} ma już {1} w pliku „{2}”. Jeśli to ta sama osoba, wybierz w edycji „Powiąż z drugim wpisem tej osoby”.',
+  'The address {0} already belongs to {1} in the file “{2}”. If it is the same person, choose “Join with another entry of this person” while editing.':
+    'Adres {0} ma już {1} w pliku „{2}”. Jeśli to ta sama osoba, wybierz w edycji „Połącz z innym wpisem tej osoby”.',
   'The address {0} already belongs to {1}, who is an ancestor, descendant or partner of this person.':
     'Adres {0} ma już {1}, czyli przodek, potomek albo partner tej osoby.',
   'The joined notes are too long. Shorten one of them first.':
     'Połączone notatki są za długie. Najpierw skróć jedną z nich.',
-  'After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, link them first.':
-    'Po połączeniu ta osoba miałaby dwie biologiczne matki albo dwóch biologicznych ojców. Jeśli rodzice też są wpisani podwójnie, najpierw powiąż ich.',
+  'After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, join them first.':
+    'Po połączeniu ta osoba miałaby dwie biologiczne matki albo dwóch biologicznych ojców. Jeśli rodzice też są wpisani podwójnie, najpierw połącz ich wpisy.',
   'This is already one person.': 'To już jest jedna osoba.',
   'These people are an ancestor and a descendant or a couple in the tree, so they cannot be one person. If that relation is wrong, remove it first while editing.':
     'Te osoby są w drzewie przodkiem i potomkiem albo parą, więc nie mogą być jedną osobą. Jeśli ta relacja jest błędna, najpierw ją usuń w edycji.',
@@ -674,7 +674,7 @@ export const PL = {
   'New relation': 'Nowa relacja',
   'New person': 'Nowa osoba',
   'Person removed': 'Osoba usunięta',
-  'Link to entry: {0} ({1})': 'Powiązanie z wpisem: {0} ({1})',
+  'Joining with entry: {0} ({1})': 'Połączenie z wpisem: {0} ({1})',
   'This is the last person in the tree, so they cannot be removed.':
     'To ostatnia osoba w drzewie, więc nie da się jej usunąć.',
   'Tick at least one file to save to.': 'Zaznacz co najmniej jeden plik do zapisu.',
@@ -689,9 +689,9 @@ export const PL = {
   'Under the fields where the entries differ, click the correct value or type another one.':
     'Pod polami, w których wpisy się różnią, kliknij prawidłową wartość albo wpisz inną.',
   'The entries do not differ.': 'Wpisy niczym się nie różnią.',
-  'Link to entry': 'Powiązanie z wpisem',
+  'Joining with entry': 'Połączenie z wpisem',
   Change: 'Zmień',
-  'Undo link': 'Wycofaj powiązanie',
+  'Undo joining': 'Wycofaj połączenie',
   'Same grave as': 'Ten sam grób co',
   'Choose a relative…': 'Wybierz krewnego…',
   'Remove pin': 'Usuń pinezkę',
@@ -744,7 +744,7 @@ export const PL = {
   children: 'dzieci',
   'Close card': 'Zamknij kartę',
   ' and ': ' i ',
-  'Link to another entry of this person': 'Powiąż z drugim wpisem tej osoby',
+  'Join with another entry of this person': 'Połącz z innym wpisem tej osoby',
   'First name': 'Imię',
   Surname: 'Nazwisko',
   'Birth surname': 'Nazwisko rodowe',
@@ -758,7 +758,7 @@ export const PL = {
   empty: 'puste',
   'a different photo': 'inne zdjęcie',
   'deceased, no date': 'nie żyje, bez daty',
-  'Link to another entry': 'Powiąż z drugim wpisem',
+  'Join with another entry': 'Połącz z innym wpisem',
   'Choose the entry that also describes this person:': 'Wskaż wpis, który też opisuje tę osobę:',
   '({1}). You will settle the differences next, while editing.':
     '({1}). Różnice rozstrzygniesz potem w edycji.',
@@ -993,8 +993,8 @@ export const PL = {
   'If you can edit, please change the data only on the site, not in the sheet itself: click “Edit”, and then “Save”. If you can only view and you notice a mistake, write to me and I will add it.':
     'Jeśli możesz edytować, zmieniaj dane tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Jeśli możesz tylko oglądać i widzisz błąd, napisz do mnie, a ja to poprawię.',
   'Shared with me': 'Udostępnione mi',
-  'Nothing was changed, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or link their entries first.':
-    'Nic się nie zmieniło, bo ktoś inny ma takie same dane i strona nie odróżniłaby tych osób: {0}. Odznacz je albo najpierw powiąż ich wpisy.',
+  'Nothing was changed, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or join their entries first.':
+    'Nic się nie zmieniło, bo ktoś inny ma takie same dane i strona nie odróżniłaby tych osób: {0}. Odznacz je albo najpierw połącz ich wpisy.',
   'Copy people?': 'Skopiować osoby?',
   'removed: {0}': 'usunięte: {0}',
   'Remove people?': 'Usunąć osoby?',
@@ -1039,8 +1039,8 @@ export const PL = {
     'Popraw dane jednej z nich w arkuszu tego pliku, na przykład rok urodzenia, i odśwież stronę. Osoby o sprzecznych danych nigdy się nie łączą, chyba że mają ten sam adres e-mail.',
   'The file “{0}” keeps different data, so the entries will not be joined. Enter the same data it has.':
     'W pliku „{0}” zostają inne dane, więc wpisy się nie połączą. Wpisz takie same dane, jakie są w tym pliku.',
-  'One of the files has someone else with the same data, so the site cannot tell who is meant. Link those two entries first.':
-    'W jednym z plików jest ktoś inny z takimi samymi danymi, więc nie wiadomo, o kogo chodzi. Najpierw powiąż tamte dwa wpisy.',
+  'One of the files has someone else with the same data, so the site cannot tell who is meant. Join those two entries first.':
+    'W jednym z plików jest ktoś inny z takimi samymi danymi, więc nie wiadomo, o kogo chodzi. Najpierw połącz tamte dwa wpisy.',
   '{0} If these are two people, correct the data of one of them in the sheet.':
     '{0} Jeśli to dwie różne osoby, popraw dane jednej z nich w arkuszu.',
   'They will be two separate people, because the current data stays in a file you can only view: {0}.':
@@ -1111,8 +1111,8 @@ export const PL = {
   'Share with {0}': 'Udostępnienie: {0}',
   'Sharing…': 'Udostępniam…',
   'Changes are saved, but sharing failed: {0}': 'Zmiany są zapisane, ale nie udało się udostępnić: {0}',
-  'Files and links': 'Pliki i powiązania',
-  'Linking entries': 'Powiązanie wpisów',
+  'Files and joining entries': 'Pliki i łączenie wpisów',
+  'Joining entries': 'Łączenie wpisów',
   'You can also tick “Share the files” under the address when you edit or add someone. They get the files they are in once you save.':
     'Możesz też zaznaczyć „Udostępnij pliki” pod adresem, gdy edytujesz lub dodajesz osobę. Dostanie ona pliki, w których jest, dopiero po zapisie.',
   'child’s father': 'ojciec dziecka',

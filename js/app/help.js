@@ -260,7 +260,7 @@ export const helpText = () =>
         enter are those of someone already in the tree. If this is someone else, change the data.
       </dd>
       <dd>
-        When the site does not find them, choose “Link to another entry of this person” and find the other
+        When the site does not find them, choose “Join with another entry of this person” and find the other
         entry.
       </dd>
       <dt>Two people were joined into one</dt>

@@ -46,7 +46,7 @@ export function filesSection({ data }, draft) {
   const canLink = data.people.length > 1;
   if (draft.link || (!hasManyFiles && !canLink)) return '';
   const p = draft.base;
-  return html`<h3>${hasManyFiles ? tr`Files and links` : tr`Linking entries`}</h3>
+  return html`<h3>${hasManyFiles ? tr`Files and joining entries` : tr`Joining entries`}</h3>
     ${filesLine(data, p)}
     ${
       p.sources.length > 1 &&
@@ -60,7 +60,7 @@ export function filesSection({ data }, draft) {
       html`<div class="twice">
         <b>When the same person is in the tree twice</b>
         <button type="button" class="btn primary" data-link>
-          ${icon('link')}<span>Link to another entry of this person</span>
+          ${icon('link')}<span>Join with another entry of this person</span>
         </button>
       </div>`
     }`;

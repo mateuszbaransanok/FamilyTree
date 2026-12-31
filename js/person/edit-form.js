@@ -46,14 +46,14 @@ function linkSection(app, { link }) {
     : tr`The entries do not differ.`;
   return html`<section>
     <h3>
-      Link to entry
+      Joining with entry
       <help-tip>${hint} They will be joined when you close the card or click someone else.</help-tip>
     </h3>
     <ul class="rel">
       <li>
         <span class="chip">${entryLine(app, app.ix.byId.get(link.id))}</span>
         ${iconButton('edit', tr`Change`, html`data-link`)}
-        ${iconButton('close', tr`Undo link`, html`data-unlink`)}
+        ${iconButton('close', tr`Undo joining`, html`data-unlink`)}
       </li>
     </ul>
   </section>`;

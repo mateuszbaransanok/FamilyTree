@@ -158,7 +158,7 @@ test('linking merges two entries of one person in the same file', async () => {
     [7, 2],
   ]);
   await s.open(a);
-  await assert.rejects(link(s, id(1), id(2), same, [a]), /link them first/);
+  await assert.rejects(link(s, id(1), id(2), same, [a]), /join them first/);
   a = await make([]);
   await s.open(a);
   await link(s, id(2), id(1), { first_name: 'Ewunia', birth_name: 'Kos', birth_date: '', birth_place: '' }, [

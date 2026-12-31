@@ -16,7 +16,7 @@ function linkCandidates({ data, ix }, p) {
 
 export function linkDialog(app, p, onPick) {
   const el = dialog(
-    html`<h2>Link to another entry</h2>
+    html`<h2>Join with another entry</h2>
       <p class="muted">
         Choose the entry that also describes this person: <b>${fullName(p)}</b> (${spotsOf(app.data, p)}). You
         will settle the differences next, while editing.

@@ -68,7 +68,7 @@ function mergeRows(work, i, kept, gone) {
   );
   if (extraParentsIn(tree, kept.id) > extraBefore)
     throw new Error(
-      tr`After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, link them first.`,
+      tr`After joining, this person would have two biological mothers or two biological fathers. If the parents are also entered twice, join them first.`,
     );
   const keptHasAccount = tree.accounts.some((a) => a.person === kept.id);
   tree.accounts = tree.accounts
@@ -114,7 +114,7 @@ function checkMatch(work, rows, data) {
   throw new Error(
     different
       ? tr`The file “${work.files[different.i].name}” keeps different data, so the entries will not be joined. Enter the same data it has.`
-      : tr`One of the files has someone else with the same data, so the site cannot tell who is meant. Link those two entries first.`,
+      : tr`One of the files has someone else with the same data, so the site cannot tell who is meant. Join those two entries first.`,
   );
 }
 

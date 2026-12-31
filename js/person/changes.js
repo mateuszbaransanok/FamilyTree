@@ -225,7 +225,7 @@ export function collectChanges(app, draft) {
       },
     },
     lines: [
-      ...(twin ? [added(tr`Link to entry: ${nameWithYears(twin)} (${spotsOf(app.data, twin)})`)] : []),
+      ...(twin ? [added(tr`Joining with entry: ${nameWithYears(twin)} (${spotsOf(app.data, twin)})`)] : []),
       ...ownLines,
       ...resolved.lines,
       ...relations.map((x) => x.line),

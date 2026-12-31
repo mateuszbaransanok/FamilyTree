@@ -7,7 +7,7 @@ function checkOwner(work, files, id, owner, email) {
   const shared = p.sources.find((i) => files.includes(i) || work.person(id).sources.includes(i));
   if (shared !== undefined)
     throw new Error(
-      tr`The address ${email} already belongs to ${fullName(p)} in the file “${work.files[shared].name}”. If it is the same person, choose “Link to another entry of this person” while editing.`,
+      tr`The address ${email} already belongs to ${fullName(p)} in the file “${work.files[shared].name}”. If it is the same person, choose “Join with another entry of this person” while editing.`,
     );
   const ix = buildIndex(work.merged);
   if (ix.descendants(id).has(owner) || ix.descendants(owner).has(id) || ix.mates(id).includes(owner))
