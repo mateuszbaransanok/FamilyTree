@@ -25,8 +25,14 @@ const GOAL_AREA = 330;
 const GOALS = [120, 2400];
 /** Finer branches start only here and there, so they grow long and divide, instead of standing side by side like a comb. */
 const START_EVERY = 9;
-/** The crown is fuller than an ellipse, for which this would be 2. */
+/** The crown is fuller than an ellipse, for which this would be 2, but not at the top, which is round, with the middle the highest. */
 const FULLNESS = 2.7;
+const TOP_FULLNESS = 2;
+/** The wavy edge of the crown is this much closer at its sides, where it is not to be narrower. */
+const WAVY_SIDES = 0.93;
+/** The middle of the crown, for half of its width. In a wide tree, where the branches are sparse, it gets more of them, or there would be a hole where nobody is. */
+const MIDDLE = 0.5;
+const MOST_IN_MIDDLE = 1200;
 /** The finer branches are thicker than in the background, because the limbs are too. */
 const THICKER = 1.25;
 /** The free roots under the trunk: where they lead across it in its half widths, and how far below the ground they start. */
@@ -102,16 +108,34 @@ function framework(lines, unit, isHidden) {
   return { points, chains };
 }
 
+/** How far from the middle of such an ellipse a place is: 1 at its edge. `side`, `rise`: the same across and down alone. */
+const outTo = (side, rise, isLow) => {
+  const fullness = isLow ? FULLNESS : TOP_FULLNESS;
+  return (Math.abs(side) ** fullness + Math.abs(rise) ** fullness) ** (1 / fullness);
+};
+
+/** How many goals fill an ellipse. */
+const countIn = (across, down) => (Math.PI * across * down) / GOAL_AREA;
+
 /** Goals for the finer branches, evenly in an ellipse, whose lower part may be flatter: `below` times as high as the upper one. */
-function goalsIn({ rx, y0, y1, below = 1 }, unit, random) {
+function goalsIn({ rx, y0, y1, below = 1, wave }, unit, random, count = null) {
   const [across, down] = [rx / unit, (y1 - y0) / (1 + below) / unit];
-  const count = Math.round(clamp((Math.PI * across * down) / GOAL_AREA, ...GOALS));
+  const number = count ?? Math.round(clamp(countIn(across, down), ...GOALS));
   const cy = y0 / unit + down;
-  return cloud(random, count, { cy, rx: across, ry: down, below, above: 1 }).map(({ x, y }) => {
-    const [side, rise] = [Math.abs(x / across), Math.abs((y - cy) / (y > cy ? down * below : down))];
-    const fuller = Math.hypot(side, rise) / (side ** FULLNESS + rise ** FULLNESS) ** (1 / FULLNESS);
+  return cloud(random, number, { cy, rx: across, ry: down, below, above: 1, wave }).map(({ x, y }) => {
+    const isLow = y > cy;
+    const [side, rise] = [x / across, (y - cy) / (isLow ? down * below : down)];
+    const fuller = Math.hypot(side, rise) / outTo(side, rise, isLow);
     return { x: x * fuller, y: cy + (y - cy) * fuller };
   });
+}
+
+/** More goals in the middle of a crown so large that they are sparse in it. */
+function goalsInMiddle(crown, unit, random) {
+  const [across, down] = [crown.rx / unit, (crown.y1 - crown.y0) / (1 + crown.below) / unit];
+  const sparse = 1 - Math.min(1, GOALS[1] / countIn(across, down));
+  const count = Math.round(Math.min(MOST_IN_MIDDLE, countIn(across * MIDDLE, down) * sparse));
+  return goalsIn({ ...crown, rx: crown.rx * MIDDLE }, unit, random, count);
 }
 
 /**
@@ -121,8 +145,7 @@ function goalsIn({ rx, y0, y1, below = 1 }, unit, random) {
 function goalsNear(cards, { rx, y0, y1, below = 1 }, unit, random) {
   const down = (y1 - y0) / (1 + below);
   const cy = y0 + down;
-  const isIn = (x, y) =>
-    Math.abs(x / rx) ** FULLNESS + Math.abs((y - cy) / (y > cy ? down * below : down)) ** FULLNESS <= 1;
+  const isIn = (x, y) => outTo(x / rx, (y - cy) / (y > cy ? down * below : down), y > cy) <= 1;
   return cards
     .filter(({ x, y, cw }) => !isIn(Math.abs(x) + cw / 2 + AROUND, y - FACE))
     .flatMap(({ x, y, cw, h }) => {
@@ -141,7 +164,13 @@ const startsOn = (chains) =>
 /** The finer branches and roots with leaves, added to the ones that hold people. */
 function growAround({ points, chains }, { crown, roots, starts, ground, unit }, random) {
   const first = points.length;
-  grow(points, starts.crown, [...goalsIn(crown, unit, random), ...crown.near], random, 'up');
+  grow(
+    points,
+    starts.crown,
+    [...goalsIn(crown, unit, random), ...goalsInMiddle(crown, unit, random), ...crown.near],
+    random,
+    'up',
+  );
   const firstRoot = points.length;
   const isBelow = ({ x, y }) => y > ground / unit + 30 + Math.abs(x) * 0.03;
   grow(points, starts.roots, goalsIn(roots, unit, random).filter(isBelow), random, 'down');
@@ -219,6 +248,7 @@ export function illustration(
     y0: places.crownTop,
     y1: isOne ? FORK : BELOW_CARD,
     below: 0.62,
+    wave: -1,
   };
   const depth = Math.max(
     lowest > ground ? lowest + BELOW_CARD - ground : 240,
@@ -265,6 +295,7 @@ export function illustration(
     {
       crown: {
         ...crown,
+        rx: rx / WAVY_SIDES,
         near: goalsNear(
           nodes.filter(({ row }) => row > 0),
           crown,

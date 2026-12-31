@@ -13,6 +13,7 @@ const SPREAD = 1.2; // how much wider than their branch those that grow out of i
 const TIP = 2; // the same for the end of a root
 const LOOSE_ROOT = 18; // half of the width of a root to someone who is not on the way to the trunk, where it leaves it
 const AT_FORK = 0.85; // how much of its width a main limb has where it divides
+const LOWEST = 2.2; // how many times thicker the branches of the lowest generation in the crown are than those of the highest one
 const LIMBS_SHARE = 0.17; // how much of the width of a generation its limbs may take
 /** When more people stand above the trunk, a few main limbs hold them, and divide further up. */
 const FEW = 4;
@@ -52,8 +53,15 @@ function looseBelow({ nodes, lines, nodeOf }) {
     });
 }
 
+/** Row => how many times thicker its branches are than at the top: the lower the generation, the more, like on a real tree. */
+function lowerIsThicker({ nodes, isOne }) {
+  const lowest = isOne ? 1 : 0;
+  const highest = Math.max(...nodes.map(({ row }) => row));
+  return (row) => (row < lowest ? 1 : mix(LOWEST, 1, (row - lowest) / Math.max(1, highest - lowest)));
+}
+
 /** Half of the width of a branch or root that holds this many people, for its row. */
-function thicknessFor(ix, { nodes, spans }, { unit, count, descendants }) {
+function thicknessFor(ix, { nodes, spans }, { unit, count, descendants, timesIn }) {
   const full = (weight) => Math.min(40, 7 + 4 * Math.sqrt(weight)) * clamp(unit / 1.4, 1, 1.4);
   /** In a crowded generation the limbs are thinner, so that they do not merge into one. */
   const roomIn = new Map();
@@ -69,12 +77,16 @@ function thicknessFor(ix, { nodes, spans }, { unit, count, descendants }) {
       const span = (isAbove ? spans.crown.half : spans.roots.half) * 2;
       roomIn.set(row, clamp((span * LIMBS_SHARE) / Math.max(1, taken), 0.4, 1));
     }
-    return full(weight) * roomIn.get(row);
+    return full(weight) * roomIn.get(row) * timesIn(row);
   };
 }
 
 /** The lines from parents to children, as `branches` above the trunk and `roots` below it, and the `links` with their people. */
-function familyLines(ix, places, { trunk, random, starts, count, descendants, thickness, footRoots }) {
+function familyLines(
+  ix,
+  places,
+  { trunk, random, starts, count, descendants, thickness, timesIn, footRoots },
+) {
   const { lines, nodes, placeOf, nodeOf, isOne, ground } = places;
   const [branches, roots, links] = [[], [], []];
   const { width } = trunk;
@@ -170,7 +182,7 @@ function familyLines(ix, places, { trunk, random, starts, count, descendants, th
       const share = Math.min(1, (half * SPREAD) / Math.hypot(...ids.map((id) => held.get(id))));
       for (const id of ids) {
         const own = held.get(id); // already limited, when the parents are on two cards
-        held.set(id, Math.min(half, own, Math.max(LEAST, own * share)));
+        held.set(id, Math.min(half, own, Math.max(LEAST * timesIn(placeOf(id).row), own * share)));
       }
     }
 
@@ -329,10 +341,11 @@ export function limbsOfFamily(ix, places, { trunk, unit, random, footRoots = [] 
   const hubs = hubsFor(loose, trunk);
   const count = (ids) => 1 + [...ids].filter(places.nodeOf).length;
   const descendants = (id) => count(ix.descendants(id));
-  const thickness = thicknessFor(ix, places, { unit, count, descendants });
+  const timesIn = lowerIsThicker(places);
+  const thickness = thicknessFor(ix, places, { unit, count, descendants, timesIn });
   const starts = startsFor(loose, places, { trunk, hubs, descendants, thickness });
   const { branches, roots, links, feet } = familyLines(ix, places, {
-    ...{ trunk, random, starts, count, descendants, thickness, footRoots },
+    ...{ trunk, random, starts, count, descendants, thickness, timesIn, footRoots },
   });
   return {
     above: [...limbsTo(loose, places, { random, starts }), ...branches],

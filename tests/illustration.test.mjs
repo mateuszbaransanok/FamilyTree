@@ -167,6 +167,78 @@ test('a branch above a card is never thicker than the one that holds the card', 
   }
 });
 
+test('the lower the generation, the thicker its branches', () => {
+  for (const ix of [buildIndex(ourTree()), familyWithInLaws()]) {
+    const { nodes, wood } = illustration(ix, [...ix.byId.keys()][0]);
+    const ends = wood.chains.slice(1).filter((chain) => chain.length > 13);
+    /** The widths of the branches that lead to the cards of the row, where their last bend starts. */
+    const widths = (row) =>
+      nodes
+        .filter((node) => node.row === row)
+        .flatMap(({ x, y, cw }) =>
+          ends.filter((chain) => {
+            const end = wood.points[chain.at(-1)];
+            return Math.abs(end.x * wood.unit - x) < cw / 2 && Math.abs(end.y * wood.unit - y - FACE) < 1;
+          }),
+        )
+        .map((chain) => wood.points[chain.at(-13)].w);
+    const average = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+    const rows = [...new Set(nodes.map(({ row }) => row))].filter((row) => row >= 0).sort((a, b) => a - b);
+    const thick = rows
+      .map(widths)
+      .filter((list) => list.length)
+      .map(average);
+    assert.ok(thick.length > 1);
+    thick.slice(1).forEach((width, i) => assert.ok(width < thick[i], `row ${i + 1}: ${thick}`));
+  }
+});
+
+test('the crown is the highest in the middle, also when the youngest are only at its sides', () => {
+  const people = [{ id: 'root', first_name: 'root' }];
+  const parentChild = [];
+  const child = (parent_id, id) => {
+    people.push({ id, first_name: id });
+    parentChild.push({ parent_id, child_id: id });
+    return id;
+  };
+  for (let i = 0; i < 9; i++) {
+    let last = child('root', `child${i}`);
+    if (i < 3 || i > 5) for (let k = 0; k < 4; k++) last = child(last, `${last}-${k}`);
+  }
+  for (const ix of [
+    buildIndex({ people, parentChild, partnerships: [] }),
+    buildIndex(ourTree()),
+    bigFamily(300),
+  ]) {
+    const { wood } = illustration(ix, [...ix.byId.keys()][0]);
+    const leaves = wood.leaves.flat().map(({ at }) => wood.points[at]);
+    const reach = Math.max(...leaves.map(({ x }) => Math.abs(x)));
+    /** The height of the highest leaves in this part of the width: 0 in the middle, 1 at the edge. */
+    const top = (from, to) =>
+      Math.max(
+        ...leaves
+          .filter(({ x }) => Math.abs(x) >= from * reach && Math.abs(x) <= to * reach)
+          .map(({ y }) => -y),
+      );
+    assert.ok(top(0, 0.2) > top(0.3, 0.6));
+    assert.ok(top(0, 0.2) > top(0.6, 1) * 1.05);
+  }
+});
+
+test('the generations in the crown bend like a dome', () => {
+  for (const ix of [buildIndex(ourTree()), familyWithInLaws()]) {
+    const { nodes } = illustration(ix, [...ix.byId.keys()][0]);
+    const crown = nodes.filter(({ row }) => row > 0);
+    const reach = Math.max(...crown.map(({ x }) => Math.abs(x)));
+    for (const row of new Set(crown.map((node) => node.row))) {
+      const heights = (isIn) =>
+        crown.filter((node) => node.row === row && isIn(Math.abs(node.x) / reach)).map(({ y }) => y);
+      const [middle, sides] = [heights((away) => away < 0.3), heights((away) => away > 0.8)];
+      if (middle.length && sides.length) assert.ok(Math.max(...middle) < Math.min(...sides), `row ${row}`);
+    }
+  }
+});
+
 test('the tree stays the same object until its limbs change, so that it is not grown and drawn again', () => {
   const ix = bigFamily(60);
   const { wood } = illustration(ix, 'p0');

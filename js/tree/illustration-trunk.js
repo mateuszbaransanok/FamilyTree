@@ -22,7 +22,7 @@ export const groundBelow = (isOne, half) => sizeOf(isOne, half).ground;
 /** `neck`: the height at which the limbs begin to part, `isBare`: there are none, only finer branches. `held`: half of the row on it. */
 export function trunkOf({ isOne, half, ground, isBare, held = 0 }) {
   const usual = sizeOf(isOne, half).width;
-  const width = isOne ? usual : Math.max(usual, Math.min(held * HELD, 600));
+  const width = isOne ? usual : Math.max(usual, Math.min(held * HELD, 1000));
   const neck = isOne ? NECK : mix(ground, BELOW_CARD, 0.25);
   const narrow = isOne ? 0.6 : 0.88; // how much of its width is left at the top
   // Between limbs that part below the cards the wood ends low, as a fork, not as a peak sticking up between them.

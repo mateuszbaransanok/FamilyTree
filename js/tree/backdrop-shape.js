@@ -50,11 +50,12 @@ export const randomFrom = (seed) => {
   };
 };
 
-/** Evenly scattered targets in an ellipse with a wavy edge. `below`, `above`: how much to flatten it at the bottom and at the top. */
-export function cloud(random, count, { cy, rx, ry, below, above }) {
+/** Evenly scattered targets in an ellipse with a wavy edge. `below`, `above`: how much to flatten it at the bottom and at the top. `wave`: with -1 the edge stands out at the very top, instead of being lower there. */
+export function cloud(random, count, { cy, rx, ry, below, above, wave = 1 }) {
   return Array.from({ length: count }, (_, i) => {
     const turn = i * GOLDEN_ANGLE + random() * 0.5;
-    const r = Math.sqrt((i + 0.5) / count) * (0.9 + 0.06 * Math.sin(turn * 5) + 0.04 * Math.sin(turn * 11));
+    const r =
+      Math.sqrt((i + 0.5) / count) * (0.9 + 0.06 * wave * Math.sin(turn * 5) + 0.04 * Math.sin(turn * 11));
     const y = Math.sin(turn) * r;
     return {
       x: Math.cos(turn) * r * rx + (random() - 0.5) * 16,
