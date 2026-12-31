@@ -19,7 +19,7 @@ import { alikeLine, othersLike } from './alike-note.js';
 import { cardTop, openPrevious } from './card-trail.js';
 import { relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
-import { RELATIONS, kindOf, relationWord, relatives } from './relations.js';
+import { RELATIONS, kindOf, relationWord, relatives, skippedRelatives } from './relations.js';
 
 const photoLink = (photo, content) =>
   html`<a href="${photoUrl(photo)}" target="_blank" rel="noopener">${content}</a>`;
@@ -131,16 +131,24 @@ function relativeRow({ ix }, id, relation, other) {
   return html`<li>${relativeChip(p, note)}</li>`;
 }
 
+/** Someone whom the tree leaves out, so that the warning below is about people on the list. */
+function skippedRow({ ix }, relation, { other, kind }) {
+  const p = ix.byId.get(other);
+  return html`<li>${relativeChip(p, inOneLine(relationWord(p.sex, relation, kind), lifespan(p)))}</li>`;
+}
+
 function relationSection(app, id, relation) {
   const ids = relatives(app.ix, id, relation);
+  const skipped = skippedRelatives(app, id, relation);
   const errors = relation === 'parent' ? parentErrors(app, id) : [];
-  if (!ids.length && !errors.length) return ''; // the card shows only what is known
+  if (!ids.length && !skipped.length && !errors.length) return ''; // the card shows only what is known
   return html`<section>
     <h3>${RELATIONS[relation].title}</h3>
     ${
-      ids.length > 0 &&
+      ids.length + skipped.length > 0 &&
       html`<ul class="rel">
         ${ids.map((other) => relativeRow(app, id, relation, other))}
+        ${skipped.map((entry) => skippedRow(app, relation, entry))}
       </ul>`
     }
     ${errors}

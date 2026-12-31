@@ -640,6 +640,7 @@ export const PL = {
   'Parent of': 'Rodzic dla',
   '{0}: settled as “{1}”': '{0}: ustalono „{1}”',
   'New relation': 'Nowa relacja',
+  'Add {4}': 'Dodaj {4}',
   'New person': 'Nowa osoba',
   'Similar people:': 'Podobne osoby:',
   'Similar person:': 'Podobna osoba:',
@@ -1110,7 +1111,6 @@ export const PL = {
   'child’s mother': 'matka dziecka',
   'child’s parent': 'rodzic dziecka',
   'Marriages and partnerships, also those that ended.': 'Małżeństwa i związki partnerskie, także zakończone.',
-  'Add {5}': 'Dodaj {5}',
   'A person on the list also shows the files they can open although they have no card there. Below are the people with an address on their card who have no access yet.':
     'Przy osobie na liście widać też pliki, które może otworzyć, choć nie ma w nich karty. Niżej są osoby z adresem na karcie, które nie mają jeszcze dostępu.',
   'Remove all access': 'Odbierz cały dostęp',

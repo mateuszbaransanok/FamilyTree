@@ -11,6 +11,7 @@ import {
 } from '../family/links.js';
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { unique } from '../lib/collections.js';
 
 function checkParentKind(work, ix, parent, child, kind) {
   if (!Object.hasOwn(PARENT_KINDS, kind)) throw new Error(tr`Unknown type of parent.`);
@@ -84,9 +85,12 @@ export function setPartner(work, i, first, second, kind, skip = []) {
   }
 }
 
+/** Also one that the tree leaves out, such as a third biological parent. */
 export function removeRelation(work, relation, id, other, skip = []) {
   const key = relationKey(relation, work.canon(id), work.canon(other));
-  for (const i of work.merged.holders.get(key) || []) {
+  const { holders, skipped } = work.merged;
+  const leftOut = skipped.filter(({ parent, child }) => parentKey(parent, child) === key);
+  for (const i of unique([...(holders.get(key) || []), ...leftOut.map(({ file }) => file)])) {
     if (skip.includes(i)) continue;
     const tree = work.edit(i);
     const isOther = (link) => mergedKey(work, link) !== key;

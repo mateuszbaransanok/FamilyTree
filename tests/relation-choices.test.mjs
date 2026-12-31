@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
 import { removalLines } from '../js/person/changes.js';
-import { draftChange } from '../js/person/commit.js';
+import { commitDraft, draftChange } from '../js/person/commit.js';
 import { conflictCounts, parentProblems } from '../js/person/conflicts.js';
 import { createDraft, extraParents, removeEverywhere } from '../js/person/draft.js';
-import { likelyShared } from '../js/person/relations.js';
+import { relationEditor } from '../js/person/edit-relations.js';
+import { likelyShared, skippedRelatives } from '../js/person/relations.js';
 import { T, drive } from './helpers/google.js';
 
 async function open(...trees) {
@@ -60,6 +61,41 @@ test('two mothers who differ are two people, and the child has an error', async 
   assert.deepEqual(parentProblems(app, idOf(app, 'Darek')), [
     { title: 'Two biological mothers', people: ['Mine: Gosia Lis (b. 1950)', 'Uncle: Gosia Lis (b. 1953)'] },
   ]);
+});
+
+test('a mother whom the tree leaves out is on the card and can be removed', async () => {
+  const tree = (year) => T(['a|Darek|Lis|1975|M', 'b|Marian|Lis|1948|M', `c|Gosia|Lis|${year}|F`], 'b>a c>a');
+  const twoEntries = T(
+    [
+      'a|Darek|Lis|1975|M',
+      'b|Marian|Lis|1948|M',
+      'c|Gosia|Lis|1950|F',
+      'd|Gosia|Lis|1953|F',
+      'e|Darek|Lis|1975|M',
+    ],
+    'b>a c>a d>e',
+  );
+  const uncle = tree(1953);
+  for (const trees of [[tree(1950), uncle], [tree(1950), uncle, uncle], [twoEntries]].map((list) =>
+    list.map((x, i) => [`F${i}`, x]),
+  )) {
+    const app = await open(...trees);
+    const darek = idOf(app, 'Darek');
+    const [{ other }] = skippedRelatives(app, darek, 'parent');
+    assert.equal(skippedRelatives(app, other, 'child')[0].other, darek);
+    app.draft = createDraft(app, app.ix.byId.get(darek));
+    const card = () => String(relationEditor(app, app.draft, 'parent'));
+    assert.ok(card().includes(`data-toggle-relation="parent ${other}"`));
+    assert.match(card(), /Two biological mothers/);
+    app.draft.removedRelations.add(`parent ${other}`);
+    assert.doesNotMatch(card(), /Two biological mothers/);
+    commitDraft(app);
+    await app.store.saveEdits();
+    const data = await app.store.load();
+    const now = idOf({ data }, 'Darek'); // of two entries in one file, only one is left
+    assert.deepEqual([data.skipped.length, conflictCounts(data).get(now)], [0, undefined]);
+    assert.equal(data.parentChild.filter((l) => l.child_id === now).length, 2);
+  }
 });
 
 test('two mothers are an error also without a father, and a second one cannot be added', async () => {

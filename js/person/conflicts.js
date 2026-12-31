@@ -7,6 +7,7 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { skippedRelatives } from './relations.js';
 
 // ---- Where an entry comes from ----
 /** `files`: positions on the list of files. */
@@ -151,15 +152,15 @@ export function parentProblems({ ix, data }, id, isKept = () => true) {
   const doubled = doubleParents(data)
     .filter(({ child, parents }) => child === id && parents.every(isKept))
     .map(({ parents }) => ({ title: TWO_PARENTS[sexOf(parents[0])], people: parents.map(known) }));
-  const skipped = data.skipped
-    .filter((s) => s.child === id)
-    .flatMap(({ parent, file }) => {
-      const left = line(parent, [file]);
+  const skipped = skippedRelatives({ data, ix }, id, 'parent')
+    .filter(({ other }) => isKept(other))
+    .flatMap(({ other: parent, files }) => {
+      const left = line(parent, files);
       if (parent === id || ix.descendants(id).has(parent))
         return [{ title: tr`A descendant is entered as a parent`, people: [left] }];
       const others = ix.biological(id).filter(isKept);
       if (others.length < 2) return [];
-      const same = others.filter((other) => sexOf(other) && sexOf(other) === sexOf(parent));
+      const same = others.filter((x) => sexOf(x) && sexOf(x) === sexOf(parent));
       return same.length === 1
         ? [{ title: TWO_PARENTS[sexOf(parent)], people: [known(same[0]), left] }]
         : [{ title: tr`More than two biological parents`, people: [...others.map(known), left] }];

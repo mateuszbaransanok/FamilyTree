@@ -73,7 +73,7 @@ function mergeRelations(files, canon) {
     const child = canon(link.child_id);
     const { kind } = link;
     const key = parentKey(parent, child);
-    if (!holders.has(key) && cannotBeParent(parent, child, kind)) skipped.push({ parent, child, file });
+    if (!holders.has(key) && cannotBeParent(parent, child, kind)) skipped.push({ parent, child, kind, file });
     else if (claim(key, file, { relation: 'parent', a: parent, b: child, kind })) {
       const merged = parentLink(parent, child, kind);
       parentsOf.set(child, [...(parentsOf.get(child) || []), merged]);

@@ -29,6 +29,7 @@ import {
   parentWords,
   relationId,
   relationWord,
+  skippedRelatives,
 } from './relations.js';
 import { removedRelatives } from './removed-people.js';
 import { removedSince, withRemoved } from './removed-relations.js';
@@ -173,24 +174,47 @@ function currentRow(app, draft, relation, other) {
   </li>`;
 }
 
-/** Parents, partners or children in edit mode: current ones and those removed in the draft. */
-export function relationEditor(app, draft, relation) {
-  const { ix } = app;
-  const { title, whom } = RELATIONS[relation];
-  const removed = removedSince(app, draft.id, relation);
-  const rowOf = (other) => (removed.has(other) ? earlierRow : currentRow)(app, draft, relation, other);
-  const errors =
-    relation === 'parent' ? parentErrors(app, draft.id, (parent) => isBiologicalIn(ix, draft, parent)) : [];
-  return html`<section>
-    <h3>${title}</h3>
+/** A section of the card in edit mode: the relatives, and below them a button that adds another one. */
+export const relationSection = (relation, rows) =>
+  html`<section>
+    <h3>${RELATIONS[relation].title}</h3>
     <ul class="rel">
-      ${[...withRemoved(app, draft.id, relation, removed).map(rowOf), ...errors.map((error) => html`<li>${error}</li>`)]}
-      ${removedRelatives(app, draft.id, relation).map(removedPersonRow)}
+      ${rows}
       <li>
         <button type="button" class="chip add" data-add="${relation}">
-          <i>${icon('plus')}</i>Add ${whom}
+          <i>${icon('plus')}</i>Add ${RELATIONS[relation].whom}
         </button>
       </li>
     </ul>
   </section>`;
+
+/** Someone whom the tree leaves out until one of the parents is removed or changed. */
+function skippedRow({ ix, data }, draft, relation, { other, kind, files }) {
+  const p = ix.byId.get(other);
+  const key = relationId(relation, other);
+  if (isRemoved(draft, relation, other)) return removedRow(p, key);
+  const locked = files.filter((file) => !data.files[file].canEdit);
+  return html`<li>
+    ${relativeChip(p, inOneLine(relationWord(p.sex, relation, kind), lifespan(p)))}
+    ${locked.length ? lockedButton(p, fileNames(data, locked)) : removeButton(p, key)}
+  </li>`;
+}
+
+/** Parents, partners or children in edit mode: current ones and those removed in the draft. */
+export function relationEditor(app, draft, relation) {
+  const { ix } = app;
+  const removed = removedSince(app, draft.id, relation);
+  const rowOf = (other) => (removed.has(other) ? earlierRow : currentRow)(app, draft, relation, other);
+  const skipped = skippedRelatives(app, draft.id, relation);
+  const isKept = (parent) =>
+    skipped.some(({ other }) => other === parent)
+      ? !isRemoved(draft, 'parent', parent)
+      : isBiologicalIn(ix, draft, parent);
+  const errors = relation === 'parent' ? parentErrors(app, draft.id, isKept) : [];
+  return relationSection(relation, [
+    ...withRemoved(app, draft.id, relation, removed).map(rowOf),
+    ...skipped.map((entry) => skippedRow(app, draft, relation, entry)),
+    ...errors.map((error) => html`<li>${error}</li>`),
+    ...removedRelatives(app, draft.id, relation).map(removedPersonRow),
+  ]);
 }

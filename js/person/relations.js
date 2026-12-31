@@ -2,6 +2,7 @@ import { PARENT_KINDS, childWord, parentWord, partnerWord } from '../family/kind
 import { relationKey } from '../family/links.js';
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
+import { groupBy } from '../lib/collections.js';
 
 /** In the order of sections on the card, the same as in the tree: children at the top, parents at the bottom. */
 export const RELATIONS = {
@@ -67,6 +68,19 @@ export const kindDiffsOf = (data, id, relation, other) => about(data.kindDiffs, 
 /** Files that have this relationship. */
 export const holdersOf = (data, id, relation, other) =>
   data.holders.get(relationKey(relation, id, other)) ?? [];
+
+/** Relatives whom the files give but the tree leaves out, such as a third biological parent: [{ other, kind, files }]. */
+export function skippedRelatives({ data, ix }, id, relation) {
+  const [mine, theirs] = relation === 'parent' ? ['child', 'parent'] : ['parent', 'child'];
+  const known = new Set(relatives(ix, id, relation));
+  const own =
+    relation === 'partner' ? [] : data.skipped.filter((s) => s[mine] === id && !known.has(s[theirs]));
+  return [...groupBy(own, (s) => s[theirs])].map(([other, list]) => ({
+    other,
+    kind: list[0].kind,
+    files: list.map(({ file }) => file),
+  }));
+}
 
 /** Files that have both people but not this relationship. */
 export const filesWithout = (data, id, relation, other) =>
