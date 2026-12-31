@@ -148,12 +148,13 @@ test('an address field takes only the characters of an address, without spaces o
 
 test('the invitation has the plain address of the site and fits what people can do', () => {
   globalThis.location = { origin: 'https://x.pl', pathname: '/tree/', search: '?old=1' };
-  const files = [{ id: 'ID-1', name: 'A' }];
+  const files = [{ id: 'ID-1', name: 'Lis family' }];
   const [reader, writer, both] = [['reader'], ['writer', 'writer'], ['reader', 'writer']].map((roles) =>
     letter(files, roles),
   );
   assert.ok(reader.split('\n').includes('https://x.pl/tree/'));
   assert.ok(!reader.includes('ID-1'));
+  assert.ok(!reader.includes('Lis family'), 'Google shows what is shared');
   assert.equal(new Set([reader, writer, both]).size, 3);
 });
 

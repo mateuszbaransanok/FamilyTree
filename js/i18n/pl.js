@@ -1125,7 +1125,7 @@ export const PL = {
     'Dane zmieniaj tylko na stronie, nie w samym arkuszu: kliknij „Edytuj”, a potem „Zapisz”. Zmiany zobaczą wszyscy, którzy mają dostęp.',
   'You can look through the whole tree. If you notice a mistake or know something that is missing, write to me and I will add it.':
     'Możesz przeglądać całe drzewo. Jeśli zauważysz błąd albo wiesz coś, czego w nim brakuje, napisz do mnie, a ja to uzupełnię.',
-  'I invite you to our family tree – {0}:': 'Zapraszam do naszego drzewa genealogicznego – {0}:',
+  'I invite you to our family tree:': 'Zapraszam do naszego drzewa genealogicznego:',
   'Share the tree?': 'Udostępnić drzewo?',
   'Change access?': 'Zmienić dostęp?',
   '{0} will have access to the file {1}: {2}.': '{0} będzie mieć dostęp do pliku {1}: {2}.',
