@@ -19,20 +19,23 @@ import { FACE, GAP, NO_STRETCH } from './layout.js';
 import { lineage } from './lineage.js';
 
 const EDGE = 30;
+const CLUMP = [0.7, 1.35]; // how far a clump of leaves reaches, for the distance between two goals of the branches
+const CLUMPS = 7; // the larger they are, the fewer: the distance between two goals for one more point of a branch without a clump
 /** The size of twigs and leaves follows the size of the tree, because a larger one is seen from further away. */
 const UNIT = { width: 1700, least: 1.1, most: 4 };
 const GOAL_AREA = 330;
 const GOALS = [120, 2400];
 /** Finer branches start only here and there, so they grow long and divide, instead of standing side by side like a comb. */
 const START_EVERY = 9;
-/** The crown is fuller than an ellipse, for which this would be 2, but not at the top, which is round, with the middle the highest. */
-const FULLNESS = 2.7;
-const TOP_FULLNESS = 2;
-/** The wavy edge of the crown is this much closer at its sides, where it is not to be narrower. */
-const WAVY_SIDES = 0.93;
-/** The middle of the crown, for half of its width. In a wide tree, where the branches are sparse, it gets more of them, or there would be a hole where nobody is. */
-const MIDDLE = 0.5;
-const MOST_IN_MIDDLE = 1200;
+/** The crown is fuller than an ellipse, for which this would be 2. */
+const FULLNESS = 2.3;
+const ROUND = 2;
+/** The leaves over everyone who comes from the same people: how far beyond them, for half of the width of the crown, and how high for half of their own width, between two parts of the distance between generations. */
+const BESIDE = 0.05;
+const HIGH = { rise: 0.4, least: 0.3, most: 0.9 };
+/** The branches in the crown are sparser than the roots, so that the sky shows through the leaves. */
+const CROWN_AREA = 560;
+const MOST_IN_CROWN = 2300;
 /** The finer branches are thicker than in the background, because the limbs are too. */
 const THICKER = 1.25;
 /** The free roots under the trunk: where they lead across it in its half widths, and how far below the ground they start. */
@@ -108,72 +111,90 @@ function framework(lines, unit, isHidden) {
   return { points, chains };
 }
 
-/** How far from the middle of such an ellipse a place is: 1 at its edge. `side`, `rise`: the same across and down alone. */
-const outTo = (side, rise, isLow) => {
-  const fullness = isLow ? FULLNESS : TOP_FULLNESS;
-  return (Math.abs(side) ** fullness + Math.abs(rise) ** fullness) ** (1 / fullness);
+/** Whether a place is in an ellipse, whose lower part may be flatter: `below` times as high as the upper one. */
+const isIn = ({ x: middle = 0, rx, y0, y1, below = 1, fullness = ROUND }, { x, y }) => {
+  const down = (y1 - y0) / (1 + below);
+  const away = (y - y0 - down) / (y > y0 + down ? down * below : down);
+  return Math.abs((x - middle) / rx) ** fullness + Math.abs(away) ** fullness <= 1;
 };
 
-/** How many goals fill an ellipse. */
-const countIn = (across, down) => (Math.PI * across * down) / GOAL_AREA;
-
-/** Goals for the finer branches, evenly in an ellipse, whose lower part may be flatter: `below` times as high as the upper one. */
-function goalsIn({ rx, y0, y1, below = 1, wave }, unit, random, count = null) {
-  const [across, down] = [rx / unit, (y1 - y0) / (1 + below) / unit];
-  const number = count ?? Math.round(clamp(countIn(across, down), ...GOALS));
-  const cy = y0 / unit + down;
-  return cloud(random, number, { cy, rx: across, ry: down, below, above: 1, wave }).map(({ x, y }) => {
-    const isLow = y > cy;
-    const [side, rise] = [x / across, (y - cy) / (isLow ? down * below : down)];
-    const fuller = Math.hypot(side, rise) / outTo(side, rise, isLow);
-    return { x: x * fuller, y: cy + (y - cy) * fuller };
-  });
-}
-
-/** More goals in the middle of a crown so large that they are sparse in it. */
-function goalsInMiddle(crown, unit, random) {
-  const [across, down] = [crown.rx / unit, (crown.y1 - crown.y0) / (1 + crown.below) / unit];
-  const sparse = 1 - Math.min(1, GOALS[1] / countIn(across, down));
-  const count = Math.round(Math.min(MOST_IN_MIDDLE, countIn(across * MIDDLE, down) * sparse));
-  return goalsIn({ ...crown, rx: crown.rx * MIDDLE }, unit, random, count);
+/** Goals for the finer roots, evenly in an ellipse. */
+function goalsInGround({ rx, y0, y1 }, unit, random) {
+  const [across, down] = [rx / unit, (y1 - y0) / 2 / unit];
+  const count = Math.round(clamp((Math.PI * across * down) / GOAL_AREA, ...GOALS));
+  return cloud(random, count, { cy: y0 / unit + down, rx: across, ry: down, below: 1, above: 1 });
 }
 
 /**
- * More goals around the cards that stand out of the crown, mostly in a wide youngest row at the top, where the crown narrows,
- * so that they too are among leaves. `cards`: where the photo is in the middle of `y`.
+ * The round clumps of leaves that the crown is made of: one over each card, and one over it with all the descendants of its people. So every
+ * branch of the family has its own, the larger one the more people it holds, and smaller ones of the families on it.
  */
-function goalsNear(cards, { rx, y0, y1, below = 1 }, unit, random) {
-  const down = (y1 - y0) / (1 + below);
-  const cy = y0 + down;
-  const isIn = (x, y) => outTo(x / rx, (y - cy) / (y > cy ? down * below : down), y > cy) <= 1;
-  return cards
-    .filter(({ x, y, cw }) => !isIn(Math.abs(x) + cw / 2 + AROUND, y - FACE))
-    .flatMap(({ x, y, cw, h }) => {
-      const [width, height] = [cw + AROUND * 2, h + AROUND];
-      const count = Math.round((width * height) / unit ** 2 / GOAL_AREA);
-      return Array.from({ length: count }, () => ({
-        x: (x + (random() - 0.5) * width) / unit,
-        y: (y - FACE - AROUND + random() * height) / unit,
-      }));
-    });
+function clumpsOfFamilies(ix, nodes, { rx, rowHeight }) {
+  const crown = nodes.filter(({ row }) => row > 0);
+  const over = (cards) => {
+    const x0 = Math.min(...cards.map(({ x, cw }) => x - cw / 2));
+    const x1 = Math.max(...cards.map(({ x, cw }) => x + cw / 2));
+    const half = (x1 - x0) / 2 + Math.max(AROUND, rx * BESIDE);
+    const high = clamp(half * HIGH.rise, rowHeight * HIGH.least, rowHeight * HIGH.most);
+    const y = cards.map((card) => card.y);
+    return { x: (x0 + x1) / 2, rx: half, y0: Math.min(...y) - high, y1: Math.max(...y) + high + BELOW_CARD };
+  };
+  return crown.flatMap((node) => {
+    const ids = new Set(node.rows.flatMap(({ id }) => [...ix.descendants(id)]));
+    const branch = crown.filter(({ rows }) => rows.some(({ id }) => ids.has(id)));
+    return branch.length ? [over([node]), over([node, ...branch])] : [over([node])];
+  });
+}
+
+const edgesOf = (parts) => ({
+  x0: Math.min(...parts.map(({ x = 0, rx }) => x - rx)),
+  x1: Math.max(...parts.map(({ x = 0, rx }) => x + rx)),
+  y0: Math.min(...parts.map(({ y0 }) => y0)),
+  y1: Math.max(...parts.map(({ y1 }) => y1)),
+});
+
+/** How far apart the goals in the crown are. In a large one it is more, so that there are never too many. */
+function stepIn(parts, unit) {
+  const { x0, x1, y0, y1 } = edgesOf(parts);
+  return Math.max(Math.sqrt(CROWN_AREA) * unit, Math.sqrt(((x1 - x0) * (y1 - y0)) / MOST_IN_CROWN));
+}
+
+/**
+ * Goals for the finer branches, evenly in all the `parts` of the crown: the full one and the clumps of families. So the crown is
+ * uneven like a real one, and the higher a family reaches, the higher its leaves are.
+ */
+function goalsInCrown(parts, step, unit, random) {
+  const { x0, x1, y0, y1 } = edgesOf(parts);
+  const goals = [];
+  for (let top = y0; top < y1; top += step)
+    for (let left = x0; left < x1; left += step) {
+      const place = { x: left + random() * step, y: top + random() * step };
+      if (parts.some((part) => isIn(part, place))) goals.push({ x: place.x / unit, y: place.y / unit });
+    }
+  return goals;
 }
 
 const startsOn = (chains) =>
   chains.flatMap((chain) => chain.filter((_, k) => k === chain.length - 1 || k % START_EVERY === 4));
 
+/** A clump of leaves around every end of a twig and here and there along it. Together they make the crown full. */
+function clumpsAt(points, heirs, [from, to], apart, random) {
+  const every = Math.round(apart / CLUMPS);
+  return points
+    .map((_, at) => at)
+    .slice(from, to)
+    .filter((at) => heirs[at] < 0 || at % every === 0)
+    .map((at) => ({ at, size: apart * mix(...CLUMP, random()), turn: random() * Math.PI }));
+}
+
 /** The finer branches and roots with leaves, added to the ones that hold people. */
 function growAround({ points, chains }, { crown, roots, starts, ground, unit }, random) {
   const first = points.length;
-  grow(
-    points,
-    starts.crown,
-    [...goalsIn(crown, unit, random), ...goalsInMiddle(crown, unit, random), ...crown.near],
-    random,
-    'up',
-  );
+  const step = stepIn(crown, unit);
+  grow(points, starts.crown, goalsInCrown(crown, step, unit, random), random, 'up');
   const firstRoot = points.length;
   const isBelow = ({ x, y }) => y > ground / unit + 30 + Math.abs(x) * 0.03;
-  grow(points, starts.roots, goalsIn(roots, unit, random).filter(isBelow), random, 'down');
+  grow(points, starts.roots, goalsInGround(roots, unit, random).filter(isBelow), random, 'down');
 
   const ends = countEnds(points, first);
   const heirs = findHeirs(points, ends, first);
@@ -191,6 +212,7 @@ function growAround({ points, chains }, { crown, roots, starts, ground, unit }, 
     points,
     chains: [...chains, ...findForks(points, heirs, first)],
     leaves: addLeaves(points, ends, heirs, [first, firstRoot], random),
+    clumps: clumpsAt(points, heirs, [first, firstRoot], step / unit, random),
   };
 }
 
@@ -245,10 +267,10 @@ export function illustration(
   const taken = lowest > ground ? spans.roots.half + 120 : 0; // by the people among the roots
   const crown = {
     rx,
-    y0: places.crownTop,
+    y0: places.fullTop,
     y1: isOne ? FORK : BELOW_CARD,
     below: 0.62,
-    wave: -1,
+    fullness: FULLNESS,
   };
   const depth = Math.max(
     lowest > ground ? lowest + BELOW_CARD - ground : 240,
@@ -260,9 +282,11 @@ export function illustration(
     y1: ground + depth,
   };
   const cards = nodes.map((node) => ({ ...node, y: node.y - FACE }));
+  const leafy = [crown, ...clumpsOfFamilies(ix, nodes, places)];
   if (isSketch) {
-    const reach = Math.max(rx, under.rx);
-    return { ...layout, nodes: cards, bounds: { x0: -reach, x1: reach, y0: crown.y0, y1: under.y1 } };
+    const { x0, x1, y0 } = edgesOf(leafy);
+    const bounds = { x0: Math.min(x0, -under.rx), x1: Math.max(x1, under.rx), y0, y1: under.y1 };
+    return { ...layout, nodes: cards, bounds };
   }
   const { above, roots, links, feet } = limbsOfFamily(ix, places, {
     trunk,
@@ -293,16 +317,7 @@ export function illustration(
   const wood = woodAround(
     { points, chains },
     {
-      crown: {
-        ...crown,
-        rx: rx / WAVY_SIDES,
-        near: goalsNear(
-          nodes.filter(({ row }) => row > 0),
-          crown,
-          unit,
-          random,
-        ),
-      },
+      crown: leafy,
       roots: under,
       ground,
       unit,
@@ -317,9 +332,14 @@ export function illustration(
   );
   const xs = [
     ...wood.points.map(({ x }) => x * unit),
+    ...wood.clumps.flatMap(({ at, size }) => [-size, size].map((away) => (wood.points[at].x + away) * unit)),
     ...cards.flatMap(({ x, cw }) => [x - cw / 2, x + cw / 2]),
   ];
-  const ys = [...wood.points.map(({ y }) => y * unit), ...cards.flatMap(({ y, h }) => [y, y + h])];
+  const ys = [
+    ...wood.points.map(({ y }) => y * unit),
+    ...wood.clumps.map(({ at, size }) => (wood.points[at].y - size) * unit),
+    ...cards.flatMap(({ y, h }) => [y, y + h]),
+  ];
   return {
     ...layout,
     nodes: cards,

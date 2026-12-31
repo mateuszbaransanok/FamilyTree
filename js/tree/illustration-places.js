@@ -1,26 +1,27 @@
 // Where the people of the illustrated tree are: the narrowest generation at the trunk, the younger ones above it among the
 // branches, and the older ones below it among the roots. Within a generation the order is the one from lineage().
-import { sum } from '../lib/collections.js';
+import { groupBy, sum } from '../lib/collections.js';
 import { clamp, mix } from './bough.js';
 import { FACE, H, personX } from './layout.js';
+import { birthYears } from './timeline-years.js';
 
 /** Between generations. In a wide tree there is more, so that people fill the whole crown, and not only its bottom. */
 const ROW = H + 232;
 const MOST_ROW = { crown: 1000, roots: 680 };
-const LEAST_ROW = H + 148; // at the edges of the crown, which is lower there
 const APART = 40; // from one row to the next one, at least, with what they sway
 /** How high the people reach in the crown, and how deep among the roots, for half of the width. */
 const FILLED = { crown: 0.62, roots: 0.5 };
 const LEAST_CROWN = 760; // half of the width
 const CROWN_WIDTH = 0.85; // for its height
 export const AROUND = 100; // leaves and roots beyond the outermost people
+const FULL_UP_TO = 0.97; // the part of the height of the people up to which the crown is full, also where nobody is
+/** Many people side by side would make the crown as flat as a hedge, so a wide one is also round above them: from this half of the width, up to this part of the distance between generations. */
+const WIDE = { from: 1600, to: 4000, over: 0.6 };
 const EMPTY = { crown: 200, roots: 90 }; // the widest place without anyone in any generation
 const SWAY = 13;
+/** How much higher or lower a card may stand than its generation: a part of the distance between generations, up to a limit, so that the generation is still seen as a line. */
+const LIFT = { part: 0.2, most: 130 };
 const UNDER_GROUND = [270, 520]; // from the ground to the first photos among the roots, more in a wide tree
-/** The generations in the crown bend like a dome, up to this part of the distance between two of them, but every child stays this much above the parents. */
-const MOST_ARCH = 0.9;
-const LEAST_RISE = 150;
-const MOST_OF_FREE = 0.6; // of the room between two rows, for neighbours in them who bend differently
 const RISE = 90; // the outer roots are shallower
 const OVER_TRUNK = 150; // more room for the trunk to divide above its people
 const NEARLY_ALL = 0.8;
@@ -28,9 +29,6 @@ const NEARLY_ALL = 0.8;
 const CROWN_HEIGHT = 0.9;
 const LOW_CROWN = 1500;
 const OVER_PEOPLE = 240; // leaves above the highest photo
-/** How much higher the crown is in the middle, for half of its width, so that its top is round also over a wide youngest row. */
-const DOME = 0.07;
-const MOST_DOME = 450;
 export const FORK = -150; // where the trunk divides above its people, and the crown begins
 const CARD_MIDDLE = H / 2 - FACE; // below the photo
 
@@ -68,7 +66,7 @@ function crossing(points, y) {
   return points[Math.max(0, i)][0];
 }
 
-/** The gap between the cards of a row that is the closest to `x`. */
+/** The place in a row that is the closest to `x` and free: between the cards, or anywhere beyond the last ones. */
 function gapNear(cards, x) {
   const sorted = [...cards].sort((a, b) => a.x - b.x);
   const gaps = sorted.slice(1).map((card, i) => {
@@ -76,8 +74,22 @@ function gapNear(cards, x) {
     return (before.x + before.cw / 2 + card.x - card.cw / 2) / 2;
   });
   const [first, last] = [sorted[0], sorted.at(-1)];
-  const all = [first.x - first.cw / 2 - 40, ...gaps, last.x + last.cw / 2 + 40];
+  const [start, end] = [first.x - first.cw / 2 - 40, last.x + last.cw / 2 + 40];
+  if (x < start || x > end) return x;
+  const all = [start, ...gaps, end];
   return all.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+}
+
+/** A generation in the crown is not level: the later people were born, the higher they stand, up to `most` higher or lower. */
+function liftByAge(ix, placed, most) {
+  const years = birthYears(ix);
+  const yearOf = ({ rows }) => sum(rows.map(({ id }) => years.get(id))) / rows.length;
+  const crown = placed.filter(({ row }) => row > 0);
+  for (const generation of groupBy(crown, ({ row }) => row).values()) {
+    const last = generation.length - 1;
+    const byAge = [...generation].sort((a, b) => yearOf(a) - yearOf(b));
+    byAge.forEach((node, i) => (node.y -= last ? most * ((2 * i) / last - 1) : 0));
+  }
 }
 
 /** Moves the nodes closer where there is nobody in any generation. Returns the new x for the old one. */
@@ -120,7 +132,6 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
     trunk: { middle: 0, half: (packed * stretch.x) / 2 },
     roots: spanIn('roots'),
   };
-  const nodeOf = new Map(nodes.flatMap((node) => node.rows.map(({ id }) => [id, node])));
   const partOf = (row) => (row < 0 ? 'roots' : 'crown');
   const sideways = (x, row) => moved[partOf(row)](x) - spans[partOf(row)].middle;
   const half = Math.max(...Object.values(spans).map((span) => span.half));
@@ -142,47 +153,18 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
     crown: Math.max(1, spans.crown.half, spans.trunk.half),
     roots: Math.max(1, spans.roots.half),
   };
-  const freeIn = (key) => Math.max(0, gaps[key] - nodes[0].h - APART);
-  const slopeIn = (key) => Math.min(1, (2 * Math.max(0, ...parts[key].map(({ cw }) => cw))) / reach[key]);
   /** The most that the ends of a row can come closer to the next one. `bent`: how many times more the last row bends, so that a card there may meet its neighbour from the other row. */
-  const mostBend = (key, bent, arched = 0) =>
-    Math.max(0, freeIn(key) - arched * slopeIn(key)) / (1 + bent * slopeIn(key));
-  const awayAt = (x, row) => clamp(x / reach[partOf(row)], -1, 1) ** 2;
-  /** How much lower the ends of every generation in the crown are than its middle. The older ones among them bend less, by `squeeze` each. */
-  const arch = highest
-    ? Math.min(gaps.crown * MOST_ARCH, (freeIn('crown') * MOST_OF_FREE) / slopeIn('crown'))
-    : 0;
-  const squeeze = Math.max(
-    0,
-    Math.min(gaps.crown - Math.max(LEAST_ROW, gaps.crown * 0.55), mostBend('crown', highest / 2, arch)),
-  );
-  const bentAt = (x, row) => (arch + (row - highest / 2) * squeeze) * awayAt(x, row);
-  /** The part of this bend with which every child is still above the parents. */
-  const bentPart = () => {
-    const limits = links.flatMap(({ points, people }) => {
-      const [child, ...parents] = points ? people.map((id) => nodeOf.get(id)).reverse() : [];
-      const row = child ? rowOf(child) : 0;
-      if (row <= 0) return [];
-      return parents.map((parent) => {
-        const from = Math.max(0, rowOf(parent));
-        const lower =
-          bentAt(sideways(child.x, row), row) - (from ? bentAt(sideways(parent.x, from), from) : 0);
-        // The first ones above the only person or couple may be lower than usual, see lower().
-        const above =
-          isOne && !from ? (row - 1) * gaps.crown + Math.min(ROW, gaps.crown) : (row - from) * gaps.crown;
-        return lower > 0 ? (above - LEAST_RISE) / lower : 1;
-      });
-    });
-    return clamp(Math.min(1, ...limits), 0, 1);
+  const mostBend = (key, bent) => {
+    const widest = Math.max(0, ...parts[key].map(({ cw }) => cw));
+    const slope = Math.min(1, (2 * widest) / reach[key]);
+    return Math.max(0, gaps[key] - nodes[0].h - APART) / (1 + bent * slope);
   };
-  const bend = bentPart();
   const rise = Math.min(RISE, (spans.roots.half * 0.4) / Math.max(1, trunk), mostBend('roots', trunk));
 
   /** Half of the width of the whole crown. */
   const rx = Math.max(across, highest * usual.crown * CROWN_WIDTH * stretch.x);
-  const dome = Math.min(rx * DOME, MOST_DOME) * stretch.y;
-  const crownTopOver = (y) =>
-    Math.min(y - OVER_PEOPLE - dome, -Math.min(rx, LOW_CROWN) * CROWN_HEIGHT * stretch.y);
+  const roundTop = -Math.min(rx, LOW_CROWN) * CROWN_HEIGHT * stretch.y;
+  const crownTopOver = (y) => Math.min(y - OVER_PEOPLE, roundTop);
   /** How much lower the people in the crown are, to stand in the middle of its height, as far as there is room above the trunk. */
   const lower = () => {
     if (!isOne || !highest) return 0;
@@ -192,14 +174,13 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
   };
   const down = lower();
 
-  /** The top of the crown falls to the sides, and its bottom rises, like in a round one. */
+  /** Generations in the crown are level, see also liftByAge(). Among the roots they sway a little, and the outer ones are shallower. */
   const heightAt = (x, row) => {
-    const away = awayAt(x, row);
+    if (!row) return 0;
+    if (row > 0) return -row * gaps.crown - (isOne ? OVER_TRUNK : 0) + down;
+    const away = clamp(x / reach.roots, -1, 1) ** 2;
     const sway = SWAY * Math.sin(x * 0.011 + row * 2);
-    if (row < 0) return ground + under - (row + 1) * (gaps.roots - away * rise) + sway;
-    const round = bentAt(x, row) * bend;
-    if (!row) return isOne ? 0 : round;
-    return -row * gaps.crown - (isOne ? OVER_TRUNK : 0) + down + round + sway;
+    return ground + under - (row + 1) * (gaps.roots - away * rise) + sway;
   };
 
   const placed = new Map();
@@ -215,6 +196,10 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
       const x = sideways(node.x, row);
       placed.set(node, { ...node, x, y: heightAt(x, row), row });
     }
+  const free = (gaps.crown - nodes[0].h - APART) / 2; // two generations never meet
+  liftByAge(ix, [...placed.values()], Math.min(free, gaps.crown * LIFT.part, LIFT.most));
+  const nodeOf = new Map(nodes.flatMap((node) => node.rows.map(({ id }) => [id, node])));
+
   /** Where a line from parents to a child goes between their rows, from below: { x, y, row }. */
   const waysOf = ({ people, points }) => {
     const high = nodeOf.get(people.at(-1));
@@ -228,6 +213,9 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
     });
     return [start, ...ways];
   };
+  const topmost = Math.min(...[...placed.values()].map(({ y }) => y));
+  const onlyTop = isOne && highest === 1 ? 2 * (down - gaps.crown - OVER_TRUNK + CARD_MIDDLE) - FORK : 0;
+  const over = gaps.crown * WIDE.over * clamp((rx - WIDE.from) / (WIDE.to - WIDE.from), 0, 1);
   const placeOf = (id) => {
     const node = placed.get(nodeOf.get(id));
     return { id, x: personX(node, id), y: node.y, row: node.row };
@@ -243,17 +231,18 @@ export function placeNodes(ix, { nodes, links }, { stretch, gap }, groundOf) {
     isOne,
     under,
     rx,
-    /** The only person or couple in the crown stands in the middle of it. */
-    crownTop: Math.min(
-      crownTopOver(Math.min(...[...placed.values()].map(({ y }) => y))),
-      isOne && highest === 1 ? 2 * (down - gaps.crown - OVER_TRUNK + CARD_MIDDLE) - FORK : 0,
-    ),
-    /** From the trunk to a place in the crown, between the cards of the rows on the way. */
-    upTo: ({ x, row }) =>
-      Array.from({ length: Math.max(0, row - 1) }, (_, i) => {
-        const cards = [...placed.values()].filter((node) => node.row === i + 1);
-        const between = gapNear(cards, mix(0, x, (i + 1) / row));
-        return { x: between, y: heightAt(between, i + 1) + 40 };
-      }),
+    /** The top of the full part of the crown, which is round. The leaves of families stand out of it. The only person or couple in the crown stands in the middle of it. */
+    fullTop: Math.min(topmost * FULL_UP_TO - over, highest < 2 ? roundTop : roundTop * FULL_UP_TO, onlyTop),
+    rowHeight: gaps.crown,
+    /** From `start`, usually the trunk, to a place in the crown, between the cards of the rows on the way. */
+    upTo: ({ x, y, row }, start = { x: 0, y: 0 }) =>
+      Array.from({ length: Math.max(0, row - 1) }, (_, i) => i + 1)
+        .filter((between) => heightAt(0, between) < start.y - gaps.crown * 0.4)
+        .map((between) => {
+          const cards = [...placed.values()].filter((node) => node.row === between);
+          const done = (start.y - heightAt(0, between)) / (start.y - y);
+          const gapX = gapNear(cards, mix(start.x, x, done));
+          return { x: gapX, y: heightAt(gapX, between) + 40 };
+        }),
   };
 }

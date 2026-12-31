@@ -243,7 +243,7 @@ function familyLines(
 }
 
 /** Nodes next to each other share a main limb: node → { x, y } where it divides, and `towards` the middle of the nodes. */
-function hubsFor(loose, { neck }) {
+function hubsFor(loose, { neck }, weightOf) {
   const hubs = new Map();
   if (loose.length <= FEW) return hubs;
   const sorted = [...loose].sort((a, b) => a.x - b.x);
@@ -253,7 +253,8 @@ function hubsFor(loose, { neck }) {
       Math.round((i * sorted.length) / count),
       Math.round(((i + 1) * sorted.length) / count),
     );
-    const x = sum(group.map((node) => node.x)) / group.length;
+    // Nearer to the larger families, as a limb leads the thickest wood the shortest way.
+    const x = sum(group.map((node) => node.x * weightOf(node))) / sum(group.map(weightOf));
     const low = Math.max(...group.map(({ y }) => y)) + BELOW_CARD;
     const hub = { x: x * 0.68, y: mix(neck, low, 0.5), towards: { x, y: low } };
     group.forEach((node) => hubs.set(node, hub));
@@ -269,10 +270,9 @@ function waysTo(node, starts) {
 }
 
 /** Everything that leaves the trunk: main limbs, limbs of single nodes, and the branches to the children of the only person or couple there. */
-function startsFor(loose, places, { trunk, hubs, descendants, thickness }) {
+function startsFor(loose, places, { trunk, hubs, descendants, weightOf, thickness }) {
   const { lines, placeOf, isOne } = places;
   const limbs = new Map();
-  const weightOf = ({ rows }) => Math.max(...rows.map(({ id }) => descendants(id)));
   const add = (key, x, weight) => limbs.set(key, { x, weight: (limbs.get(key)?.weight ?? 0) + weight });
   for (const node of loose) {
     const hub = hubs.get(node);
@@ -321,8 +321,8 @@ function limbsTo(loose, places, { random, starts }) {
     return narrowed([...line, ...wedgeAt(hub, half * AT_FORK)], fromTrunk(hub));
   });
   const own = loose.map((node) => {
-    const way = [...places.upTo(node), ...endAt(node)];
     const hub = hubs.get(node);
+    const way = [...places.upTo(node, hub), ...endAt(node)];
     if (!hub) {
       const { places: start, half } = starts.get(node);
       const line = bough([...start, ...way], half, ends.get(node), random, { straight: 1 });
@@ -338,12 +338,13 @@ function limbsTo(loose, places, { random, starts }) {
 /** `footRoots`: [key, { x, weight }] of the roots that leave the trunk besides those to people. */
 export function limbsOfFamily(ix, places, { trunk, unit, random, footRoots = [] }) {
   const loose = looseAbove(places);
-  const hubs = hubsFor(loose, trunk);
   const count = (ids) => 1 + [...ids].filter(places.nodeOf).length;
   const descendants = (id) => count(ix.descendants(id));
   const timesIn = lowerIsThicker(places);
+  const weightOf = ({ rows }) => Math.max(...rows.map(({ id }) => descendants(id)));
+  const hubs = hubsFor(loose, trunk, weightOf);
   const thickness = thicknessFor(ix, places, { unit, count, descendants, timesIn });
-  const starts = startsFor(loose, places, { trunk, hubs, descendants, thickness });
+  const starts = startsFor(loose, places, { trunk, hubs, descendants, weightOf, thickness });
   const { branches, roots, links, feet } = familyLines(ix, places, {
     ...{ trunk, random, starts, count, descendants, thickness, timesIn, footRoots },
   });

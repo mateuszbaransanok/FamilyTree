@@ -1,5 +1,5 @@
 // The illustrated tree on a canvas. All in one colour, like the background, and it trembles like it.
-import { drawTree } from './backdrop-draw.js';
+import { drawTree, reachOfClump } from './backdrop-draw.js';
 import { clamp } from './bough.js';
 import { trembling } from './tremble.js';
 
@@ -61,6 +61,7 @@ export function woodLayer(canvas) {
   const isMovable = matchMedia('(any-hover: hover)').matches; // only a mouse moves the leaves, so a phone need not get ready for that
   let shown = null;
   let dots = [];
+  let still = []; // the same without wind
   let boxes = []; // of the branches
   let around = []; // for each dot what changes with it: its leaves, and the branch up to the second dot on both sides
   const colorNow = () => getComputedStyle(canvas).color;
@@ -81,6 +82,9 @@ export function woodLayer(canvas) {
       points: wood.points,
       chains: wood.chains.filter((_, i) => touches(boxes[i], box)),
       leaves: wood.leaves.map((leaves) => leaves.filter(({ at }) => near[at])),
+      clumps: wood.clumps.filter(({ at, size }) =>
+        touches(boxAround([still[at]], reachOfClump(size) * wood.unit), box),
+      ),
     };
     const area = { left, top, width: right - left, height: bottom - top };
     fillWood(canvas, shown, colorNow(), { dots, tree, area });
@@ -137,7 +141,7 @@ export function woodLayer(canvas) {
     if (layout.wood && isDrawn(layout)) return;
     shown = layout.wood ? layout : null;
     canvas.hidden = !shown;
-    dots = shown ? dotsOf(shown.wood) : [];
+    dots = still = shown ? dotsOf(shown.wood) : [];
     if (isMovable) dots = wind.plant(dots);
     if (!shown) {
       canvas.width = canvas.height = 0;

@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
+import { groupBy } from '../js/lib/collections.js';
 import { scopeOf } from '../js/person/scope.js';
 import { grow } from '../js/tree/backdrop-shape.js';
 import { illustration } from '../js/tree/illustration.js';
 import { sideBySide } from '../js/tree/illustration-trunk.js';
 import { FACE, H, personX } from '../js/tree/layout.js';
+import { birthYears } from '../js/tree/timeline-years.js';
 import { bigFamily, ourTree } from './helpers/families.js';
 
 const placesOf = ({ nodes }) =>
@@ -193,7 +195,7 @@ test('the lower the generation, the thicker its branches', () => {
   }
 });
 
-test('the crown is the highest in the middle, also when the youngest are only at its sides', () => {
+test('the crown has no hole where nobody is, also when the youngest are only at its sides', () => {
   const people = [{ id: 'root', first_name: 'root' }];
   const parentChild = [];
   const child = (parent_id, id) => {
@@ -205,37 +207,30 @@ test('the crown is the highest in the middle, also when the youngest are only at
     let last = child('root', `child${i}`);
     if (i < 3 || i > 5) for (let k = 0; k < 4; k++) last = child(last, `${last}-${k}`);
   }
-  for (const ix of [
-    buildIndex({ people, parentChild, partnerships: [] }),
-    buildIndex(ourTree()),
-    bigFamily(300),
-  ]) {
-    const { wood } = illustration(ix, [...ix.byId.keys()][0]);
-    const leaves = wood.leaves.flat().map(({ at }) => wood.points[at]);
-    const reach = Math.max(...leaves.map(({ x }) => Math.abs(x)));
-    /** The height of the highest leaves in this part of the width: 0 in the middle, 1 at the edge. */
-    const top = (from, to) =>
-      Math.max(
-        ...leaves
-          .filter(({ x }) => Math.abs(x) >= from * reach && Math.abs(x) <= to * reach)
-          .map(({ y }) => -y),
-      );
-    assert.ok(top(0, 0.2) > top(0.3, 0.6));
-    assert.ok(top(0, 0.2) > top(0.6, 1) * 1.05);
-  }
+  const { nodes, wood } = illustration(buildIndex({ people, parentChild, partnerships: [] }), 'root');
+  const highest = Math.min(...nodes.map(({ y }) => y));
+  const inMiddle = wood.clumps
+    .map(({ at }) => wood.points[at])
+    .filter(({ x }) => Math.abs(x * wood.unit) < 150)
+    .map(({ y }) => y * wood.unit);
+  assert.ok(Math.min(...inMiddle) < highest * 0.85);
 });
 
-test('the generations in the crown bend like a dome', () => {
-  for (const ix of [buildIndex(ourTree()), familyWithInLaws()]) {
-    const { nodes } = illustration(ix, [...ix.byId.keys()][0]);
-    const crown = nodes.filter(({ row }) => row > 0);
-    const reach = Math.max(...crown.map(({ x }) => Math.abs(x)));
-    for (const row of new Set(crown.map((node) => node.row))) {
-      const heights = (isIn) =>
-        crown.filter((node) => node.row === row && isIn(Math.abs(node.x) / reach)).map(({ y }) => y);
-      const [middle, sides] = [heights((away) => away < 0.3), heights((away) => away > 0.8)];
-      if (middle.length && sides.length) assert.ok(Math.max(...middle) < Math.min(...sides), `row ${row}`);
-    }
+test('in a generation in the crown the later people were born, the higher they stand, but never by much', () => {
+  const ix = buildIndex(ourTree());
+  const years = birthYears(ix);
+  const { nodes } = illustration(ix, [...ix.byId.keys()][0]);
+  const rows = [...groupBy(nodes, ({ row }) => row)].filter(([row]) => row > 0);
+  assert.ok(rows.length > 1);
+  for (const [, generation] of rows) {
+    const yearOf = (node) => node.rows.reduce((all, { id }) => all + years.get(id), 0) / node.rows.length;
+    const byAge = [...generation].sort((a, b) => yearOf(a) - yearOf(b));
+    const heights = byAge.map(({ y }) => y);
+    assert.deepEqual(
+      heights,
+      [...heights].sort((a, b) => b - a),
+    );
+    assert.ok(heights[0] - heights.at(-1) < H * 1.5);
   }
 });
 

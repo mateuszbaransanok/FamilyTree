@@ -4,6 +4,10 @@ const MIN_HALF_WIDTH = 0.35;
 /** A side branch starts wider than it is, but never as wide as the one it grows from. */
 const COLLAR = 1.8;
 const WOOD = 0.72;
+const CLUMPS = 0.16;
+/** The edge of a clump goes between these parts of its size, this many times. */
+const [INNER, OUTER] = [0.72, 1.22];
+const BUMPS = 5;
 const SHADE = 0.3;
 const SHADE_FROM = 5;
 const GROOVE_SPACE = 9;
@@ -138,10 +142,38 @@ function drawLeaves(context, leaves, dots, scale, opacity) {
   context.fill();
 }
 
+/** How far a clump of this size reaches. */
+export const reachOfClump = (size) => size * OUTER;
+
+/** The mass of leaves far behind the branches, which stays still: soft clumps that flow into each other, and denser ones in their upper part. */
+function drawClumps(context, { clumps, points }, scale) {
+  for (const [part, shift] of [
+    [1, 0],
+    [0.62, 0.3],
+  ]) {
+    context.globalAlpha = CLUMPS;
+    context.beginPath();
+    for (const { at, size, turn } of clumps) {
+      const [x, y] = [points[at].x * scale, (points[at].y - size * shift) * scale];
+      const r = size * part * scale;
+      // An uneven edge with a few bumps, like leaves seen from afar.
+      const edge = (k, away) => {
+        const angle = turn + (k * Math.PI) / BUMPS;
+        return [x + Math.cos(angle) * r * away, y + Math.sin(angle) * r * away];
+      };
+      context.moveTo(...edge(0, INNER));
+      for (let k = 1; k < BUMPS * 2; k += 2)
+        context.quadraticCurveTo(...edge(k, OUTER), ...edge(k + 1, INNER));
+    }
+    context.fill();
+  }
+}
+
 /** Some leaves are behind the branches and some in front of them. */
 export function drawTree(context, tree, dots, scale) {
   const [far, middle, near] = tree.leaves;
   context.lineCap = context.lineJoin = 'round';
+  if (tree.clumps) drawClumps(context, tree, scale);
   drawLeaves(context, far, dots, scale, 0.3);
   drawWood(context, tree, dots, scale);
   drawLeaves(context, middle, dots, scale, 0.42);
