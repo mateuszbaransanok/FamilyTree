@@ -8,7 +8,7 @@ import { warnField } from '../ui/form.js';
 import { addRelative } from './add-relative.js';
 import { dateTexts, diesTooEarly } from './age-check.js';
 import { alikeNote, othersLike, typedPerson } from './alike-note.js';
-import { openPrevious } from './card-trail.js';
+import { openPrevious, showInTree } from './card-trail.js';
 import { conflictsOf, deathQuestions, inOrder } from './conflicts.js';
 import { extraParents, filesOf, isUnsettled, removeEverywhere } from './draft.js';
 import { editForm } from './edit-form.js';
@@ -249,6 +249,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     linkOther: () => linkDialog(app, draft.base, (other) => linkWith(app, other.id)),
     cancelLink: () => cancelLink(app),
     go: (other) => app.leaving(() => app.goTo(other)),
+    find: () => showInTree(app, id),
     toggleRelation,
     lockedRelation: (files) =>
       toast(
@@ -271,6 +272,8 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   drawChoices();
   if (isLocked)
     $$('input, textarea, button, drop-list', form)
-      .filter((control) => !control.closest('[data-go], [data-close], [data-previous], help-tip'))
+      .filter(
+        (control) => !control.closest('[data-go], [data-find], [data-close], [data-previous], help-tip'),
+      )
       .forEach((control) => control.setAttribute('disabled', ''));
 }

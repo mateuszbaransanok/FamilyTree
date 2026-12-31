@@ -16,18 +16,19 @@ import { photoUrl } from '../ui/images.js';
 import { hasWrongDates } from './age-check.js';
 import { conflictsOf, differOnlyInDetail, doubleParents, parentErrors } from './conflicts.js';
 import { alikeLine, othersLike } from './alike-note.js';
-import { cardTop, openPrevious } from './card-trail.js';
+import { cardTop, openPrevious, showInTree } from './card-trail.js';
 import { relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
+import { findButton } from './person-fields.js';
 import { RELATIONS, kindOf, relationWord, relatives, skippedRelatives } from './relations.js';
 
 const photoLink = (photo, content) =>
   html`<a href="${photoUrl(photo)}" target="_blank" rel="noopener">${content}</a>`;
 
-/** The photo leads to the person in the tree, as the card may cover them or they may be far away. What other files say shows only while editing. */
+/** What other files say shows only while editing. */
 const header = (p) =>
   html`<header class="person-head">
-    <button type="button" class="to-tree" data-find title="Show in the tree">${avatar(p)}</button>
+    ${findButton(avatar(p))}
     <div>
       <h2>${fullName(p)}</h2>
       ${earlierSurname(p) && knownName(p) && html`<p>born ${p.birth_name}</p>`}
@@ -215,10 +216,7 @@ export function renderCard(el, app, id) {
     close: () => app.closeCard(),
     previous: () => openPrevious(app),
     go: (other) => app.goTo(other),
-    find: () => {
-      if (!app.isWide) app.closePanel();
-      app.tree.reveal(id);
-    },
+    find: () => showInTree(app, id),
     map: (field) => app.showWindow('map', { focusId: id, field }),
   });
 }

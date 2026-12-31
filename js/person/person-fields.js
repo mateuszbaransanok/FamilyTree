@@ -11,11 +11,11 @@ import { calendar } from './date-field.js';
 import { withChoice } from './conflict-choice.js';
 import { LABELS } from './labels.js';
 
-/** What the circle does. */
+/** What the camera does. */
 export const faceTexts = (hasPhoto) =>
   hasPhoto
-    ? { label: tr`Change photo`, hint: tr`Click the circle to change the photo` }
-    : { label: tr`Add photo`, hint: tr`Click the circle to add a photo` };
+    ? { label: tr`Change photo`, hint: tr`Click the camera to change the photo` }
+    : { label: tr`Add photo`, hint: tr`Click the camera to add a photo` };
 
 /** A bin in the frame of the photo. Shows only when there is one. */
 const removePhotoButton = (field, label) =>
@@ -30,14 +30,19 @@ const removePhotoButton = (field, label) =>
     ${icon('trash')}
   </button>`;
 
-/** `title`: the heading with the name, marked with data-name. */
-export function personHeader({ base }, title) {
+/** The photo leads to the person in the tree, as the card may cover them or they may be far away. */
+export const findButton = (content) =>
+  html`<button type="button" class="to-tree" data-find title="Show in the tree">${content}</button>`;
+
+/** `title`: the heading with the name, marked with data-name. `isInTree`: false for someone who is only being added. */
+export function personHeader({ base }, title, { isInTree = false } = {}) {
+  const face = html`<span data-face></span>`;
   const { label, hint } = faceTexts(base.photo);
   return html`<header class="person-head">
     <div class="with-bin">
-      <label class="file face" title="${label}"
-        ><span data-face></span><i>${icon('camera')}</i
-        ><input type="file" name="photo" accept="image/*" aria-label="${label}" /></label
+      ${isInTree ? findButton(face) : face}
+      <label class="file camera" title="${label}"
+        >${icon('camera')}<input type="file" name="photo" accept="image/*" aria-label="${label}" /></label
       >${removePhotoButton('photo', tr`Remove the photo of the person`)}
     </div>
     <div>

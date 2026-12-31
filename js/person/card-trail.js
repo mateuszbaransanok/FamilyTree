@@ -39,6 +39,18 @@ export function openPrevious(app) {
   });
 }
 
+/** On a phone the card would cover the person, so it closes first, and what was changed in it stays. */
+export function showInTree(app, id) {
+  if (app.isWide) {
+    app.tree.reveal(id);
+    return;
+  }
+  app.leaving(() => {
+    app.closePanel();
+    app.tree.reveal(app.current(id)); // after linking they may have another ID
+  });
+}
+
 /** The same top of the card when viewing and editing. On a phone it stays in place and the card can be pulled down by it. */
 export const cardTop = (app) =>
   html`<div class="tools card-top">

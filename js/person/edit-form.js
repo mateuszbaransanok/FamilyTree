@@ -17,7 +17,7 @@ function groupNote({ data }, { base }, group) {
   return names.length ? names.join(', ') : tr`several files`;
 }
 
-/** These lists have no field above them, only a button or the circle with the photo. */
+/** These lists have no field above them, only a button or the photo. */
 const ALONE = ['photo', 'grave_photo', 'grave_pin'];
 const NOTHING = {
   sex: tr`not given`,
@@ -73,7 +73,8 @@ const fieldChoice = (app, draft, conflicts) => (field) => {
 export function editForm(app, draft, conflicts, isLocked) {
   const choice = fieldChoice(app, draft, conflicts);
   return html`<form novalidate>
-    ${cardTop(app)} ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`)}
+    ${cardTop(app)}
+    ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`, { isInTree: true })}
     ${
       isLocked &&
       html`<div class="warn">
