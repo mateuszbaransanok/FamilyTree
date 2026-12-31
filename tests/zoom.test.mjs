@@ -4,6 +4,8 @@ import { Viewport, placesFor } from '../js/tree/viewport.js';
 
 globalThis.addEventListener ??= () => {};
 globalThis.getComputedStyle ??= () => ({ paddingRight: '0px' }); // nothing covers the tree
+globalThis.requestAnimationFrame ??= () => 1;
+globalThis.cancelAnimationFrame ??= () => {};
 const element = () => ({
   clientWidth: 1000,
   clientHeight: 800,

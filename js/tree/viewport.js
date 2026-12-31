@@ -1,5 +1,6 @@
 import { clamp } from './bough.js';
 import { followGestures } from './gestures.js';
+import { glider } from './glide.js';
 
 const MAX_SCALE = 2;
 /** How much smaller than the window the whole chart can get, for those who like some room around it. */
@@ -24,10 +25,22 @@ export function placesFor(length, size) {
   return { least: Math.min(0, size - length) - spare, most: Math.max(0, size - length) + spare };
 }
 
-/** Panning and scale. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
+/** Panning and scale. `onChange` gets what is on the screen, in every frame of a smooth move, and `onTarget` once the place it ends at. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
-  constructor(el, world, { onChange, boundsOf }) {
-    Object.assign(this, { el, world, onChange, boundsOf, x: 0, y: 0, scale: 1, fitted: false, frame: 0 });
+  constructor(el, world, { onChange, onTarget = () => {}, boundsOf }) {
+    Object.assign(this, {
+      el,
+      world,
+      onChange,
+      onTarget,
+      boundsOf,
+      x: 0,
+      y: 0,
+      scale: 1,
+      fitted: false,
+      frame: 0,
+    });
+    this.goTo = glider((place) => this.draw(place));
     this.gestures = followGestures(el, this);
     el.addEventListener('scroll', () => this.takeScroll());
   }
@@ -59,10 +72,16 @@ export class Viewport {
     }
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.world.classList.toggle('smooth', isSmooth);
-    this.world.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.scale})`;
-    this.el.classList.toggle('far', this.scale < FAR_SCALE);
-    this.onChange(this);
+    this.world.classList.toggle('smooth', isSmooth); // for the cards that get new places
+    this.goTo({ x: this.x, y: this.y, scale: this.scale }, isSmooth);
+    this.onTarget(this);
+  }
+
+  /** What is on the screen now. On the way to another place it is not there yet, while `x`, `y` and `scale` of the view already are. */
+  draw({ x, y, scale }) {
+    this.world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+    this.el.classList.toggle('far', scale < FAR_SCALE);
+    this.onChange({ el: this.el, x, y, scale });
   }
 
   /** The browser scrolls to a card that gets the focus from the keyboard. Left there, the scroll would push aside everyone shown later. */

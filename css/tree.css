@@ -54,7 +54,7 @@ main:has(.panel[hidden]) {
   transform-origin: 0 0; /* without will-change, with which Safari stutters while zooming */
 }
 
-.world.smooth,
+/* The world itself moves in js/tree/glide.js. */
 .world.smooth .card {
   transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
 }

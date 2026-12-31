@@ -57,8 +57,8 @@ export class TreeView {
       onChange: (view) => {
         onZoom(view.scale);
         drawEdgeLabels(el, this.layout, view);
-        sharpen(view, this.layout);
       },
+      onTarget: (view) => sharpen(view, this.layout), // no tiles for the places on the way
       boundsOf: () => this.layout?.bounds,
     });
     this.wasHeld = followHolding(el, {
