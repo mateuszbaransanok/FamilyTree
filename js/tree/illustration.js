@@ -157,7 +157,8 @@ function orderOf(everyone, home, only, gap) {
       home,
       only,
       gap,
-      layout: lineage(everyone, home, { only, gap, isAgeFirm: true }),
+      // Its rows are not straight here, so they have no lines with the numbers of the generations.
+      layout: { ...lineage(everyone, home, { only, gap, isAgeFirm: true }), generations: [] },
     };
   return lastOrder.layout;
 }
