@@ -27,13 +27,14 @@ export function placesFor(length, size) {
 
 /** Panning and scale. `onChange` gets what is on the screen, in every frame of a smooth move, and `onTarget` once the place it ends at. `boundsOf` gives the edges of the whole chart, or nothing before it is drawn. `fitted` is true until someone moves the view, and until then the tree fits itself to the window. */
 export class Viewport {
-  constructor(el, world, { onChange, onTarget = () => {}, boundsOf }) {
+  constructor(el, world, { onChange, onTarget = () => {}, boundsOf, labelRoom = () => 0 }) {
     Object.assign(this, {
       el,
       world,
       onChange,
       onTarget,
       boundsOf,
+      labelRoom,
       x: 0,
       y: 0,
       scale: 1,
@@ -117,11 +118,12 @@ export class Viewport {
     this.apply(isSmooth);
   }
 
-  /** The place for the whole chart, between the buttons. `isWhole`: also under the card. */
+  /** The place for the whole chart, between the buttons and beside the labels, which start at the left edge. `isWhole`: also under the card. */
   room({ isWhole = false } = {}) {
     const { w, h } = isWhole ? { w: this.el.clientWidth, h: this.el.clientHeight } : this.size();
     const side = this.el.clientWidth < PHONE ? SIDE_MARGIN.phone : SIDE_MARGIN.computer;
-    return { w: Math.max(1, w - side * 2), h: Math.max(1, h - MARGIN * 2 - TOOLBAR - EDIT_BAR) };
+    const left = Math.max(side, this.labelRoom());
+    return { left, w: Math.max(1, w - left - side), h: Math.max(1, h - MARGIN * 2 - TOOLBAR - EDIT_BAR) };
   }
 
   /** Width to height of the whole screen, for the shape of the chart, which stays the same with the card open or closed. */
@@ -170,13 +172,14 @@ export class Viewport {
     this.apply(true);
   }
 
-  /** The whole chart in the middle of the screen, between the buttons. */
+  /** The whole chart in the middle of its room(). */
   fit(bounds, { isSmooth = true } = {}) {
-    const { w, h } = this.size();
+    const { h } = this.size();
+    const { left, w } = this.room();
     const { x0, x1, y0, y1 } = bounds;
     this.fitted = true;
     this.scale = this.scaleOfWhole(bounds);
-    this.x = w / 2 - ((x0 + x1) / 2) * this.scale;
+    this.x = left + w / 2 - ((x0 + x1) / 2) * this.scale;
     this.y = (h - TOOLBAR + EDIT_BAR) / 2 - ((y0 + y1) / 2) * this.scale;
     this.apply(isSmooth);
   }

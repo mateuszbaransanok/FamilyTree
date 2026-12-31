@@ -4,7 +4,7 @@ import { illustration } from './illustration.js';
 import { lineage } from './lineage.js';
 import { timeline } from './timeline.js';
 
-/** `layout`: where everyone is, `about`: shown below the name or after pointing at it, `leastGap` and `leastRoom`: how close the largest cards stand side by side, and their rows, times the usual room, see look.js. */
+/** `layout`: where everyone is, `about`: shown below the name or after pointing at it, `leastGap` and `leastRoom`: how close the largest cards stand side by side, and their rows, times the usual room, see look.js. `labelRoom`: how much of the screen the labels at the left edge take, with a space after them, see edge-labels.js. */
 export const VIEWS = {
   tree: {
     icon: 'leaf',
@@ -21,6 +21,7 @@ export const VIEWS = {
     layout: lineage,
     leastGap: 14,
     leastRoom: 0.9, // for the lines between the rows
+    labelRoom: 45,
   },
   timeline: {
     icon: 'timeline',
@@ -29,5 +30,6 @@ export const VIEWS = {
     layout: timeline,
     leastGap: 28, // for the lines between the cards
     leastRoom: 0.88,
+    labelRoom: 71,
   },
 };

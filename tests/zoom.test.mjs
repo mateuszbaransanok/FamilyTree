@@ -71,6 +71,15 @@ test('on a phone the whole chart reaches almost to the edges of the screen', () 
   assert.equal(view.x, 12);
 });
 
+test('the labels at the left edge have their own room, and the chart is in the middle of the rest', () => {
+  const bounds = { x0: 0, x1: 2920, y0: 0, y1: 1000 };
+  const options = { onChange() {}, boundsOf: () => bounds, labelRoom: () => 71 };
+  const view = new Viewport({ ...element(), clientWidth: 375 }, element(), options);
+  view.fit(bounds);
+  assert.ok(Math.abs(view.x - 71) < 1e-9);
+  assert.ok(Math.abs(view.x + 2920 * view.scale - (375 - 12)) < 1e-9);
+});
+
 test('a small chart can go a quarter beyond the edge, and a large one until its edge is at the middle of the screen', () => {
   assert.deepEqual(placesFor(400, 1000), { least: -100, most: 700 });
   assert.deepEqual(placesFor(3000, 1000), { least: -2500, most: 500 });

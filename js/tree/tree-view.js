@@ -60,6 +60,7 @@ export class TreeView {
       },
       onTarget: (view) => sharpen(view, this.layout), // no tiles for the places on the way
       boundsOf: () => this.layout?.bounds,
+      labelRoom: () => VIEWS[this.mode].labelRoom ?? 0,
     });
     this.wasHeld = followHolding(el, {
       isMoved: () => this.view.wasDragged,
@@ -76,6 +77,7 @@ export class TreeView {
   /** A view that is gone, but still remembered by the browser, is replaced by the tree. */
   showMode(mode) {
     this.mode = Object.hasOwn(VIEWS, mode) ? mode : 'tree';
+    this.screen = null; // the labels leave each view a room of another shape
     this.el.classList.toggle('timeline', this.mode === 'timeline');
     this.el.classList.toggle('illustration', this.mode === 'tree');
   }
