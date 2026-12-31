@@ -2,6 +2,7 @@ import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
+import { icon } from '../ui/icons.js';
 import { during } from '../ui/progress.js';
 import { sortable } from '../ui/sortable.js';
 import { fileRow, lostRow } from './file-row.js';
@@ -24,8 +25,17 @@ const heading = (data) =>
         data.files.length > 1
           ? tr`The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.`
           : tr`You can add more files and the site will show them together as one tree.`
-      }</help-tip
+      }
+      ${canModify(data) && tr`The arrows at the top move people between the files.`}</help-tip
     >`;
+
+const toolButton = (name, iconName, label) =>
+  html`<button class="icon" data-${name} title="${label}" aria-label="${label}">${icon(iconName)}</button>`;
+
+/** Beside the cross: what one does with the people in the files, not with the list. */
+const tools = (data) =>
+  html`${canShare(data) && toolButton('share', 'addPerson', tr`Share`)}
+  ${canModify(data) && toolButton('modify', 'swap', tr`Move people`)}`;
 
 const content = (data) =>
   html`<ul class="list files">
@@ -33,10 +43,8 @@ const content = (data) =>
     </ul>
     ${!canShare(data) && html`<p class="muted">To share the tree with someone, ask the owner of the file.</p>`}
     <div class="actions">
-      ${canShare(data) && html`<button class="btn" data-share>Share</button>`}
-      ${canModify(data) && html`<button class="btn" data-modify>Copy or remove</button>`}
-      <button class="btn" data-new>Create a new file</button>
-      <button class="btn" data-pick>Add from Drive</button>
+      <button class="btn" data-new>${icon('plus')}<span>Create a new file</span></button>
+      <button class="btn primary" data-pick>${icon('folder')}<span>Add from Drive</span></button>
     </div>`;
 
 /** The file may have been shared in the meantime. Being offline or signed out is not the same as having no access. */
@@ -55,10 +63,14 @@ export function filesDialog(app) {
   const { store } = app;
   const el = dialog(html`<h2>Files</h2>`, { className: 'wide', name: 'files' });
   const body = $('.dialog-body', el);
+  const top = document.createElement('div');
+  top.className = 'window-tools';
+  $('h2', el).after(top);
   const fileById = (id) => app.data.files.find((file) => file.id === id);
 
   const draw = () => {
     put($('h2', el), heading(app.data));
+    put(top, tools(app.data));
     put(body, content(app.data));
     sortable($('.files', body), (movedId) => busy(null, () => saveOrder(movedId)));
   };
@@ -80,10 +92,12 @@ export function filesDialog(app) {
 
   const adding = (ids) => during(tr`Adding to the tree…`, () => add(ids));
 
+  onButtons(top, {
+    share: () => shareDialog(app),
+    modify: () => modifyDialog(app, refresh),
+  });
   onButtons(body, {
     issues: (id) => issuesDialog(fileById(id)),
-    modify: () => modifyDialog(app, refresh),
-    share: () => shareDialog(app),
     off: (id, button) =>
       busy(button, async () => {
         if (app.data.files.every((file) => file.id === id)) {
@@ -116,7 +130,7 @@ export function filesDialog(app) {
         create: (name) => createFile(store, name),
         onCreated: async (id) => {
           await adding([id]);
-          toast(tr`Created. Add people with “Copy or remove” or while editing a card.`);
+          toast(tr`Created. Add people with “Move people” or while editing a card.`);
         },
       }),
   });

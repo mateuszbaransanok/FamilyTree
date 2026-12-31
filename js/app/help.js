@@ -193,14 +193,15 @@ export const helpText = () =>
       </dd>
       <dd>
         What you correct on a card goes to all the files with that person. To copy someone to another file, or
-        to remove them from one, choose “Copy or remove” in “Files”. When you add someone, “Saved in” says
-        where they will be, and you can change it.
+        to remove them from one, choose “Move people”, the arrows at the top of “Files”. When you add someone,
+        “Saved in” says where they will be, and you can change it.
       </dd>
       <dt>Sharing the tree</dt>
       <dd>
-        Choose “Share” in “Files”, type an address and press Enter. The person appears in the list with every
-        file: choose what they can do in each, and the file is shared at once. Google sends the message from
-        the bottom of the window. Click a person on the list to change their access or remove it.
+        Choose “Share”, the person with a plus at the top of “Files”, type an address and press Enter. The
+        person appears in the list with every file: choose what they can do in each, and the file is shared at
+        once. Google sends the message from the bottom of the window. Click a person on the list to change
+        their access or remove it.
       </dd>
       <dd>
         You can also tick “Share the files” under the address when you edit or add someone. They get the files
@@ -212,8 +213,8 @@ export const helpText = () =>
       </dd>
       <dt>Many people at once</dt>
       <dd>
-        With several files, “Copy or remove” in “Files” works on many people at once. You choose them as in
-        the other windows: a person alone, or with their relatives. When you copy, the first file on the list
+        With several files, “Move people” in “Files” works on many people at once. You choose them as in the
+        other windows: a person alone, or with their relatives. When you copy, the first file on the list
         “From where” decides about data that differs.
       </dd>
       <dd>

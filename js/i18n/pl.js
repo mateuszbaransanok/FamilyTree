@@ -433,6 +433,7 @@ export const PL = {
   'Choose on Drive': 'Wskaż na Dysku',
   'The files make one tree together. When data differs, the file higher on the list wins. Drag the handle to change the order.':
     'Pliki tworzą razem jedno drzewo. Gdy dane się różnią, widać te z pliku, który stoi wyżej. Kolejność zmienisz, przeciągając uchwyt.',
+  'The arrows at the top move people between the files.': 'Strzałki na górze przenoszą osoby między plikami.',
   'You can add more files and the site will show them together as one tree.':
     'Możesz dodać kolejne pliki, a strona pokaże je razem jako jedno drzewo.',
   'Add from Drive': 'Dodaj z Dysku',
@@ -1020,10 +1021,10 @@ export const PL = {
   'This relation cannot be removed: {0}': 'Tej relacji nie można usunąć: {0}',
   'You cannot remove this relation, because it is in: {0}. You have no rights to change it.':
     'Nie możesz usunąć tej relacji, bo jest w: {0}. Nie masz tam praw do zmiany.',
-  'Choose “Share” in “Files”, type an address and press Enter. The person appears in the list with every file: choose what they can do in each, and the file is shared at once. Google sends the message from the bottom of the window. Click a person on the list to change their access or remove it.':
-    'Wybierz „Udostępnij” w oknie „Pliki”, wpisz adres i naciśnij Enter. Osoba pojawi się na liście ze wszystkimi plikami: wybierz jej dostęp do każdego z nich, a plik zostanie udostępniony od razu. Google wyśle wiadomość z dołu okna. Kliknij osobę na liście, aby zmienić albo odebrać jej dostęp.',
-  'What you correct on a card goes to all the files with that person. To copy someone to another file, or to remove them from one, choose “Copy or remove” in “Files”. When you add someone, “Saved in” says where they will be, and you can change it.':
-    'Poprawki z karty trafiają do wszystkich plików, w których jest ta osoba. Aby kogoś skopiować do innego pliku albo usunąć z jednego, wybierz „Kopiuj lub usuń” w oknie „Pliki”. Przy dodawaniu osoby „Zapis w” mówi, gdzie się znajdzie, i można to zmienić.',
+  'Choose “Share”, the person with a plus at the top of “Files”, type an address and press Enter. The person appears in the list with every file: choose what they can do in each, and the file is shared at once. Google sends the message from the bottom of the window. Click a person on the list to change their access or remove it.':
+    'Wybierz „Udostępnij”, czyli osobę z plusem na górze okna „Pliki”, wpisz adres i naciśnij Enter. Osoba pojawi się na liście ze wszystkimi plikami: wybierz jej dostęp do każdego z nich, a plik zostanie udostępniony od razu. Google wyśle wiadomość z dołu okna. Kliknij osobę na liście, aby zmienić albo odebrać jej dostęp.',
+  'What you correct on a card goes to all the files with that person. To copy someone to another file, or to remove them from one, choose “Move people”, the arrows at the top of “Files”. When you add someone, “Saved in” says where they will be, and you can change it.':
+    'Poprawki z karty trafiają do wszystkich plików, w których jest ta osoba. Aby kogoś skopiować do innego pliku albo usunąć z jednego, wybierz „Przenieś osoby”, czyli strzałki na górze okna „Pliki”. Przy dodawaniu osoby „Zapis w” mówi, gdzie się znajdzie, i można to zmienić.',
   'Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh. People whose data does not agree are never joined, unless they have the same e-mail address.':
     'Popraw dane jednej z nich w arkuszu tego pliku, na przykład rok urodzenia, i odśwież stronę. Osoby o sprzecznych danych nigdy się nie łączą, chyba że mają ten sam adres e-mail.',
   'The file “{0}” keeps different data, so the entries will not be joined. Enter the same data it has.':
@@ -1053,9 +1054,9 @@ export const PL = {
     'jeden krewny (rodzic, partner lub dziecko), jeśli imię, nazwisko, daty urodzenia i śmierci oraz płeć są takie same albo puste.',
   'The birth surname counts, or the current one when it is missing in one of the files. A different sex or another date means two people, unless the e-mail address is the same.':
     'Liczy się nazwisko rodowe, a gdy w którymś pliku go brakuje, to zwykłe. Inna płeć albo inna data to różne osoby, chyba że mają ten sam adres e-mail.',
-  'Copy or remove': 'Kopiuj lub usuń',
-  'Created. Add people with “Copy or remove” or while editing a card.':
-    'Plik utworzony. Osoby dodasz przyciskiem „Kopiuj lub usuń” albo podczas edycji karty.',
+  'Move people': 'Przenieś osoby',
+  'Created. Add people with “Move people” or while editing a card.':
+    'Plik utworzony. Osoby dodasz przyciskiem „Przenieś osoby” albo podczas edycji karty.',
   'Copy or remove people': 'Skopiuj lub usuń osoby',
   'The other files already have the same.': 'Pozostałe pliki mają już to samo.',
   'To where': 'Dokąd',
@@ -1074,8 +1075,8 @@ export const PL = {
   'These relations will be lost: {0}.': 'Te relacje przepadną: {0}.',
   Branch: 'Gałąź',
   'Descendants with their partners': 'Potomkowie razem z partnerami',
-  'With several files, “Copy or remove” in “Files” works on many people at once. You choose them as in the other windows: a person alone, or with their relatives. When you copy, the first file on the list “From where” decides about data that differs.':
-    'Gdy masz kilka plików, „Kopiuj lub usuń” w „Plikach” działa na wielu osobach naraz. Wybierasz je jak w innych oknach: samą osobę albo razem z krewnymi. Przy kopiowaniu o danych, które się różnią, decyduje pierwszy plik z listy „Skąd”.',
+  'With several files, “Move people” in “Files” works on many people at once. You choose them as in the other windows: a person alone, or with their relatives. When you copy, the first file on the list “From where” decides about data that differs.':
+    'Gdy masz kilka plików, „Przenieś osoby” w „Plikach” działa na wielu osobach naraz. Wybierasz je jak w innych oknach: samą osobę albo razem z krewnymi. Przy kopiowaniu o danych, które się różnią, decyduje pierwszy plik z listy „Skąd”.',
   'To move a branch of the family, choose a person and the scope “Branch”, copy it to the new file, and then remove it from the old one. Leave there the people who connect the files, so that no relation is lost.':
     'Aby przenieść gałąź rodziny, wybierz osobę i zakres „Gałąź”, skopiuj ją do nowego pliku, a potem usuń ze starego. Zostaw w nim osoby łączące, żeby relacje nie przepadły.',
   Closest: 'Najbliżsi',

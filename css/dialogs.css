@@ -104,6 +104,14 @@ dialog > .close {
   right: calc(var(--pad) - 10px);
 }
 
+/* More buttons, beside the cross. */
+.window-tools {
+  position: absolute;
+  top: 8px;
+  right: calc(var(--pad) - 10px + var(--control));
+  display: flex;
+}
+
 /* Only this part scrolls, so the title and the cross stay in place. */
 .dialog-body {
   flex: 1 1 auto;
@@ -251,8 +259,11 @@ dialog.progress {
 
 /* ---- Files ---- */
 .files li {
-  flex-wrap: wrap;
   background: var(--card);
+}
+
+.files li:has([data-join]) {
+  flex-wrap: wrap;
 }
 
 .files [data-issues] .i {
@@ -296,28 +307,27 @@ dialog.progress {
   cursor: grabbing;
 }
 
-@media (max-width: 559px) {
+@media (max-width: 679px) {
   .files li {
-    gap: 0 var(--space-3);
-    padding: var(--space-3) 0 var(--space-1);
+    gap: 0 var(--space-2);
   }
 
-  /* The name gets the full width and the icons go below it. */
-  .files li > div:not(.tools) {
-    flex-basis: calc(100% - 60px);
+  /* The button with a text has no room beside the name, so it goes below. */
+  .files li:has([data-join]) > div {
+    flex-basis: 100%;
+  }
+
+  .files li:has([data-join]) .tools {
+    flex: 1;
   }
 
   .files .tools {
-    flex: 1 0 100%;
+    gap: 0;
   }
 
   .files ~ .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-  }
-
-  .files ~ .actions > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 }
 
@@ -336,10 +346,6 @@ dialog.progress {
 .transfer .check {
   flex: 1;
   min-width: 0;
-}
-
-.transfer .files li {
-  flex-wrap: nowrap;
 }
 
 /* ---- Files chosen beforehand ---- */
