@@ -25,7 +25,7 @@ function reasonFor(data, p) {
 
 const howRecognised = html`<div class="hint">
   <b>When is it the same person?</b>
-  <p>The site joins entries from different files when one of these agrees:</p>
+  <p>One of these is enough:</p>
   <ul class="plain">
     <li>the e-mail address,</li>
     <li>the first name, surname and the year of birth or death,</li>

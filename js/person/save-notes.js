@@ -151,7 +151,7 @@ export const savedIn = (data, files) =>
 
 export function linkNote({ data }, draft) {
   const { id, link } = draft;
-  const numberIn = (file, personId) => numberOf(data.copy(personId, file).id);
+  const numbersIn = (file) => [id, link.id].map((x) => numberOf(data.copy(x, file).id));
   const unresolved = [...link.conflicts.keys()].filter((field) => isUnsettled(draft, field));
   const kept = unique(
     [...FIELD_NAMES, 'account'].flatMap((field) => keptValues(data, draft, field)).map(({ file }) => file),
@@ -159,8 +159,9 @@ export function linkNote({ data }, draft) {
   return html`${link.sharedFiles.map(
     (file) =>
       html`<p>
-        One entry (id ${numberIn(file, id)}) will stay in file ${data.files[file].name}, with the parents,
-        partners and children of both. The other one (id ${numberIn(file, link.id)}) will be removed.
+        One entry (id ${Math.max(...numbersIn(file))}) will stay in file ${data.files[file].name}, with the
+        parents, partners and children of both. The other one (id ${Math.min(...numbersIn(file))}) will be
+        removed.
       </p>`,
   )}
   ${

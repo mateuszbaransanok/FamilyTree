@@ -71,6 +71,7 @@ export function editForm(app, draft, conflicts, isLocked) {
         >
       </div>`
     }
+    <div data-twin></div>
     ${choice('photo')} ${linkSection(app, draft)}
     ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}
     <div class="relations" data-relations></div>

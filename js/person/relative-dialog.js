@@ -1,22 +1,22 @@
 import { COUPLE_KINDS, bySex } from '../family/kinds.js';
 import { relationKey } from '../family/links.js';
 import { relations } from '../family/kin.js';
-import { fullName, knownName, nameWithYears } from '../family/names.js';
+import { fullName, knownName } from '../family/names.js';
 import { surnameAfterFather } from '../family/surnames.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
-import { confirmDialog, dialog } from '../ui/dialog.js';
+import { dialog } from '../ui/dialog.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { checkField, formEnd, selectOptions } from '../ui/form.js';
 import { blankPerson, ownFiles } from './draft.js';
-import { personRow } from './entry.js';
-import { aboutPerson, likelyFirst, namesakes, sameRelatives } from './find-people.js';
+import { likelyFirst, sameRelatives } from './find-people.js';
 import { surnameAfterSpouse } from './name-hints.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { connectPicker, personPicker } from './person-picker.js';
 import { RELATIONS, cannotBe, closeRelatives, likelyShared, parentWords } from './relations.js';
+import { askAboutTwins, openJoined } from './twins.js';
 import { addedPhotos, readPersonForm } from './validate.js';
 
 // ---- Who can be chosen ----
@@ -178,20 +178,6 @@ function readRelative(el, form, about, mode, { values, newPhotos }) {
   };
 }
 
-/** Asks about people in the tree who may be the one being added. Returns false when the user goes back to the form. */
-async function isSomeoneNew({ ix }, anchor, relative, canChoose) {
-  const same = namesakes([...ix.byId.values()], relative.person, sameRelatives(ix, anchor, relative));
-  if (!same.length) return true;
-  return confirmDialog(
-    tr`Is it the same person?`,
-    html`<p>Someone like that is already in the tree:</p>
-      ${same.map((p) => html`<div class="chip">${personRow(p, nameWithYears(p), aboutPerson(ix, p))}</div>`)}
-      ${same.some(canChoose) && html`<p class="muted">If it is them, go back and choose “Already in the tree”.</p>`}`,
-    tr`Add another person`,
-    { back: tr`Go back`, kind: 'primary' },
-  );
-}
-
 /** Saves nothing: hands the entry to `onDone`. Without `anchor` it is a person with no relationships, under `title`. `files`: IDs of the files ticked at the start; `onDone` also gets the chosen ones. `isMe`: the account is known. */
 export function relativeDialog(app, { anchor, relation, title, files, isMe = false, onDone }) {
   const spouse = firstParent(app, anchor, relation);
@@ -351,6 +337,7 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
   update();
   form.onsubmit = async (event) => {
     event.preventDefault();
+    const { submitter } = event;
     if (mode === 'old' && !inputs.existing.value) {
       showError(el, tr`Choose a person from the list.`, finder);
       return;
@@ -362,17 +349,24 @@ export function relativeDialog(app, { anchor, relation, title, files, isMe = fal
       return;
     }
     let relative;
+    let answer = {};
     try {
       relative = readRelative(el, form, { relation, spouse }, mode, state);
+      if (relative.person) {
+        const related = sameRelatives(app.ix, anchor, relative);
+        const canJoin = (p) => !anchor || related.has(p.id) || people.includes(p);
+        answer = await askAboutTwins(app, relative.person, { files: chosen, related, canJoin });
+      }
     } catch (error) {
       showError(el, messageOf(error), inputs[error.field]);
       return;
     }
-    const { submitter } = event;
-    if (relative.person && !(await isSomeoneNew(app, anchor, relative, (p) => people.includes(p)))) return;
+    if (!answer) return;
+    if (answer.hasEmail) relative.person.account = ''; // it comes back with the other entry
     busy(submitter, async () => {
       await onDone(relative, chosen);
       el.close();
+      if (answer.twin) await openJoined(app, answer.twin);
     });
   };
   focusWithMouse(inputs.first_name);

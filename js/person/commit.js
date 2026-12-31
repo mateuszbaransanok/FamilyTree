@@ -9,6 +9,7 @@ import { filesWithOtherKind } from './kept-values.js';
 import { LABELS } from './labels.js';
 import { splitRelationId } from './relations.js';
 import { linkNote, saveNote, savedIn } from './save-notes.js';
+import { checkTwins } from './twins.js';
 
 function removal(app, draft) {
   const { base, removeFrom } = draft;
@@ -27,6 +28,7 @@ const otherKinds = (app, draft) =>
 
 function cardChange(app, draft) {
   const { base, link } = draft;
+  checkTwins(app, draft);
   const { card, lines } = collectChanges(app, draft);
   const sharing = shareChange(app, draft.values, filesOf(app.data, base));
   if (sharing) lines.push(...sharing.lines);

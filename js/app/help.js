@@ -254,8 +254,14 @@ export const helpText = () =>
       </dd>
       <dt>Someone is in the tree twice</dt>
       <dd>
-        While editing, choose “Link to another entry of this person” on the card and find the other entry.
-        Where they differ, choose the correct data and save. The relatives of both stay.
+        By the same rules the site finds people entered twice in one file, and marks them with a triangle.
+        While editing, choose “Join with this person” on the card, settle what differs and save. The relatives
+        of both stay, and the older entry disappears from the sheet. The same choice shows when the data you
+        enter are those of someone already in the tree. If this is someone else, change the data.
+      </dd>
+      <dd>
+        When the site does not find them, choose “Link to another entry of this person” and find the other
+        entry.
       </dd>
       <dt>Two people were joined into one</dt>
       <dd>

@@ -169,7 +169,12 @@ export function unlinkedDraft(draft) {
 export function linkedDraft(app, draft, twin) {
   const before = unlinkedDraft(draft);
   const p = app.ix.byId.get(draft.id);
-  const { card, conflicts, sharedFiles, resolved, account } = pairUp(app.data, app.access.accounts, p, twin);
+  const { card, conflicts, sharedFiles, resolved, toSettle, account } = pairUp(
+    app.data,
+    app.access.accounts,
+    p,
+    twin,
+  );
   const next = createDraft(app, card, account);
   const changed = Object.entries(before.values).filter(([key, value]) => value !== before.initial[key]);
   Object.assign(next.values, Object.fromEntries(changed));
@@ -179,7 +184,7 @@ export function linkedDraft(app, draft, twin) {
     ...relationChoices(before),
     beforeLink: before,
     linkedValues: { ...next.values },
-    link: { id: twin.id, conflicts, sharedFiles },
+    link: { id: twin.id, conflicts, sharedFiles, toSettle },
     resolved: new Set([...resolved, ...before.resolved]),
   };
 }

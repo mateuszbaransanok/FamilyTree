@@ -28,7 +28,7 @@ const haveSameSurname = (p, q) => {
   return !!a && !!b && (a === b || (isOneMissing && fold(p.last_name) === fold(q.last_name)));
 };
 
-const firstNameOf = (p) => fold(p.first_name).split(' ')[0];
+export const firstNameOf = (p) => fold(p.first_name).split(' ')[0];
 const DATES = ['birth_date', 'death_date'];
 /** A rough year, e.g. "ca. 1890", only gives an idea, so here it is the same as no date. So is a text that is not a date. */
 const datesOf = (p, q, field) => [p, q].map((x) => parseDate(x[field]));

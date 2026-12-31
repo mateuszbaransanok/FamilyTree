@@ -1,5 +1,6 @@
 import { gravePinOf } from '../data/fields.js';
 import { earlierSurname } from '../data/match.js';
+import { twinsOf } from '../data/twins.js';
 import { showDate } from '../family/dates.js';
 import { coupleWord } from '../family/kin.js';
 import { parentWord } from '../family/kinds.js';
@@ -163,15 +164,17 @@ function footer(app, p, canEdit) {
 
 /**
  * What is to correct, without the details, which show while editing. `count`: conflicts of the files, also in
- * relationships, which are not in `conflicts`. `isWrong`: a date cannot be right, `hasDoubleParents`: two biological mothers or fathers.
+ * relationships, which are not in `conflicts`. `isWrong`: a date cannot be right, `hasDoubleParents`: two biological mothers or fathers,
+ * `isTwice`: another entry has the same data.
  */
-function fixText(count, conflicts, { isWrong, hasDoubleParents }, canEdit) {
+function fixText(count, conflicts, { isWrong, hasDoubleParents, isTwice }, canEdit) {
   const isDetail = count === conflicts.size && differOnlyInDetail(conflicts);
   const parts = [
     count > 0 &&
       (isDetail
         ? tr`Some files give less exact data, e.g. only a year or one of two first names.`
         : tr`The files have conflicting data.`),
+    isTwice && tr`This person is in the tree twice.`,
     hasDoubleParents && tr`There can be one biological mother and one biological father.`,
     isWrong && tr`Some dates cannot be right.`,
     canEdit && tr`Correct it while editing.`,
@@ -186,15 +189,16 @@ export function renderCard(el, app, id) {
   const account = access.accounts[id];
   const conflicts = conflictsOf(data, id);
   const doubled = doubleParents(data).filter(({ child }) => child === id).length; // not a difference between files
-  const count = (app.conflictCounts.get(id) ?? 0) - doubled;
+  const isTwice = twinsOf(data, p, p.sources).length > 0;
+  const count = (app.conflictCounts.get(id) ?? 0) - doubled - isTwice;
   const isWrong = hasWrongDates(ix, id);
   put(
     el,
     html`${closeButton} ${header(p)}
     ${
-      (count > 0 || isWrong || doubled > 0) &&
+      (count > 0 || isWrong || doubled > 0 || isTwice) &&
       html`<div class="warn">
-        ${icon('warn')}${fixText(count, conflicts, { isWrong, hasDoubleParents: doubled > 0 }, canEdit)}
+        ${icon('warn')}${fixText(count, conflicts, { isWrong, hasDoubleParents: doubled > 0, isTwice }, canEdit)}
       </div>`
     }
     ${facts(ix, p, account)} ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))}

@@ -30,6 +30,19 @@ export const PL = {
   'Nothing was saved.': 'Nic nie zapisano.',
   'Go back': 'Wróć',
   'Is it the same person?': 'Czy to ta sama osoba?',
+  'This person is in the tree twice.': 'Ta osoba jest w drzewie dwa razy.',
+  'This person is already in the tree': 'Ta osoba jest już w drzewie',
+  'Join with this person': 'Połącz z tą osobą',
+  'Change the data': 'Zmień dane',
+  'If this is someone else, change the data so that they differ.':
+    'Jeśli to ktoś inny, zmień dane, żeby się różnili.',
+  'Join with this person, and settle on the card what differs. If this is someone else, change the data.':
+    'Połącz z tą osobą, a na karcie wybierz to, co się różni. Jeśli to ktoś inny, zmień dane.',
+  '{0} is already in the tree. Join with this person or change the data.':
+    '{0} – ta osoba jest już w drzewie. Połącz z tą osobą albo zmień dane.',
+  '{0} is already in the tree and cannot have this relation. Change the data.':
+    '{0} – ta osoba jest już w drzewie i nie może mieć tej relacji. Zmień dane.',
+  'The entries differ: {0}. Choose the correct value.': 'Wpisy się różnią: {0}. Wybierz prawidłową wartość.',
   'Someone like that is already in the tree:': 'Ktoś taki jest już w drzewie:',
   'If it is them, go back and choose “Already in the tree”.':
     'Jeśli to ta osoba, wróć i wybierz „Jest już w drzewie”.',
@@ -166,8 +179,10 @@ export const PL = {
   'In “Files” it opens the list of entries to fix in the sheet.':
     'W oknie „Pliki” otwiera listę wpisów do poprawy w arkuszu.',
   'Someone is in the tree twice': 'Ktoś jest w drzewie dwa razy',
-  'While editing, choose “Link to another entry of this person” on the card and find the other entry. Where they differ, choose the correct data and save. The relatives of both stay.':
-    'W edycji wybierz na karcie „Powiąż z drugim wpisem tej osoby” i znajdź drugi wpis. Tam, gdzie się różnią, wybierz prawidłowe dane i zapisz. Bliscy z obu wpisów zostaną.',
+  'By the same rules the site finds people entered twice in one file, and marks them with a triangle. While editing, choose “Join with this person” on the card, settle what differs and save. The relatives of both stay, and the older entry disappears from the sheet. The same choice shows when the data you enter are those of someone already in the tree. If this is someone else, change the data.':
+    'Według tych samych zasad strona znajduje osoby wpisane dwa razy w jednym pliku i oznacza je trójkątem. W edycji wybierz na karcie „Połącz z tą osobą”, zdecyduj o różnicach i zapisz. Bliscy z obu wpisów zostaną, a starszy wpis zniknie z arkusza. Ten sam wybór pojawia się, gdy wpisujesz dane kogoś, kto już jest w drzewie. Jeśli to ktoś inny, zmień dane.',
+  'When the site does not find them, choose “Link to another entry of this person” and find the other entry.':
+    'Gdy strona ich nie znajdzie, wybierz „Powiąż z drugim wpisem tej osoby” i znajdź drugi wpis.',
   'Two people were joined into one': 'Dwie osoby połączyły się w jedną',
 
   // Menu and bottom bar
@@ -609,8 +624,7 @@ export const PL = {
     'Wyszukiwanie się nie udało. Spróbuj ponownie za chwilę.',
   'Search the whole map for “{0}”': 'Szukaj „{0}” na całej mapie',
   'When is it the same person?': 'Kiedy to ta sama osoba?',
-  'The site joins entries from different files when one of these agrees:':
-    'Strona łączy wpisy z różnych plików, gdy zgadza się jedno z tych:',
+  'One of these is enough:': 'Wystarczy jedno z tych:',
   'the e-mail address,': 'adres e-mail,',
   'When the same person is in the tree twice': 'Gdy ta sama osoba jest w drzewie dwa razy',
   Relation: 'Relacja',

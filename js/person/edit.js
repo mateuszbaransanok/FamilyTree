@@ -26,6 +26,7 @@ import { personForm } from './person-form.js';
 import { relativeDialog } from './relative-dialog.js';
 import { RELATIONS, kindOf, relationId, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
+import { twinSection } from './twins.js';
 import { restorePerson } from '../app/bring-back.js';
 
 const TOO_MANY_PARENTS = tr`There can be one biological mother and one biological father. Change the type or remove one of them.`;
@@ -42,6 +43,8 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
 
   // ---- Refreshing parts ----
   const drawFiles = () => put($('[data-files]', el), filesSection(app, draft));
+  /** Drawn again only for someone else, so that a click on it right after typing is not lost. */
+  const drawTwin = () => !isLocked && redraw($('[data-twin]', el), twinSection(app, draft) || '');
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
   /** A triangle next to the name of each field with something to correct: values that differ between files, a date that cannot be right. */
   const drawAges = () => {
@@ -121,6 +124,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
       hideError();
       settle(field);
       drawAges();
+      drawTwin();
       app.showChanges();
     },
     whenEmpty: (name) => (isEmptied(fieldOf(name)) ? initial[name] : ''),
@@ -248,6 +252,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     gravePin: openGraveMap,
     removePhoto: fields.removePhoto,
     link: () => linkDialog(app, ix.byId.get(id), linkWith),
+    joinTwin: (twin) => linkWith(app.data.byId.get(twin)),
     unlink: () => replaceDraft(unlinkedDraft(draft)),
   });
   form.onsubmit = (event) => {
@@ -256,6 +261,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   };
 
   drawFiles();
+  drawTwin();
   drawRemoval();
   drawRelations();
   drawChoices();

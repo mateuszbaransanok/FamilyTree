@@ -5,7 +5,7 @@ import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { equal, fillFrom } from './fields.js';
 import { PLAIN_IDENTITY, isKnown, matchPeople, samePerson, surnameOf } from './match.js';
-import { MAX_TEXT, cleanPerson, joinNotes } from './tree-format.js';
+import { MAX_TEXT, cleanPerson, joinNotes, numberOf } from './tree-format.js';
 
 // ---- Two entries in one file ----
 function mergedPerson(kept, gone) {
@@ -39,6 +39,22 @@ function extraParentsIn(tree, child) {
   return extraBiological(biological.map((l) => sexOf.get(l.parent_id)));
 }
 
+/** The entry with the higher number stays, so the older one goes, with the data of the card it was joined in. Returns its ID. */
+function keepNewer(tree, id, other) {
+  if (numberOf(id) > numberOf(other)) return id;
+  const rename = (x) => (x === id ? other : x);
+  tree.people = tree.people.map((p) => ({ ...p, id: rename(p.id) }));
+  tree.parentChild = tree.parentChild.map((l) => ({
+    ...l,
+    parent_id: rename(l.parent_id),
+    child_id: rename(l.child_id),
+  }));
+  tree.partnerships = tree.partnerships.map((l) => coupleLink(rename(l.a_id), rename(l.b_id), l.kind));
+  tree.accounts = tree.accounts.map((a) => ({ ...a, person: rename(a.person) }));
+  return other;
+}
+
+/** Returns the ID of the entry that stays. */
 function mergeRows(work, i, kept, gone) {
   const tree = work.edit(i);
   const extraBefore = Math.max(...[kept, gone].map(({ id }) => extraParentsIn(tree, id)));
@@ -58,7 +74,9 @@ function mergeRows(work, i, kept, gone) {
   tree.accounts = tree.accounts
     .filter((a) => !keptHasAccount || a.person !== gone.id)
     .map((a) => ({ ...a, person: rename(a.person) }));
+  const id = keepNewer(tree, kept.id, gone.id);
   work.sync();
+  return id;
 }
 
 // ---- Conditions for linking ----
@@ -119,7 +137,7 @@ export function linkPeople(work, firstId, secondId, data, fileIds) {
   const rows = sources.map((i) => ({ i, id: (work.copy(i, a.id) || work.copy(i, b.id)).id }));
   checkEditable(work, shared, rows);
   const pairs = shared.map((i) => [i, work.copy(i, a.id), work.copy(i, b.id)]);
-  for (const [i, kept, gone] of pairs) mergeRows(work, i, kept, gone);
+  for (const [i, kept, gone] of pairs) rows.find((row) => row.i === i).id = mergeRows(work, i, kept, gone);
   for (const { i, id } of rows) {
     const patch = identityPatch(work.copy(i, id), data);
     if (chosen.includes(i) && Object.keys(patch).length) work.patch(i, id, patch);

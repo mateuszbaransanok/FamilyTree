@@ -1,5 +1,6 @@
 import { equal, isMoreExact, valueOf } from '../data/fields.js';
 import { numberOf } from '../data/tree-format.js';
+import { peopleTwice } from '../data/twins.js';
 import { relationKey } from '../family/links.js';
 import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -78,6 +79,7 @@ export function conflictCounts(data) {
     ...[...data.kindDiffs, ...data.relationGaps].flatMap(({ a, b }) => [a, b]),
     ...unique(data.skipped.map((s) => s.child)),
     ...doubleParents(data).map(({ child }) => child),
+    ...peopleTwice(data),
   ];
   return new Map([...groupBy(marked, (id) => id)].map(([id, list]) => [id, list.length]));
 }

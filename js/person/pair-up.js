@@ -28,7 +28,8 @@ function mergedCard(data, p, q, hasSharedFile) {
 
 /**
  * Two entries of one person to be settled while editing. `sharedFiles`: files that hold both entries,
- * `resolved`: fields to decide on now, because otherwise the entries will not join or one of the values will be lost.
+ * `resolved`: fields that already have an answer, because otherwise the entries will not join, `toSettle`: fields someone has to
+ * settle first, because one row keeps one value.
  */
 export function pairUp(data, accounts, p, q) {
   const sharedFiles = p.sources.filter((i) => q.sources.includes(i));
@@ -37,23 +38,29 @@ export function pairUp(data, accounts, p, q) {
   const conflicts = new Map(
     FIELD_NAMES.filter((field) => field !== 'bio' || !sharedFiles.length)
       .map((field) => [field, valueGroups(data, card, copies, field)])
+      // In one row a value fills the empty place.
+      .map(([field, groups]) => [field, sharedFiles.length ? groups.filter((g) => g.value) : groups])
       .filter(([, groups]) => groups.length > 1),
   );
   const mustDecide = ['first_name', 'birth_name', 'birth_date'];
   if (!hadBirthName && surnameOf(p) !== surnameOf(q)) mustDecide.push('last_name');
   if (!dateFits(p, q, 'death_date')) mustDecide.push('death');
   if (p.sex && q.sex && p.sex !== q.sex) mustDecide.push('sex');
-  const resolved = [...conflicts.keys()].filter(
-    (field) => sharedFiles.length > 0 || mustDecide.includes(field),
-  );
 
   const [mine, theirs] = [p, q].map((x) => accounts[x.id] || '');
   if (mine && theirs && !equal(mine, theirs)) {
-    if (sharedFiles.length) resolved.push('account'); // one row has one address
     conflicts.set('account', [
       { value: mine, files: p.sources, spots: [spotsOf(data, p)] },
       { value: theirs, files: q.sources, spots: [spotsOf(data, q)] },
     ]);
   }
-  return { card, conflicts, sharedFiles, resolved, account: mine || theirs };
+  const fields = [...conflicts.keys()];
+  return {
+    card,
+    conflicts,
+    sharedFiles,
+    resolved: sharedFiles.length ? [] : fields.filter((field) => mustDecide.includes(field)),
+    toSettle: sharedFiles.length ? fields : [],
+    account: mine || theirs,
+  };
 }

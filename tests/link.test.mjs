@@ -133,11 +133,12 @@ test('linking merges two entries of one person in the same file', async () => {
       base: (await s.load()).byId.get(id(1)),
       link: { id: id(2), data: same },
     }),
-    id(1),
+    id(2),
+    'the older entry goes',
   );
   await s.open(a);
   const d = await s.load();
-  const p = d.byId.get(id(1));
+  const p = d.byId.get(id(2));
   assert.deepEqual(
     [d.people.length, p.first_name, p.last_name, p.birth_name, p.birth_date, p.bio, p.address, p.cemetery],
     [6, 'Ewa', 'Lis', 'Kos', '1982-01-01', 'Pierwsza\n\nDruga', 'Krosno', 'X'],
@@ -148,7 +149,7 @@ test('linking merges two entries of one person in the same file', async () => {
       d.partnerships.length,
       d.accounts.get('e@x.pl'),
     ],
-    [[`${id(1)}>${id(4)}`, `${id(3)}>${id(1)}`], 1, id(1)],
+    [[`${id(2)}>${id(4)}`, `${id(3)}>${id(2)}`], 1, id(2)],
   );
   // People without a year of birth can be merged too, because within one file they need not be recognised.
   a = await make([
