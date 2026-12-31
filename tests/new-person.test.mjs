@@ -6,6 +6,7 @@ import { buildIndex } from '../js/family/family-index.js';
 import { copyDraft, isChanged, sameDraft } from '../js/person/draft.js';
 import { acceptNew, newChange, likeNew, newDraft } from '../js/person/new-draft.js';
 import { groupSteps, linkSummary } from '../js/person/link-summary.js';
+import { newRelatives } from '../js/person/new-card.js';
 import { firstAnswers, relationTo, relativeFrom, takeAnswer } from '../js/person/relation-fields.js';
 
 /** The app without the screen, with the card of someone new open. */
@@ -107,4 +108,23 @@ test('the answers about the relation: a step-parent is not a parent of the sibli
     return relativeFrom(app, { relation: 'child' }, { children: '', ...child }).otherKind;
   };
   assert.deepEqual(['biological', 'adoptive', 'step'].map(kinds), ['biological', 'adoptive', 'biological']);
+});
+
+test('the card of someone new has the relatives they will get', async () => {
+  for (const relation of ['child', 'partner', 'parent']) {
+    const { app, anchor, about, answers } = await adding(relation);
+    const lists = newRelatives(app, app.draft);
+    const selected = relativeFrom(app, about, answers);
+    const opposite = { child: 'parent', partner: 'partner', parent: 'child' }[relation];
+    assert.equal(lists[opposite][0][0], anchor.id);
+    const all = [anchor.id, selected.other, selected.spouse, ...selected.children].filter(Boolean);
+    assert.deepEqual(
+      Object.values(lists)
+        .flat()
+        .map(([id]) => id)
+        .sort(),
+      all.sort(),
+    );
+  }
+  assert.deepEqual(newRelatives({}, {}), { child: [], partner: [], parent: [] });
 });

@@ -13,7 +13,7 @@ const CHANGES = {
 const changeMark = ({ label, icon: name }) => html`<i class="change-mark" title="${label}">${icon(name)}</i>`;
 const lockMark = html`<i class="change-mark locked" title="Cannot be edited">${icon('editOff')}</i>`;
 
-/** `needsFix`: the files conflict, or a date cannot be right. `isLocked`: while editing, someone in no file that may be edited. */
+/** `needsFix`: the card has a warning: the files conflict, a date cannot be right or someone else is similar. `isLocked`: while editing, someone in no file that may be edited. */
 const tile = (p, { needsFix, change, isLocked }) =>
   html`<div class="tile${change === 'removed' ? ' removed' : ''}">
     <button

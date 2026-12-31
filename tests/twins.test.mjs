@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanTree } from '../js/data/tree-format.js';
 import { buildIndex } from '../js/family/family-index.js';
-import { alikeLine, alikeNote, othersLike } from '../js/person/alike-note.js';
+import { alikeWarning, alikeNote, newlyAlike, othersLike, peopleAlike } from '../js/person/alike-note.js';
 import { commitDraft, draftChange, filesSplitOff } from '../js/person/commit.js';
 import { conflictCounts, conflictsOf } from '../js/person/conflicts.js';
 import { createDraft } from '../js/person/draft.js';
@@ -158,13 +158,28 @@ test('similar people are only named on the card, unless they are close relatives
   const app = appWith(x, 'Jan');
   const { same, alike } = othersLike(app, app.draft.base);
   assert.deepEqual([same.length, alike.map((p) => p.id.slice(0, 2))], [0, ['n2', 'n3']]);
-  assert.match(String(alikeNote(app, { alike })), /Similar people.*data-go="n2-/s);
-  assert.match(String(alikeNote(app, { alike })), /data-link="n2-/);
-  assert.doesNotMatch(String(alikeLine({ alike })), /data-link/);
-  assert.equal(conflictCounts(x.data).size, 0, 'no mark in the tree');
+  assert.match(String(alikeNote(app, { alike })), /Similar people.*data-link="n2-/s);
+  assert.doesNotMatch(String(alikeWarning({ alike }, true)), /data-link|Jan/, 'only that there are some');
+  const marked = (data) => [...peopleAlike(data, buildIndex(data))].map((id) => id.slice(0, 2)).sort();
+  for (const p of x.data.people) {
+    const isMarked = marked(x.data).includes(p.id.slice(0, 2));
+    assert.equal(isMarked, othersLike(app, p).alike.length > 0, 'a mark in the tree for each warning');
+  }
+  assert.deepEqual(marked(x.data), ['n1', 'n2', 'n3']);
 
   const family = appWith(await open(T(['a|Jan|Lis|1950', 'b|Jan Adam|Lis|1950'], 'a>b')), 'Jan');
   assert.deepEqual(othersLike(family, family.draft.base).alike, []);
+  assert.deepEqual(marked(family.data), []);
+});
+
+test('leaving the card asks only about those who were not similar before', async () => {
+  const x = await open(T(['a|Jan|Lis|1950', 'b|Jan Adam|Lis|1950', 'c|Jan Piotr|Lis|1960']));
+  const app = appWith(x, 'Jan');
+  const names = () => newlyAlike(app, app.draft).map((p) => p.first_name);
+  app.draft.values.address = 'Sanok';
+  assert.deepEqual(names(), []);
+  app.draft.values.birth_date = '1960';
+  assert.deepEqual(names(), ['Jan Piotr']);
 });
 
 test('two entries in a file that can only be viewed are one person too', async () => {

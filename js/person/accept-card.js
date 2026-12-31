@@ -1,10 +1,13 @@
 // Leaving the open card: its changes go to the list to save. Differences may stay, but nobody becomes two people unasked.
 import { tr } from '../i18n/i18n.js';
 import { confirmDialog } from '../ui/dialog.js';
-import { commitDraft, filesSplitOff } from './commit.js';
-import { cancelLink } from './link.js';
 import { $, html } from '../ui/dom.js';
-import { acceptNew } from './new-draft.js';
+import { askIfSame } from './alike-dialog.js';
+import { newlyAlike } from './alike-note.js';
+import { commitDraft, filesSplitOff } from './commit.js';
+import { isChanged, isLeaving } from './draft.js';
+import { cancelLink, linkWith } from './link.js';
+import { acceptNew, checkNew, dropNew } from './new-draft.js';
 
 const confirmSplit = (files) =>
   confirmDialog(
@@ -22,6 +25,38 @@ const confirmApart = (reason) =>
     tr`Do not link`,
     { back: tr`Back to editing`, kind: 'primary' },
   );
+
+const confirmEmpty = () =>
+  confirmDialog(
+    tr`This person will not be added`,
+    tr`Nothing was entered, so nobody new will be in the tree.`,
+    tr`Do not add`,
+    { back: tr`Back to editing`, kind: 'primary' },
+  );
+
+/** Asks about those who were not similar before. Returns false when the card stays open: to correct it, or to link it with someone. */
+async function acceptAlike(app, people) {
+  if (!people.length || app.draft.isLinking) return true;
+  const { linkTo, isApart } = await askIfSame(app, people);
+  if (linkTo) await linkWith(app, linkTo);
+  return !!isApart;
+}
+
+/** Returns false when the user goes back to the card. */
+async function acceptNewCard(app) {
+  if (isChanged(app.draft)) {
+    const { alike } = checkNew(app).others;
+    if (!(await acceptAlike(app, alike))) return false;
+    await acceptNew(app);
+    return true;
+  }
+  if (!(await confirmEmpty())) {
+    $('[name="first_name"]', app.panel)?.focus();
+    return false;
+  }
+  dropNew(app);
+  return true;
+}
 
 /** Returns false when the user wants to go on linking. */
 async function acceptLink(app) {
@@ -42,12 +77,11 @@ async function acceptLink(app) {
 
 /** Returns false when the user goes back to the card. Throws an error with the name of the field to correct. */
 export async function acceptCard(app) {
-  if (app.draft?.isNew) {
-    await acceptNew(app);
-    return true;
-  }
+  if (app.draft?.isNew) return acceptNewCard(app);
   if (app.draft?.link) return acceptLink(app);
   const split = filesSplitOff(app);
+  if (app.draft && !isLeaving(app.draft) && !(await acceptAlike(app, newlyAlike(app, app.draft))))
+    return false;
   if (split && !(await confirmSplit(split))) return false;
   if (commitDraft(app)) await app.reload();
   return true;

@@ -504,7 +504,7 @@
   font-size: var(--text-s);
 }
 
-.twice ul {
+.alike-list {
   display: grid;
   gap: var(--space-1);
   margin: 0;
@@ -512,58 +512,50 @@
   list-style: none;
 }
 
-.twice li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+/* The person stands in line with the text, and the hover reaches further. */
+.alike-list .chip {
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
 }
 
-.twice .chip {
-  padding-inline: 0;
+.alike-list .chip > .i {
+  color: var(--b);
 }
 
-.twice .btn {
+:is(.alike-list .chip, .linked) > .i {
   flex: none;
 }
 
-/* While viewing. */
-.alike {
-  margin: 0;
-  color: var(--mute);
-  font-size: var(--text-s);
-}
-
-.alike button {
-  padding: var(--space-1);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.linked,
-.linked > span {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+:is(.alike-list .chip, .linked) > .i:last-child {
+  margin-left: auto;
 }
 
 .linked {
-  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
   padding: var(--space-3) var(--space-4);
+  border: 0;
   border-radius: var(--radius);
   background: var(--tint);
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
-.linked .btn {
-  flex: none;
+.linked:hover {
+  background: var(--hover);
 }
 
 .removal .btn {
   width: 100%;
+}
+
+/* The two buttons at the end of the card belong together. */
+.entries:not(:empty) + .removal {
+  margin-top: calc(var(--space-3) - var(--pad));
+  padding-top: 0;
+  border-top: 0;
 }
 
 .removal .hint {

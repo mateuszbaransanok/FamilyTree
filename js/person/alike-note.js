@@ -1,5 +1,5 @@
 // The note on the card about others in the tree who are this person, or only may be. Those with the same data are joined without asking, and those only alike can be linked while editing.
-import { findAlike } from '../data/alike.js';
+import { alikePairs, findAlike } from '../data/alike.js';
 import { IDENTITY } from '../data/match.js';
 import { readDate } from '../family/dates.js';
 import { fullName, lifespan, nameWithYears } from '../family/names.js';
@@ -37,26 +37,47 @@ export function othersLike({ data, ix }, person, email = '') {
   };
 }
 
-const row = ({ ix }, p, canLink) =>
-  html`<li>
-    <button type="button" class="chip" data-go="${p.id}" title="Go to this person">
-      ${personRow(p, html`<b>${fullName(p)}</b>`, lifespan(p), ...factsAbout(ix, p))}
-    </button>
+/** IDs of those whose card names someone similar, for the mark in the tree. */
+export const peopleAlike = (data, ix) =>
+  new Set(
+    alikePairs(data)
+      .filter(([p, q]) => !closeTo(ix, p.id).has(q.id))
+      .flatMap(([p, q]) => [p.id, q.id]),
+  );
+
+/** `canLink`: a click links with the person, instead of leading to them. */
+const row = ({ ix }, p, canLink) => {
+  const person = personRow(p, html`<b>${fullName(p)}</b>`, lifespan(p), ...factsAbout(ix, p));
+  return html`<li>
     ${
-      canLink &&
-      html`<button type="button" class="btn" data-link="${p.id}">${icon('link')}<span>Link</span></button>`
+      canLink
+        ? html`<button type="button" class="chip" data-link="${p.id}" title="Link">
+            ${person}${icon('link')}
+          </button>`
+        : html`<button type="button" class="chip" data-go="${p.id}" title="Go to this person">
+            ${person}
+          </button>`
     }
   </li>`;
+};
+
+const list = (app, people, canLink) =>
+  html`<ul class="alike-list">
+    ${people.map((p) => row(app, p, canLink))}
+  </ul>`;
+
+export const choiceOfAlike = (app, people) => list(app, people, true);
 
 const note = (app, title, people, text, canLink = false) =>
   people.length > 0 &&
   html`<div class="twice">
     <b>${icon('people')}${title}</b>
-    <ul>
-      ${people.map((p) => row(app, p, canLink))}
-    </ul>
+    ${list(app, people, canLink)}
     <p>${text}</p>
   </div>`;
+
+export const alikeTitle = (people) =>
+  people.length > 1 ? tr`Similar people are in the tree` : tr`A similar person is in the tree`;
 
 /** While editing. */
 export const alikeNote = (app, { same = [], alike = [], impossible = [] }) =>
@@ -74,19 +95,20 @@ export const alikeNote = (app, { same = [], alike = [], impossible = [] }) =>
   )}
   ${note(
     app,
-    alike.length > 1 ? tr`Similar people are in the tree` : tr`A similar person is in the tree`,
+    alikeTitle(alike),
     alike,
     tr`If this is the same person, link them. You will then choose the data that both will have.`,
     true,
   )}`;
 
-/** While viewing there is nothing to do about it, so it is one quiet line. */
-export const alikeLine = ({ alike }) =>
+/** While viewing, in the same frame as other things to correct. */
+export const alikeWarning = ({ alike }, canEdit) =>
   alike.length > 0 &&
-  html`<p class="alike">
-    ${alike.length > 1 ? tr`Similar people:` : tr`Similar person:`}
-    ${alike.map((p) => html`<button type="button" data-go="${p.id}" title="Go to this person">${nameWithYears(p)}</button>`)}
-  </p>`;
+  html`<div class="warn">
+    ${icon('warn')}<span
+      >${alikeTitle(alike)}. ${canEdit && tr`If this is the same person, link them while editing.`}</span
+    >
+  </div>`;
 
 export function checkPossible({ impossible }) {
   if (impossible.length)
@@ -96,10 +118,14 @@ export function checkPossible({ impossible }) {
     );
 }
 
-/** The people who become one with this one by the change of the card. */
-export const newlySame = (app, draft) => {
-  const known = othersLike(app, draft.base).same;
-  return othersLike(app, typedPerson(draft), lower(draft.values.account.trim())).same.filter(
+/** Those who are `kind` ('same' or 'alike') only after the change of the card. */
+const newly = (kind, app, draft) => {
+  const known = othersLike(app, draft.base)[kind];
+  return othersLike(app, typedPerson(draft), lower(draft.values.account.trim()))[kind].filter(
     (p) => !known.includes(p),
   );
 };
+
+/** The people who become one with this one by the change of the card. */
+export const newlySame = (app, draft) => newly('same', app, draft);
+export const newlyAlike = (app, draft) => newly('alike', app, draft);

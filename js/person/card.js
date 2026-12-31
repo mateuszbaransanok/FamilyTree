@@ -15,7 +15,7 @@ import { icon } from '../ui/icons.js';
 import { photoUrl } from '../ui/images.js';
 import { hasWrongDates } from './age-check.js';
 import { conflictsOf, differOnlyInDetail, doubleParents, parentErrors } from './conflicts.js';
-import { alikeLine, othersLike } from './alike-note.js';
+import { alikeWarning, othersLike } from './alike-note.js';
 import { cardTop, openPrevious, showInTree } from './card-trail.js';
 import { relativeChip } from './entry.js';
 import { filesLine } from './files-section.js';
@@ -208,7 +208,7 @@ export function renderCard(el, app, id) {
         ${icon('warn')}${fixText(count, conflicts, { isWrong, hasDoubleParents: doubled > 0 }, canEdit)}
       </div>`
     }
-    ${alikeLine(othersLike(app, p))} ${facts(ix, p, account)}
+    ${alikeWarning(othersLike(app, p), canEdit)} ${facts(ix, p, account)}
     ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,
   );
   el.onchange = el.oninput = null;

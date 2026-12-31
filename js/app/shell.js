@@ -93,7 +93,7 @@ function createTree(app) {
       $('[data-percent]').textContent = `${Math.round(scale * 100)}%`;
     },
     marksOf: (id) => ({
-      needsFix: app.live.conflicts.has(id) || app.live.wrongDates.has(id),
+      needsFix: [app.live.conflicts, app.live.wrongDates, app.live.alike].some((marked) => marked.has(id)),
       change: app.live.marks.get(id),
       isLocked: app.isEditing && !app.access.editable.has(id),
     }),

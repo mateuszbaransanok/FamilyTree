@@ -4,10 +4,9 @@ import { tr } from '../i18n/i18n.js';
 import { lower } from '../lib/text.js';
 import { $, $$, onButtons, put, redraw } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
-import { warnField } from '../ui/form.js';
 import { addRelative } from './add-relative.js';
-import { dateTexts, diesTooEarly } from './age-check.js';
-import { alikeNote, othersLike, typedPerson } from './alike-note.js';
+import { dateTexts } from './age-check.js';
+import { alikeNote, newlyAlike, othersLike, typedPerson } from './alike-note.js';
 import { openPrevious, showInTree } from './card-trail.js';
 import { conflictsOf, deathQuestions, inOrder } from './conflicts.js';
 import { extraParents, filesOf, isUnsettled, removeEverywhere } from './draft.js';
@@ -43,21 +42,18 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const drawAlike = () => {
     if (draft.link || isLocked) return; // one at a time
     const email = lower(values.account.trim());
-    redraw($('[data-alike]', el), alikeNote(app, othersLike(app, typedPerson(draft), email)));
+    const others = othersLike(app, typedPerson(draft), email);
+    const asked = newlyAlike(app, draft); // the window on leaving the card asks about them
+    const alike = others.alike.filter((p) => !asked.includes(p));
+    redraw($('[data-alike]', el), alikeNote(app, { ...others, alike }));
   };
   const drawRemoval = () => redraw($('[data-removal]', el), removalSection(app.data, draft));
-  /** A triangle next to the name of each field with a date that cannot be right. */
-  const drawAges = () => {
-    const dates = dateTexts(ix, id, draft);
-    const isWrong = diesTooEarly(values); // both dates get a red edge, as long as it lasts
-    for (const name of ['birth_date', 'death_date']) warnField(inputs[name], dates[name], { isWrong });
-  };
   const drawRelations = () => {
     redraw(
       $('[data-relations]', el),
       Object.keys(RELATIONS).map((relation) => relationEditor(app, draft, relation)),
     );
-    drawAges();
+    fields.drawDates();
     drawWarning();
   };
   const isTaken = (field, value) => !isUnsettled(draft, field) && isSameInCard(draft, field, value);
@@ -113,10 +109,11 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const fields = personForm(el, app, draft, {
     files: () => filesOf(app.data, draft.base),
     parents: () => ix.biological(id).map((parent) => ix.byId.get(parent)),
+    dateTexts: () => dateTexts(ix, id, draft),
     onChange: (field) => {
       hideError();
       settle(field);
-      drawAges();
+      fields.drawDates();
       drawAlike();
       app.showChanges();
     },
@@ -149,7 +146,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     drawGravePhoto();
     fields.drawGravePin();
     drawChoices();
-    drawAges();
+    fields.drawDates();
     button.closest('.answers').querySelector('.again').focus({ preventScroll: true, focusVisible: false }); // its row is folded now
   };
 
@@ -162,7 +159,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     drawDeath();
     fields.drawShare();
     drawChoices();
-    drawAges();
+    fields.drawDates();
   };
 
   // ---- Relationships ----

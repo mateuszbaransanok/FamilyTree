@@ -4,7 +4,6 @@ import { appError } from '../lib/errors.js';
 import { lower } from '../lib/text.js';
 import { visit } from '../app/visits.js';
 import { findAlike } from '../data/alike.js';
-import { toast } from '../ui/feedback.js';
 import { checkPossible, typedPerson } from './alike-note.js';
 import { commitNewPerson, commitRelative } from './commit.js';
 import { blankPerson, isChanged, noChoices, ownFiles } from './draft.js';
@@ -98,20 +97,23 @@ export function dropNew(app) {
   app.selected = app.current(anchor);
   if (app.selected) app.select(app.selected);
   else app.closePanel({ force: true });
+  app.showChanges();
 }
 
-/** Leaving the card. Where nothing was entered, nobody is added. */
-export async function acceptNew(app) {
+/** Throws an error with the name of the field to correct. Returns what is to be added, and `others`: see likeNew. */
+export function checkNew(app) {
   const { draft } = app;
-  if (!isChanged(draft)) {
-    dropNew(app);
-    toast(tr`Nobody was added, because nothing was entered.`, 'note');
-    return;
-  }
   const relative = readNew(app, draft);
   if (!draft.files.size) throw appError(tr`Tick at least one file to save to.`, { field: 'files' });
   const others = likeNew(app, draft);
   checkPossible(others);
+  return { relative, others };
+}
+
+/** Adds them to the tree. */
+export async function acceptNew(app) {
+  const { draft } = app;
+  const { relative, others } = checkNew(app);
   const files = [...draft.files];
   if (draft.about) commitRelative(app, draft.about.anchor.id, relative, files, others.same);
   else commitNewPerson(app, relative.person, files, relative.sharing, others.same);

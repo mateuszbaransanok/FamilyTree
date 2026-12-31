@@ -14,15 +14,17 @@ import { avatar } from '../ui/avatar.js';
 import { cropDialog } from '../ui/crop-dialog.js';
 import { $, $$, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
-import { keepEmailText } from '../ui/form.js';
+import { keepEmailText, warnField } from '../ui/form.js';
 import { photoUrl, toDataUrl } from '../ui/images.js';
+import { diesTooEarly } from './age-check.js';
 import { connectDateField } from './date-field.js';
 import { birthNameFor, connectNameField } from './name-hints.js';
 import { faceTexts, gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const NAME_FIELDS = ['first_name', 'last_name'];
+const DATE_FIELDS = ['birth_date', 'death_date'];
 
-/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far. `isNew`: the heading says so while the name is empty. `isWaiting`: files differ in this photo or pin and nobody has chosen yet, so none is shown. `whenEmpty` gives what an emptied text field stands for. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
+/** `files`: gives the IDs of the files with the person, `parents`: gives the biological parents known so far, `dateTexts`: gives what is wrong with the dates. `isNew`: the heading says so while the name is empty. `isWaiting`: files differ in this photo or pin and nobody has chosen yet, so none is shown. `whenEmpty` gives what an emptied text field stands for. `onChange` gets the name of the changed field, `onSelect` any other input that was changed. */
 export function personForm(
   el,
   app,
@@ -31,6 +33,7 @@ export function personForm(
     isNew = false,
     files,
     parents = () => [],
+    dateTexts,
     isWaiting = () => false,
     whenEmpty = () => '',
     onChange = () => {},
@@ -89,6 +92,22 @@ export function personForm(
     const text = inputs.shareMessage;
     if (target && !values.shareMessage && text !== document.activeElement)
       text.value = letter(target.files, [values.share || 'writer']);
+  };
+  let typedDate = ''; // half of a date is always wrong, so its warning waits until someone leaves the field
+  /** A triangle next to the name of each field with a date that cannot be right. */
+  const drawDates = () => {
+    if (typedDate) {
+      warnField(inputs[typedDate], []);
+      return;
+    }
+    const texts = dateTexts();
+    const isWrong = diesTooEarly(values); // both dates get a red edge, as long as it lasts
+    for (const name of DATE_FIELDS) warnField(inputs[name], texts[name], { isWrong });
+  };
+  const endTyping = () => {
+    if (!typedDate) return;
+    typedDate = '';
+    drawDates();
   };
   // ---- Changes ----
   const setText = (field, text) => {
@@ -169,6 +188,7 @@ export function personForm(
     if (type === 'checkbox') values[name] = target.checked;
     else values[name] = target.value || (type === 'radio' ? '' : whenEmpty(name));
     if (name === 'sex') canGuessSex = false;
+    typedDate = DATE_FIELDS.includes(name) ? name : '';
     if (name === 'deceased') drawDeath();
     if (NAME_FIELDS.includes(name)) drawName();
     drawShare();
@@ -177,7 +197,8 @@ export function personForm(
   el.onchange = ({ target }) => {
     if (target.type === 'file') busy(null, () => setPhoto(target.name, target));
     if ('sameGrave' in target.dataset && target.value) copyGrave(target.value);
-    if (target.name === 'birth_date' || target.name === 'death_date') tidyDate(target);
+    if (DATE_FIELDS.includes(target.name)) tidyDate(target);
+    endTyping();
     if (target.name === 'account' && fullEmail(target.value) !== target.value)
       fill('account', fullEmail(target.value));
     if (NAME_FIELDS.includes(target.name)) suggestSex();
@@ -217,8 +238,12 @@ export function personForm(
     const { name } = $('input', root);
     connectDateField(root, {
       firstYear: () => name === 'death_date' && yearOf(values.birth_date),
-      onPick: (text) => fill(name, text),
+      onPick: (text) => {
+        typedDate = '';
+        fill(name, text);
+      },
     });
+    inputs[name].addEventListener('blur', endTyping); // also when the date is back as it was, which is no change
   }
 
   drawFace();
@@ -228,6 +253,7 @@ export function personForm(
   drawShare();
   return {
     drawFace,
+    drawDates,
     drawGravePhoto,
     drawGravePin,
     drawDeath,

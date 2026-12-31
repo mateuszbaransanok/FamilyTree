@@ -34,8 +34,10 @@ const kindsNow = (ix, id) =>
   );
 
 /** `rows`, `kinds`: the entries and relations of the person it started from, whose values are first to choose from. The changes made so far on the open card are kept first. Someone new is in the tree from then on. */
-export const linkWith = (app, other) =>
-  app.leaving(async () => {
+export async function linkWith(app, other) {
+  const { draft } = app;
+  if (draft) draft.isLinking = true; // so that leaving the card does not ask about similar people
+  await app.leaving(async () => {
     const ids = [app.selected, other].map((id) => app.current(id));
     if (!ids.every(Boolean) || ids[0] === ids[1]) return;
     const [first, second] = ids.map((id) => app.ix.byId.get(id));
@@ -45,6 +47,8 @@ export const linkWith = (app, other) =>
       selected: first.id,
     });
   });
+  if (draft) draft.isLinking = false; // the card stays open when something in it needs correcting
+}
 
 export const cancelLink = (app) => show(app, { selected: app.draft.link.ids[0] });
 

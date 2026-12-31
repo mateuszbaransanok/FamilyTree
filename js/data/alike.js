@@ -2,6 +2,7 @@
 // The site never joins them. The card only names them, and once someone enters the same data on both, they are one person (match.js).
 import { parseDate } from '../family/dates.js';
 import { linkEnds } from '../family/links.js';
+import { groupBy } from '../lib/collections.js';
 import { fold } from '../lib/text.js';
 import { agree, canBeSame, dateFits, firstNameOf, samePerson, surnameOf } from './match.js';
 
@@ -37,6 +38,35 @@ export function withSameRelative({ parentChild, partnerships }, id) {
   return new Set(roles.filter((role) => own.has(role.relative)).map((role) => role.id));
 }
 
+/** Two people who are not certainly one, but may be. `isNear`: tells whether they have a relative in common. */
+const mayBeOne = (p, q, isNear) =>
+  !!firstNameOf(p) &&
+  !!firstNameOf(q) &&
+  canBeOne(p, q) &&
+  ((!!surnameOf(p) && !!surnameOf(q) && haveSameYear(p, q)) || isNear());
+
+/** Everyone in the tree with someone alike: [person, person]. */
+export function alikePairs(data) {
+  const near = new Map();
+  const nearTo = (id) => {
+    if (!near.has(id)) near.set(id, withSameRelative(data, id));
+    return near.get(id);
+  };
+  const isPair = (p, q) => {
+    const isNear = () => nearTo(p.id).has(q.id);
+    return mayBeOne(p, q, isNear) && !samePerson(p, q) && !(canBeSame(p, q) && isNear());
+  };
+  // Those alike share the first of their first names, and it takes long to compare everyone with everyone.
+  return [...groupBy(data.people, firstNameOf).values()].flatMap((list) =>
+    list.flatMap((p, i) =>
+      list
+        .slice(i + 1)
+        .filter((q) => isPair(p, q))
+        .map((q) => [p, q]),
+    ),
+  );
+}
+
 /**
  * `person`: as typed on the card, `sources`: positions of the files they are or will be in, `email`: the address typed there, `related`: IDs of those who have a relative in common with them.
  * Returns { same, alike }: people who will be one with them, and those who only may be.
@@ -55,13 +85,6 @@ export function findAlike(
     q.sources.some((i) => data.emailIn(q.id, i) === email);
   const isSame = (q) => hasAddress(q) || samePerson(person, q) || (isNear(q) && canBeSame(person, q));
   const same = others.filter(isSame);
-  const alike = others.filter(
-    (q) =>
-      !same.includes(q) &&
-      !!firstNameOf(person) &&
-      !!firstNameOf(q) &&
-      canBeOne(person, q) &&
-      (isNear(q) || (!!surnameOf(person) && !!surnameOf(q) && haveSameYear(person, q))),
-  );
+  const alike = others.filter((q) => !same.includes(q) && mayBeOne(person, q, () => isNear(q)));
   return { same, alike };
 }

@@ -4,30 +4,19 @@ import { tr } from '../i18n/i18n.js';
 import { inOneLine } from '../lib/text.js';
 import { $, $$, html, onButtons, put, redraw } from '../ui/dom.js';
 import { showError } from '../ui/feedback.js';
-import { checkField, warnField } from '../ui/form.js';
+import { checkField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { addRelative } from './add-relative.js';
-import { diesTooEarly, ownTexts } from './age-check.js';
+import { ownTexts } from './age-check.js';
 import { alikeNote } from './alike-note.js';
 import { cardTop, openPrevious } from './card-trail.js';
+import { relationSection } from './edit-relations.js';
 import { relativeChip } from './entry.js';
-import { linkWith } from './link.js';
 import { dropNew, likeNew } from './new-draft.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
 import { chosenParents, copiedNote, likelySurname, relativeFrom } from './relation-fields.js';
 import { RELATIONS, closeRelatives, relationWord } from './relations.js';
-
-const addButtons = html`<ul class="rel">
-  ${Object.entries(RELATIONS).map(
-    ([relation, { whom }]) =>
-      html`<li>
-        <button type="button" class="chip add" data-add="${relation}">
-          <i>${icon('plus')}</i>Add ${whom}
-        </button>
-      </li>`,
-  )}
-</ul>`;
 
 /** Shown only when there is a choice. */
 function fileSection({ data }, { files }) {
@@ -45,16 +34,35 @@ function fileSection({ data }, { files }) {
 
 const OPPOSITE = { child: 'parent', partner: 'partner', parent: 'child' };
 
-/** Whose relative it is, the same as on the card of anyone else. The relation can be changed there once the person is in the tree. */
-function anchorSection({ about: { anchor, relation }, answers }) {
-  const kind = relation === 'partner' ? answers.kind : answers.parentKind;
-  const theirs = OPPOSITE[relation];
-  return html`<section>
-    <h3>${RELATIONS[theirs].title}</h3>
-    <ul class="rel">
-      <li>${relativeChip(anchor, inOneLine(relationWord(anchor.sex, theirs, kind), lifespan(anchor)))}</li>
-    </ul>
-  </section>`;
+/** Relatives from the window before the card: { child, partner, parent }, each a list of [ID, kind]. The relations can be changed once the person is in the tree. */
+export function newRelatives(app, { about, answers }) {
+  const lists = { child: [], partner: [], parent: [] };
+  if (!about) return lists;
+  const { relation, other, otherKind, spouse, kind, parentKind, children } = relativeFrom(
+    app,
+    about,
+    answers,
+  );
+  lists[OPPOSITE[relation]].push([about.anchor.id, relation === 'partner' ? kind : parentKind]);
+  if (other) lists.parent.push([other, otherKind]);
+  if (spouse) lists.partner.push([spouse, kind]);
+  lists.child.push(...children.map((id) => [id, relation === 'parent' ? parentKind : 'biological']));
+  return lists;
+}
+
+/** The same sections as on the card of anyone else. */
+function relationSections(app, draft) {
+  const lists = newRelatives(app, draft);
+  const row = (relation, [id, kind]) => {
+    const p = app.ix.byId.get(id);
+    return html`<li>${relativeChip(p, inOneLine(relationWord(p.sex, relation, kind), lifespan(p)))}</li>`;
+  };
+  return Object.keys(RELATIONS).map((relation) =>
+    relationSection(
+      relation,
+      lists[relation].map((entry) => row(relation, entry)),
+    ),
+  );
 }
 
 function content(app, draft) {
@@ -65,7 +73,7 @@ function content(app, draft) {
     ${personHeader(draft, html`<h2 data-name>${knownName(values) ? fullName(values) : tr`New person`}</h2>`)}
     <div data-alike></div>
     ${personFields(app, draft, { relatives })}
-    <div class="relations">${about && anchorSection(draft)} ${addButtons}</div>
+    <div class="relations">${relationSections(app, draft)}</div>
     ${fileSection(app, draft)}
     <p class="hint" data-copied hidden></p>
     <section class="removal">
@@ -78,20 +86,15 @@ export function renderNew(el, app) {
   const { draft } = app;
   const { about, answers, values, filled, files } = draft;
   put(el, content(app, draft));
-  const inputs = $('form', el).elements;
 
   const drawCopied = () => {
     const note = $('[data-copied]', el);
     note.textContent = about ? copiedNote(app, about, relativeFrom(app, about, answers), [...files]) : '';
     note.hidden = !note.textContent;
   };
-  const drawAlike = () => redraw($('[data-alike]', el), alikeNote(app, likeNew(app, draft)));
-  const drawDates = () => {
-    for (const name of ['birth_date', 'death_date'])
-      warnField(inputs[name], name === 'birth_date' || values.deceased ? ownTexts(values, name) : [], {
-        isWrong: diesTooEarly(values),
-      });
-  };
+  /** The window on leaving the card asks about those only alike. */
+  const drawAlike = () =>
+    redraw($('[data-alike]', el), alikeNote(app, { ...likeNew(app, draft), alike: [] }));
   /** The surname follows the relatives and the sex, until someone types their own. */
   const fillSurname = () => {
     if (!about || values.last_name !== filled.last_name) return;
@@ -104,13 +107,17 @@ export function renderNew(el, app) {
     showError(el, '');
     fillSurname();
     drawAlike();
-    drawDates();
+    fields.drawDates();
     app.showChanges();
   };
   const fields = personForm(el, app, draft, {
     isNew: true,
     files: () => [...files],
     parents: () => (about ? chosenParents(app, about, answers) : []),
+    dateTexts: () => ({
+      birth_date: ownTexts(values, 'birth_date'),
+      death_date: values.deceased ? ownTexts(values, 'death_date') : [],
+    }),
     onChange: update,
     onSelect: ({ name }) => {
       if (name !== 'files') return;
@@ -131,14 +138,10 @@ export function renderNew(el, app) {
         const anchor = app.ix.byId.get(app.selected);
         if (anchor) addRelative(app, anchor, relation);
       }),
-    link: (other) => linkWith(app, other),
     go: (other) => app.leaving(() => app.goTo(other)),
     gravePin: fields.openGraveMap,
     removePhoto: fields.removePhoto,
-    drop: () => {
-      dropNew(app);
-      app.showChanges();
-    },
+    drop: () => dropNew(app),
   });
   $('form', el).onsubmit = (event) => {
     event.preventDefault();
@@ -146,5 +149,5 @@ export function renderNew(el, app) {
   };
   drawCopied();
   drawAlike();
-  drawDates();
+  fields.drawDates();
 }

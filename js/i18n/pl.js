@@ -642,8 +642,13 @@ export const PL = {
   'New relation': 'Nowa relacja',
   'Add {4}': 'Dodaj {4}',
   'New person': 'Nowa osoba',
-  'Similar people:': 'Podobne osoby:',
-  'Similar person:': 'Podobna osoba:',
+  'If this is the same person, link them while editing.': 'Jeśli to ta sama osoba, połącz je w edycji.',
+  'If one of them is the same person, link them. You will then choose the data that both will have.':
+    'Jeśli któraś z nich to ta sama osoba, połącz je. Potem wybierzesz wspólne dane.',
+  'This person will not be added': 'Ta osoba nie zostanie dodana',
+  'Nothing was entered, so nobody new will be in the tree.':
+    'Nic nie wpisano, więc w drzewie nie przybędzie nikt nowy.',
+  'Do not add': 'Nie dodawaj',
   'These people will not be linked': 'Te osoby nie zostaną połączone',
   'Without it they stay two people, and what you entered while linking them will be lost.':
     'Bez tego zostaną dwiema osobami, a zmiany wpisane przy łączeniu przepadną.',
@@ -669,8 +674,8 @@ export const PL = {
   '({1})? You will then choose the data that both will have.': '({1})? Potem wybierzesz wspólne dane.',
   'The address {0} already belongs to {1} in the file “{2}”. If it is the same person, link them while editing.':
     'Adres {0} należy już do: {1}, w pliku „{2}”. Jeśli to ta sama osoba, połącz je w trybie edycji.',
-  'The data have to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950. When someone is similar, the card shows a warning. Choose “Link” next to that person, and the card asks which of the data both will have. For anyone else choose “Link with another person” at the end of the card. Before saving, the site says who will be joined.':
-    'Dane muszą być dokładnie takie same: Jan to nie Jan Adam, a 1950 to nie 12.03.1950. Gdy ktoś jest podobny, na karcie jest ostrzeżenie. Wybierz przy tej osobie „Połącz”, a potem wskaż na karcie wspólne dane. Gdy ostrzeżenia nie ma, wybierz „Połącz z inną osobą” na końcu karty. Przed zapisem widać, kto zostanie połączony.',
+  'The data have to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950. When someone is similar, the card shows a warning. Click that person there, and the card asks which of the data both will have. For anyone else choose “Link with another person” at the end of the card. Before saving, the site says who will be joined.':
+    'Dane muszą być dokładnie takie same: Jan to nie Jan Adam, a 1950 to nie 12.03.1950. Gdy ktoś jest podobny, na karcie jest ostrzeżenie. Kliknij tam tę osobę, a potem wskaż na karcie wspólne dane. Gdy ostrzeżenia nie ma, wybierz „Połącz z inną osobą” na końcu karty. Przed zapisem widać, kto zostanie połączony.',
   'Nothing was changed, because someone else has the same data and the site could not tell them apart: {0}. Untick these people or correct their data first.':
     'Nic nie zmieniono, bo ktoś inny ma takie same dane i nie da się ich odróżnić: {0}. Odznacz te osoby albo najpierw popraw ich dane.',
   'It cannot be the same person, because of how they are related. Change the data.':
@@ -704,9 +709,7 @@ export const PL = {
   'Choose someone from the tree': 'Wybierz kogoś z drzewa',
   'Add this person': 'Dodaj tę osobę',
   'Add a new person': 'Dodaj nową osobę',
-  'Add {2}': 'Dodaj {2}',
   'Saved in files': 'Zapis w plikach',
-  'Nobody was added, because nothing was entered.': 'Nikt nie został dodany, bo nic nie wpisano.',
   'Who is it?': 'Kto to?',
   Father: 'Ojciec',
   Mother: 'Matka',

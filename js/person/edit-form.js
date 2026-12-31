@@ -85,12 +85,10 @@ export function editForm(app, draft, conflicts, isLocked) {
     }
     ${
       draft.link &&
-      html`<div class="linked">
-        <span
-          >${icon('link')}<span>Linking with: <b>${draft.link.name}</b></span></span
-        >
-        <button type="button" class="btn" data-cancel-link>Undo linking</button>
-      </div>`
+      html`<button type="button" class="linked" data-cancel-link title="Undo linking">
+        ${icon('link')}<span>Linking with: <b>${draft.link.name}</b></span
+        >${icon('undo')}
+      </button>`
     }
     <div class="warn" data-differences hidden></div>
     <div data-alike></div>

@@ -2,6 +2,7 @@
 import { buildIndex } from '../family/family-index.js';
 import { changeMarks, draftChange } from '../person/commit.js';
 import { peopleWithWrongDates } from '../person/age-check.js';
+import { peopleAlike } from '../person/alike-note.js';
 import { conflictCounts } from '../person/conflicts.js';
 import { copyDraft, isDirty, sameDraft } from '../person/draft.js';
 import { newChange } from '../person/new-draft.js';
@@ -30,6 +31,7 @@ function drawPeople(app, data, removed) {
   const now = (id) => (id && ix.byId.has(data.canon(id)) ? data.canon(id) : null);
   app.live.conflicts = conflictCounts(data);
   app.live.wrongDates = peopleWithWrongDates(ix);
+  app.live.alike = peopleAlike(data, ix);
   tree.update(ix, { selected: app.draft?.isNew ? addedNow(app, data) : now(app.selected) });
 }
 

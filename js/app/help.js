@@ -249,9 +249,9 @@ export const helpText = () =>
       </dd>
       <dd>
         The data have to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950. When someone is
-        similar, the card shows a warning. Choose “Link” next to that person, and the card asks which of the
-        data both will have. For anyone else choose “Link with another person” at the end of the card. Before
-        saving, the site says who will be joined.
+        similar, the card shows a warning. Click that person there, and the card asks which of the data both
+        will have. For anyone else choose “Link with another person” at the end of the card. Before saving,
+        the site says who will be joined.
       </dd>
       <dd>
         What differs shows on the card like any other difference, and it may stay. When both entries are in
