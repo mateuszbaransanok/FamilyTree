@@ -37,7 +37,7 @@ export function likelyFirst(people, anchor, relation) {
 }
 
 /**
- * Names that start with the typed words go first, then other matches, then matches by relatives, and last by places.
+ * Names that start with the typed words go first, then other matches of the name, then of the birth surname, then matches by relatives, and last by places.
  * `isByName`: only the name and years count.
  */
 export function findPeople(ix, people, query, { isByName = false } = {}) {
@@ -45,19 +45,21 @@ export function findPeople(ix, people, query, { isByName = false } = {}) {
   if (!words.length) return people;
   const matches = matcher(query);
   const rankOf = (p) => {
-    const names = `${nameWithYears(p)} ${p.birth_name}`;
-    if (matches(names)) {
-      const parts = fold(names).split(/[ (]/);
+    const name = nameWithYears(p);
+    if (matches(name)) {
+      const parts = fold(name).split(/[ (]/);
       return words.every((word) => parts.some((part) => part.startsWith(word))) ? 0 : 1;
     }
-    if (isByName) return 4;
+    const names = `${name} ${p.birth_name}`;
+    if (matches(names)) return 2;
+    if (isByName) return 5;
     const known = `${names} ${relativesOf(ix, p)}`;
-    if (matches(known)) return 2;
-    return matches(`${known} ${placesOf(p)}`) ? 3 : 4;
+    if (matches(known)) return 3;
+    return matches(`${known} ${placesOf(p)}`) ? 4 : 5;
   };
   return people
     .map((p) => ({ p, rank: rankOf(p) }))
-    .filter(({ rank }) => rank < 4)
+    .filter(({ rank }) => rank < 5)
     .sort((a, b) => a.rank - b.rank)
     .map(({ p }) => p);
 }

@@ -27,6 +27,15 @@ test('people are found by name, birth surname, year, relatives and last by place
   );
 });
 
+test('the name in use comes before the birth surname', () => {
+  const ewa = { ...ix.byId.get('zofia'), first_name: 'Ewa', last_name: 'Nowak', birth_name: 'Lipowska' };
+  const lipowska = { ...ix.byId.get('maria'), first_name: 'Anna', last_name: 'Lipowska', birth_name: '' };
+  assert.deepEqual(
+    findPeople(ix, [ewa, lipowska], 'lipowska').map(({ first_name }) => first_name),
+    ['Anna', 'Ewa'],
+  );
+});
+
 test('someone whose name fits is above those found by a place', () => {
   const zofia = { ...ix.byId.get('zofia'), birth_place: 'Helenów' };
   const people = [zofia, ix.byId.get('helena')];
