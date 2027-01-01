@@ -22,6 +22,7 @@ const ACCEPTED = {
   'person/date-field.js': ['Escape'],
   'map/map-dialog.js': ['page map-dialog'],
   'map/pin-picker.js': ['pin town'],
+  'map/base-map.js': ['Enter'],
   'person/person-picker.js': ['Enter'],
   'person/generation-slider.js': ['.about-range output'],
   'person/narrowing.js': ['Backspace', '.find input'],

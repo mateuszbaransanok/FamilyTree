@@ -508,6 +508,7 @@ export const PL = {
   'Could not connect to Google. Check your internet connection or turn off script blocking for this site.':
     'Nie udało się połączyć z Google. Sprawdź internet albo wyłącz blokadę skryptów dla tej strony.',
   Folders: 'Foldery',
+  'Map sources': 'Źródła mapy',
   'Select tree files (one or more)': 'Zaznacz pliki drzewa (jeden albo kilka)',
   'The site recognises columns by their headers': 'Kolumny są rozpoznawane po nagłówkach',
   'Site data': 'Dane strony',

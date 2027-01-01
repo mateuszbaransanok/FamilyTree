@@ -289,3 +289,30 @@
 [data-theme='dark'] .leaflet-container a {
   color: var(--b);
 }
+
+/* The sources of the map, folded into an (i) until clicked. */
+.leaflet-control-attribution {
+  cursor: pointer;
+}
+
+.leaflet-container .leaflet-control-attribution.folded {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 6px 6px 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+}
+
+.leaflet-control-attribution.folded > * {
+  display: none;
+}
+
+.leaflet-control-attribution.folded::before {
+  content: 'i';
+  font:
+    italic 700 13px Georgia,
+    serif;
+}
