@@ -1,29 +1,13 @@
 // Confirming a save: where the change goes, what it replaces and what will still not be visible.
+import { warningLine } from '../ui/feedback.js';
 import { FIELDS, FIELD_NAMES, equal, joinedCopies, valueOf } from '../data/fields.js';
 import { IDENTITY, canBeSame, samePerson } from '../data/match.js';
 import { linkEnds, linkKey } from '../family/links.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
-import { shorten } from '../lib/text.js';
 import { html } from '../ui/dom.js';
-import { copiesOf, fileNames, notSavedText, warningLine } from './conflicts.js';
+import { copiesOf, fileNames, notSavedText } from './conflicts.js';
 import { LABELS, showValue } from './labels.js';
-
-// ---- List of changes ----
-// The new value stands out, the one it replaces is crossed out below it. A value given for the first time has nothing below.
-const newValue = (value) => (value ? html`<b>${shorten(value)}</b>` : html`<i>empty</i>`);
-const changeLine = ({ text, sign = '', label, from, to }) =>
-  text
-    ? html`<li class="${sign}">${text}</li>`
-    : html`<li>
-        <small>${label}</small>
-        <span>${newValue(to)}${from && html`<s class="old">${shorten(from)}</s>`}</span>
-      </li>`;
-
-export const changeList = (lines) =>
-  html`<ul class="list diff">
-    ${lines.map(changeLine)}
-  </ul>`;
 
 // ---- Effects of saving ----
 const quotedField = (field, value) => tr`${LABELS[field].toLowerCase()} “${showValue(field, value)}”`;

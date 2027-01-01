@@ -6,7 +6,7 @@ import { icon } from '../ui/icons.js';
 import { inOneLine } from '../lib/text.js';
 import { personLine } from './entry.js';
 import { groupSteps, linkSummary } from './link-summary.js';
-import { changeList } from './save-notes.js';
+import { changeList } from './change-list.js';
 
 /** With more lines than this the details start collapsed. */
 const MAX_OPEN_LINES = 12;

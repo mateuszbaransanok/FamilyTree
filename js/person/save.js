@@ -6,7 +6,7 @@ import { toast } from '../ui/feedback.js';
 import { during } from '../ui/progress.js';
 import { changedName } from './commit.js';
 import { chooseVersions } from './clash-dialog.js';
-import { changeList } from './save-notes.js';
+import { changeList } from './change-list.js';
 import { changesSummary } from './summary.js';
 
 export const confirmSave = (store) =>

@@ -1,3 +1,4 @@
+import { warningLine } from '../ui/feedback.js';
 import { equal, isMoreExact, valueOf } from '../data/fields.js';
 import { isFilledIn } from '../data/merge.js';
 import { numberOf } from '../data/tree-format.js';
@@ -6,7 +7,6 @@ import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy, unique } from '../lib/collections.js';
 import { html } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
 import { skippedRelatives } from './relations.js';
 
 // ---- Where an entry comes from ----
@@ -122,7 +122,6 @@ export function conflictCounts(data) {
 /** A view-only file keeps what it has. `files`: positions on the list. */
 export const notSavedText = (data, files) =>
   tr`This will not be saved in: ${fileNames(data, files)}. You have no rights to change it.`;
-export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span>${content}</span></p>`;
 
 /** Only some of the files with both people have the relationship between them. */
 export const missingIn = (data, files) =>

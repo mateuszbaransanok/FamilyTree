@@ -1,3 +1,4 @@
+import { warnBox } from '../ui/feedback.js';
 import { gravePinOf } from '../data/fields.js';
 import { earlierSurname } from '../data/match.js';
 import { showDate } from '../family/dates.js';
@@ -187,7 +188,7 @@ function fixText(count, conflicts, { isWrong, hasDoubleParents }, canEdit) {
     isWrong && tr`Some dates cannot be right.`,
     canEdit && tr`Correct it while editing.`,
   ];
-  return html`<span>${parts.filter(Boolean).join(' ')}</span>`;
+  return parts.filter(Boolean).join(' ');
 }
 
 export function renderCard(el, app, id) {
@@ -204,9 +205,7 @@ export function renderCard(el, app, id) {
     html`${cardTop(app)} ${header(p)}
     ${
       (count > 0 || isWrong || doubled > 0) &&
-      html`<div class="warn">
-        ${icon('warn')}${fixText(count, conflicts, { isWrong, hasDoubleParents: doubled > 0 }, canEdit)}
-      </div>`
+      warnBox(fixText(count, conflicts, { isWrong, hasDoubleParents: doubled > 0 }, canEdit))
     }
     ${alikeWarning(othersLike(app, p), canEdit)} ${facts(ix, p, account)}
     ${Object.keys(RELATIONS).map((relation) => relationSection(app, id, relation))} ${footer(app, p, canEdit)}`,

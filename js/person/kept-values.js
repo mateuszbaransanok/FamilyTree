@@ -1,8 +1,9 @@
 // Files that may only be viewed keep their value when the card changes it, so the data will differ. Told below the field at once.
+import { warningLine } from '../ui/feedback.js';
 import { FIELD_NAMES, valueOf } from '../data/fields.js';
 import { unique } from '../lib/collections.js';
 import { $, $$, put } from '../ui/dom.js';
-import { copiesOf, notSavedText, valueIn, warningLine } from './conflicts.js';
+import { copiesOf, notSavedText, valueIn } from './conflicts.js';
 import { isUnsettled } from './draft.js';
 import { inputOf, toInput } from './labels.js';
 import { holdersOf, kindDiffsOf, kindOf, relationId } from './relations.js';

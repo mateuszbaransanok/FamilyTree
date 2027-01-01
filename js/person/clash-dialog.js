@@ -21,8 +21,6 @@ function clashFields({ step, clash, now }) {
   }));
 }
 
-const shown = (field, value) => (value ? showSample(field, value) : html`<i>empty</i>`);
-
 const row = (field, values, id) =>
   html`<div class="clash-row" role="group" aria-label="${LABELS[field] ?? field}">
     <small>${LABELS[field] ?? field}</small>
@@ -36,7 +34,7 @@ const row = (field, values, id) =>
             data-side="${side}"
             aria-pressed="${String(side === 'mine')}"
           >
-            <span>${sourced(SIDES[side](), shown(field, values[side]))}</span>
+            <span>${sourced(SIDES[side](), showSample(field, values[side]))}</span>
           </button>`,
       )}
     </div>

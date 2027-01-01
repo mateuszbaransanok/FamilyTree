@@ -4,6 +4,13 @@ import { tr } from '../i18n/i18n.js';
 import { iconButton } from './icon-button.js';
 import { icon } from './icons.js';
 
+// ---- Notes that stay in place ----
+/** A frame above what it is about, such as a card. `kind`: the icon, warn or info. */
+export const warnBox = (content, kind = 'warn') =>
+  html`<div class="warn">${icon(kind)}<span>${content}</span></div>`;
+/** A quieter line next to what it is about. */
+export const warningLine = (content) => html`<p class="alt">${icon('warn')}<span>${content}</span></p>`;
+
 const LEAVING_TIME = 300;
 const READING_TIME_PER_LETTER = 70;
 /** `done`: it worked, `note`: worth knowing, `bad`: it failed. `time`: the least it stays, longer for a long text. */

@@ -1,8 +1,10 @@
 // What the window for copying and removing people says about the changes, also in the question before saving.
+import { warnBox } from '../ui/feedback.js';
 import { updatedIn } from '../data/transfer-plan.js';
 import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
+import { changeList } from '../person/change-list.js';
 import { LABELS, showSample } from '../person/labels.js';
 import { html } from '../ui/dom.js';
 import { inOneLine } from '../lib/text.js';
@@ -20,11 +22,11 @@ export const aboutCopy = (plan) => {
   );
 };
 
-const changeRow = (data, { id, field, from, to }) =>
-  html`<li>
-    <small>${nameWithYears(data.byId.get(id))} · ${LABELS[field]}</small>
-    <span><b>${showSample(field, to)}</b>${from && html`<s class="old">${showSample(field, from)}</s>`}</span>
-  </li>`;
+const changeLine = (data, { id, field, from, to }) => ({
+  label: `${nameWithYears(data.byId.get(id))} · ${LABELS[field]}`,
+  from: from && showSample(field, from),
+  to: to && showSample(field, to),
+});
 
 export function copySummary(data, plans) {
   const aboutFile = ({ i, plan }) => {
@@ -35,9 +37,7 @@ export function copySummary(data, plans) {
         changes.length > 0 &&
         html`<details ${changes.length <= 6 && html`open`}>
           <summary>${tr`What will change: ${changes.length}`}</summary>
-          <ul class="list diff">
-            ${changes.map((change) => changeRow(data, change))}
-          </ul>
+          ${changeList(changes.map((change) => changeLine(data, change)))}
         </details>`
       }`;
   };
@@ -45,12 +45,9 @@ export function copySummary(data, plans) {
   return html`${plans.map(aboutFile)}
   ${
     separate.length > 0 &&
-    html`<p class="warn">
-      <span
-        >Will be in the tree twice, because there is no year and no relative to recognise them by:
-        ${peopleNames(data, separate)}.</span
-      >
-    </p>`
+    warnBox(
+      tr`Will be in the tree twice, because there is no year and no relative to recognise them by: ${peopleNames(data, separate)}.`,
+    )
   }`;
 }
 
@@ -63,9 +60,7 @@ export function removalSummary(data, files, { staying, gone, lost, removedFrom }
     ${left.length > 0 && html`<p>Will stay, because they connect the files: ${peopleNames(data, left)}.</p>`}
     ${
       gone.length > 0 &&
-      html`<p class="warn">
-        <span>Will disappear from the tree together with their relations: ${peopleNames(data, gone)}.</span>
-      </p>`
+      warnBox(tr`Will disappear from the tree together with their relations: ${peopleNames(data, gone)}.`)
     }
-    ${lost.length > 0 && html`<p class="warn"><span>These relations will be lost: ${pairs}.</span></p>`} `;
+    ${lost.length > 0 && warnBox(tr`These relations will be lost: ${pairs}.`)} `;
 }

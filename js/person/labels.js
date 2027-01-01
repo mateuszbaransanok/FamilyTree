@@ -4,6 +4,7 @@ import { kindsOf } from '../family/kinds.js';
 import { tr } from '../i18n/i18n.js';
 import { shorten } from '../lib/text.js';
 import { html } from '../ui/dom.js';
+import { photoUrl } from '../ui/images.js';
 
 export const LABELS = {
   first_name: tr`First name`,
@@ -40,11 +41,14 @@ export function showValue(field, value) {
   return shorten(['birth_date', 'death'].includes(field) ? showDate(value) : value);
 }
 
+export const emptyMark = html`<i>empty</i>`;
+
 /** A photo as a thumbnail, the rest as text. */
-export const showSample = (field, value) =>
-  value && PHOTO_FIELDS.includes(field)
-    ? html`<img src="${value}" alt="${LABELS[field]}" />`
-    : showValue(field, value);
+export function showSample(field, value) {
+  if (!value) return emptyMark;
+  if (PHOTO_FIELDS.includes(field)) return html`<img src="${photoUrl(value)}" alt="${LABELS[field]}" />`;
+  return showValue(field, value);
+}
 
 /** A value with a small line above it that says where it comes from. */
 export const sourced = (source, content) => html`<small>${source}</small><span>${content}</span>`;

@@ -1,4 +1,5 @@
 // The note on the card about others in the tree who are this person, or only may be. Those with the same data are joined without asking, and those only alike can be linked while editing.
+import { warnBox } from '../ui/feedback.js';
 import { alikePairs, findAlike } from '../data/alike.js';
 import { IDENTITY } from '../data/match.js';
 import { readDate } from '../family/dates.js';
@@ -104,11 +105,7 @@ export const alikeNote = (app, { same = [], alike = [], impossible = [] }) =>
 /** While viewing, in the same frame as other things to correct. */
 export const alikeWarning = ({ alike }, canEdit) =>
   alike.length > 0 &&
-  html`<div class="warn">
-    ${icon('warn')}<span
-      >${alikeTitle(alike)}. ${canEdit && tr`If this is the same person, link them while editing.`}</span
-    >
-  </div>`;
+  warnBox(html`${alikeTitle(alike)}. ${canEdit && tr`If this is the same person, link them while editing.`}`);
 
 export function checkPossible({ impossible }) {
   if (impossible.length)

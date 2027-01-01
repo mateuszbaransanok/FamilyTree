@@ -1,3 +1,4 @@
+import { warningLine } from '../ui/feedback.js';
 import { COUPLE_KINDS } from '../family/kinds.js';
 import { fullName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
@@ -7,15 +8,7 @@ import { selectOptions } from '../ui/form.js';
 import { iconButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { conflictChoice } from './conflict-choice.js';
-import {
-  fileNames,
-  fromFiles,
-  missingIn,
-  namesAt,
-  notSavedText,
-  parentErrors,
-  warningLine,
-} from './conflicts.js';
+import { fileNames, fromFiles, missingIn, namesAt, notSavedText, parentErrors } from './conflicts.js';
 import { isBiologicalIn, isRemoved, ownFiles } from './draft.js';
 import { relativeChip } from './entry.js';
 import { filesWithOtherKind } from './kept-values.js';

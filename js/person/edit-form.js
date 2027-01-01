@@ -1,3 +1,4 @@
+import { warnBox } from '../ui/feedback.js';
 import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { html } from '../ui/dom.js';
@@ -77,11 +78,7 @@ export function editForm(app, draft, conflicts, isLocked) {
     ${personHeader(draft, html`<h2 data-name>${fullName(draft.base)}</h2>`, { isInTree: true })}
     ${
       isLocked &&
-      html`<div class="warn">
-        ${icon('info')}<span
-          >You may not edit any file with this person, so their card cannot be changed.</span
-        >
-      </div>`
+      warnBox(tr`You may not edit any file with this person, so their card cannot be changed.`, 'info')
     }
     ${
       draft.link &&
