@@ -6,6 +6,7 @@ import { TreeView } from '../tree/tree-view.js';
 import { crossfade } from '../ui/crossfade.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { fitBar } from '../ui/fit-bar.js';
+import { zoomControls } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { busy } from '../ui/feedback.js';
 import { refreshByPull, refreshMark } from '../ui/pull-refresh.js';
@@ -65,12 +66,7 @@ const toolbar = () =>
   html`<div class="floating toolbar" role="toolbar" aria-label="Tree view">
     ${viewButton()}
     <hr />
-    <div class="zoom">
-      <button class="icon" data-zoom-out aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
-      <output data-percent aria-label="Zoom level">100%</output>
-      <button class="icon" data-zoom-in aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
-    </div>
-    <button class="icon" data-fit aria-label="Show everything" title="Show everything">${icon('fit')}</button>
+    ${zoomControls()}
     <hr />
     ${generationsButton()} ${scopeButton()}
   </div>`;
@@ -90,7 +86,7 @@ function createTree(app) {
     },
     onRange: () => app.drawViewControls(),
     onZoom: (scale) => {
-      $('[data-percent]').textContent = `${Math.round(scale * 100)}%`;
+      $('.overlay [data-percent]').textContent = `${Math.round(scale * 100)}%`;
     },
     marksOf: (id) => ({
       needsFix: [app.live.conflicts, app.live.wrongDates, app.live.alike].some((marked) => marked.has(id)),

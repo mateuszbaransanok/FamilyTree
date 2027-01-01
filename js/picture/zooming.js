@@ -2,7 +2,7 @@
 import { clamp } from '../lib/numbers.js';
 import { followGestures } from '../tree/gestures.js';
 import { $, html, onButtons } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
+import { zoomControls } from '../ui/icon-button.js';
 
 const LEAST_MOST = 4;
 const STEP = 1.5;
@@ -25,20 +25,7 @@ export function zoomedBy(place, factor, point, size, most) {
 }
 
 export const zoomButtons = () =>
-  html`<div class="floating toolbar" role="toolbar" aria-label="Zoom of the preview">
-    <div class="zoom">
-      <button type="button" class="icon" data-zoom-out aria-label="Zoom out" title="Zoom out">
-        ${icon('minus')}
-      </button>
-      <output aria-label="Zoom level">100%</output>
-      <button type="button" class="icon" data-zoom-in aria-label="Zoom in" title="Zoom in">
-        ${icon('plus')}
-      </button>
-    </div>
-    <button type="button" class="icon" data-whole aria-label="Show everything" title="Show everything">
-      ${icon('fit')}
-    </button>
-  </div>`;
+  html`<div class="floating toolbar" role="toolbar" aria-label="Zoom of the preview">${zoomControls()}</div>`;
 
 /** `surface`: the place of the picture, `signal`: ends it all. Returns a function that shows the whole picture again. */
 export function followZooming(surface, buttons, signal) {
@@ -58,7 +45,7 @@ export function followZooming(surface, buttons, signal) {
     surface.classList.toggle('closer', scale > 1);
     $('output', buttons).textContent = `${Math.round(scale * 100)}%`;
     $('[data-zoom-in]', buttons).disabled = scale >= most();
-    $('[data-zoom-out]', buttons).disabled = $('[data-whole]', buttons).disabled = scale === 1;
+    $('[data-zoom-out]', buttons).disabled = $('[data-fit]', buttons).disabled = scale === 1;
   };
   const view = {
     move: (dx, dy) => go(movedBy(place, dx, dy, size())),
@@ -69,7 +56,7 @@ export function followZooming(surface, buttons, signal) {
   onButtons(buttons, {
     zoomOut: () => view.zoom(1 / STEP),
     zoomIn: () => view.zoom(STEP),
-    whole: () => go(WHOLE),
+    fit: () => go(WHOLE),
   });
   const resized = new ResizeObserver(() => view.move(0, 0));
   resized.observe(surface);

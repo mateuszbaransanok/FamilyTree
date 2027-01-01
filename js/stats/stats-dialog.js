@@ -6,7 +6,7 @@ import { connectNarrowing, narrowingFields, segments, startingChoice } from '../
 import { peopleIn } from '../person/scope.js';
 import { dialog } from '../ui/dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
+import { toolButton } from '../ui/icon-button.js';
 import { columns, comparison, rowBars, valuesBelow } from './charts.js';
 import { COMPARISONS, groupsFor, isPossible, peopleByGroup } from './groups.js';
 import {
@@ -116,9 +116,7 @@ function listOf(ix, { name, entries }, measure) {
   const textOf = ({ value, text }) => (measure ? valueText(measure, value) : text);
   const sorted = [...entries].sort((a, b) => b.value - a.value || 0).slice(0, MAX_LISTED);
   return html`<header>
-      <button type="button" class="icon" data-back aria-label="Back to the chart" title="Back to the chart">
-        ${icon('back')}
-      </button>
+      ${toolButton('back', 'back', tr`Back to the chart`)}
       <h4>${name} <help-tip>Click a person to find them in the tree.</help-tip></h4>
     </header>
     <ul class="list">

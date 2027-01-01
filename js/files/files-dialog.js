@@ -2,6 +2,7 @@ import { tr } from '../i18n/i18n.js';
 import { dialog } from '../ui/dialog.js';
 import { $, $$, html, onButtons, put } from '../ui/dom.js';
 import { busy, toast } from '../ui/feedback.js';
+import { toolButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { during } from '../ui/progress.js';
 import { sortable } from '../ui/sortable.js';
@@ -28,9 +29,6 @@ const heading = (data) =>
       }
       ${canModify(data) && tr`The arrows at the top move people between the files.`}</help-tip
     >`;
-
-const toolButton = (name, iconName, label) =>
-  html`<button class="icon" data-${name} title="${label}" aria-label="${label}">${icon(iconName)}</button>`;
 
 /** Beside the cross: what one does with the people in the files, not with the list. */
 const tools = (data) =>

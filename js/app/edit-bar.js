@@ -4,6 +4,7 @@ import { changeCount } from '../person/commit.js';
 import { openNew } from '../person/new-draft.js';
 import { html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
+import { toolButton } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { askAboutUnsaved } from './unsaved.js';
 import { redo, undo } from './undo.js';
@@ -17,23 +18,11 @@ const startButton = html`<button
   ${icon('edit')}<span class="label">Edit</span>
 </button>`;
 
-const historyButton = (name, label, isActive) =>
-  html`<button
-    class="icon"
-    data-${name}
-    aria-label="${label}"
-    title="${label}"
-    ${!isActive && html`disabled`}
-  >
-    ${icon(name)}
-  </button>`;
-
 const editingBar = (count, canUndo, canRedo) =>
   html`<div class="floating toolbar" role="toolbar" aria-label="Tree editing">
-    <button class="icon" data-add-person aria-label="Add a person" title="Add a person">
-      ${icon('addPerson')}
-    </button>
-    ${historyButton('undo', tr`Undo last change`, canUndo)} ${historyButton('redo', tr`Redo`, canRedo)}
+    ${toolButton('add-person', 'addPerson', tr`Add a person`)}
+    ${toolButton('undo', 'undo', tr`Undo last change`, { disabled: !canUndo })}
+    ${toolButton('redo', 'redo', tr`Redo`, { disabled: !canRedo })}
     <button data-cancel>Cancel</button>
     <button class="primary" data-save title="Save all changes" ${!count && html`disabled`}>
       Save${count > 0 && ` (${count})`}
