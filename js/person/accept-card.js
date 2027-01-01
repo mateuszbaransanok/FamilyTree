@@ -4,9 +4,11 @@ import { confirmDialog } from '../ui/dialog.js';
 import { $, html } from '../ui/dom.js';
 import { askIfSame } from './alike-dialog.js';
 import { newlyAlike } from './alike-note.js';
-import { commitDraft, filesSplitOff } from './commit.js';
+import { commitDraft, draftChange, filesSplitOff } from './commit.js';
 import { isChanged, isLeaving } from './draft.js';
-import { cancelLink, linkWith } from './link.js';
+import { reasonFor } from './files-section.js';
+import { cancelLink, cancelSplit, linkWith, stillOne } from './link.js';
+import { confirmTogether } from './split-dialog.js';
 import { acceptNew, checkNew, dropNew } from './new-draft.js';
 
 const confirmSplit = (files) =>
@@ -75,10 +77,30 @@ async function acceptLink(app) {
   return true;
 }
 
+/** Returns false when the user goes back to the card. Nothing is saved while the entry would still be the same person. */
+async function acceptSplit(app) {
+  const change = draftChange(app);
+  const together = change && stillOne(app, change.card);
+  if (together) {
+    if (!(await confirmTogether(reasonFor(together.data, together.person)))) {
+      $('[name="birth_date"]', app.panel)?.focus();
+      return false;
+    }
+  }
+  if (!change || together) {
+    await cancelSplit(app);
+    return true;
+  }
+  commitDraft(app);
+  await app.reload();
+  return true;
+}
+
 /** Returns false when the user goes back to the card. Throws an error with the name of the field to correct. */
 export async function acceptCard(app) {
   if (app.draft?.isNew) return acceptNewCard(app);
   if (app.draft?.link) return acceptLink(app);
+  if (app.draft?.split) return acceptSplit(app);
   const split = filesSplitOff(app);
   if (app.draft && !isLeaving(app.draft) && !(await acceptAlike(app, newlyAlike(app, app.draft))))
     return false;

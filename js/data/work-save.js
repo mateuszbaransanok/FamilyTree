@@ -77,8 +77,26 @@ export function createPerson(work, { create: person, files }) {
   return work.canon(id);
 }
 
-/** Saves the card in `files`, or without them in the file the person lives in. */
+/** Separating: the data of one entry `row` in the one file of `files`. Returns the ID of whoever that entry is afterwards. */
+function saveRow(work, { patch = {}, account, files: [file], row }) {
+  const i = work.fileIndex(file);
+  if (Object.keys(patch).length) work.patchRow(i, row, patch);
+  if (account != null) {
+    const email = lower(account);
+    if (email && !isEmail(email)) throw new Error(tr`This does not look like an e-mail address.`);
+    const tree = work.edit(i);
+    tree.accounts = [
+      ...tree.accounts.filter((a) => a.person !== row),
+      ...(email ? [{ email, person: row }] : []),
+    ];
+    work.sync();
+  }
+  return work.canon(row);
+}
+
+/** Saves the card in `files`, or without them in the file the person lives in. `row`: see saveRow. */
 export function saveCard(work, personId, card) {
+  if (card.row) return saveRow(work, card);
   const { patch = {}, account, ops = [], files } = card;
   const chosen = chooseFiles(work, personId, files);
   const { add, skip } = chosen;

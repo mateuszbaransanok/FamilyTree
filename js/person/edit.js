@@ -16,9 +16,10 @@ import { relationEditor } from './edit-relations.js';
 import { filesSection, removalSection } from './files-section.js';
 import { inputOf, toInput } from './labels.js';
 import { drawKeptValues, isSameInCard } from './kept-values.js';
-import { cancelLink, linkWith } from './link.js';
+import { cancelLink, cancelSplit, linkWith, splitChoices, startSplit } from './link.js';
 import { linkDialog } from './link-dialog.js';
 import { personForm } from './person-form.js';
+import { chooseEntry } from './split-dialog.js';
 import { RELATIONS, kindOf, relationId, splitRelationId } from './relations.js';
 import { removedSince } from './removed-relations.js';
 import { restorePerson } from '../app/bring-back.js';
@@ -29,7 +30,8 @@ const TOO_MANY_PARENTS = tr`There can be one biological mother and one biologica
 export function renderEdit(el, app, { isLocked = false } = {}) {
   const { ix, draft } = app;
   const { values, initial, id, newPhotos, resolved } = draft;
-  const conflicts = inOrder(conflictsOf(app.data, id), draft.link?.rows);
+  // Separating shows the entry of one file, as it is there.
+  const conflicts = draft.split ? new Map() : inOrder(conflictsOf(app.data, id), draft.link?.rows);
   const { isLifeUnclear, isDateUnclear } = deathQuestions(conflicts);
 
   put(el, editForm(app, draft, conflicts, isLocked));
@@ -40,7 +42,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const drawWarning = () => !isLocked && drawDifferences(el);
   const drawFiles = () => put($('[data-files]', el), filesSection(app, draft, { isLocked }));
   const drawAlike = () => {
-    if (draft.link || isLocked) return; // one at a time
+    if (draft.link || draft.split || isLocked) return; // one at a time
     const email = lower(values.account.trim());
     const others = othersLike(app, typedPerson(draft), email);
     const asked = newlyAlike(app, draft); // the window on leaving the card asks about them
@@ -51,7 +53,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
   const drawRelations = () => {
     redraw(
       $('[data-relations]', el),
-      Object.keys(RELATIONS).map((relation) => relationEditor(app, draft, relation)),
+      draft.split ? '' : Object.keys(RELATIONS).map((relation) => relationEditor(app, draft, relation)),
     );
     fields.drawDates();
     drawWarning();
@@ -93,7 +95,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     }
     inputs.deceased.indeterminate = !isLocked && isLifeUnclear && isUnsettled(draft, 'death');
     drawUnsettled();
-    drawKeptValues(el, app.data, draft);
+    if (!draft.split) drawKeptValues(el, app.data, draft);
     drawWarning();
   };
   const hideError = () => showError(el, '');
@@ -245,6 +247,11 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     link: (other) => linkWith(app, other),
     linkOther: () => linkDialog(app, draft.base, (other) => linkWith(app, other.id)),
     cancelLink: () => cancelLink(app),
+    split: async () => {
+      const split = await chooseEntry(draft.base, splitChoices(app.data, draft.base));
+      if (split) await startSplit(app, split);
+    },
+    cancelSplit: () => cancelSplit(app),
     go: (other) => app.leaving(() => app.goTo(other)),
     find: () => showInTree(app, id),
     toggleRelation,

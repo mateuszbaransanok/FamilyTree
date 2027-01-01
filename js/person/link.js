@@ -1,6 +1,7 @@
 // Linking two people while editing: their entries show as those of one person, whose card asks for the data that differ.
+// Separating is the other way round: only the entry in one file gets other data, so that it is no longer recognised as the same person.
 import { conflictsOf, copiesOf } from './conflicts.js';
-import { createDraft, isUnsettled } from './draft.js';
+import { createDraft, isUnsettled, ownFiles } from './draft.js';
 import { fullName } from '../family/names.js';
 import { inputOf } from './labels.js';
 import { RELATIONS, kindOf, relationId, relatives } from './relations.js';
@@ -8,14 +9,17 @@ import { RELATIONS, kindOf, relationId, relatives } from './relations.js';
 /** What tells who someone is, in the order in which it is asked for. */
 const ASKED = ['first_name', 'birth_name', 'birth_date', 'last_name', 'death', 'sex'];
 
-async function show(app, { link = null, selected }) {
+/** `split`: { file, row, name }: the entry `row` in the file `file`, named `name`, alone gets the changes. */
+async function show(app, { link = null, split = null, selected }) {
   app.store.keepShown();
   app.draft = link && { link };
   app.selected = selected;
   await app.reload({
     onRead: () => {
-      if (!link) return;
-      app.draft = { ...createDraft(app, app.data.byId.get(app.data.canon(selected))), link };
+      const p = app.data.byId.get(app.data.canon(selected));
+      if (link) app.draft = { ...createDraft(app, p), link };
+      else if (split && p) app.draft = splitDraft(app, p, split);
+      else return;
       app.selected = app.draft.id;
     },
   });
@@ -57,4 +61,44 @@ export function fieldToSettle({ data, draft }) {
   const conflicts = conflictsOf(data, draft.id);
   const field = ASKED.find((name) => conflicts.has(name) && isUnsettled(draft, name));
   return inputOf(field ?? 'birth_date');
+}
+
+// ---- Separating ----
+/** The entries that may get other data: every one in the files that may be edited, also two in one file. */
+export const splitChoices = (data, p) =>
+  copiesOf(data, p)
+    .filter(({ file }) => data.files[file].canEdit)
+    .map(({ file, copy }) => ({
+      copy,
+      file: data.files[file].id,
+      row: copy.id,
+      name: data.files[file].name,
+    }));
+
+/** Someone with more than one entry, of which one at least may be edited. */
+export const canSplit = (data, p) => copiesOf(data, p).length > 1 && ownFiles(data, p).length > 0;
+
+/** The card shows the person as written in that one entry. */
+function splitDraft(app, p, split) {
+  const { data } = app;
+  const i = data.files.findIndex(({ id }) => id === split.file);
+  const { copy } = copiesOf(data, p).find((entry) => entry.file === i && entry.copy.id === split.row);
+  const view = { ...p, ...copy, id: p.id, sources: p.sources };
+  const account = data.emailIn(p.id, i, copy.id);
+  return { ...createDraft(app, view, account), split };
+}
+
+export const startSplit = (app, split) => app.leaving(() => show(app, { split, selected: app.selected }));
+
+export const cancelSplit = (app) => show(app, { selected: app.draft.id });
+
+/** After `card`, whether the entry is still recognised as the same person as another one: { data, person } after it, or null. */
+export function stillOne(app, card) {
+  const { draft } = app;
+  const after = app.store.preview(draft.id, card);
+  const i = after.files.findIndex(({ id }) => id === draft.split.file);
+  const person = after.people.find((p) =>
+    after.copiesOf(p).some(({ file, copy }) => file === i && copy.id === draft.split.row),
+  );
+  return person?.sources.length > 1 ? { data: after, person } : null;
 }

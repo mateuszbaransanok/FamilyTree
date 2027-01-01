@@ -159,6 +159,15 @@ export class Work {
   }
 
   /** All the entries of the person in this file get the same. */
+  /** Only one entry of a file, whoever it turns out to be afterwards. */
+  patchRow(i, row, patch) {
+    const tree = this.edit(i);
+    if (!tree.people.some((p) => p.id === row))
+      throw new Error(tr`This person is no longer in the file “${this.files[i].name}”.`);
+    tree.people = tree.people.map((p) => (p.id === row ? cleanPerson({ ...p, ...patch }) : p));
+    this.sync();
+  }
+
   patch(i, id, patch) {
     const rows = this.merged.rows[i].get(this.canon(id));
     if (!rows) throw new Error(tr`This person is no longer in the file “${this.files[i].name}”.`);

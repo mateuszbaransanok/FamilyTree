@@ -106,6 +106,7 @@ export const sameDraft = (a, b) =>
     !!b &&
     a.id === b.id &&
     String(a.link?.ids) === String(b.link?.ids) &&
+    a.split?.row === b.split?.row &&
     partsOf(a).every((key) => sameEntries(a[key], b[key])));
 
 // ---- Whether anything has changed ----

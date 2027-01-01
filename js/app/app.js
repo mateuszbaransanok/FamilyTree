@@ -211,8 +211,9 @@ export class App {
   refreshTree() {
     const { tree, ix } = this;
     this.selected = this.current(this.selected);
-    const isKept = this.draft?.isNew || (ix.byId.has(this.draft?.id) && isDirty(this));
-    if (!isKept) this.draft = null; // an untouched one would keep the old data
+    const isKept =
+      this.draft?.isNew || (ix.byId.has(this.draft?.id) && (isDirty(this) || !!this.draft.split));
+    if (!isKept) this.draft = null; // an untouched one would keep the old data, but separating starts untouched
     const isFirst = !tree.layout;
     drawLiveTree(this, { isReloaded: true });
     if (isFirst && !restoreView(this)) this.showStart();

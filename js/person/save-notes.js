@@ -68,8 +68,16 @@ export function splitFrom({ data }, p, { patch, files, account }) {
   return fileNames(data, filesLeft(data, p, { ...p, ...patch }, copiesOf(data, p), isChosen, account));
 }
 
-/** `files`: IDs of the files to save in, `otherKinds`: view-only files that keep another kind of a relationship, `isListed`: every value replaced is on the list of changes. */
-export function saveNote({ data }, p, patch, files, account, otherKinds = [], { isListed = false } = {}) {
+/** `files`: IDs of the files to save in, `otherKinds`: view-only files that keep another kind of a relationship, `isListed`: every value replaced is on the list of changes, `isSplit`: only one entry changes on purpose. */
+export function saveNote(
+  { data },
+  p,
+  patch,
+  files,
+  account,
+  otherKinds = [],
+  { isListed = false, isSplit = false } = {},
+) {
   if (data.files.length < 2) return '';
   const next = { ...p, ...patch };
   const isChosen = (file) => files.includes(data.files[file].id);
@@ -95,13 +103,16 @@ export function saveNote({ data }, p, patch, files, account, otherKinds = [], { 
         ${replaced.map((text) => html`<li>${text}</li>`)}
       </ul>`
   }
+  ${isSplit && html`<p>After saving they will be two people: only this entry gets the new data.</p>`}
   ${
+    !isSplit &&
     left.length > 0 &&
     warningLine(
       tr`They will be two separate people, because the current data stays in a file you can only view: ${fileNames(data, left)}.`,
     )
   }
   ${
+    !isSplit &&
     !left.length &&
     differing.length > 0 &&
     warningLine(

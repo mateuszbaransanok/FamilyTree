@@ -220,7 +220,8 @@ export function collectChanges(app, draft) {
       patch: { ...patch, ...resolved.patch },
       account: accountChanged || draft.resolved.has('account') ? account : undefined,
       ops: relations.map((x) => x.op),
-      files: ownFiles(app.data, base),
+      files: draft.split ? [draft.split.file] : ownFiles(app.data, base),
+      row: draft.split?.row,
     },
     lines: [...[...ownLines, ...resolved.lines].map(aboutData), ...relations.map((x) => x.line)],
   };

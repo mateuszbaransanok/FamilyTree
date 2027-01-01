@@ -87,6 +87,15 @@ export function editForm(app, draft, conflicts, isLocked) {
         >${icon('undo')}
       </button>`
     }
+    ${
+      draft.split &&
+      html`<button type="button" class="linked" data-cancel-split title="Undo separating">
+        ${icon('unlink')}<span
+          >Only the entry in the file: <b>${draft.split.name}</b>
+          <small>${tr`ID: ${draft.split.row}`}</small></span
+        >${icon('undo')}
+      </button>`
+    }
     <div class="warn" data-differences hidden></div>
     <div data-alike></div>
     ${choice('photo')} ${personFields(app, draft, { choice, relatives: closeRelatives(app.ix, draft.id) })}

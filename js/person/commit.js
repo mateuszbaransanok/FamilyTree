@@ -34,10 +34,11 @@ function cardChange(app, draft) {
   const sharing = shareChange(app, draft.values, filesOf(app.data, base));
   if (sharing) lines.push(...sharing.lines);
   if (!lines.length && !draft.link) return null;
-  const same = newlySame(app, draft).map(({ id }) => id);
+  const same = draft.split ? [] : newlySame(app, draft).map(({ id }) => id);
   const linked = draft.link?.ids ?? (same.length ? [base.id, ...same] : []);
   const note = saveNote(app, base, card.patch, card.files, card.account, otherKinds(app, draft), {
     isListed: linked.length > 0,
+    isSplit: !!draft.split,
   });
   return {
     card,

@@ -673,6 +673,21 @@ export const PL = {
   Link: 'Połącz',
   'Linking with:': 'Połączenie z:',
   'Undo linking': 'Cofnij połączenie',
+  'Separate people': 'Rozłącz osoby',
+  'Undo separating': 'Cofnij rozłączanie',
+  'Only the entry in the file:': 'Tylko wpis w pliku:',
+  'Separate: {0}': 'Rozłącz: {0}',
+  'Choose the entry whose data you will change. Only that entry gets the changes, and it is separated when its data no longer match.':
+    'Wybierz wpis, którego dane zmienisz. Zmiany trafią tylko do tego wpisu, a rozłączy się on, gdy jego dane przestaną pasować.',
+  'These people will not be separated': 'Te osoby nie zostaną rozłączone',
+  'Change what joins them, for example the year of birth. Otherwise they stay one person, and what you entered while separating will be lost.':
+    'Zmień to, co je łączy, na przykład rok urodzenia. Inaczej zostaną jedną osobą, a to, co wpisano przy rozłączaniu, przepadnie.',
+  'Do not separate': 'Nie rozłączaj',
+  '{0} · ID: {1}': '{0} · ID: {1}',
+  'Change this entry': 'Zmień ten wpis',
+  'ID: {0}': 'ID: {0}',
+  'After saving they will be two people: only this entry gets the new data.':
+    'Po zapisie będą to dwie osoby: nowe dane dostanie tylko ten wpis.',
   'Link with another person': 'Połącz z inną osobą',
   'Who is the same person as': 'Kto jest tą samą osobą co',
   '({1})? You will then choose the data that both will have.': '({1})? Potem wybierzesz wspólne dane.',
@@ -700,8 +715,8 @@ export const PL = {
     'to samo imię, nazwisko i data urodzenia (albo śmierci, gdy nie ma daty urodzenia),',
   'one relative in common, when these data are the same, even if a date is missing in both entries.':
     'jeden wspólny krewny, gdy te dane są takie same, nawet jeśli w obu wpisach brakuje daty.',
-  'The birth surname counts, or the current one when it is missing. Everything has to be exactly the same: Jan is not Jan Adam, and 1950 is not 12.03.1950.':
-    'Liczy się nazwisko rodowe, a gdy go nie ma, obecne. Wszystko musi być dokładnie takie samo: Jan to nie Jan Adam, a 1950 to nie 12.03.1950.',
+  'The birth surname counts, or the current one when it is missing.':
+    'Liczy się nazwisko rodowe, a gdy go nie ma, obecne.',
   'This person is entered more than once in: {0}. The extra entries will go once nothing differs in them and you save a change of this card.':
     'Ta osoba jest wpisana więcej niż raz w: {0}. Zbędne wpisy znikną, gdy nic się w nich nie będzie różnić i zapiszesz zmianę na tej karcie.',
   'The same person entered twice': 'Ta sama osoba wpisana dwa razy',
@@ -1057,8 +1072,6 @@ export const PL = {
     'Poprawki z karty trafiają do wszystkich plików, w których jest ta osoba. Aby kogoś skopiować do innego pliku albo usunąć z jednego, wybierz „Przenieś osoby”, czyli strzałki na górze okna „Pliki”. Przy dodawaniu osoby „Zapis w” mówi, gdzie się znajdzie, i można to zmienić.',
   'Correct the data of one of them in the sheet of that file, for example the year of birth, and refresh. People whose data differ are joined only when they have the same e-mail address.':
     'Popraw dane jednej z nich w arkuszu tego pliku, na przykład rok urodzenia, i odśwież stronę. Osoby o różnych danych łączy tylko ten sam adres e-mail.',
-  '{0} If these are two people, correct the data of one of them in the sheet.':
-    '{0} Jeśli to dwie różne osoby, popraw dane jednej z nich w arkuszu.',
   'They will be two separate people, because the current data stays in a file you can only view: {0}.':
     'Będą to dwie osobne osoby, bo obecne dane zostają w pliku, który możesz tylko przeglądać: {0}.',
   '{0} will stay too, because the site recognises this person by them':

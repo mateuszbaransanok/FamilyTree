@@ -5,6 +5,7 @@ import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { copiesOf, fileNames } from './conflicts.js';
 import { isLeaving, ownFiles } from './draft.js';
+import { canSplit } from './link.js';
 
 /** With one file there is nothing to say. */
 export const filesLine = (data, p) =>
@@ -13,7 +14,7 @@ export const filesLine = (data, p) =>
 
 // ---- One person or two ----
 /** Why entries from different files are shown as one person. */
-function reasonFor(data, p) {
+export function reasonFor(data, p) {
   const [{ file, copy }, ...others] = copiesOf(data, p);
   const email = data.emailIn(p.id, file, copy.id);
   if (email && others.every((other) => email === data.emailIn(p.id, other.file, other.copy.id)))
@@ -31,14 +32,12 @@ const howRecognised = html`<div class="hint">
     <li>the same first name, surname and date of birth (or of death, when there is no date of birth),</li>
     <li>one relative in common, when these data are the same, even if a date is missing in both entries.</li>
   </ul>
-  <p>
-    The birth surname counts, or the current one when it is missing. Everything has to be exactly the same:
-    Jan is not Jan Adam, and 1950 is not 12.03.1950.
-  </p>
+  <p>The birth surname counts, or the current one when it is missing.</p>
 </div>`;
 
 /** Where the person is saved and why the entries are one person. At the end of the card, so in sight, not folded. */
-export function filesSection({ data }, { base: p, link }, { isLocked = false } = {}) {
+export function filesSection({ data }, { base: p, link, split }, { isLocked = false } = {}) {
+  if (split) return '';
   const copies = copiesOf(data, p);
   const crowded = p.sources.filter((i) => copies.filter(({ file }) => file === i).length > 1);
   const linkButton =
@@ -57,18 +56,22 @@ export function filesSection({ data }, { base: p, link }, { isLocked = false } =
         ${tr`This person is entered more than once in: ${fileNames(data, crowded)}. The extra entries will go once nothing differs in them and you save a change of this card.`}
       </p>`
     }
-    ${
-      copies.length > 1 &&
-      html`<p class="hint">
-        ${reasonFor(data, p)} If these are two people, correct the data of one of them in the sheet.
-      </p>`
-    }
-    ${howRecognised} ${linkButton}`;
+    ${copies.length > 1 && html`<p class="hint">${reasonFor(data, p)}</p>`} ${howRecognised}
+    <div class="stack">
+      ${
+        !isLocked &&
+        canSplit(data, p) &&
+        html`<button type="button" class="btn" data-split>
+          ${icon('unlink')}<span>Separate people</span>
+        </button>`
+      }
+      ${linkButton}
+    </div>`;
 }
 
 /** The end of the card: removing the person from every file at once. */
 export function removalSection(data, draft) {
-  if (draft.link) return '';
+  if (draft.link || draft.split) return '';
   const { sources } = draft.base;
   const own = ownFiles(data, draft.base);
   const from = fileNames(

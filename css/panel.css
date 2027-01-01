@@ -504,8 +504,14 @@
   background: var(--hover);
 }
 
-.removal .btn {
+:is(.entries, .removal) .btn {
   width: 100%;
+}
+
+/* Separating and linking, one under the other. */
+.entries .stack {
+  display: grid;
+  gap: var(--space-2);
 }
 
 /* The two buttons at the end of the card belong together. */
