@@ -200,54 +200,11 @@
   font-weight: 400;
 }
 
-/* ---- Whose version to keep, js/person/clash-dialog.js ---- */
-.choose {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: calc(-1 * var(--space-2));
-}
-
-.choose p {
-  display: flex;
-  flex: 1 0 100%;
-  gap: var(--space-2);
-  align-items: center;
-  margin: 0;
-  color: var(--warn);
-  font-size: var(--text-s);
-  font-weight: 600;
-}
-
-.choose:has([aria-pressed='true']) .open,
-.choose:not(:has([aria-pressed='true'])) .done {
-  display: none;
-}
-
-.choose .value {
-  margin: 0;
-  background: var(--warn-bg);
-}
-
-/* Not the usual green: a finger leaves the hover on for a moment before the value is chosen. */
-.choose .value:hover {
-  background: var(--warn-bg);
-  box-shadow: inset 0 0 0 1px var(--warn);
-}
-
-.choose .value > span {
-  min-width: 0;
-}
-
-/* The chosen value keeps its colour, only its edge gets thicker. */
-.choose .value[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--warn);
-}
-
 /* ---- Different values from files, js/person/conflict-choice.js ---- */
 /* A field together with the list of what the files say about it. */
 .differs,
-.answers {
+.answers,
+.values {
   --differs: color-mix(in srgb, var(--warn) 65%, var(--card));
 }
 
@@ -433,7 +390,7 @@
 }
 
 /* Every photo to choose from has the same size, also before it loads or when it cannot: its alt text stays hidden. */
-:is(.choose, .answers, .alt) img {
+:is(.answers, .alt) img {
   display: block;
   flex: none;
   width: 72px;

@@ -50,7 +50,4 @@ export function showSample(field, value) {
   return showValue(field, value);
 }
 
-/** A value with a small line above it that says where it comes from. */
-export const sourced = (source, content) => html`<small>${source}</small><span>${content}</span>`;
-
 export const kindName = (relation, kind) => kindsOf(relation)[kind].toLowerCase();

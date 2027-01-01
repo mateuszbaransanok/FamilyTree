@@ -625,55 +625,27 @@ dialog.progress {
   font-size: var(--text-s);
 }
 
-.clashes {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.clash {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.clash-row {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.clash-row > small {
-  color: var(--mute);
-}
-
-.clash-who {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  font-size: var(--text-l);
-}
-
-.clash-who > span:not(.av) {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.clash-who small {
-  display: block;
-  font-weight: 400;
-}
-
-/* Your version and the one in the file side by side, the same width. */
-.clash-row .choose {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
-}
-
-.clash-row .value {
+/* Your version and the one in the file, as on the card of a person. */
+.diff.clash li {
   align-items: start;
-  justify-content: start;
-  text-align: start;
+}
+
+.diff.clash small {
+  padding-top: var(--space-2);
+}
+
+/* On a phone the name of the field stands above, as on the card. */
+@media (max-width: 679px) {
+  .diff.clash li {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .diff.clash small {
+    padding-top: 0;
+  }
+}
+
+.differs-mark {
+  color: var(--warn);
 }

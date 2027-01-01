@@ -9,6 +9,9 @@ const optionRow = ({ attributes, content, note, link = '', isChosen = false }) =
     >${link}
   </div>`;
 
+/** The values to choose from, one under another: the value on the left, where it comes from on the right. */
+export const choiceValues = (options) => html`<div class="values">${options.map(optionRow)}</div>`;
+
 /**
  * `options`: [{ attributes, content, note, link, isChosen }]. `field`: whose list it is, `title`: for a list that stands on its own,
  * without a field above, `text`: what differs, when the values alone do not tell.
@@ -23,8 +26,7 @@ export const conflictChoice = (label, options, { field = '', title = '', text = 
     ${title && html`<b class="answers-title">${title}</b>`}
     <span class="answers-state">differs</span>
     <button type="button" class="again" data-again>Change the choice</button>
-    ${text && html`<p>${text}</p>`}
-    <div class="values">${options.map(optionRow)}</div>
+    ${text && html`<p>${text}</p>`} ${choiceValues(options)}
   </div>`;
 
 /** A field together with the list for it, if there is one. */

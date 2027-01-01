@@ -5,8 +5,10 @@ import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
 import { answerOf, dialog } from '../ui/dialog.js';
 import { $, $$, html } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
 import { personLine } from './entry.js';
-import { LABELS, showSample, sourced } from './labels.js';
+import { choiceValues } from './conflict-choice.js';
+import { LABELS, showSample } from './labels.js';
 
 const SIDES = { mine: () => tr`Your version`, theirs: () => tr`Now in the file` };
 
@@ -22,29 +24,31 @@ function clashFields({ step, clash, now }) {
 }
 
 const row = (field, values, id) =>
-  html`<div class="clash-row" role="group" aria-label="${LABELS[field] ?? field}">
+  html`<li>
     <small>${LABELS[field] ?? field}</small>
-    <div class="choose">
-      ${Object.keys(SIDES).map(
-        (side) =>
-          html`<button
-            type="button"
-            class="pill value"
-            data-row="${id}"
-            data-side="${side}"
-            aria-pressed="${String(side === 'mine')}"
-          >
-            <span>${sourced(SIDES[side](), showSample(field, values[side]))}</span>
-          </button>`,
-      )}
-    </div>
-  </div>`;
+    ${choiceValues(
+      Object.entries(SIDES).map(([side, note]) => ({
+        attributes: html`data-row="${id}" data-side="${side}"`,
+        content: showSample(field, values[side]),
+        note: note(),
+        isChosen: side === 'mine',
+      })),
+    )}
+  </li>`;
 
+/** Like a person in the summary of changes, see summary.js. */
 const personPart = (person, rows) =>
-  html`<section class="clash">
-    <div class="clash-who">${personLine(person, tr`Differences: ${rows.length}`)}</div>
-    ${rows.map(({ field, values, id }) => row(field, values, id))}
-  </section>`;
+  html`<details class="change" open>
+    <summary>
+      ${personLine(person, tr`Differences: ${rows.length}`)}
+      <i class="state-mark differs-mark">${icon('warn')}</i>
+    </summary>
+    <div>
+      <ul class="list diff clash">
+        ${rows.map(({ field, values, id }) => row(field, values, id))}
+      </ul>
+    </div>
+  </details>`;
 
 /** Returns null to go back to editing, or for each change the keys that stay as the other person saved them. */
 export function chooseVersions(clashes) {
@@ -63,7 +67,7 @@ export function chooseVersions(clashes) {
         <button type="button" class="btn small" data-all="mine">Your version</button>
         <button type="button" class="btn small" data-all="theirs">Now in the file</button>
       </div>
-      <div class="clashes">${people.map((list) => personPart(list[0].clash.now, list))}</div>
+      <div class="changes">${people.map((list) => personPart(list[0].clash.now, list))}</div>
       <div class="actions">
         <button class="btn" data-close>Back to editing</button>
         <button class="btn primary" data-yes>Save</button>
