@@ -784,7 +784,7 @@ export const PL = {
   Photo: 'Zdjęcie',
   female: 'kobieta',
   male: 'mężczyzna',
-  empty: 'puste',
+  empty: 'brak',
   'a different photo': 'inne zdjęcie',
   'deceased, no date': 'nie żyje, bez daty',
   differs: 'różni się',
