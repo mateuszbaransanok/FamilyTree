@@ -1,7 +1,7 @@
 // Copying people between the files on the list, and removing them.
-import { earlierSurname } from '../data/match.js';
+import { bornAs } from '../data/match.js';
 import { isCopying, planCopy, planRemoval } from '../data/transfer-plan.js';
-import { byName, knownName, nameWithYears } from '../family/names.js';
+import { byName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
 import { fileNames } from '../person/conflicts.js';
@@ -31,8 +31,7 @@ const content = html`<h2>Copy or remove people</h2>
 
 const listOf = (people, data) =>
   peopleList([...people].sort(byName), {
-    noteOf: (p) =>
-      inOneLine(earlierSurname(p) && knownName(p) && tr`born ${p.birth_name}`, fileNames(data, p.sources)),
+    noteOf: (p) => inOneLine(bornAs(p), fileNames(data, p.sources)),
   });
 
 // ---- Files ----

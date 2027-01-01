@@ -1,10 +1,11 @@
+import { LABELS } from './labels.js';
 import { warnBox } from '../ui/feedback.js';
 import { gravePinOf } from '../data/fields.js';
-import { earlierSurname } from '../data/match.js';
+import { bornAs } from '../data/match.js';
 import { showDate } from '../family/dates.js';
 import { coupleWord } from '../family/kin.js';
 import { parentWord } from '../family/kinds.js';
-import { fullName, isDead, knownName, lifespan } from '../family/names.js';
+import { fullName, isDead, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { inOneLine, mailUrl } from '../lib/text.js';
 import { directionsUrl } from '../map/links.js';
@@ -32,7 +33,7 @@ const header = (p) =>
     ${findButton(avatar(p))}
     <div>
       <h2>${fullName(p)}</h2>
-      ${earlierSurname(p) && knownName(p) && html`<p>born ${p.birth_name}</p>`}
+      ${bornAs(p) && html`<p>${bornAs(p)}</p>`}
     </div>
   </header>`;
 
@@ -85,22 +86,22 @@ function facts(ix, p, account) {
   const rows = [
     account &&
       html`<div>
-        <dt>Linked Google account</dt>
+        <dt>${LABELS.account}</dt>
         <dd>${accountValue(account)}</dd>
       </div>`,
-    fact(tr`Date of birth`, showDate(p.birth_date)),
-    placeFact(p, tr`Place of birth`, 'birth_place', {}),
-    placeFact(p, tr`Place of residence`, 'address', {}),
-    dead && fact(tr`Date of death`, showDate(p.death_date)),
+    fact(LABELS.birth_date, showDate(p.birth_date)),
+    placeFact(p, LABELS.birth_place, 'birth_place', {}),
+    placeFact(p, LABELS.address, 'address', {}),
+    dead && fact(LABELS.death_date, showDate(p.death_date)),
     dead &&
-      placeFact(p, tr`Place of burial`, 'cemetery', {
+      placeFact(p, LABELS.cemetery, 'cemetery', {
         fallback: gravePin && tr`marked on the map`,
         extra: buried,
         hasPin: !gravePin,
       }),
     p.bio &&
       html`<div>
-        <dt>Note</dt>
+        <dt>${LABELS.bio}</dt>
         <dd><span class="bio">${p.bio}</span></dd>
       </div>`,
   ].filter(Boolean);

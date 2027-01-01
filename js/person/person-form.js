@@ -7,7 +7,7 @@ import { surnameAfterFather } from '../family/surnames.js';
 import { letter } from '../files/letter.js';
 import { shareTarget } from '../files/share-on-save.js';
 import { tr } from '../i18n/i18n.js';
-import { fullEmail } from '../lib/text.js';
+import { fullEmail, namesOfFiles } from '../lib/text.js';
 import { connectPlaceField } from '../map/place-field.js';
 import { placeDialog } from '../map/place-dialog.js';
 import { avatar } from '../ui/avatar.js';
@@ -85,7 +85,7 @@ export function personForm(
     if (!row) return;
     const target = shareTarget(app, values, files());
     row.hidden = !target;
-    $('[data-share-files]', row).textContent = target?.files.map(({ name }) => name).join(', ') ?? '';
+    $('[data-share-files]', row).textContent = target ? namesOfFiles(target.files) : '';
     $$('[data-share-chosen]', row).forEach((part) => {
       part.hidden = !values.share;
     });

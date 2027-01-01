@@ -3,6 +3,8 @@
 // One of three is enough: the same e-mail address; the same first name, surname and date; one relative in common, when these three
 // are the same, even if some are missing in both. "The same" is exactly the same: 1950 is not 12.03.1950, and Jan is not Jan Adam.
 // People who are only alike get a hint on the card, see alike.js.
+import { knownName } from '../family/names.js';
+import { tr } from '../i18n/i18n.js';
 import { parseDate } from '../family/dates.js';
 import { linkEnds, pairKey } from '../family/links.js';
 import { groupBy, unique } from '../lib/collections.js';
@@ -24,6 +26,8 @@ export const earlierSurname = (p) =>
 /** The birth surname, or the current one for those without it. Apart from letter case and diacritics exactly as written: Kowalski and Kowalska are different. */
 export const surnameOf = (p) => fold(p.birth_name) || fold(p.last_name);
 export const firstNameOf = (p) => fold(p.first_name).split(' ')[0];
+/** “born Smith” when the surname at birth was another one. */
+export const bornAs = (p) => knownName(p) && earlierSurname(p) && tr`born ${p.birth_name}`;
 
 /** Of birth, or of death when that one is missing. A rough year, e.g. "ca. 1890", only gives an idea, so it is the same as no date. */
 function dateOf(p) {

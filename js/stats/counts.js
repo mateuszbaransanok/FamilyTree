@@ -1,4 +1,5 @@
 // Simple counts: names, places, dates, missing data and data to check, as [{ name, label, people }].
+import { LABELS } from '../person/labels.js';
 import { isEarlier, parseDate, readDate, yearOf } from '../family/dates.js';
 import { gravePinOf } from '../data/fields.js';
 import { isDead } from '../family/names.js';
@@ -88,25 +89,25 @@ export function missing(people, ix) {
     isRough(date) ? null : (parseDate(date) || yearOf(date)).split('-').filter(Boolean).length;
   const isMarriedWoman = (p) => p.sex === 'F' && ix.partners(p.id).length > 0;
   const lacking = [
-    [tr`First name`, (p) => !p.first_name],
-    [tr`Surname`, (p) => !p.last_name],
-    [tr`Birth surname`, (p) => isMarriedWoman(p) && !p.birth_name],
-    [tr`Sex`, (p) => !p.sex],
-    [tr`Date of birth`, (p) => exactness(p.birth_date) === 0],
+    [LABELS.first_name, (p) => !p.first_name],
+    [LABELS.last_name, (p) => !p.last_name],
+    [LABELS.birth_name, (p) => isMarriedWoman(p) && !p.birth_name],
+    [LABELS.sex, (p) => !p.sex],
+    [LABELS.birth_date, (p) => exactness(p.birth_date) === 0],
     [tr`Uncertain date of birth`, (p) => isRough(p.birth_date)],
     [tr`Month of birth`, (p) => exactness(p.birth_date) === 1],
     [tr`Day of birth`, (p) => exactness(p.birth_date) === 2],
-    [tr`Place of birth`, (p) => !p.birth_place],
+    [LABELS.birth_place, (p) => !p.birth_place],
     [tr`Parents`, (p) => !ix.parents(p.id).length],
-    [tr`Photo`, (p) => !p.photo],
-    [tr`Place of residence`, (p) => !isDead(p) && !p.address],
-    [tr`Date of death`, (p) => isDead(p) && exactness(p.death_date) === 0],
+    [LABELS.photo, (p) => !p.photo],
+    [LABELS.address, (p) => !isDead(p) && !p.address],
+    [LABELS.death_date, (p) => isDead(p) && exactness(p.death_date) === 0],
     [tr`Uncertain date of death`, (p) => isRough(p.death_date)],
     [tr`Month of death`, (p) => exactness(p.death_date) === 1],
     [tr`Day of death`, (p) => exactness(p.death_date) === 2],
-    [tr`Place of burial`, (p) => isDead(p) && !isBuried(p)],
-    [tr`Coordinates of the grave`, (p) => isDead(p) && !!p.cemetery && !gravePinOf(p)],
-    [tr`Photo of the grave`, (p) => isDead(p) && !p.grave_photo],
+    [LABELS.cemetery, (p) => isDead(p) && !isBuried(p)],
+    [LABELS.grave_pin, (p) => isDead(p) && !!p.cemetery && !gravePinOf(p)],
+    [LABELS.grave_photo, (p) => isDead(p) && !p.grave_photo],
   ];
   return lacking
     .map(([name, isLacking]) => ({ name, people: people.filter(isLacking).map(({ id }) => id) }))
