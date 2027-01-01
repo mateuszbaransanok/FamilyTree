@@ -135,8 +135,8 @@ export const PL = {
   'The line to a child starts between the parents. When they do not stand next to each other, it starts above the mother, or above the father when the mother is not given. Biological parents go before foster ones.':
     'Linia do dziecka wychodzi spomiędzy rodziców. Gdy nie stoją obok siebie, wychodzi od matki, a jeśli matka nie jest podana, od ojca. Rodzice biologiczni mają pierwszeństwo przed zastępczymi.',
   'Only part of the family': 'Tylko część rodziny',
-  'Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl held down (Cmd on a Mac) does the same, and on a phone also a tap with a second finger while the first one rests on the screen. You can select more cards one after another. Selected cards take the colour of the branches. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their closest ones, family, relatives, line, branch, ancestors or descendants. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
-    'Przytrzymaj kartę przez chwilę, myszką albo palcem, żeby zaznaczyć osoby na niej. Kliknięcie z wciśniętym Ctrl (na Macu Cmd) działa tak samo, a na telefonie także stuknięcie drugim palcem, gdy pierwszy leży na ekranie. Możesz zaznaczyć kilka kart po kolei. Zaznaczone karty mają kolor konarów i jasną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich najbliżsi, rodzina, krewni, linia, gałąź, przodkowie lub potomkowie. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
+  'Hold a card for a moment, with the mouse or a finger, to select the people on it. A click with Ctrl held down (Cmd on a Mac) does the same, and on a phone also a tap with a second finger while the first one rests on the screen. You can select more cards one after another. Selected cards take the colour of the branches. In the tree a couple is selected together. A button with the scope then appears at the bottom: everyone, or only their closest ones, family, relatives, family of origin, line, branch, ancestors or descendants. The chosen people are always shown too. The number with a cross deselects everyone, and a click on the logo shows the whole family again. The choice stays when you change the view or open the map, the statistics or the picture.':
+    'Przytrzymaj kartę przez chwilę, myszką albo palcem, żeby zaznaczyć osoby na niej. Kliknięcie z wciśniętym Ctrl (na Macu Cmd) działa tak samo, a na telefonie także stuknięcie drugim palcem, gdy pierwszy leży na ekranie. Możesz zaznaczyć kilka kart po kolei. Zaznaczone karty mają kolor konarów i jasną ramkę. W drzewie para zaznacza się razem. Na dole pojawi się wtedy przycisk z zakresem: wszyscy albo tylko ich najbliżsi, rodzina, krewni, rodzina z domu, linia, gałąź, przodkowie lub potomkowie. Zaznaczone osoby zawsze też są widoczne. Liczba z krzyżykiem odznacza wszystkich, a kliknięcie logo znów pokazuje całą rodzinę. Wybór zostaje po zmianie widoku oraz na mapie, w statystykach i na obrazku.',
   'Who is who to whom': 'Kto jest kim dla kogo',
   'In “Picture”, choose someone in “Relationships to a person”, and the captions under the others say who they are to them, e.g. wife, father-in-law or nephew.':
     'W „Obrazku” wybierz osobę w polu „Pokrewieństwo z osobą”, a podpisy pod innymi powiedzą, kim dla niej są, np. żona, teść albo bratanek.',
@@ -972,6 +972,10 @@ export const PL = {
   Family: 'Rodzina',
   'Relatives and their partners, but without the partners’ own families':
     'Krewni i ich partnerzy, ale bez rodzin tych partnerów',
+  'Family of origin': 'Rodzina z domu',
+  'Parents, siblings and further relatives with their partners, without the person, their partners and children':
+    'Rodzice, rodzeństwo i dalsi krewni z partnerami, bez samej osoby, jej partnerów i dzieci',
+  'Nobody is in this scope.': 'W tym zakresie nie ma nikogo.',
   'Only chosen': 'Tylko wybrani',
   'The chosen people alone, without relatives': 'Same wybrane osoby, bez krewnych',
   Ancestors: 'Przodkowie',

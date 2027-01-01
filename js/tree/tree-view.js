@@ -252,7 +252,7 @@ export class TreeView {
   // ---- Drawing ----
   /** The people shown now, also in another view, in the proportions of the screen. `size`: of the cards, `stretch`: how much room there is instead, see js/tree/shape.js, `height`: of the cards in “Generations”, when they are higher than usual. */
   layoutWith({ mode = this.mode, size = 1, stretch, height, isSketch = false, isLinesLater = false } = {}) {
-    const only = peopleIn(this.ix, this.filter);
+    const only = peopleIn(this.ix, this.filter, { isShown: true });
     const draw = (more, isRough) =>
       VIEWS[mode].layout(this.ix, this.founder, {
         only,

@@ -276,11 +276,12 @@ export function modifyDialog(app, onDone, start = null) {
       const people = data.people.filter(({ id }) => covered.has(id));
       ids = people.map(({ id }) => id);
       choice.apart.clear();
+      const empty = narrowing.chosen.length
+        ? tr`Nobody is in this scope.`
+        : tr`Choose a person first, and then also their relatives, if you want.`;
       put(
         $('[data-people]', form),
-        ids.length
-          ? listOf(people, { ix, data })
-          : html`<p class="muted">Choose a person first, and then also their relatives, if you want.</p>`,
+        ids.length ? listOf(people, { ix, data }) : html`<p class="muted">${empty}</p>`,
       );
       draw();
     },

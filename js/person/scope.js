@@ -1,5 +1,6 @@
 // The filter: whom the tree, the timeline and the windows (map, statistics, picture, moving people) are about. It is one for all of them: the
 // chosen people, which of their relatives count, and from which generation to which one: { chosen, scope, range }. Without a scope everyone counts.
+// A scope is the same everywhere. Only the chart also shows the chosen people, whom some scopes leave out.
 import { walker } from '../family/family-index.js';
 import { tr } from '../i18n/i18n.js';
 import { ALL, isWithin, onlyPeople, rangeOnScale } from '../tree/generations.js';
@@ -18,7 +19,7 @@ const SCOPES = {
     of: (_, id) => [id],
   },
   closest: {
-    icon: 'home',
+    icon: 'closest',
     name: tr`Closest`,
     about: tr`Children, partners and parents, as on the card`,
     of: closestOf,
@@ -39,13 +40,13 @@ const SCOPES = {
     icon: 'descendants',
     name: tr`Descendants`,
     about: tr`Children, grandchildren and all the next generations`,
-    of: withDescendants,
+    of: (ix, id) => [...ix.descendants(id)],
   },
   ancestors: {
     icon: 'ancestors',
     name: tr`Ancestors`,
     about: tr`Parents, grandparents and all the earlier generations`,
-    of: withAncestors,
+    of: (ix, id) => [...ix.ancestors(id)],
   },
   relatives: {
     icon: 'relatives',
@@ -59,12 +60,18 @@ const SCOPES = {
     about: tr`Relatives and their partners, but without the partners’ own families`,
     of: (ix, id) => withPartners(ix, relativesOf(ix, id)),
   },
+  origin: {
+    icon: 'home',
+    name: tr`Family of origin`,
+    about: tr`Parents, siblings and further relatives with their partners, without the person, their partners and children`,
+    of: originOf,
+  },
 };
 
 export const EVERYONE = 'everyone';
 /** The same, with everyone first. */
 export const SCOPE_CHOICES = {
-  [EVERYONE]: { icon: 'people', name: tr`Everyone`, about: tr`All families in the open files` },
+  [EVERYONE]: { icon: 'everyone', name: tr`Everyone`, about: tr`All families in the open files` },
   ...SCOPES,
 };
 /** Between the key of a choice and the scope of a filter. */
@@ -88,6 +95,13 @@ function lineOf(ix, id) {
 
 function relativesOf(ix, id) {
   return withAncestors(ix, id).flatMap((ancestor) => withDescendants(ix, ancestor));
+}
+
+/** The family the person comes from, as a wife's own family. */
+function originOf(ix, id) {
+  const own = new Set([id, ...ix.descendants(id), ...ix.mates(id)]);
+  const kin = relativesOf(ix, id).filter((relative) => !own.has(relative));
+  return withPartners(ix, kin).filter((relative) => !own.has(relative));
 }
 
 export const scopeOf = (ix, ids, scope) => new Set(ids.flatMap((id) => SCOPES[scope].of(ix, id)));
@@ -125,17 +139,21 @@ export function rangeWith(ix, chosen, range) {
   return { from: Math.min(range.from, ...own), to: Math.max(range.to, ...own) };
 }
 
-/** Everyone the filter leaves. It never leaves nobody: then the relations through hidden generations count, or else the hidden generations too. */
-export function peopleIn(ix, filter) {
+/**
+ * Everyone the filter leaves. It never leaves nobody: then the relations through hidden generations count, or else the hidden generations too.
+ * `isShown`: for the chart, which shows the chosen people too.
+ */
+export function peopleIn(ix, filter, { isShown = false } = {}) {
   const { chosen, scope, range = ALL } = filter;
+  const shown = (ids) => (isShown ? new Set([...chosen, ...ids]) : ids);
   if (chosen.length && scope) {
     const related = new Set(chosen.flatMap((id) => [...relativesIn(ix, id, filter)]));
-    if (related.size) return related;
+    if (related.size) return shown(related);
   }
   const inScope = peopleInScope(ix, filter);
   const numbers = generationsOf(ix);
   const ids = [...inScope].filter((id) => isWithin(range, numbers.get(id)));
-  return ids.length ? new Set(ids) : inScope;
+  return shown(ids.length ? new Set(ids) : inScope);
 }
 
 /**
@@ -143,7 +161,7 @@ export function peopleIn(ix, filter) {
  * `kept`: the first and the last one with a chosen person, where the handles stop, or null.
  */
 export function generationScale(ix, filter) {
-  const levels = levelsOfPeople(ix, peopleInScope(ix, filter));
+  const levels = levelsOfPeople(ix, [...filter.chosen, ...peopleInScope(ix, filter)]);
   const own = levelsOfPeople(ix, filter.chosen).map((level) => levels.indexOf(level));
   const scale = rangeOnScale(levels, generationsOf(ix), filter.range ?? ALL);
   return { ...scale, kept: own.length ? { from: own[0], to: own.at(-1) } : null };

@@ -125,8 +125,8 @@ test('ranges have round limits, no gaps, and hold every entry once', () => {
 
 test('whom to count: ancestors, descendants, both, all relatives', () => {
   const ids = (chosen, scope) => [...peopleIn(ix, { chosen, scope })].sort();
-  assert.deepEqual(ids(['Leon'], 'ancestors'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon']);
-  assert.deepEqual(ids(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
+  assert.deepEqual(ids(['Leon'], 'ancestors'), ['Adam', 'Ewa', 'Iga', 'Jan']);
+  assert.deepEqual(ids(['Adam'], 'descendants'), ['Leon', 'Nina']);
   assert.deepEqual(ids(['Adam'], 'line'), ['Adam', 'Ewa', 'Iga', 'Jan', 'Leon', 'Nina']); // with his wife
   assert.deepEqual(ids(['Ola'], 'relatives'), ['Adam', 'Ewa', 'Jan', 'Leon', 'Nina', 'Ola']);
   assert.deepEqual(ids(['Ola'], 'closest'), ['Ewa', 'Jan', 'Ola'], 'no siblings, as on the card');
@@ -135,6 +135,11 @@ test('whom to count: ancestors, descendants, both, all relatives', () => {
   assert.ok(!ids(['Iga'], 'family').includes('Jan'), 'no family of a partner');
   assert.equal(ids([], 'relatives').length, people.length);
   assert.equal(ids(['Ola'], null).length, people.length);
+  // The chart also shows the chosen person, whom the scope leaves out.
+  const shown = (chosen, scope) => [...peopleIn(ix, { chosen, scope }, { isShown: true })].sort();
+  assert.deepEqual(shown(['Adam'], 'descendants'), ['Adam', 'Leon', 'Nina']);
+  // The family of origin: parents, siblings and their kin with partners, without the person, partners and children.
+  assert.deepEqual([ids(['Adam'], 'origin'), ids(['Iga'], 'origin')], [['Ewa', 'Jan', 'Ola'], []]);
 });
 
 test('groups to compare', () => {
@@ -171,7 +176,7 @@ test('a comparison is only about the generations shown, and they keep their numb
     groupsFor(ix, ids, chosen).map(({ key, ids: group }) => [key, [...group].sort()]),
     [
       ['Jan', ['Adam', 'Leon', 'Ola']],
-      ['Adam', ['Adam', 'Leon']],
+      ['Adam', ['Leon']],
     ],
   );
 });
@@ -309,7 +314,7 @@ test('compared people with the same name are told apart', () => {
     partnerships: [],
   });
   const ids = new Set(['a', 'b']);
-  const choice = { chosen: ['a', 'b'], scope: 'descendants', compare: 'chosen' };
+  const choice = { chosen: ['a', 'b'], scope: 'line', compare: 'chosen' };
   const rows = peopleByGroup(ids, groupsFor(namesakes, ids, choice), 'chosen');
   assert.deepEqual(
     rows.map(({ key, name }) => [key, name]),

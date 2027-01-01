@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex } from '../js/family/family-index.js';
-import { scopeOf } from '../js/person/scope.js';
+import { peopleIn, scopeOf } from '../js/person/scope.js';
 import { grow } from '../js/tree/backdrop-shape.js';
 import { illustration } from '../js/tree/illustration.js';
 import { sideBySide } from '../js/tree/illustration-trunk.js';
 import { FACE, H, personX } from '../js/tree/layout.js';
 import { bigFamily, ourTree } from './helpers/families.js';
+
+/** What a view shows: the person and the scope around them. */
+const shown = (ix, scope) => peopleIn(ix, { chosen: ['p150'], scope }, { isShown: true });
 
 const placesOf = ({ nodes }) =>
   nodes.flatMap((node) =>
@@ -61,8 +64,8 @@ test('the trunk is at the generation with the fewest cards that nearly everyone 
       .sort();
   const ix = bigFamily(300);
   // One card each: the couple is the trunk, and the child is in the crown.
-  assert.deepEqual(trunkOf(ix, 'p150', scopeOf(ix, ['p150'], 'ancestors')), [...ix.parents('p150')].sort());
-  assert.ok(trunkOf(ix, 'p150', scopeOf(ix, ['p150'], 'descendants')).includes('p150'));
+  assert.deepEqual(trunkOf(ix, 'p150', shown(ix, 'ancestors')), [...ix.parents('p150')].sort());
+  assert.ok(trunkOf(ix, 'p150', shown(ix, 'descendants')).includes('p150'));
 
   // The only great-grandchild is no trunk, though the generation is the narrowest.
   const pairs = 'a-b1 a-b2 a-b3 a2-b1 a2-b2 a2-b3 b1-c'.split(' ').map((pair) => pair.split('-'));
@@ -76,7 +79,7 @@ test('the trunk is at the generation with the fewest cards that nearly everyone 
 
 test('the only child above the trunk is in the middle of the height of the crown', () => {
   const ix = bigFamily(300);
-  const { nodes, wood } = illustration(ix, 'p150', { only: scopeOf(ix, ['p150'], 'ancestors') });
+  const { nodes, wood } = illustration(ix, 'p150', { only: shown(ix, 'ancestors') });
   const child = nodes.find(({ rows }) => rows.some(({ id }) => id === 'p150'));
   const top = Math.min(...wood.points.map(({ y }) => y * wood.unit));
   const bottom = -150; // where the trunk divides
@@ -105,8 +108,11 @@ test('limbs side by side fill the trunk from edge to edge, in the order of where
 test('a branch is the person, their descendants and the partners of all of them', () => {
   const wide = bigFamily(300);
   const of = (scope) => scopeOf(wide, ['p150'], scope);
-  const partners = [...of('descendants')].flatMap((id) => wide.partners(id));
-  assert.deepEqual([...of('branch')].sort(), [...new Set([...of('descendants'), ...partners])].sort());
+  const partners = ['p150', ...of('descendants')].flatMap((id) => wide.partners(id));
+  assert.deepEqual(
+    [...of('branch')].sort(),
+    [...new Set(['p150', ...of('descendants'), ...partners])].sort(),
+  );
 });
 
 test('a finer branch or root is never thicker than what it grows out of', () => {

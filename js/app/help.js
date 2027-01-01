@@ -112,10 +112,10 @@ export const helpText = () =>
         held down (Cmd on a Mac) does the same, and on a phone also a tap with a second finger while the first
         one rests on the screen. You can select more cards one after another. Selected cards take the colour
         of the branches. In the tree a couple is selected together. A button with the scope then appears at
-        the bottom: everyone, or only their closest ones, family, relatives, line, branch, ancestors or
-        descendants. The number with a cross deselects everyone, and a click on the logo shows the whole
-        family again. The choice stays when you change the view or open the map, the statistics or the
-        picture.
+        the bottom: everyone, or only their closest ones, family, relatives, family of origin, line, branch,
+        ancestors or descendants. The chosen people are always shown too. The number with a cross deselects
+        everyone, and a click on the logo shows the whole family again. The choice stays when you change the
+        view or open the map, the statistics or the picture.
       </dd>
       <dt>Who is who to whom</dt>
       <dd>
