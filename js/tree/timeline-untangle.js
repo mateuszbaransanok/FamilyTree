@@ -1,5 +1,6 @@
 // The second look at the lines of the timeline. Two families may have to cross once, but hardly ever more, so those that do search for
 // a better way, now that all the others are known. To try it with every crossing would take more than twice as long.
+import { sum } from '../lib/collections.js';
 import { piecesOf } from './timeline-lanes.js';
 
 const isInside = (place, { from, to }) => place > from + 0.5 && place < to - 0.5;
@@ -11,7 +12,6 @@ function piecesIn(lines) {
   for (const piece of lines.flatMap(piecesOf)) pieces.set(Object.values(piece).join(' '), piece);
   return [...pieces.values()];
 }
-const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 const countOf = (pieces, others) => sum(pieces.map((a) => others.filter((b) => isCrossing(a, b)).length));
 
 /**

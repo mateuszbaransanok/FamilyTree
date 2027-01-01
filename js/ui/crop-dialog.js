@@ -3,6 +3,7 @@ import { dialog } from './dialog.js';
 import { $, html } from './dom.js';
 import { icon } from './icons.js';
 import { tr } from '../i18n/i18n.js';
+import { followGestures } from '../tree/gestures.js';
 import { PHOTO_SIDE, openImage, toJpeg, whiteCanvas } from './images.js';
 
 /**
@@ -24,8 +25,7 @@ const SHAPES = {
     hint: tr`Move and zoom the photo. The card will show just what is in the frame.`,
   },
 };
-const KEY_MOVES = { ArrowLeft: [12, 0], ArrowRight: [-12, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] };
-const KEY_ZOOMS = { '+': 1.15, '=': 1.15, '-': 1 / 1.15 };
+const KEY_STEP = 12;
 
 const drawCrop = (context, bitmap, { x, y, side }, { width, height }) =>
   context.drawImage(
@@ -75,29 +75,6 @@ const content = (field) =>
       <button type="button" class="btn primary" data-use>Done</button>
     </div>`;
 
-/** Panning and zooming with one or two fingers. */
-function followPointers(frame, { move, zoom }) {
-  const pointers = new Map();
-  const middle = () => {
-    const [a, b = a] = [...pointers.values()];
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) };
-  };
-  frame.onpointerdown = (event) => {
-    if (pointers.size > 1) return;
-    frame.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  };
-  frame.onpointermove = (event) => {
-    if (!pointers.has(event.pointerId)) return;
-    const before = middle();
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    const now = middle();
-    move(now.x - before.x, now.y - before.y);
-    if (before.gap && now.gap) zoom(now.gap / before.gap, now);
-  };
-  frame.onpointerup = frame.onpointercancel = (event) => pointers.delete(event.pointerId);
-}
-
 /** `field`: which photo it is. Returns the part cut out, or null when the user gave up. */
 export async function cropDialog(file, field) {
   const shape = SHAPES[field];
@@ -125,27 +102,12 @@ export async function cropDialog(file, field) {
     show({ ...crop, x: crop.x - dx * scale, y: crop.y - dy * scale });
   };
   const zoom = (factor, point) => {
-    const box = frame.getBoundingClientRect();
-    const at = point ? [(point.x - box.left) / box.width, (point.y - box.top) / box.height] : [];
+    const at = point ? [point.x / frame.clientWidth, point.y / frame.clientHeight] : [];
     show(zoomAt(image, crop, crop.side / factor, ...at));
   };
 
-  followPointers(frame, { move, zoom });
-  frame.addEventListener(
-    'wheel',
-    (event) => {
-      event.preventDefault();
-      const speed = event.ctrlKey ? 0.01 : 0.002;
-      zoom(Math.exp(-event.deltaY * speed), { x: event.clientX, y: event.clientY });
-    },
-    { passive: false },
-  );
-  frame.onkeydown = (event) => {
-    if (!KEY_MOVES[event.key] && !KEY_ZOOMS[event.key]) return;
-    event.preventDefault();
-    if (KEY_MOVES[event.key]) move(...KEY_MOVES[event.key]);
-    else zoom(KEY_ZOOMS[event.key]);
-  };
+  const closed = new AbortController();
+  followGestures(frame, { move, zoom }, closed.signal, { keyStep: KEY_STEP });
   slider.oninput = () => show(zoomAt(image, crop, sliderToSide(image, slider.value)));
 
   show({ x: image.w / 2, y: image.h / 2, side: Infinity });
@@ -157,6 +119,7 @@ export async function cropDialog(file, field) {
       el.close();
     };
     el.addEventListener('close', () => {
+      closed.abort();
       bitmap.close();
       resolve(result);
     });

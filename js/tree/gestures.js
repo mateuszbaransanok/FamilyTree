@@ -1,12 +1,12 @@
 const DRAG_FROM = 5;
 const DOUBLE_CLICK = { time: 400, distance: 30, zoom: 1.8 };
-const KEY_MOVES = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] };
+const KEY_MOVES = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const KEY_ZOOMS = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`, and may have `inFrame`, which draws several moves at once. `signal`: when to stop listening to the window. */
-export function followGestures(el, view, signal) {
+/** Mouse, fingers, wheel and keyboard. `view` has the methods `move` and `zoom`, and may have `inFrame`, which draws several moves at once. `signal`: when to stop listening to the window, `keyStep`: how far an arrow moves, in pixels. */
+export function followGestures(el, view, signal, { keyStep = 60 } = {}) {
   const pointers = new Map();
   const starts = new Map(); // where each finger touched
   const state = { wasDragged: false };
@@ -16,8 +16,15 @@ export function followGestures(el, view, signal) {
     return { x: event.clientX - left, y: event.clientY - top };
   };
 
+  const letGo = () => {
+    pointers.clear();
+    starts.clear();
+  };
+
   el.addEventListener('pointerdown', (event) => {
     if (event.button) return;
+    // The first finger on the screen. A phone that goes back by a swipe from the edge may not tell that the earlier ones have left.
+    if (event.isPrimary) letGo();
     const start = pointOf(event);
     pointers.set(event.pointerId, start);
     starts.set(event.pointerId, start);
@@ -48,6 +55,11 @@ export function followGestures(el, view, signal) {
   };
   addEventListener('pointerup', release, { signal });
   addEventListener('pointercancel', release, { signal });
+  addEventListener('popstate', letGo, { signal });
+  // Two fingers zoom, so a phone should not go back when one of them is at the edge.
+  el.addEventListener('touchstart', (event) => event.touches.length > 1 && event.preventDefault(), {
+    passive: false,
+  });
 
   el.addEventListener(
     'wheel',
@@ -75,7 +87,8 @@ export function followGestures(el, view, signal) {
   el.addEventListener('keydown', (event) => {
     if (KEY_MOVES[event.key]) {
       event.preventDefault();
-      view.move(...KEY_MOVES[event.key], true);
+      const [right, down] = KEY_MOVES[event.key];
+      view.move(right * keyStep, down * keyStep, true);
     }
     if (KEY_ZOOMS[event.key]) view.zoom(KEY_ZOOMS[event.key]);
   });
