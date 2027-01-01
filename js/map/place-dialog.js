@@ -5,7 +5,7 @@ import { clean } from '../lib/text.js';
 import { dialog } from '../ui/dialog.js';
 import { $, html, onButtons, put } from '../ui/dom.js';
 import { showError } from '../ui/feedback.js';
-import { textField } from '../ui/form.js';
+import { formEnd, textField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { hintList } from '../ui/suggestions.js';
 import { loadLeaflet } from './leaflet.js';
@@ -40,10 +40,7 @@ const content = (at) =>
           ${icon('trash')}<span>Remove pin</span>
         </button>
       </div>
-      <div class="actions">
-        <button type="button" class="btn" data-close>Cancel</button>
-        <button class="btn primary">Done</button>
-      </div>
+      ${formEnd(tr`Done`)}
     </form>`;
 
 /** `name`: the place of burial, `at`: the pin so far, `people`: their places are suggested. `onDone` gets the new pin or null. */

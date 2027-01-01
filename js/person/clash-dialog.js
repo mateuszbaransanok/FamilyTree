@@ -3,7 +3,7 @@
 import { fieldOf, valueOf } from '../data/fields.js';
 import { tr } from '../i18n/i18n.js';
 import { groupBy } from '../lib/collections.js';
-import { dialog } from '../ui/dialog.js';
+import { answerOf, dialog } from '../ui/dialog.js';
 import { $, $$, html } from '../ui/dom.js';
 import { personLine } from './entry.js';
 import { LABELS, showSample, sourced } from './labels.js';
@@ -54,43 +54,40 @@ export function chooseVersions(clashes) {
     clashFields(clash).map((fields, f) => ({ ...fields, values: fields, clash, id: `${c}-${f}` })),
   );
   const people = [...groupBy(rows, (r) => r.clash.now.id).values()];
-  return new Promise((resolve) => {
-    let decided = null;
-    const el = dialog(
-      html`<h2>Someone changed the same data</h2>
-        <p class="muted">
-          While you were editing, someone else saved other values in the same places. Choose which one to keep
-          for each.
-        </p>
-        <div class="clash-all">
-          <span>Everywhere:</span>
-          <button type="button" class="btn small" data-all="mine">Your version</button>
-          <button type="button" class="btn small" data-all="theirs">Now in the file</button>
-        </div>
-        <div class="clashes">${people.map((list) => personPart(list[0].clash.now, list))}</div>
-        <div class="actions">
-          <button class="btn" data-close>Back to editing</button>
-          <button class="btn primary" data-yes>Save</button>
-        </div>`,
-      { className: 'wide' },
+  const el = dialog(
+    html`<h2>Someone changed the same data</h2>
+      <p class="muted">
+        While you were editing, someone else saved other values in the same places. Choose which one to keep
+        for each.
+      </p>
+      <div class="clash-all">
+        <span>Everywhere:</span>
+        <button type="button" class="btn small" data-all="mine">Your version</button>
+        <button type="button" class="btn small" data-all="theirs">Now in the file</button>
+      </div>
+      <div class="clashes">${people.map((list) => personPart(list[0].clash.now, list))}</div>
+      <div class="actions">
+        <button class="btn" data-close>Back to editing</button>
+        <button class="btn primary" data-yes>Save</button>
+      </div>`,
+    { className: 'wide' },
+  );
+  const pick = (id, side) =>
+    $$(`[data-row="${id}"]`, el).forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.side === side)),
     );
-    const pick = (id, side) =>
-      $$(`[data-row="${id}"]`, el).forEach((button) =>
-        button.setAttribute('aria-pressed', String(button.dataset.side === side)),
-      );
-    el.addEventListener('click', ({ target }) => {
-      const button = target.closest('button');
-      if (button?.dataset.row) pick(button.dataset.row, button.dataset.side);
-      if (button?.dataset.all) rows.forEach(({ id }) => pick(id, button.dataset.all));
-    });
-    $('[data-yes]', el).onclick = () => {
-      const isTheirs = (id) => $(`[data-row="${id}"][data-side="theirs"]`, el).ariaPressed === 'true';
-      decided = new Map(clashes.map(({ step }) => [step, new Set()]));
-      rows
-        .filter(({ id }) => isTheirs(id))
-        .forEach(({ clash, keys }) => keys.forEach((key) => decided.get(clash.step).add(key)));
-      el.close();
-    };
-    el.addEventListener('close', () => resolve(decided));
+  el.addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (button?.dataset.row) pick(button.dataset.row, button.dataset.side);
+    if (button?.dataset.all) rows.forEach(({ id }) => pick(id, button.dataset.all));
   });
+  const decided = () => {
+    const isTheirs = (id) => $(`[data-row="${id}"][data-side="theirs"]`, el).ariaPressed === 'true';
+    const theirs = new Map(clashes.map(({ step }) => [step, new Set()]));
+    rows
+      .filter(({ id }) => isTheirs(id))
+      .forEach(({ clash, keys }) => keys.forEach((key) => theirs.get(clash.step).add(key)));
+    return theirs;
+  };
+  return answerOf(el, { yes: decided });
 }

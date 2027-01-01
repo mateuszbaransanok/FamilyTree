@@ -4,6 +4,7 @@ import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { messageOf } from '../lib/errors.js';
 import { dialog } from '../ui/dialog.js';
+import { formEnd } from '../ui/form.js';
 import { $, html, redraw } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { commitRelative } from './commit.js';
@@ -33,12 +34,7 @@ export function addRelative(app, anchor, relation) {
         <div class="fields" data-relation></div>
         ${people.length > 0 && personPicker(tr`Choose someone from the tree`)}
         <p class="hint" data-copied hidden></p>
-        <div class="form-end">
-          <div class="actions">
-            <button type="button" class="btn" data-close>Cancel</button>
-            <button class="btn primary" data-accept></button>
-          </div>
-        </div>
+        <div class="form-end">${formEnd('', { name: 'accept' })}</div>
       </form>`,
     { isUnsaved: () => !!chosen },
   );

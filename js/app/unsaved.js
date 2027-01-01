@@ -4,8 +4,8 @@ import { reviveSteps } from '../data/edits.js';
 import { tr } from '../i18n/i18n.js';
 import { bigStore } from '../lib/big-storage.js';
 import { newId } from '../person/new-draft.js';
-import { confirmDialog, dialog } from '../ui/dialog.js';
-import { $, Raw, html } from '../ui/dom.js';
+import { answerOf, confirmDialog, dialog } from '../ui/dialog.js';
+import { Raw, html } from '../ui/dom.js';
 import { toast } from '../ui/feedback.js';
 import { hasPerson, showState } from './undo.js';
 
@@ -120,23 +120,18 @@ const isAbout = (kept, { store, tree, access }) =>
 
 /** Returns 'restore', 'discard', or '' when the window was closed without an answer. */
 const askWhatToDo = (count) =>
-  new Promise((resolve) => {
-    let answer = '';
-    const el = dialog(
+  answerOf(
+    dialog(
       html`<h2>You have unsaved changes</h2>
         <p>${tr`The page was closed before they were saved. Changes: ${count}.`}</p>
         <div class="actions">
           <button class="btn" data-discard>Discard changes</button>
           <button class="btn primary" data-restore>Restore</button>
         </div>`,
-    );
-    for (const name of ['discard', 'restore'])
-      $(`[data-${name}]`, el).onclick = () => {
-        answer = name;
-        el.close();
-      };
-    el.addEventListener('close', () => resolve(answer));
-  });
+    ),
+    { discard: 'discard', restore: 'restore' },
+    '',
+  );
 
 /** Opens edit mode as it was. All of it is one change to undo. */
 async function restore(app, kept) {

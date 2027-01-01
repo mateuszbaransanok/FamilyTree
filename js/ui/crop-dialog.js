@@ -1,5 +1,6 @@
 import { keepInside, sideToSlider, sliderToSide, zoomAt } from './crop-geometry.js';
-import { dialog } from './dialog.js';
+import { answerOf, dialog } from './dialog.js';
+import { formEnd } from './form.js';
 import { $, html } from './dom.js';
 import { icon } from './icons.js';
 import { tr } from '../i18n/i18n.js';
@@ -70,10 +71,7 @@ const content = (field) =>
     <div class="zoomer">
       ${icon('minus')}<input type="range" min="0" max="100" value="0" aria-label="Zoom" />${icon('plus')}
     </div>
-    <div class="actions">
-      <button type="button" class="btn" data-close>Cancel</button>
-      <button type="button" class="btn primary" data-use>Done</button>
-    </div>`;
+    ${formEnd(tr`Done`, { name: 'use' })}`;
 
 /** `field`: which photo it is. Returns the part cut out, or null when the user gave up. */
 export async function cropDialog(file, field) {
@@ -112,16 +110,9 @@ export async function cropDialog(file, field) {
 
   show({ x: image.w / 2, y: image.h / 2, side: Infinity });
   frame.focus({ focusVisible: false });
-  return new Promise((resolve) => {
-    let result = null;
-    $('[data-use]', el).onclick = async () => {
-      result = await toJpeg(cutOut(bitmap, crop, shape));
-      el.close();
-    };
-    el.addEventListener('close', () => {
-      closed.abort();
-      bitmap.close();
-      resolve(result);
-    });
+  el.addEventListener('close', () => {
+    closed.abort();
+    bitmap.close();
   });
+  return answerOf(el, { use: () => toJpeg(cutOut(bitmap, crop, shape)) });
 }

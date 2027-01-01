@@ -89,11 +89,30 @@ export async function withoutDialogs(fn) {
   }
 }
 
+/**
+ * The answer of a window: a click on a button with one of the data names in `answers` closes it with that answer, or with what the
+ * function there returns for the button. Closing it any other way gives `otherwise`.
+ */
+export const answerOf = (el, answers, otherwise = null) =>
+  new Promise((resolve) => {
+    let answer = otherwise;
+    let isAnswering = false;
+    el.addEventListener('click', async ({ target }) => {
+      const button = target.closest('button');
+      const name = button && Object.keys(answers).find((key) => key in button.dataset);
+      if (!name || isAnswering) return;
+      isAnswering = true;
+      const value = answers[name];
+      answer = typeof value === 'function' ? await value(button) : value;
+      el.close();
+    });
+    el.addEventListener('close', () => resolve(answer));
+  });
+
 /** Returns true only when `action` was chosen. */
 export const confirmDialog = (title, body, action, { back = tr`Cancel`, kind = 'danger', className } = {}) =>
-  new Promise((resolve) => {
-    let confirmed = false;
-    const el = dialog(
+  answerOf(
+    dialog(
       html`<h2>${title}</h2>
         ${typeof body === 'string' ? html`<p>${body}</p>` : body}
         <div class="actions">
@@ -101,10 +120,7 @@ export const confirmDialog = (title, body, action, { back = tr`Cancel`, kind = '
           <button class="btn ${kind}" data-yes>${action}</button>
         </div>`,
       { className },
-    );
-    $('[data-yes]', el).onclick = () => {
-      confirmed = true;
-      el.close();
-    };
-    el.addEventListener('close', () => resolve(confirmed));
-  });
+    ),
+    { yes: true },
+    false,
+  );
