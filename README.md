@@ -2,8 +2,24 @@
 
 **The site: https://mateuszbaransanok.github.io/FamilyTree/**
 
-A family tree with photos and a map of graves. The site is plain HTML/CSS/JS on GitHub Pages, with no server and no database:
-the tree lives in Google Sheets on Drive. After signing in you choose one file or several, and the site shows them together. Rules and decisions: [docs/drive.md](docs/drive.md).
+A family tree for the whole family, drawn as a real tree: the oldest generation at the trunk, the youngest in the crown. Everyone sees the same tree, and anyone allowed to edit can fix a date, add a child or a photo, or pin a grave on the map.
+
+![The tree](docs/screenshots/tree.jpg)
+
+- **Tree and cards:** click a person to see their dates, places and relatives; every name leads on to the next card.
+- **Several files, one tree:** each branch of the family can keep its own Google Sheet. The site joins people found in more than one file and shows where the files disagree.
+- **Map:** graves, homes and places of birth, with directions to the cemetery.
+- **Statistics and a picture:** lifespans, generations and families compared; the tree saved as an image to print.
+- **Phone and dark mode:** the same tree in the pocket, in light or dark.
+
+| | |
+|---|---|
+| ![A person's card](docs/screenshots/card.jpg) | ![Editing: two files disagree](docs/screenshots/edit.jpg) |
+| ![Map of graves and homes](docs/screenshots/map.jpg) | ![Family statistics](docs/screenshots/stats.jpg) |
+| ![Dark mode](docs/screenshots/dark.jpg) | <img src="docs/screenshots/phone.jpg" alt="On a phone" width="45%"> |
+
+The site is plain HTML/CSS/JS on GitHub Pages, with no server and no database:
+the tree lives in Google Sheets on Drive. After signing in you choose one file or several, and the site shows them together. Rules and decisions: [docs/drive.md](docs/drive.md). The screenshots show invented sample data.
 
 ## Running it locally
 
