@@ -126,7 +126,7 @@ const askWhatToDo = (count) =>
       html`<h2>You have unsaved changes</h2>
         <p>${tr`The page was closed before they were saved. Changes: ${count}.`}</p>
         <div class="actions">
-          <button class="btn" data-discard>Discard</button>
+          <button class="btn" data-discard>Discard changes</button>
           <button class="btn primary" data-restore>Restore</button>
         </div>`,
     );
@@ -184,5 +184,5 @@ export const confirmDiscard = async (count) =>
     tr`Discard changes?`,
     tr`Unsaved changes will be lost. Changes: ${count}.`,
     tr`Discard changes`,
-    { back: tr`Keep editing` },
+    { back: tr`Back to editing` },
   );

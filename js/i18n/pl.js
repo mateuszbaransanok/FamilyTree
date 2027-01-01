@@ -26,7 +26,6 @@ export const PL = {
   'You have unsaved changes': 'Masz niezapisane zmiany',
   'The page was closed before they were saved. Changes: {0}.':
     'Strona została zamknięta, zanim je zapisano. Liczba zmian: {0}.',
-  Discard: 'Odrzuć',
   'Not restored: {0}. These changes are saved already, or they do not fit the files any more.':
     'Nieprzywrócone zmiany: {0}. Są już zapisane albo nie pasują do obecnych plików.',
   'Discard changes?': 'Porzucić zmiany?',
@@ -39,7 +38,6 @@ export const PL = {
   '{0} is already in the tree and cannot have this relation. Change the data.':
     '{0} – ta osoba jest już w drzewie i nie może mieć tej relacji. Zmień dane.',
   'What you entered here will be lost.': 'To, co tu wpisano, przepadnie.',
-  'Keep editing': 'Wróć do edycji',
   'Turn on tree editing': 'Włącz edycję drzewa',
   Edit: 'Edytuj',
   Cancel: 'Anuluj',

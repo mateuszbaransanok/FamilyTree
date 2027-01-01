@@ -57,13 +57,13 @@
 
 /* ---- Pin ---- */
 .pin path {
-  fill: #1d6b5f;
-  stroke: #fff;
+  fill: var(--b);
+  stroke: var(--on-b);
   stroke-width: 2;
 }
 
 .pin circle {
-  fill: #fff;
+  fill: var(--on-b);
 }
 
 .pin.town {

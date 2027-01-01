@@ -69,7 +69,7 @@ export function chooseVersions(clashes) {
         </div>
         <div class="clashes">${people.map((list) => personPart(list[0].clash.now, list))}</div>
         <div class="actions">
-          <button class="btn" data-close>Keep editing</button>
+          <button class="btn" data-close>Back to editing</button>
           <button class="btn primary" data-yes>Save</button>
         </div>`,
       { className: 'wide' },
