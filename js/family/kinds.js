@@ -6,9 +6,6 @@ export const COUPLE_KINDS = {
   divorced: tr`Divorced`,
   separated: tr`Separated`,
 };
-/** Kinds from older sheets. A death shows from the data of the person. */
-const OLD_COUPLE_KINDS = { widowed: 'marriage' };
-export const coupleKind = (kind) => OLD_COUPLE_KINDS[kind] ?? kind;
 
 export const PARENT_KINDS = {
   biological: tr`Biological`,

@@ -1,7 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanTree } from '../js/data/tree-format.js';
-import { readRelations } from '../js/sheet/read-relations.js';
 import { ourTree } from './helpers/families.js';
 import { kinFamily } from './helpers/kin-family.js';
 import { buildIndex, defaultRoot } from '../js/family/family-index.js';
@@ -175,14 +173,6 @@ test('a child together does not make people partners, but it seats them together
   assert.equal(relations(pair, 'jan').get('ewa'), 'child’s mother');
   assert.equal(relations(pair, 'ewa').get('jan'), 'child’s father');
   assert.equal(pair.otherParent('jan', 'kid'), 'ewa');
-});
-
-test('a widowed couple from an older sheet is read as a marriage', () => {
-  const people = [{ id: 'a' }, { id: 'b' }];
-  const tree = cleanTree({ people, partnerships: [{ a_id: 'a', b_id: 'b', kind: 'widowed' }] });
-  assert.equal(tree.partnerships[0].kind, 'marriage');
-  const { partnerships } = readRelations([[], ['1', 'couple', '2', 'widowed']], (x) => x, assert.fail);
-  assert.equal(partnerships[0].kind, 'marriage');
 });
 
 test('any relative can be chosen as a partner, but nobody can become their own ancestor', () => {

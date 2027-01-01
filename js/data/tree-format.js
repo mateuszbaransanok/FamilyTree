@@ -1,4 +1,4 @@
-import { COUPLE_KINDS, PARENT_KINDS, coupleKind } from '../family/kinds.js';
+import { COUPLE_KINDS, PARENT_KINDS } from '../family/kinds.js';
 import { isDead } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { PHOTO_FIELDS, TEXT_FIELDS, gravePinOf, gravePinPatch } from './fields.js';
@@ -60,10 +60,8 @@ export function cleanTree(raw) {
         kind: Object.hasOwn(PARENT_KINDS, l.kind || '') ? l.kind : 'biological',
       })),
     partnerships: list('partnerships')
-      .filter(
-        (l) => people.has(l.a_id) && people.has(l.b_id) && Object.hasOwn(COUPLE_KINDS, coupleKind(l.kind)),
-      )
-      .map((l) => ({ a_id: l.a_id, b_id: l.b_id, kind: coupleKind(l.kind) })),
+      .filter((l) => people.has(l.a_id) && people.has(l.b_id) && Object.hasOwn(COUPLE_KINDS, l.kind))
+      .map((l) => ({ a_id: l.a_id, b_id: l.b_id, kind: l.kind })),
     accounts: list('accounts')
       .filter((a) => people.has(a.person) && textOf(a.email))
       .map((a) => ({ email: a.email.toLowerCase(), person: a.person })),
