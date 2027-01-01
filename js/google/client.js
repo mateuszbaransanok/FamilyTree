@@ -94,7 +94,8 @@ export class GoogleClient {
     return this.session?.until > Date.now();
   }
 
-  async requestToken() {
+  /** `isChoosing`: Google asks for the account even when it knows it, so the person taps on its page. */
+  async requestToken(isChoosing = false) {
     await loadScript(SIGN_IN_SCRIPT);
     const { oauth2 } = google.accounts;
     const account = this.email || this.knownEmail || '';
@@ -114,7 +115,7 @@ export class GoogleClient {
           client_id: this.config.googleClientId,
           scope: SCOPE,
           login_hint: account,
-          prompt: account ? '' : 'select_account',
+          prompt: account && !isChoosing ? '' : 'select_account',
           callback: onToken,
           error_callback: () => reject(new Error(tr`The sign-in window was closed or blocked.`)),
         })
@@ -123,8 +124,8 @@ export class GoogleClient {
   }
 
   /** Another account in the middle of work is refused: the waiting changes would be saved in its name. */
-  async signIn() {
-    const { access_token: token, expires_in: seconds } = await this.requestToken();
+  async signIn({ isChoosing = false } = {}) {
+    const { access_token: token, expires_in: seconds } = await this.requestToken(isChoosing);
     const { user } = resultOf(await request(ABOUT_ME, { headers: signedBy(token) }));
     const email = user.emailAddress.toLowerCase();
     if (this.email && this.email !== email)

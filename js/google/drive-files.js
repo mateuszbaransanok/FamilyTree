@@ -182,6 +182,9 @@ export class DriveFiles extends GoogleClient {
 
   async pick(only = []) {
     await this.ensureSession();
-    return pickSheets(this.config, this.session.token, only);
+    return pickSheets(this.config, this.session, only, async () => {
+      await this.signIn({ isChoosing: true });
+      return this.session.token;
+    });
   }
 }
