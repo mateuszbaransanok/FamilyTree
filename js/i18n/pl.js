@@ -23,6 +23,12 @@ export const PL = {
   'You can only view this person. Their data can be corrected by someone who may edit the file.':
     'Tę osobę możesz tylko oglądać. Jej dane poprawi ktoś, kto może edytować plik.',
   'Show me in the tree': 'Pokaż mnie w drzewie',
+  'You have unsaved changes': 'Masz niezapisane zmiany',
+  'The page was closed before they were saved. Changes: {0}.':
+    'Strona została zamknięta, zanim je zapisano. Liczba zmian: {0}.',
+  Discard: 'Odrzuć',
+  'Not restored: {0}. These changes are saved already, or they do not fit the files any more.':
+    'Nieprzywrócone zmiany: {0}. Są już zapisane albo nie pasują do obecnych plików.',
   'Discard changes?': 'Porzucić zmiany?',
   'Unsaved changes will be lost. Changes: {0}.': 'Niezapisane zmiany przepadną. Liczba zmian: {0}.',
   'Discard changes': 'Porzuć zmiany',

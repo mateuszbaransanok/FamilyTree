@@ -5,6 +5,7 @@ import { forgetPlaces } from '../map/places.js';
 import { forgetLastPlace } from './place.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { bold, html } from '../ui/dom.js';
+import { forgetUnsaved } from './unsaved.js';
 import { forgetVisits } from './visits.js';
 
 const LAST_KEY = 'familytree-recent-files';
@@ -21,11 +22,12 @@ export function forgetFiles() {
 export const filesToOpen = () => readJson(localStore, LAST_KEY)?.ids ?? [];
 
 /** Only the theme, the width, the language and the kind of map survive signing out. */
-export function forgetEverything() {
+export async function forgetEverything() {
   forgetFiles();
   forgetPlaces();
   forgetLastPlace();
   forgetVisits();
+  await forgetUnsaved();
 }
 
 /** Signing out forgets the open files, see forgetFiles. */

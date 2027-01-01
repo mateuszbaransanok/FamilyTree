@@ -23,13 +23,14 @@ export function followActions(el, app) {
 
 export const recordChanges = (app) => app.history.record(stateOf(app), app.action);
 
+export const hasPerson = (files, id) => files.some(({ tree }) => tree.people.some((p) => p.id === id));
+
 /** Shows the state with the person it is about. On a phone the card would cover the tree, so it stays closed. */
-async function show(app, { steps, files, draft, about, between }) {
-  const hasPerson = (id) => files.some(({ tree }) => tree.people.some((p) => p.id === id));
+export async function showState(app, { steps, files, draft, about, between }) {
   const before = app.selected;
   app.store.restore(steps, files);
   app.draft = draft && copyDraft(draft);
-  app.selected = draft?.id ?? about.find(hasPerson) ?? null;
+  app.selected = draft?.id ?? about.find((id) => hasPerson(files, id)) ?? null;
   if (app.isWide) app.panel.hidden = app.isCardClosed = false;
   await app.reload();
   if (!app.selected) app.closePanel({ force: true });
@@ -42,5 +43,5 @@ async function show(app, { steps, files, draft, about, between }) {
   showChange(app.panel, changedPlaces(between, app.data.canon));
 }
 
-export const undo = (app) => show(app, app.history.undo());
-export const redo = (app) => show(app, app.history.redo());
+export const undo = (app) => showState(app, app.history.undo());
+export const redo = (app) => showState(app, app.history.redo());

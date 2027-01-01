@@ -32,6 +32,7 @@ import { confirmSignOut, filesToOpen, forgetEverything, forgetFiles, rememberFil
 import { renderShell } from './shell.js';
 import { isTyping } from './typing.js';
 import { recordChanges, startHistory } from './undo.js';
+import { confirmDiscard, endKeeping, findUnsaved, keepUnsaved } from './unsaved.js';
 import { endEditVisits, leaveCard, startEditVisits, visit } from './visits.js';
 import { whoAmIDialog } from './who-am-i.js';
 import { namesOfFiles } from '../lib/text.js';
@@ -119,7 +120,7 @@ export class App {
       toast(error.message, 'bad');
     }
     this.isStarting = false;
-    reopenWindow(this);
+    if (!(await findUnsaved(this))) reopenWindow(this);
   }
 
   async openTree(ids) {
@@ -148,9 +149,9 @@ export class App {
     filesGate(this);
   }
 
-  signOut() {
+  async signOut() {
     this.tree = null; // so that its view is not saved any more
-    forgetEverything();
+    await forgetEverything();
     this.store.drive.signOut();
   }
 
@@ -291,7 +292,10 @@ export class App {
   }
 
   drawChanges() {
-    if (this.isEditing) recordChanges(this);
+    if (this.isEditing) {
+      recordChanges(this);
+      keepUnsaved(this);
+    }
     drawEditBar(this.editBar, this);
     if (!isTyping(this)) drawLiveTree(this);
   }
@@ -318,16 +322,7 @@ export class App {
   /** Ends editing without saving. Returns false when the user wants to go back to the unsaved changes. */
   async leaveEdit() {
     if (!this.isEditing) return true;
-    const count = changeCount(this);
-    const confirmed =
-      !count ||
-      (await confirmDialog(
-        tr`Discard changes?`,
-        tr`Unsaved changes will be lost. Changes: ${count}.`,
-        tr`Discard changes`,
-        { back: tr`Keep editing` },
-      ));
-    if (!confirmed) return false;
+    if (!(await confirmDiscard(changeCount(this)))) return false;
     this.store.discardEdits();
     await this.endEdit();
     return true;
@@ -370,6 +365,7 @@ export class App {
   async endEdit() {
     this.draft = null;
     this.isEditing = false;
+    await endKeeping();
     await this.reload();
     if (!this.selected) this.closePanel({ force: true }); // the open card was of someone who is gone now
     await endEditVisits(this);

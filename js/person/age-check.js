@@ -75,6 +75,12 @@ export function ownTexts(values, field) {
   ];
 }
 
+/** The same as dateTexts, of someone who is not in the tree yet. */
+export const typedDateTexts = (values) => ({
+  birth_date: ownTexts(values, 'birth_date'),
+  death_date: values.deceased ? ownTexts(values, 'death_date') : [],
+});
+
 /**
  * What cannot be right about the dates of a person, for each of the two date fields: { birth_date, death_date }.
  * `draft`: the open card, with what is typed in it and its unsaved relations.
@@ -82,15 +88,16 @@ export function ownTexts(values, field) {
 export function dateTexts(ix, id, draft) {
   const p = ix.byId.get(id);
   const values = draft ? draft.values : { ...p, deceased: isDead(p) };
+  const own = typedDateTexts(values);
   const told = (ids, message) => (ids.length ? [message(namesOf(ix, ids))] : []);
   const birth = [
-    ...ownTexts(values, 'birth_date'),
+    ...own.birth_date,
     ...told(wrongAges(ix, id, 'child', draft), MESSAGES.child),
     ...told(wrongAges(ix, id, 'parent', draft), MESSAGES.parent),
     ...told(lateBirths(ix, id, 'parent', draft), LATE_MESSAGES.parent),
   ];
   const death = values.deceased
-    ? [...ownTexts(values, 'death_date'), ...told(lateBirths(ix, id, 'child', draft), LATE_MESSAGES.child)]
+    ? [...own.death_date, ...told(lateBirths(ix, id, 'child', draft), LATE_MESSAGES.child)]
     : [];
   return { birth_date: birth, death_date: death };
 }

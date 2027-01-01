@@ -10,6 +10,7 @@ const browser = [
   'navigator',
   'localStorage',
   'sessionStorage',
+  'indexedDB',
   'console',
   'fetch',
   'URL',

@@ -53,35 +53,70 @@ function applyChange(work, { id, card }, theirs) {
   return saveCard(work, id, { ...changes, patch: Object.fromEntries(kept) });
 }
 
-/** The first run of a change, on the copy in the browser. */
-export function applyStep(files, step) {
+/** A change made on the copy in the browser. `theirs`: see applyChange. */
+export function applyStep(files, step, theirs) {
   const work = new Work(files);
-  const saved = applyCard(work, step);
+  const saved = applyCard(work, step, theirs);
   return { files: work.files, saved, created: work.created };
 }
 
 // ---- Repeating on other files ----
+/** One change made again, on these files. `renamed`: new IDs of people, to which this change may add its own. */
+function repeatStep(files, step, renamed, theirs) {
+  const { person, touched, linked } = step.info;
+  const id = translate(step.id, renamed);
+  const card = translate(step.card, renamed);
+  const { files: after, saved, created } = applyStep(files, { id, card }, theirs);
+  matchCreated(step.created, created, renamed);
+  const info = {
+    ...step.info,
+    person: { ...person, id: translate(person.id, renamed) },
+    touched: translate(touched, renamed),
+    linked: translate(linked, renamed),
+  };
+  return { files: after, step: { id, card, info, created, saved, before: files } };
+}
+
 /** The same changes made again, on these files. */
 export function repeatSteps(files, steps) {
   const renamed = new Map();
   let current = files;
   const repeated = steps.map((step) => {
-    const { person, touched } = step.info;
-    const id = translate(step.id, renamed);
-    const card = translate(step.card, renamed);
-    const { files: after, saved, created } = applyStep(current, { id, card });
-    matchCreated(step.created, created, renamed);
-    const info = {
-      ...step.info,
-      person: { ...person, id: translate(person.id, renamed) },
-      touched: translate(touched, renamed),
-      linked: translate(step.info.linked, renamed),
-    };
-    const next = { id, card, info, created, saved, before: current };
+    const { files: after, step: next } = repeatStep(current, step, renamed);
     current = after;
     return next;
   });
   return { files: current, steps: repeated };
+}
+
+/** A new person who is in the files already: the save reached them, but the page was closed before the answer came. */
+function isSavedAlready(files, { info, created }) {
+  const entry = info.isNew && created.find(({ source }) => !source);
+  const person =
+    entry && files.find(({ id }) => id === entry.file)?.tree.people.find(({ id }) => id === entry.id);
+  return (
+    !!person && ['first_name', 'last_name', 'birth_date'].every((key) => person[key] === info.person[key])
+  );
+}
+
+/**
+ * Changes from before the page was closed, made again on freshly read files. What someone else has changed since is asked about
+ * only on save. Those that do not fit any more are left out. Returns also `renamed`, and `lost`: how many were left out.
+ */
+export function reviveSteps(files, steps) {
+  const renamed = new Map();
+  const revived = [];
+  let current = files;
+  for (const step of steps.filter((one) => !isSavedAlready(files, one))) {
+    try {
+      const { files: after, step: next } = repeatStep(current, step, renamed, new Set());
+      current = after;
+      revived.push(next);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+  return { files: current, steps: revived, renamed, lost: steps.length - revived.length };
 }
 
 /** Puts new IDs wherever the change points to a person. */

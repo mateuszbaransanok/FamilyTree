@@ -4,6 +4,7 @@ import { connectPreferences } from './app/preferences.js';
 import { connectVisits } from './app/visits.js';
 import { followWindows } from './app/windows.js';
 import { saveLastPlace } from './app/place.js';
+import { keepUnsavedNow } from './app/unsaved.js';
 import { changeCount } from './person/commit.js';
 import { $ } from './ui/dom.js';
 import { defineDropList } from './ui/drop-list.js';
@@ -25,9 +26,13 @@ connectFormKeys();
 // Errors that nothing else has caught, so that no click fails without a word.
 addEventListener('unhandledrejection', ({ reason }) => showFailure(reason));
 
-// A phone may close a page in the background without a word, so the view is saved as soon as it is hidden.
-addEventListener('pagehide', () => saveLastPlace(app));
-document.addEventListener('visibilitychange', () => document.hidden && saveLastPlace(app));
+// A phone may close a page in the background without a word, so the view and the unsaved changes are kept as soon as it is hidden.
+const keepAll = () => {
+  saveLastPlace(app);
+  keepUnsavedNow();
+};
+addEventListener('pagehide', keepAll);
+document.addEventListener('visibilitychange', () => document.hidden && keepAll());
 
 addEventListener('keydown', (event) => {
   const isElsewhere = $('dialog[open]') || event.target.closest('input,textarea,drop-list');

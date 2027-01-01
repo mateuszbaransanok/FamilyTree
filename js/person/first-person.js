@@ -5,6 +5,7 @@ import { dialog } from '../ui/dialog.js';
 import { $, focusWithMouse, html, onButtons } from '../ui/dom.js';
 import { busy, showError } from '../ui/feedback.js';
 import { formEnd } from '../ui/form.js';
+import { typedDateTexts } from './age-check.js';
 import { blankPerson } from './draft.js';
 import { personFields, personHeader } from './person-fields.js';
 import { personForm } from './person-form.js';
@@ -23,7 +24,11 @@ export function firstPersonDialog(app, onDone) {
     { className: 'wide' },
   );
   const form = $('form', el);
-  const fields = personForm(el, app, state, { isNew: true, files: () => [] });
+  const fields = personForm(el, app, state, {
+    isNew: true,
+    files: () => [],
+    dateTexts: () => typedDateTexts(state.values),
+  });
   onButtons(el, { gravePin: fields.openGraveMap, removePhoto: fields.removePhoto });
   form.onsubmit = (event) => {
     event.preventDefault();

@@ -7,7 +7,7 @@ import { showError } from '../ui/feedback.js';
 import { checkField } from '../ui/form.js';
 import { icon } from '../ui/icons.js';
 import { addRelative } from './add-relative.js';
-import { ownTexts } from './age-check.js';
+import { typedDateTexts } from './age-check.js';
 import { alikeNote } from './alike-note.js';
 import { cardTop, openPrevious } from './card-trail.js';
 import { relationSection } from './edit-relations.js';
@@ -114,10 +114,7 @@ export function renderNew(el, app) {
     isNew: true,
     files: () => [...files],
     parents: () => (about ? chosenParents(app, about, answers) : []),
-    dateTexts: () => ({
-      birth_date: ownTexts(values, 'birth_date'),
-      death_date: values.deceased ? ownTexts(values, 'death_date') : [],
-    }),
+    dateTexts: () => typedDateTexts(values),
     onChange: update,
     onSelect: ({ name }) => {
       if (name !== 'files') return;

@@ -5,6 +5,7 @@ import { openNew } from '../person/new-draft.js';
 import { html, onButtons, put } from '../ui/dom.js';
 import { busy } from '../ui/feedback.js';
 import { icon } from '../ui/icons.js';
+import { askAboutUnsaved } from './unsaved.js';
 import { redo, undo } from './undo.js';
 
 const startButton = html`<button
@@ -41,7 +42,7 @@ const editingBar = (count, canUndo, canRedo) =>
 
 export function connectEditBar(el, app) {
   onButtons(el, {
-    start: () => app.startEdit(),
+    start: async () => (await askAboutUnsaved(app)) || app.startEdit(),
     addPerson: () => app.leaving(() => openNew(app)),
     undo: () => busy(null, () => undo(app)),
     redo: () => busy(null, () => redo(app)),

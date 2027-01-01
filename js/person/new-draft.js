@@ -12,6 +12,7 @@ import { likelySurname, possiblePeople, relativeFrom } from './relation-fields.j
 import { addedPhotos, readPersonForm } from './validate.js';
 
 let lastNew = 0;
+export const newId = () => `new-${(lastNew += 1)}`;
 
 /** Those of the relative. Nothing tells which of many files someone without relatives belongs to. */
 function startFiles({ data }, anchor) {
@@ -29,7 +30,7 @@ export function newDraft(app, about = null, answers = {}) {
   return {
     ...start,
     ...noChoices(),
-    id: `new-${(lastNew += 1)}`,
+    id: newId(),
     isNew: true,
     about,
     answers,
