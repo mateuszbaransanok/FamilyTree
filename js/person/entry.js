@@ -29,15 +29,15 @@ function kinOf(ix, p) {
   if (parents.length) {
     const word = relationWord(p.sex, 'child', ix.parentKind(parents[0], p.id));
     const [a, b] = parents.map(name);
-    return `${word} ${b ? tr`${a} and ${b}` : a}`;
+    return `${word}: ${b ? tr`${a} and ${b}` : a}`;
   }
   const [partner] = ix.partners(p.id);
-  if (partner) return `${coupleWord(ix, partner, p.id)} ${name(partner)}`;
+  if (partner) return `${coupleWord(ix, partner, p.id)}: ${name(partner)}`;
   const [child] = ix.children(p.id);
-  return child ? `${relationWord(p.sex, 'parent', ix.parentKind(p.id, child))} ${name(child)}` : '';
+  return child ? `${relationWord(p.sex, 'parent', ix.parentKind(p.id, child))}: ${name(child)}` : '';
 }
 
-/** E.g. daughter Edward and Wanda, born Jawor: the parents, and the birth surname when it is not the one in the name. */
+/** E.g. daughter: Edward and Wanda, born Jawor: the parents, and the birth surname when it is not the one in the name. */
 export const familyLine = (ix, p) => [kinOf(ix, p), bornAs(p)].filter(Boolean).join(', ');
 
 // ---- Files ----

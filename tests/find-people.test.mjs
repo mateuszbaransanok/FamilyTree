@@ -35,8 +35,8 @@ test('those whose age fits the relation come first', () => {
 });
 
 test('people of the same name are told apart by their parents and birth surname', () => {
-  assert.equal(familyLine(ix, ix.byId.get('stefan')), 'son Jan and Helena');
-  assert.match(familyLine(ix, ix.byId.get('helena')), /^wife Jan, born Lipowska$/);
+  assert.equal(familyLine(ix, ix.byId.get('stefan')), 'son: Jan and Helena');
+  assert.match(familyLine(ix, ix.byId.get('helena')), /^wife: Jan, born Lipowska$/);
 });
 
 test('someone being added is a person with the same data and a date, or with the same name and the same relative', () => {
