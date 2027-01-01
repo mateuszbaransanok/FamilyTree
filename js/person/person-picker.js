@@ -9,7 +9,11 @@ export const personPicker = (label) =>
   html`<div class="picker">
     <div data-search>
       <label
-        >${label}<input type="search" autocomplete="off" placeholder="name, year or a relative" data-query
+        >${label}<input
+          type="search"
+          autocomplete="off"
+          placeholder="name, year, place or a relative"
+          data-query
       /></label>
       <ul class="rel people"></ul>
     </div>

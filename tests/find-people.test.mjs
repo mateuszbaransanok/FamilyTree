@@ -11,17 +11,29 @@ const ix = buildIndex(ourTree());
 const everyone = [...ix.byId.values()];
 const found = (query) => findPeople(ix, everyone, query).map(({ id }) => id);
 
-test('people are found by name, birth surname, year and relatives, not by place', () => {
+test('people are found by name, birth surname, year, relatives and last by place', () => {
   assert.equal(found('jan')[0], 'jan');
   assert.deepEqual(found('lipowska'), ['helena']);
   assert.ok(found('1936').includes('maria'));
-  assert.deepEqual(found('sandomierz'), []);
+  assert.ok(found('sandomierz').includes('jan'));
   assert.ok(found('helena').indexOf('helena') < found('helena').indexOf('stefan'));
   assert.ok(found('helena').includes('stefan'));
   assert.deepEqual(found('zzzz'), []);
   assert.equal(found('').length, everyone.length);
   const byName = (query) => findPeople(ix, everyone, query, { isByName: true }).map(({ id }) => id);
-  assert.deepEqual([byName('helena'), byName('lipowska')], [['helena'], ['helena']]);
+  assert.deepEqual(
+    [byName('sandomierz'), byName('helena'), byName('lipowska')],
+    [[], ['helena'], ['helena']],
+  );
+});
+
+test('someone whose name fits is above those found by a place', () => {
+  const zofia = { ...ix.byId.get('zofia'), birth_place: 'Helenów' };
+  const people = [zofia, ix.byId.get('helena')];
+  assert.deepEqual(
+    findPeople(ix, people, 'helen').map(({ id }) => id),
+    ['helena', 'zofia'],
+  );
 });
 
 test('those whose age fits the relation come first', () => {

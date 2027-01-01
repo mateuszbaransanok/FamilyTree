@@ -1,6 +1,7 @@
-// Finding a person already in the tree: by name, year or closest relatives, the most likely ones first.
+// Finding a person already in the tree: by name, year, closest relatives or place, the most likely ones first.
 import { yearOf } from '../family/dates.js';
 import { byName, nameWithYears } from '../family/names.js';
+import { PLACE_FIELDS } from '../data/fields.js';
 import { fold, matcher } from '../lib/text.js';
 
 /** How many years younger than the first person the other one usually is: [least, most]. */
@@ -16,6 +17,9 @@ const relativesOf = (ix, p) =>
   [...ix.parents(p.id), ...ix.partners(p.id), ...ix.children(p.id)]
     .map((id) => ix.byId.get(id).first_name)
     .join(' ');
+
+/** Places in the data: found by them, someone is last on the list, and the list does not show why. */
+const placesOf = (p) => PLACE_FIELDS.map((field) => p[field] || '').join(' ');
 
 /** 0: the age fits the relation, 1: not known, 2: does not fit. */
 function ageRank(anchor, relation, p) {
@@ -33,7 +37,7 @@ export function likelyFirst(people, anchor, relation) {
 }
 
 /**
- * Names that start with the typed words go first, then other matches, then matches by relatives.
+ * Names that start with the typed words go first, then other matches, then matches by relatives, and last by places.
  * `isByName`: only the name and years count.
  */
 export function findPeople(ix, people, query, { isByName = false } = {}) {
@@ -46,11 +50,14 @@ export function findPeople(ix, people, query, { isByName = false } = {}) {
       const parts = fold(names).split(/[ (]/);
       return words.every((word) => parts.some((part) => part.startsWith(word))) ? 0 : 1;
     }
-    return !isByName && matches(`${names} ${relativesOf(ix, p)}`) ? 2 : 3;
+    if (isByName) return 4;
+    const known = `${names} ${relativesOf(ix, p)}`;
+    if (matches(known)) return 2;
+    return matches(`${known} ${placesOf(p)}`) ? 3 : 4;
   };
   return people
     .map((p) => ({ p, rank: rankOf(p) }))
-    .filter(({ rank }) => rank < 3)
+    .filter(({ rank }) => rank < 4)
     .sort((a, b) => a.rank - b.rank)
     .map(({ p }) => p);
 }
