@@ -26,7 +26,7 @@ function reasonFor(data, p) {
 const howRecognised = html`<div class="hint">
   <b>When is it the same person?</b>
   <p>One of these is enough:</p>
-  <ul class="plain">
+  <ul class="bullets">
     <li>the same e-mail address,</li>
     <li>the same first name, surname and date of birth (or of death, when there is no date of birth),</li>
     <li>one relative in common, when these data are the same, even if a date is missing in both entries.</li>

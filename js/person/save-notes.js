@@ -91,7 +91,7 @@ export function saveNote({ data }, p, patch, files, account, otherKinds = [], { 
     !isListed &&
     replaced.length > 0 &&
     html`<p><b>It will also replace other data:</b></p>
-      <ul class="plain">
+      <ul class="bullets">
         ${replaced.map((text) => html`<li>${text}</li>`)}
       </ul>`
   }

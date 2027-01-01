@@ -222,15 +222,26 @@ drop-list .chip > span:has(+ small) {
   font-size: var(--text-m);
 }
 
-.with-bin > .camera {
+/* The two round buttons on the edge of a photo. */
+.with-bin > .camera,
+.photo-bin {
   position: absolute;
   right: -2px;
-  bottom: -2px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--control-s);
+  height: var(--control-s);
   border-radius: 50%;
+}
+
+.camera .i,
+.photo-bin .i {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.with-bin > .camera {
+  bottom: -2px;
   background: var(--b);
   color: var(--on-b);
   box-shadow: 0 0 0 3px var(--card);
@@ -241,11 +252,6 @@ drop-list .chip > span:has(+ small) {
   color: var(--on-btn);
 }
 
-.camera .i {
-  width: var(--icon-s);
-  height: var(--icon-s);
-}
-
 /* The bin of a photo: on the edge of the circle, and at the end of the button with the photo of the grave. */
 .with-bin {
   position: relative;
@@ -253,16 +259,9 @@ drop-list .chip > span:has(+ small) {
 }
 
 .photo-bin {
-  position: absolute;
   top: -2px;
-  right: -2px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: var(--card);
   color: var(--red-ink);
   box-shadow: 0 0 0 1px var(--line);
@@ -271,11 +270,6 @@ drop-list .chip > span:has(+ small) {
 
 .photo-bin:hover {
   background: var(--hover);
-}
-
-.photo-bin .i {
-  width: var(--icon-s);
-  height: var(--icon-s);
 }
 
 .hint a {

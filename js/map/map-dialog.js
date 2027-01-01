@@ -25,7 +25,7 @@ const missingReason = ({ text }) => (text ? tr`not found: ${text}` : tr`no place
 const missingList = (spots, isOpen) =>
   html`<details ${isOpen && html`open`}>
     <summary>Not shown on the map: ${spots.length}</summary>
-    <ul class="plain">
+    <ul class="bullets">
       ${spots.map((spot) => html`<li>${fullName(spot.p)}<small> ${missingReason(spot)}</small></li>`)}
     </ul>
   </details>`;

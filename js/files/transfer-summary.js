@@ -54,7 +54,7 @@ export function copySummary(data, plans) {
 export function removalSummary(data, files, { staying, gone, lost, removedFrom }) {
   const left = unique([...staying.values()].flatMap((ids) => [...ids]));
   const pairs = lost.map((pair) => pair.map((id) => nameWithYears(data.byId.get(id))).join(' – ')).join(', ');
-  return html`<ul class="plain">
+  return html`<ul class="bullets">
       ${files.map((i) => html`<li><b>${data.files[i].name}</b>: ${tr`removed: ${removedFrom(i).length}`}</li>`)}
     </ul>
     ${left.length > 0 && html`<p>Will stay, because they connect the files: ${peopleNames(data, left)}.</p>`}
