@@ -8,7 +8,7 @@ const FULL_SPEED = 6;
 const PAUSE = 100; // milliseconds without the mouse, after which it may have come from anywhere
 
 /** How far a dot is from the straight way between two places. */
-export function distanceToWay({ x, y }, from, to) {
+function distanceToWay({ x, y }, from, to) {
   const [across, down] = [to.x - from.x, to.y - from.y];
   const length = across ** 2 + down ** 2;
   const part = length ? ((x - from.x) * across + (y - from.y) * down) / length : 0;

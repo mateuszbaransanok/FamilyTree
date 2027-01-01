@@ -5,7 +5,8 @@
 // 3. In a wide tree the rows are further apart, so that people fill the whole crown.
 // 4. Wide empty places in all the generations at once are closed.
 import { groupBy, sum } from '../lib/collections.js';
-import { clamp, mix } from './bough.js';
+import { mix } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { FACE, H, personX } from './layout.js';
 
 /** Between generations. In a wide tree there is more, so that people fill the whole crown, and not only its bottom. */

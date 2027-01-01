@@ -1,11 +1,11 @@
-import { tr } from '../i18n/i18n.js';
+import { lang, tr } from '../i18n/i18n.js';
 import { sheetUrl } from '../sheet/tabs.js';
 import { html } from '../ui/dom.js';
 import { iconButton, iconLink } from '../ui/icon-button.js';
 import { icon } from '../ui/icons.js';
 import { inOneLine } from '../lib/text.js';
 
-const PLURALS = new Intl.PluralRules('pl');
+const PLURALS = new Intl.PluralRules(lang);
 const PEOPLE_WORDS = {
   one: tr`person`,
   few: tr`people`,

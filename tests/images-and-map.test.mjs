@@ -91,10 +91,10 @@ test('background: the tree has a crown and roots, and fits its width to the scre
 });
 
 test('cropping: the crop never leaves the photo, and the point under the cursor stays in place', async () => {
-  const { clamp, zoomAt } = await import('../js/ui/crop-geometry.js');
+  const { keepInside, zoomAt } = await import('../js/ui/crop-geometry.js');
   const img = { w: 4000, h: 3000 };
-  assert.deepEqual(clamp(img, { x: 0, y: 9999, side: 9999 }), { x: 1500, y: 1500, side: 3000 });
-  assert.equal(clamp(img, { x: 0, y: 0, side: 1 }).side, 375, 'zoomed in at most eight times');
+  assert.deepEqual(keepInside(img, { x: 0, y: 9999, side: 9999 }), { x: 1500, y: 1500, side: 3000 });
+  assert.equal(keepInside(img, { x: 0, y: 0, side: 1 }).side, 375, 'zoomed in at most eight times');
   const a = { x: 2000, y: 1500, side: 2000 };
   const b = zoomAt(img, a, 1000, 0.25, 0.75);
   const spot = (c, k, u) => c[k] + (u - 0.5) * c.side;
@@ -104,8 +104,8 @@ test('cropping: the crop never leaves the photo, and the point under the cursor 
   );
 
   const wide = { ...img, ratio: 3 / 2 }; // a grave: 3 wide for 2 high
-  assert.deepEqual(clamp(wide, { x: 0, y: 0, side: 9999 }), { x: 2000, y: 4000 / 3, side: 4000 });
-  assert.equal(clamp({ w: 3000, h: 4000, ratio: 3 / 2 }, { x: 0, y: 0, side: 9999 }).side, 3000);
+  assert.deepEqual(keepInside(wide, { x: 0, y: 0, side: 9999 }), { x: 2000, y: 4000 / 3, side: 4000 });
+  assert.equal(keepInside({ w: 3000, h: 4000, ratio: 3 / 2 }, { x: 0, y: 0, side: 9999 }).side, 3000);
   const c = zoomAt(wide, a, 1000, 0.25, 0.75);
   const down = (crop) => crop.y + (0.25 * crop.side) / 1.5;
   assert.ok(Math.abs(down(c) - down(a)) < 1e-9);

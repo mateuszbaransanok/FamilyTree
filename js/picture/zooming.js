@@ -1,5 +1,5 @@
 // Looking closer at the picture before it is saved: with the wheel, two fingers, a double click, the keyboard or the buttons.
-import { clamp } from '../tree/bough.js';
+import { clamp } from '../lib/numbers.js';
 import { followGestures } from '../tree/gestures.js';
 import { $, html, onButtons } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';

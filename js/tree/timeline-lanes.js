@@ -1,5 +1,5 @@
 // The net of lanes on which the lines of the timeline run, and what already stands on it: cards and other lines.
-import { clamp } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 
 const LANE = 18;
 const APART = 9; // between lines of different couples

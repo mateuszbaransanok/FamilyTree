@@ -1,6 +1,7 @@
 // The trunk of the illustrated tree, and where it turns into limbs above and into roots below. Both start side by side inside it,
 // the outer ones along its edges, so that its outline goes on into theirs without corners.
-import { clamp, mix } from './bough.js';
+import { mix } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { FORK } from './illustration-places.js';
 import { FACE, H } from './layout.js';
 

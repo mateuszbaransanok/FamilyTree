@@ -1,6 +1,5 @@
 const STEPS = 12; // points of each bend
 
-export const clamp = (x, least, most) => Math.min(most, Math.max(least, x));
 export const mix = (a, b, t) => a + (b - a) * t;
 
 /** A bent line through the places, which goes upwards through each of them, so that it has no corners there, unless it should `lean` towards the next one. `from` and `to`: half widths of its ends, the larger `taper`, the longer it stays like the first one. `straight`: how many bends at the beginning keep the first width, without waves. */

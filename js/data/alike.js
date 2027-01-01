@@ -25,7 +25,7 @@ const canBeOne = (p, q) =>
 const haveSameYear = (p, q) => DATES.some((field) => parseDate(p[field]) && parseDate(q[field]));
 
 /** IDs of those who have the same parent, partner or child as the person `id`. */
-export function withSameRelative({ parentChild, partnerships }, id) {
+function withSameRelative({ parentChild, partnerships }, id) {
   const roles = [...parentChild, ...partnerships].flatMap((link) => {
     const [a, b] = linkEnds(link);
     const isParent = 'parent_id' in link;

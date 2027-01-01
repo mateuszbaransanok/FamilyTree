@@ -1,7 +1,7 @@
 // The shape of the crown of the illustrated tree. The rules, see also crown.js:
 // 1. The crown has a full round part over everyone, so there is no hole where nobody is.
 // 2. Every branch of the family adds a clump of its own, the larger the more people are on it. That is why the crown is uneven.
-import { clamp } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { FULL, crownFrom } from './crown.js';
 import { AROUND, FORK } from './illustration-places.js';
 import { BELOW_CARD } from './illustration-trunk.js';

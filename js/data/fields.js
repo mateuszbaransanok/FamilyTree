@@ -63,7 +63,7 @@ export const isUnknown = (p, field) => field !== 'death' && !valueOf(p, field);
 /** Nothing at all is known about this person. */
 export const isBlank = (p) => !FIELD_NAMES.some((field) => valueOf(p, field));
 
-export const copyField = (target, source, field) =>
+const copyField = (target, source, field) =>
   FIELDS[field].forEach((key) => {
     target[key] = source[key];
   });
@@ -84,8 +84,7 @@ export const isMoreExact = (field, value, other) =>
 
 const addsNothing = (field, mine, other) => !other || (field === 'death' && other === '?' && mine !== '?');
 /** `other` adds nothing to `mine`: it is empty or less exact. */
-export const knowsLess = (field, mine, other) =>
-  addsNothing(field, mine, other) || isMoreExact(field, mine, other);
+const knowsLess = (field, mine, other) => addsNothing(field, mine, other) || isMoreExact(field, mine, other);
 
 /** `card` starts as `mine`. Adds to it what only `other` knows, or knows more exactly. */
 export function fillFrom(card, mine, other) {

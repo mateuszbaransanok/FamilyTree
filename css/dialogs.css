@@ -50,11 +50,6 @@ dialog form section {
   gap: var(--space-2);
 }
 
-/* Not under the buttons. */
-.dialog-body .err {
-  scroll-margin-bottom: 90px;
-}
-
 dialog::backdrop {
   background: #0b1a1999;
   animation: fade-in 0.2s ease-out;
@@ -125,8 +120,7 @@ dialog > .close {
   flex: none;
 }
 
-[data-share-field],
-[data-given] {
+[data-share-field] {
   display: grid;
   gap: var(--space-3);
 }
@@ -333,24 +327,6 @@ dialog.progress {
 .transfer .check {
   flex: 1;
   min-width: 0;
-}
-
-/* ---- Files chosen beforehand ---- */
-.file-choice {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.file-choice summary {
-  justify-content: space-between;
-  font-weight: 400;
-}
-
-.file-choice ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* ---- List of changes ---- */

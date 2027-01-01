@@ -35,7 +35,7 @@ export const valueIn = (data, id, { file, copy }, field) =>
 
 // ---- Conflicting data ----
 /** Different values of a field: [{ value, files, spots, numbers, rows }]. The first one is what `p` shows. `numbers`: of the entries, from their IDs (`rows`). */
-export function valueGroups(data, p, copies, field) {
+function valueGroups(data, p, copies, field) {
   const mine = valueOf(p, field);
   const groups = [{ value: mine, files: [], spots: [], numbers: [], rows: [] }];
   for (const { file, copy } of copies.filter((entry) => !isFilledIn(copies, entry, field))) {

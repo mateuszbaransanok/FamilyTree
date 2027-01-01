@@ -1,4 +1,4 @@
-import { clamp } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { followGestures } from './gestures.js';
 import { glider } from './glide.js';
 

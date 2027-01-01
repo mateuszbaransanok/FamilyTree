@@ -1,4 +1,4 @@
-import { clamp, sideToSlider, sliderToSide, zoomAt } from './crop-geometry.js';
+import { keepInside, sideToSlider, sliderToSide, zoomAt } from './crop-geometry.js';
 import { dialog } from './dialog.js';
 import { $, html } from './dom.js';
 import { icon } from './icons.js';
@@ -92,7 +92,7 @@ export async function cropDialog(file, field) {
 
   let crop;
   const show = (next) => {
-    crop = clamp(image, next);
+    crop = keepInside(image, next);
     context.fillRect(0, 0, canvas.width, canvas.height);
     drawCrop(context, bitmap, crop, canvas);
     slider.value = sideToSlider(image, crop.side);

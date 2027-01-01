@@ -11,7 +11,8 @@ import {
   smooth,
   taperOf,
 } from './backdrop-shape.js';
-import { bough, clamp, mix, narrowed } from './bough.js';
+import { bough, mix, narrowed } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { goalsInCrown, massOfLeaves } from './crown.js';
 import { crownOf } from './illustration-crown.js';
 import { limbsOfFamily } from './illustration-limbs.js';

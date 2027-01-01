@@ -3,7 +3,8 @@
 // 2. Someone in the crown without parents here has a limb straight from the trunk. When there are many, neighbours share a main limb.
 // 3. The oldest people have roots down from the trunk in the same way, and all of them meet in its foot.
 import { sum } from '../lib/collections.js';
-import { bough, clamp, middleOf, mix, narrowed, outlineOf } from './bough.js';
+import { bough, middleOf, mix, narrowed, outlineOf } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { LABEL_END, TIP, childOf, isApart, sizesFor, widthsFor } from './illustration-thickness.js';
 import { BELOW_CARD, limbStarts, rootStarts, sideBySide } from './illustration-trunk.js';
 

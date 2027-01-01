@@ -4,7 +4,8 @@
 // 3. The lower the generation, the thicker its branches, like on a real tree.
 // 4. A branch is never thicker than the one it grows out of, and those that grow out of the same one are together only a little wider.
 import { groupBy, sum } from '../lib/collections.js';
-import { clamp, mix } from './bough.js';
+import { mix } from './bough.js';
+import { clamp } from '../lib/numbers.js';
 import { FACE, H } from './layout.js';
 
 export const LABEL_END = H - FACE - 4; // a branch comes to a person from below, so that it is clear whose it is
