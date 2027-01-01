@@ -40,6 +40,10 @@ test('an entry of one file gets other data and becomes someone else', async () =
     choices.map(({ file }) => file),
     ids,
   );
+  assert.deepEqual(
+    choices.map(({ number }) => number),
+    [undefined, undefined],
+  );
   await startSplit(app, choices[1]);
   app.draft.values.birth_date = '1960';
   assert.equal(stillOne(app, draftChange(app).card), null);
@@ -65,6 +69,10 @@ test('of two entries in one file only the chosen one changes', async () => {
   const choices = splitChoices(app.data, jan);
   assert.equal(choices.length, 2);
   assert.equal(new Set(choices.map(({ file }) => file)).size, 1);
+  assert.deepEqual(
+    choices.map(({ number }) => number),
+    [1, 2],
+  );
   await startSplit(app, choices[1]);
   assert.equal(app.draft.split.row, choices[1].row);
   app.draft.values.birth_date = '1961';

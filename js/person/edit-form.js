@@ -91,8 +91,9 @@ export function editForm(app, draft, conflicts, isLocked) {
       draft.split &&
       html`<button type="button" class="linked" data-cancel-split title="Undo separating">
         ${icon('unlink')}<span
-          >Only the entry in the file: <b>${draft.split.name}</b>
-          <small>${tr`ID: ${draft.split.row}`}</small></span
+          >Only the entry in the file:
+          <b>${draft.split.name}</b>
+          ${draft.split.number !== undefined && html`<small>${tr`ID: ${draft.split.number}`}</small>`}</span
         >${icon('undo')}
       </button>`
     }

@@ -6,14 +6,14 @@ import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { personRow } from './entry.js';
 
-const choice = ({ copy, row, name }, index) =>
+const choice = ({ copy, number, name }, index) =>
   html`<li>
     <button type="button" class="chip" data-entry="${index}" title="Change this entry">
-      ${personRow(copy, html`<b>${fullName(copy)}</b>`, lifespan(copy), tr`${name} · ID: ${row}`)}${icon('edit')}
+      ${personRow(copy, html`<b>${fullName(copy)}</b>`, lifespan(copy), number === undefined ? name : tr`${name} · ID: ${number}`)}${icon('edit')}
     </button>
   </li>`;
 
-/** `choices`: from splitChoices. Resolves to { file, row, name } of the one chosen, or null. */
+/** `choices`: from splitChoices. Resolves to { file, row, number, name } of the one chosen, or null. */
 export const chooseEntry = (p, choices) =>
   answerOf(
     dialog(
@@ -28,8 +28,8 @@ export const chooseEntry = (p, choices) =>
     ),
     {
       entry: (button) => {
-        const { file, row, name } = choices[button.dataset.entry];
-        return { file, row, name };
+        const { file, row, number, name } = choices[button.dataset.entry];
+        return { file, row, number, name };
       },
     },
   );
