@@ -4,17 +4,26 @@ import { tr } from '../i18n/i18n.js';
 import { answerOf, confirmDialog, dialog } from '../ui/dialog.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { personRow } from './entry.js';
+import { familyLine, personRow } from './entry.js';
 
-const choice = ({ copy, number, name }, index) =>
-  html`<li>
-    <button type="button" class="chip" data-entry="${index}" title="Change this entry">
-      ${personRow(copy, html`<b>${fullName(copy)}</b>`, lifespan(copy), number === undefined ? name : tr`${name} · ID: ${number}`)}${icon('edit')}
-    </button>
-  </li>`;
+/** The entry as written in its file, with the relatives of the person. */
+const choice =
+  (ix, p) =>
+  ({ copy, number, name }, index) =>
+    html`<li>
+      <button type="button" class="chip" data-entry="${index}" title="Change this entry">
+        ${personRow(
+          copy,
+          fullName(copy),
+          lifespan(copy),
+          familyLine(ix, { ...copy, id: p.id }),
+          number === undefined ? name : tr`${name} · ID: ${number}`,
+        )}${icon('edit')}
+      </button>
+    </li>`;
 
 /** `choices`: from splitChoices. Resolves to { file, row, number, name } of the one chosen, or null. */
-export const chooseEntry = (p, choices) =>
+export const chooseEntry = ({ ix }, p, choices) =>
   answerOf(
     dialog(
       html`<h2>Separate: ${fullName(p)}</h2>
@@ -23,7 +32,7 @@ export const chooseEntry = (p, choices) =>
           when its data no longer match.
         </p>
         <ul class="alike-list">
-          ${choices.map(choice)}
+          ${choices.map(choice(ix, p))}
         </ul>`,
     ),
     {

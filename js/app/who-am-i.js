@@ -63,7 +63,7 @@ export function whoAmIDialog(app) {
   let chosen = null;
   const button = $('[data-me]', el);
   const { input } = connectPicker($('.picker', el), {
-    ix: app.ix,
+    app,
     people,
     onPick: (p) => {
       chosen = p;

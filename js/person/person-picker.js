@@ -1,36 +1,28 @@
 // Choosing a person already in the tree: a search field with a list below it. The chosen person takes the place of both.
-import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { $, $$, focusWithMouse, html, onButtons, put } from '../ui/dom.js';
 import { iconButton } from '../ui/icon-button.js';
-import { personRow } from './entry.js';
-import { MAX_RESULTS, aboutPerson, findPeople, reasonsFor } from './find-people.js';
+import { personChoice } from './entry.js';
+import { MAX_RESULTS, findPeople } from './find-people.js';
 
 export const personPicker = (label) =>
   html`<div class="picker">
     <div data-search>
       <label
-        >${label}<input
-          type="search"
-          autocomplete="off"
-          placeholder="name, year, place or a relative"
-          data-query
+        >${label}<input type="search" autocomplete="off" placeholder="name, year or a relative" data-query
       /></label>
       <ul class="rel people"></ul>
     </div>
     <div class="chosen" data-chosen hidden></div>
   </div>`;
 
-/** `extraOf(p)`: another line about a person, such as who they already are to the first one. Returns { input, choose }: the search field and a function that chooses someone. */
-export function connectPicker(root, { ix, people, extraOf = () => '', onPick }) {
+/** `app`: its index and files, `extraOf(p)`: another line about a person, such as who they already are to the first one. Returns { input, choose }: the search field and a function that chooses someone. */
+export function connectPicker(root, { app, people, extraOf = () => '', onPick }) {
+  const { ix } = app;
   const [input, list, search, chosen] = ['[data-query]', '.people', '[data-search]', '[data-chosen]'].map(
     (selector) => $(selector, root),
   );
-  const line = (p) => {
-    const about = aboutPerson(ix, p);
-    const places = reasonsFor(ix, p, input.value).filter((reason) => reason !== about);
-    return personRow(p, nameWithYears(p), about, ...places, extraOf(p));
-  };
+  const line = (p) => personChoice(app, p, undefined, extraOf(p));
   const row = (p) => html`<li><button type="button" class="chip" data-id="${p.id}">${line(p)}</button></li>`;
 
   const draw = () => {

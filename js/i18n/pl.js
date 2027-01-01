@@ -94,8 +94,8 @@ export const PL = {
   'To move on to one of them, click them on the card, and the arrow beside the cross returns. On a phone, close the card with the cross or by pulling it down.':
     'Żeby przejść do kogoś z nich, kliknij go na karcie, a strzałka obok krzyżyka wróci. Na telefonie zamkniesz kartę krzyżykiem albo przeciągnięciem w dół.',
   'Finding someone': 'Szukanie osoby',
-  'In the search at the top, type a first name, a surname (also a birth surname), a year, a place or the name of a relative. A crossed-out eye means that the tree does not show this person now. Choose them, and it shows everyone again.':
-    'W wyszukiwarce na górze wpisz imię, nazwisko (także rodowe), rok, miejscowość albo imię kogoś z rodziny. Przekreślone oko oznacza, że drzewo teraz nie pokazuje tej osoby. Gdy ją wybierzesz, znów pokaże wszystkich.',
+  'In the search at the top, type a first name, a surname (also a birth surname), a year or the name of a relative. A crossed-out eye means that the tree does not show this person now. Choose them, and it shows everyone again.':
+    'W wyszukiwarce na górze wpisz imię, nazwisko (także rodowe), rok albo imię kogoś z rodziny. Przekreślone oko oznacza, że drzewo teraz nie pokazuje tej osoby. Gdy ją wybierzesz, znów pokaże wszystkich.',
   'Not visible in the tree now. Choosing them shows everyone.':
     'Teraz niewidoczna w drzewie. Wybranie jej pokaże wszystkich.',
   'You in the tree': 'Ty w drzewie',
@@ -398,6 +398,8 @@ export const PL = {
   granddaughter: 'wnuczka',
   grandchild: 'wnuczę',
   'b. {0}': 'ur. {0}',
+  'd. {0}': 'zm. {0}',
+  '{0} and {1}': '{0} i {1}',
   deceased: 'nie żyje',
 
   // Files and sharing
@@ -783,9 +785,6 @@ export const PL = {
     'Można mieć jedną biologiczną matkę i jednego biologicznego ojca.',
   'There can be one biological mother and one biological father. Change the type or remove one of them.':
     'Można mieć jedną biologiczną matkę i jednego biologicznego ojca. Zmień rodzaj albo usuń jedno z nich.',
-  parents: 'rodzice',
-  partners: 'partnerzy',
-  children: 'dzieci',
   'Previous card': 'Poprzednia karta',
   'Close card': 'Zamknij kartę',
   ' and ': ' i ',
@@ -815,7 +814,7 @@ export const PL = {
   'Change and separate': 'Zmień i rozłącz',
   alive: 'żyje',
   'deceased|state': 'nie żyje',
-  'name, year, place or a relative': 'imię, rok, miejsce albo krewny',
+  'name, year or a relative': 'imię, rok albo krewny',
   'And others: {0}. Type more to find them.': 'I inni: {0}. Wpisz więcej, żeby ich znaleźć.',
   'Now: {0}': 'Teraz: {0}',
   Parents: 'Rodzice',

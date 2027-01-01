@@ -638,13 +638,6 @@ input:is([type='radio'], [type='checkbox']) {
   list-style: none;
 }
 
-.people-list li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.people-list small {
-  display: block;
-  color: var(--mute);
+.people-list .chip {
+  cursor: default;
 }

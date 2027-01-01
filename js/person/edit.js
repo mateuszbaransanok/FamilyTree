@@ -248,7 +248,7 @@ export function renderEdit(el, app, { isLocked = false } = {}) {
     linkOther: () => linkDialog(app, draft.base, (other) => linkWith(app, other.id)),
     cancelLink: () => cancelLink(app),
     split: async () => {
-      const split = await chooseEntry(draft.base, splitChoices(app.data, draft.base));
+      const split = await chooseEntry(app, draft.base, splitChoices(app.data, draft.base));
       if (split) await startSplit(app, split);
     },
     cancelSplit: () => cancelSplit(app),

@@ -1,7 +1,6 @@
-import { fullName, lifespan } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { personRow } from './entry.js';
-import { MAX_RESULTS, findPeople, reasonsFor } from './find-people.js';
+import { personFound } from './entry.js';
+import { MAX_RESULTS, findPeople } from './find-people.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { connectHints } from '../ui/suggestions.js';
@@ -42,8 +41,7 @@ export function connectSearch(
   const { input, list, hide } = connectHints(root, {
     find,
     most: MAX_RESULTS,
-    contentOf: (p) =>
-      html`${personRow(p, fullName(p), lifespan(p), ...reasonsFor(ix(), p, input.value))}${isHidden(p.id) && hiddenMark()}`,
+    contentOf: (p) => html`${personFound(ix(), p)}${isHidden(p.id) && hiddenMark()}`,
     extra: (typed, found) => {
       const text = typed.trim();
       if (!text) return '';

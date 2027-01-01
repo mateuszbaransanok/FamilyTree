@@ -1,10 +1,8 @@
 // Copying people between the files on the list, and removing them.
-import { bornAs } from '../data/match.js';
 import { isCopying, planCopy, planRemoval } from '../data/transfer-plan.js';
 import { byName, nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { unique } from '../lib/collections.js';
-import { fileNames } from '../person/conflicts.js';
 import { connectNarrowing, narrowingFields, startingChoice } from '../person/narrowing.js';
 import { saveUntilDone } from '../person/save.js';
 import { peopleIn } from '../person/scope.js';
@@ -29,10 +27,7 @@ const content = html`<h2>Copy or remove people</h2>
     ${formEnd('', { name: 'go', disabled: true })}
   </form>`;
 
-const listOf = (people, data) =>
-  peopleList([...people].sort(byName), {
-    noteOf: (p) => inOneLine(bornAs(p), fileNames(data, p.sources)),
-  });
+const listOf = (people, app) => peopleList([...people].sort(byName), app);
 
 // ---- Files ----
 const checkRow = (name, value, title, about, options) =>
@@ -284,7 +279,7 @@ export function modifyDialog(app, onDone, start = null) {
       put(
         $('[data-people]', form),
         ids.length
-          ? listOf(people, data)
+          ? listOf(people, { ix, data })
           : html`<p class="muted">Choose a person first, and then also their relatives, if you want.</p>`,
       );
       draw();

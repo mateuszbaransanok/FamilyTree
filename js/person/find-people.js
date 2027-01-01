@@ -1,10 +1,7 @@
-// Finding a person already in the tree: by name, year, place or closest relatives, the most likely ones first.
-import { bornAs } from '../data/match.js';
+// Finding a person already in the tree: by name, year or closest relatives, the most likely ones first.
 import { yearOf } from '../family/dates.js';
-import { byName, fullName, nameWithYears } from '../family/names.js';
-import { tr } from '../i18n/i18n.js';
-import { unique } from '../lib/collections.js';
-import { fold, inOneLine, matcher } from '../lib/text.js';
+import { byName, nameWithYears } from '../family/names.js';
+import { fold, matcher } from '../lib/text.js';
 
 /** How many years younger than the first person the other one usually is: [least, most]. */
 const AGE_GAPS = { child: [12, 75], partner: [-30, 30], parent: [-75, -12] };
@@ -14,23 +11,11 @@ export const MAX_RESULTS = 60;
 
 const wordsOf = (query) => fold(query).split(' ').filter(Boolean);
 
-const firstNames = (ix, ids) =>
-  ids.map((id) => ix.byId.get(id).first_name || fullName(ix.byId.get(id))).join(', ');
-
-/** What tells apart people of the same name: the birth surname and the closest relatives. */
-export function factsAbout(ix, p) {
-  const relatives = [
-    [tr`parents`, ix.parents(p.id)],
-    [tr`partners`, ix.partners(p.id)],
-    [tr`children`, ix.children(p.id)],
-  ]
-    .filter(([, ids]) => ids.length)
-    .slice(0, 2)
-    .map(([title, ids]) => `${title}: ${firstNames(ix, ids)}`);
-  return [bornAs(p), ...relatives].filter(Boolean);
-}
-
-export const aboutPerson = (ix, p) => inOneLine(...factsAbout(ix, p));
+/** The first names of the closest relatives, by which someone can be found too. */
+const relativesOf = (ix, p) =>
+  [...ix.parents(p.id), ...ix.partners(p.id), ...ix.children(p.id)]
+    .map((id) => ix.byId.get(id).first_name)
+    .join(' ');
 
 /** 0: the age fits the relation, 1: not known, 2: does not fit. */
 function ageRank(anchor, relation, p) {
@@ -47,17 +32,8 @@ export function likelyFirst(people, anchor, relation) {
   return [...people].sort((a, b) => rank.get(a) - rank.get(b) || byName(a, b));
 }
 
-const placesOf = (p) => unique([p.birth_place, p.address].filter(Boolean)).join(' · ');
-
-/** The relatives and places that make this person fit the query, when the name and years on the list do not show it by themselves. */
-export function reasonsFor(ix, p, query) {
-  if (matcher(query)(nameWithYears(p))) return [];
-  const words = wordsOf(query);
-  return [aboutPerson(ix, p), placesOf(p)].filter((text) => words.some((word) => fold(text).includes(word)));
-}
-
 /**
- * Names that start with the typed words go first, then other matches, then matches by relatives and places.
+ * Names that start with the typed words go first, then other matches, then matches by relatives.
  * `isByName`: only the name and years count.
  */
 export function findPeople(ix, people, query, { isByName = false } = {}) {
@@ -70,7 +46,7 @@ export function findPeople(ix, people, query, { isByName = false } = {}) {
       const parts = fold(names).split(/[ (]/);
       return words.every((word) => parts.some((part) => part.startsWith(word))) ? 0 : 1;
     }
-    return !isByName && matches(`${names} ${aboutPerson(ix, p)} ${placesOf(p)}`) ? 2 : 3;
+    return !isByName && matches(`${names} ${relativesOf(ix, p)}`) ? 2 : 3;
   };
   return people
     .map((p) => ({ p, rank: rankOf(p) }))

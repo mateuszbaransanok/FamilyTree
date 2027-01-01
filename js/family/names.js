@@ -15,7 +15,8 @@ export function lifespan(p) {
   const born = yearOf(p.birth_date);
   const died = yearOf(p.death_date);
   if (!p.deceased && !died) return born ? tr`b. ${born}` : '';
-  return born || died ? `${born || '?'}–${died || '?'}` : tr`deceased`;
+  if (!born) return died ? tr`d. ${died}` : tr`deceased`;
+  return `${born}–${died || '?'}`;
 }
 
 export const nameWithYears = (p) => {

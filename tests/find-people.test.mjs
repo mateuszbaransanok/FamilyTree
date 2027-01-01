@@ -4,33 +4,24 @@ import { ourTree } from './helpers/families.js';
 import { cleanPerson } from '../js/data/tree-format.js';
 import { buildIndex } from '../js/family/family-index.js';
 import { findAlike } from '../js/data/alike.js';
-import { aboutPerson, findPeople, likelyFirst, reasonsFor, sameRelatives } from '../js/person/find-people.js';
+import { findPeople, likelyFirst, sameRelatives } from '../js/person/find-people.js';
+import { familyLine } from '../js/person/entry.js';
 
 const ix = buildIndex(ourTree());
 const everyone = [...ix.byId.values()];
 const found = (query) => findPeople(ix, everyone, query).map(({ id }) => id);
 
-test('people are found by name, birth surname, year, place and relatives', () => {
+test('people are found by name, birth surname, year and relatives, not by place', () => {
   assert.equal(found('jan')[0], 'jan');
   assert.deepEqual(found('lipowska'), ['helena']);
   assert.ok(found('1936').includes('maria'));
-  assert.ok(found('sandomierz').includes('jan'));
+  assert.deepEqual(found('sandomierz'), []);
   assert.ok(found('helena').indexOf('helena') < found('helena').indexOf('stefan'));
+  assert.ok(found('helena').includes('stefan'));
   assert.deepEqual(found('zzzz'), []);
   assert.equal(found('').length, everyone.length);
-});
-
-test('someone found by a relative or a place says so, and on the map only names count', () => {
-  const reasons = (id, query) => reasonsFor(ix, ix.byId.get(id), query);
-  assert.deepEqual(reasons('helena', 'helena'), []);
-  assert.match(reasons('stefan', 'helena').join(), /parents: Jan, Helena/);
-  assert.deepEqual(reasons('jan', 'sandomierz'), ['Sandomierz']);
-  assert.match(reasons('helena', 'lipowska').join(), /born Lipowska/);
   const byName = (query) => findPeople(ix, everyone, query, { isByName: true }).map(({ id }) => id);
-  assert.deepEqual(
-    [byName('sandomierz'), byName('helena'), byName('lipowska')],
-    [[], ['helena'], ['helena']],
-  );
+  assert.deepEqual([byName('helena'), byName('lipowska')], [['helena'], ['helena']]);
 });
 
 test('those whose age fits the relation come first', () => {
@@ -43,9 +34,9 @@ test('those whose age fits the relation come first', () => {
   assert.equal(likelyFirst(others, null, undefined).length, others.length);
 });
 
-test('people of the same name are told apart by their closest relatives', () => {
-  assert.match(aboutPerson(ix, ix.byId.get('stefan')), /parents: Jan, Helena/);
-  assert.match(aboutPerson(ix, ix.byId.get('helena')), /^born Lipowska/);
+test('people of the same name are told apart by their parents and birth surname', () => {
+  assert.equal(familyLine(ix, ix.byId.get('stefan')), 'son Jan and Helena');
+  assert.match(familyLine(ix, ix.byId.get('helena')), /^wife Jan, born Lipowska$/);
 });
 
 test('someone being added is a person with the same data and a date, or with the same name and the same relative', () => {

@@ -3,14 +3,13 @@ import { warnBox } from '../ui/feedback.js';
 import { alikePairs, findAlike } from '../data/alike.js';
 import { IDENTITY } from '../data/match.js';
 import { readDate } from '../family/dates.js';
-import { fullName, lifespan, nameWithYears } from '../family/names.js';
+import { nameWithYears } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
 import { appError } from '../lib/errors.js';
 import { lower } from '../lib/text.js';
 import { html } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { personRow } from './entry.js';
-import { factsAbout } from './find-people.js';
+import { personChoice } from './entry.js';
 
 /** The person as typed in the card. A date not clear yet is the same as none. */
 export function typedPerson({ base, values }) {
@@ -47,8 +46,8 @@ export const peopleAlike = (data, ix) =>
   );
 
 /** `canLink`: a click links with the person, instead of leading to them. */
-const row = ({ ix }, p, canLink) => {
-  const person = personRow(p, html`<b>${fullName(p)}</b>`, lifespan(p), ...factsAbout(ix, p));
+const row = (app, p, canLink) => {
+  const person = personChoice(app, p);
   return html`<li>
     ${
       canLink

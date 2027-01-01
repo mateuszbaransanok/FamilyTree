@@ -53,7 +53,7 @@ export function addRelative(app, anchor, relation) {
   const kin = relations(app.ix, anchor.id);
   if (people.length)
     connectPicker($('.picker', el), {
-      ix: app.ix,
+      app,
       people,
       extraOf: (p) => kin.has(p.id) && tr`Now: ${kin.get(p.id)}`,
       onPick: (p) => {

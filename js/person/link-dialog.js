@@ -26,9 +26,8 @@ export function linkDialog(app, p, onPick) {
     { className: 'wide' },
   );
   const { input } = connectPicker($('.picker', el), {
-    ix: app.ix,
+    app,
     people: linkCandidates(app, p),
-    extraOf: (x) => spotsOf(app.data, x),
     onPick: ({ id }) => {
       el.close();
       onPick(app.data.byId.get(id));

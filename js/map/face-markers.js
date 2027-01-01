@@ -1,6 +1,6 @@
-import { fullName, lifespan } from '../family/names.js';
+import { fullName } from '../family/names.js';
 import { tr } from '../i18n/i18n.js';
-import { personRow } from '../person/entry.js';
+import { personLine } from '../person/entry.js';
 import { avatar } from '../ui/avatar.js';
 import { html, put } from '../ui/dom.js';
 import { iconLink } from '../ui/icon-button.js';
@@ -36,9 +36,7 @@ function groupIcon(group) {
 /** The same row as on other lists: a click on the person finds them in the tree. */
 const popupEntry = ({ p, at, field, text, exact }) =>
   html`<li>
-    <button type="button" class="chip" data-person="${p.id}">
-      ${personRow(p, html`<b>${fullName(p)}</b>`, lifespan(p), placeMark(field, text))}
-    </button>
+    <button type="button" class="chip" data-person="${p.id}">${personLine(p, placeMark(field, text))}</button>
     ${exact && iconLink('directions', tr`Directions to the grave`, directionsUrl(at))}
   </li>`;
 
