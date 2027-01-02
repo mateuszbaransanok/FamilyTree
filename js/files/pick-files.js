@@ -1,3 +1,4 @@
+import { myFace } from '../app/my-face.js';
 import { tr } from '../i18n/i18n.js';
 import { dialog, withoutDialogs } from '../ui/dialog.js';
 import { html } from '../ui/dom.js';
@@ -22,9 +23,10 @@ const invalidFiles = (bad, hasGood) =>
     </p>`;
 
 /** The Google picker. Returns the IDs of files that are trees, or null. Says what is wrong with the others. */
-export async function pickFiles({ store }, only = [], { isWhole = false } = {}) {
+export async function pickFiles(app, only = [], { isWhole = false } = {}) {
+  const { store } = app;
   await store.drive.preparePicker(); // may take a while, so the dialog stays until then
-  const picked = await withoutDialogs(() => store.drive.pick(only));
+  const picked = await withoutDialogs(() => store.drive.pick(only, myFace(app)));
   if (!picked) return null;
   const { good, bad } = await during(tr`Checking the chosen files…`, () => store.check(picked), { isWhole });
   if (bad.length) dialog(invalidFiles(bad, good.length > 0));

@@ -1,3 +1,4 @@
+import { myFace } from './my-face.js';
 import { config } from '../config.js';
 import { Store } from '../data/store.js';
 import { buildIndex } from '../family/family-index.js';
@@ -18,7 +19,6 @@ import { focusCard, focusGoesAlong, focusPerson, renderPanel } from '../person/p
 import { removedPeople } from '../person/removed-people.js';
 import { confirmSave, writeChanges } from '../person/save.js';
 import { backdrop } from '../tree/backdrop.js';
-import { avatar } from '../ui/avatar.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { $, html, put } from '../ui/dom.js';
 import { showError, toast } from '../ui/feedback.js';
@@ -192,7 +192,7 @@ export class App {
   showAccount() {
     const { me, email } = this.access;
     const person = this.ix.byId.get(me);
-    const face = person ? avatar(person) : html`<span class="mono">${email[0].toUpperCase()}</span>`;
+    const face = myFace(this);
     const action = person ? tr`Show me in the tree` : tr`Point to yourself in the tree`;
     put($('.account .face', this.root), face);
     put(

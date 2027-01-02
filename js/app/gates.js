@@ -1,4 +1,5 @@
 // Screens before the tree: sign-in, choosing files and an empty tree.
+import { myFace } from './my-face.js';
 import { config } from '../config.js';
 import { createFile, newFileDialog } from '../files/new-file-dialog.js';
 import { pickFiles } from '../files/pick-files.js';
@@ -24,9 +25,9 @@ function showGate(app, title, body, handlers = {}) {
   app.placeBackdrop();
 }
 
-const account = (email) =>
+const account = (app) =>
   html`<p class="account">
-    <span class="mono">${email[0].toUpperCase()}</span><span><small>Signed in as</small><b>${email}</b></span>
+    ${myFace(app)}<span><small>Signed in as</small><b>${app.store.email}</b></span>
   </p>`;
 
 export function loginGate(app) {
@@ -72,7 +73,7 @@ export function filesGate(app) {
   showGate(
     app,
     config.siteName,
-    html`${account(app.store.email)}
+    html`${account(app)}
       <p>
         If someone has shared a tree with you, click “Open files from Drive” and tick its files under “Shared
         with me”. You do it once, later the tree opens by itself.
@@ -100,7 +101,7 @@ export function emptyTreeGate(app) {
   showGate(
     app,
     app.data.name,
-    html`${account(app.store.email)}
+    html`${account(app)}
       <p>
         ${
           canEdit

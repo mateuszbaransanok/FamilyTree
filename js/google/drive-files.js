@@ -180,9 +180,10 @@ export class DriveFiles extends GoogleClient {
     return preparePicker();
   }
 
-  async pick(only = []) {
+  /** `face`: who is signed in, shown above the picker. */
+  async pick(only = [], face = '') {
     await this.ensureSession();
-    return pickSheets(this.config, this.session, only, async () => {
+    return pickSheets(this.config, { ...this.session, face }, only, async () => {
       await this.signIn({ isChoosing: true });
       return this.session.token;
     });

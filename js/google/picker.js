@@ -15,12 +15,12 @@ export async function preparePicker() {
  * while after a tap on Google's page, and without them the picker says it cannot reach the account. A bar above it says who is
  * signed in, and a click on it lets the person choose the account again, a tap on Google's page, which opens the picker anew.
  */
-const renewBar = (email) => {
+const renewBar = (email, face) => {
   document.body.insertAdjacentHTML(
     'beforeend',
     String(
       html`<button class="toast picker-help" type="button" title="Sign in again">
-        <span class="mono">${email[0].toUpperCase()}</span>
+        ${face || html`<span class="mono">${email[0].toUpperCase()}</span>`}
         <span><small>Signed in as</small><b>${email}</b></span>
         ${icon('refresh')}
       </button>`,
@@ -30,7 +30,7 @@ const renewBar = (email) => {
 };
 
 /** The Google picker. Picking a file gives the site access to it. `renew` gives a new token for `email`. Returns a list of IDs, or null when cancelled. */
-export async function pickSheets(config, { token, email }, only, renew) {
+export async function pickSheets(config, { token, email, face }, only, renew) {
   await preparePicker();
   const { Action, DocsView, DocsViewMode, Feature, PickerBuilder } = google.picker;
   const sheets = () => new DocsView().setMimeTypes(SHEET_MIME).setMode(DocsViewMode.LIST);
@@ -46,7 +46,7 @@ export async function pickSheets(config, { token, email }, only, renew) {
             .setIncludeFolders(true)
             .setLabel(tr`Folders`),
         ];
-  const bar = renewBar(email);
+  const bar = renewBar(email, face);
   let picker;
   const open = (withToken) => {
     const builder = new PickerBuilder()
