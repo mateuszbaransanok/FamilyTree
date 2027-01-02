@@ -48,6 +48,9 @@ export function personHeader({ base }, title, { isInTree = false } = {}) {
     <div>
       ${title}
       <p data-face-hint>${hint}</p>
+      <button type="button" class="btn google-photo" data-google-photo hidden>
+        <img alt="" /><span>Use the photo from Google</span>
+      </button>
     </div>
   </header>`;
 }

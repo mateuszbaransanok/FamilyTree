@@ -641,3 +641,18 @@ input:is([type='radio'], [type='checkbox']) {
 .people-list .chip {
   cursor: default;
 }
+
+/* The picture of the Google account of the person, js/person/google-photo.js */
+.google-photo {
+  margin-top: var(--space-2);
+  gap: var(--space-3);
+  padding-inline: 6px var(--space-4);
+  border-radius: 999px;
+}
+
+.google-photo img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}

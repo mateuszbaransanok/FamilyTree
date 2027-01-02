@@ -28,6 +28,7 @@ test('a long list of people is read to the end, also when link access comes last
     type: 'user',
     role: 'reader',
     emailAddress: `u${n}@x.pl`,
+    photoLink: `https://lh3.googleusercontent.com/a/u${n}=s64`,
   }));
   const all = [...people, { id: 'link', type: 'anyone', role: 'writer' }];
   globalThis.fetch = async (url) => {
@@ -37,7 +38,8 @@ test('a long list of people is read to the end, also when link access comes last
   };
   const access = await listAccess(io, 'F');
   assert.equal(access.length, 131);
-  assert.deepEqual(access.at(-1), { id: 'link', role: 'writer', email: '', anyone: true });
+  assert.equal(access[0].photo, 'https://lh3.googleusercontent.com/a/u0=s64');
+  assert.deepEqual(access.at(-1), { id: 'link', role: 'writer', email: '', anyone: true, photo: '' });
 });
 
 test('changing what someone can do keeps their entry and sends only the new role', async () => {

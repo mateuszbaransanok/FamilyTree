@@ -34,6 +34,18 @@ export const openImage = (file) =>
 export const toJpeg = (canvas, quality = 0.82) =>
   new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
 
+/** A square of PHOTO_SIDE from the middle of a picture at `url`, as JPEG. */
+export async function squarePhoto(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(tr`This photo cannot be opened. Save it as JPG or PNG.`);
+  const bitmap = await openImage(await response.blob());
+  const side = Math.min(bitmap.width, bitmap.height);
+  const { canvas, context } = whiteCanvas(PHOTO_SIDE, PHOTO_SIDE);
+  const [x, y] = [(bitmap.width - side) / 2, (bitmap.height - side) / 2];
+  context.drawImage(bitmap, x, y, side, side, 0, 0, PHOTO_SIDE, PHOTO_SIDE);
+  return toJpeg(canvas);
+}
+
 /** A white background, because JPEG has no transparency. */
 export function whiteCanvas(width, height) {
   const canvas = document.createElement('canvas');

@@ -19,12 +19,18 @@ async function listAll(drive, url, name, fields = '') {
 }
 
 export async function listAccess(drive, file) {
-  const permissions = await listAll(drive, permissionsUrl(file), 'permissions', 'id,type,role,emailAddress');
-  return permissions.map(({ id, type, role, emailAddress }) => ({
+  const permissions = await listAll(
+    drive,
+    permissionsUrl(file),
+    'permissions',
+    'id,type,role,emailAddress,photoLink',
+  );
+  return permissions.map(({ id, type, role, emailAddress, photoLink }) => ({
     id,
     role: ['owner', 'writer'].includes(role) ? role : 'reader',
     email: emailAddress || '',
     anyone: type === 'anyone',
+    photo: photoLink || '', // the picture of the Google account
   }));
 }
 

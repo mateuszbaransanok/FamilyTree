@@ -19,6 +19,7 @@ import { photoUrl, toDataUrl } from '../ui/images.js';
 import { diesTooEarly } from './age-check.js';
 import { connectDateField } from './date-field.js';
 import { birthNameFor, connectNameField } from './name-hints.js';
+import { offerGooglePhoto } from './google-photo.js';
 import { faceTexts, gravePhotoMark, gravePinMark } from './person-fields.js';
 
 const NAME_FIELDS = ['first_name', 'last_name'];
@@ -166,11 +167,31 @@ export function personForm(
     values[field] = initial[field];
     drawPhoto(field);
   };
+  let googleOffer = '';
+  const offerGoogle = async () => {
+    const button = $('[data-google-photo]', el);
+    if (!button) return;
+    const email = values.account || '';
+    googleOffer = await offerGooglePhoto(button, app, {
+      email,
+      files: files?.() || [],
+      current: () => photoOf('photo'),
+    });
+    if (email !== (values.account || '')) button.hidden = true; // the address changed meanwhile
+  };
+  const useGooglePhoto = () => {
+    newPhotos.photo = googleOffer;
+    values.photo = initial.photo;
+    $('[data-google-photo]', el).hidden = true;
+    drawPhoto('photo');
+    inputs.photo.focus({ focusVisible: false }); // the button is gone
+  };
   /** The one just added and the saved one alike. */
   const removePhoto = (field) => {
     delete newPhotos[field];
     values[field] = '';
     drawPhoto(field);
+    if (field === 'photo') offerGoogle();
     inputs[field].focus({ focusVisible: false }); // the button is gone
   };
 
@@ -195,6 +216,7 @@ export function personForm(
     onChange(fieldOf(name));
   };
   el.onchange = ({ target }) => {
+    if (target.name === 'account') offerGoogle();
     if (target.type === 'file') busy(null, () => setPhoto(target.name, target));
     if ('sameGrave' in target.dataset && target.value) copyGrave(target.value);
     if (DATE_FIELDS.includes(target.name)) tidyDate(target);
@@ -251,6 +273,8 @@ export function personForm(
   drawDeath();
   drawGravePin();
   drawShare();
+  $('[data-google-photo]', el)?.addEventListener('click', useGooglePhoto);
+  offerGoogle();
   return {
     drawFace,
     drawDates,

@@ -509,6 +509,7 @@ export const PL = {
     'Nie udało się połączyć z Google. Sprawdź internet albo wyłącz blokadę skryptów dla tej strony.',
   Folders: 'Foldery',
   'Map sources': 'Źródła mapy',
+  'Use the photo from Google': 'Użyj zdjęcia z Google',
   'Select tree files (one or more)': 'Zaznacz pliki drzewa (jeden albo kilka)',
   'The site recognises columns by their headers': 'Kolumny są rozpoznawane po nagłówkach',
   'Site data': 'Dane strony',
